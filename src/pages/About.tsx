@@ -1,0 +1,254 @@
+import React from 'react';
+import { Users, Target, Eye, Heart, Linkedin, Twitter, Mail } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/contexts/LanguageContext';
+
+const About = () => {
+  const { t, isRTL } = useLanguage();
+
+  const values = [
+    {
+      icon: Target,
+      title: isRTL ? 'الرؤية' : 'Vision',
+      description: isRTL 
+        ? 'أن نكون المرجع الأول للمحتوى العربي في مجال الذكاء الاصطناعي، ونجعل هذه التقنيات متاحة ومفهومة للجميع في المنطقة العربية.'
+        : 'To be the premier Arabic reference for AI content, making these technologies accessible and understandable to everyone in the Arab region.'
+    },
+    {
+      icon: Eye,
+      title: isRTL ? 'المهمة' : 'Mission',
+      description: isRTL
+        ? 'نهدف إلى سد الفجوة بين التطورات السريعة في الذكاء الاصطناعي والمجتمع العربي من خلال توفير محتوى عالي الجودة وأدوات مفيدة.'
+        : 'We aim to bridge the gap between rapid AI developments and the Arabic community by providing high-quality content and useful tools.'
+    },
+    {
+      icon: Heart,
+      title: isRTL ? 'القيم' : 'Values',
+      description: isRTL
+        ? 'نؤمن بالشفافية والجودة والتعلم المستمر. نسعى لبناء مجتمع متعاون يشارك المعرفة ويطور مهاراته في الذكاء الاصطناعي.'
+        : 'We believe in transparency, quality, and continuous learning. We strive to build a collaborative community that shares knowledge and develops AI skills.'
+    }
+  ];
+
+  const team = [
+    {
+      name: 'Nabil Mosali',
+      title: isRTL ? 'المؤسس والرئيس التنفيذي' : 'Founder & CEO',
+      description: isRTL
+        ? 'خبير في الذكاء الاصطناعي وريادة الأعمال التقنية، يسعى لنشر المعرفة التقنية في المنطقة العربية.'
+        : 'AI expert and tech entrepreneur, passionate about spreading technical knowledge in the Arab region.',
+      image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
+      linkedin: 'https://linkedin.com/in/nabilmosali',
+      twitter: 'https://twitter.com/nabilmosali',
+      email: 'nabil@aihub.com'
+    }
+  ];
+
+  const stats = [
+    { number: '500+', label: isRTL ? 'أداة ذكية' : 'AI Tools' },
+    { number: '10K+', label: isRTL ? 'مستخدم' : 'Users' },
+    { number: '100+', label: isRTL ? 'مقال ودرس' : 'Articles' },
+    { number: '50+', label: isRTL ? 'نموذج ذكي' : 'AI Models' }
+  ];
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Hero Section */}
+      <section className="py-20 bg-gradient-ai text-white">
+        <div className="container mx-auto px-4 text-center">
+          <h1 className="heading-xl mb-6">
+            {isRTL ? 'من نحن' : 'About AI HUB'}
+          </h1>
+          <p className="text-xl opacity-90 max-w-3xl mx-auto">
+            {isRTL 
+              ? 'منصة شاملة للذكاء الاصطناعي باللغة العربية، نجمع أفضل الأدوات والموارد والمحتوى التعليمي لنجعل تقنيات الذكاء الاصطناعي في متناول الجميع'
+              : 'A comprehensive AI platform in Arabic, bringing together the best tools, resources, and educational content to make AI technologies accessible to everyone'
+            }
+          </p>
+        </div>
+      </section>
+
+      {/* Stats Section */}
+      <section className="py-16 bg-muted/30">
+        <div className="container mx-auto px-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            {stats.map((stat, index) => (
+              <div key={index} className="text-center animate-fade-in" style={{ animationDelay: `${index * 0.1}s` }}>
+                <div className="text-3xl md:text-4xl font-bold gradient-text mb-2">
+                  {stat.number}
+                </div>
+                <div className="text-muted-foreground">
+                  {stat.label}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Values Section */}
+      <section className="py-16">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="heading-lg mb-4">
+              {isRTL ? 'رؤيتنا ومهمتنا' : 'Our Vision & Mission'}
+            </h2>
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+              {isRTL 
+                ? 'نؤمن بقوة الذكاء الاصطناعي في تحسين حياة الناس ونسعى لجعل هذه التقنيات متاحة للمجتمع العربي'
+                : 'We believe in the power of AI to improve people\'s lives and strive to make these technologies accessible to the Arabic community'
+              }
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {values.map((value, index) => (
+              <div 
+                key={index} 
+                className="ai-card text-center animate-fade-in"
+                style={{ animationDelay: `${index * 0.2}s` }}
+              >
+                <div className="w-16 h-16 bg-gradient-ai rounded-2xl flex items-center justify-center mx-auto mb-6">
+                  <value.icon className="h-8 w-8 text-white" />
+                </div>
+                <h3 className="heading-sm mb-4">{value.title}</h3>
+                <p className="text-muted-foreground">{value.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Team Section */}
+      <section className="py-16 bg-muted/30">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="heading-lg mb-4">
+              {isRTL ? 'فريق العمل' : 'Our Team'}
+            </h2>
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+              {isRTL 
+                ? 'فريق من الخبراء والمتحمسين لتقنيات الذكاء الاصطناعي'
+                : 'A team of experts and enthusiasts for AI technologies'
+              }
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 justify-center">
+            {team.map((member, index) => (
+              <div 
+                key={index} 
+                className="ai-card text-center max-w-sm mx-auto animate-fade-in"
+                style={{ animationDelay: `${index * 0.2}s` }}
+              >
+                <img
+                  src={member.image}
+                  alt={member.name}
+                  className="w-24 h-24 rounded-full mx-auto mb-4 object-cover"
+                />
+                <h3 className="heading-sm mb-2">{member.name}</h3>
+                <p className="text-primary font-medium mb-3">{member.title}</p>
+                <p className="text-muted-foreground text-sm mb-6">{member.description}</p>
+                
+                <div className="flex items-center justify-center space-x-3 rtl:space-x-reverse">
+                  <a
+                    href={member.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-100 text-blue-600 hover:bg-blue-600 hover:text-white transition-colors duration-200"
+                  >
+                    <Linkedin className="h-4 w-4" />
+                  </a>
+                  <a
+                    href={member.twitter}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-100 text-blue-400 hover:bg-blue-400 hover:text-white transition-colors duration-200"
+                  >
+                    <Twitter className="h-4 w-4" />
+                  </a>
+                  <a
+                    href={`mailto:${member.email}`}
+                    className="flex items-center justify-center w-10 h-10 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-600 hover:text-white transition-colors duration-200"
+                  >
+                    <Mail className="h-4 w-4" />
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Story Section */}
+      <section className="py-16">
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto">
+            <div className="text-center mb-12">
+              <h2 className="heading-lg mb-4">
+                {isRTL ? 'قصتنا' : 'Our Story'}
+              </h2>
+            </div>
+
+            <div className="prose prose-lg mx-auto text-foreground">
+              {isRTL ? (
+                <div className="space-y-6 text-right">
+                  <p>
+                    بدأت فكرة AI HUB من الحاجة الملحة لجسر الفجوة بين التطورات السريعة في مجال الذكاء الاصطناعي والمحتوى العربي المتاح. لاحظنا أن معظم الموارد والأدوات والشروحات المتعلقة بالذكاء الاصطناعي متوفرة باللغة الإنجليزية فقط، مما يشكل حاجزاً أمام الكثير من المتحدثين بالعربية.
+                  </p>
+                  <p>
+                    انطلقنا بهدف واضح: إنشاء منصة شاملة تجمع أفضل أدوات الذكاء الاصطناعي، وتوفر محتوى تعليمي عالي الجودة، وتقدم شروحات مفصلة للنماذج والتقنيات الحديثة - كل ذلك باللغة العربية وبطريقة مفهومة ومبسطة.
+                  </p>
+                  <p>
+                    اليوم، نفخر بأن AI HUB أصبحت المرجع الأول للمحتوى العربي في مجال الذكاء الاصطناعي، حيث نخدم آلاف المستخدمين من مختلف أنحاء المنطقة العربية، من المبتدئين الذين يخطون أولى خطواتهم في هذا المجال إلى المحترفين الذين يبحثون عن أحدث الأدوات والتقنيات.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-6">
+                  <p>
+                    The idea for AI HUB was born from the urgent need to bridge the gap between rapid developments in artificial intelligence and available Arabic content. We noticed that most resources, tools, and explanations related to AI were only available in English, creating a barrier for many Arabic speakers.
+                  </p>
+                  <p>
+                    We started with a clear goal: to create a comprehensive platform that brings together the best AI tools, provides high-quality educational content, and offers detailed explanations of modern models and technologies - all in Arabic and in an understandable and simplified way.
+                  </p>
+                  <p>
+                    Today, we are proud that AI HUB has become the premier reference for Arabic content in the field of artificial intelligence, serving thousands of users from across the Arab region, from beginners taking their first steps in this field to professionals looking for the latest tools and technologies.
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="py-16 bg-gradient-ai text-white">
+        <div className="container mx-auto px-4 text-center">
+          <h2 className="heading-lg mb-4">
+            {isRTL ? 'انضم إلى رحلتنا' : 'Join Our Journey'}
+          </h2>
+          <p className="text-lg opacity-90 mb-8 max-w-2xl mx-auto">
+            {isRTL 
+              ? 'هل أنت مهتم بالذكاء الاصطناعي؟ انضم إلى مجتمعنا وكن جزءاً من المستقبل'
+              : 'Are you interested in AI? Join our community and be part of the future'
+            }
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4 rtl:sm:space-x-reverse">
+            <Button asChild className="bg-white text-primary hover:bg-gray-100 font-medium px-8 py-3">
+              <a href="/join">
+                {isRTL ? 'انضم إلينا' : 'Join Us'}
+              </a>
+            </Button>
+            <Button asChild variant="outline" className="border-white text-white hover:bg-white hover:text-primary font-medium px-8 py-3">
+              <a href="/contact">
+                {isRTL ? 'تواصل معنا' : 'Contact Us'}
+              </a>
+            </Button>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+};
+
+export default About;

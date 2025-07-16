@@ -1,0 +1,254 @@
+import React from 'react';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { Mail, Phone, MapPin, MessageSquare, Send, Clock, Users } from 'lucide-react';
+
+const Contact = () => {
+  const { t } = useLanguage();
+
+  const contactMethods = [
+    {
+      icon: <Mail className="h-6 w-6" />,
+      title: 'البريد الإلكتروني',
+      description: 'راسلنا في أي وقت وسنرد عليك خلال 24 ساعة',
+      contact: 'info@aihub.com',
+      action: 'إرسال رسالة'
+    },
+    {
+      icon: <MessageSquare className="h-6 w-6" />,
+      title: 'واتساب',
+      description: 'تواصل معنا مباشرة عبر واتساب للحصول على رد سريع',
+      contact: '+966 50 123 4567',
+      action: 'فتح واتساب'
+    },
+    {
+      icon: <Phone className="h-6 w-6" />,
+      title: 'الهاتف',
+      description: 'اتصل بنا مباشرة خلال ساعات العمل الرسمية',
+      contact: '+966 11 234 5678',
+      action: 'اتصال'
+    }
+  ];
+
+  const officeInfo = [
+    {
+      icon: <MapPin className="h-5 w-5" />,
+      title: 'العنوان',
+      value: 'الرياض، المملكة العربية السعودية'
+    },
+    {
+      icon: <Clock className="h-5 w-5" />,
+      title: 'ساعات العمل',
+      value: 'الأحد - الخميس: 9:00 ص - 6:00 م'
+    },
+    {
+      icon: <Users className="h-5 w-5" />,
+      title: 'فريق الدعم',
+      value: 'متاح 24/7 عبر الإنترنت'
+    }
+  ];
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    // Handle form submission
+    console.log('Form submitted');
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Hero Section */}
+      <section className="py-24 bg-gradient-to-br from-green-500/20 to-blue-500/20">
+        <div className="container mx-auto px-4">
+          <div className="text-center max-w-4xl mx-auto">
+            <h1 className="text-4xl md:text-6xl font-bold gradient-text mb-6">
+              تواصل معنا
+            </h1>
+            <p className="text-lg md:text-xl text-muted-foreground mb-8">
+              نحن هنا للإجابة على جميع استفساراتك ومساعدتك في رحلتك مع الذكاء الاصطناعي
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Contact Methods */}
+      <section className="py-16">
+        <div className="container mx-auto px-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+            {contactMethods.map((method, index) => (
+              <Card key={index} className="ai-card text-center group cursor-pointer hover:scale-105 transition-transform">
+                <CardHeader>
+                  <div className="flex justify-center mb-4">
+                    <div className="bg-primary/10 rounded-full p-4 group-hover:bg-primary/20 transition-colors">
+                      {method.icon}
+                    </div>
+                  </div>
+                  <CardTitle className="group-hover:text-primary transition-colors">
+                    {method.title}
+                  </CardTitle>
+                  <CardDescription>
+                    {method.description}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="font-medium text-primary mb-4">{method.contact}</p>
+                  <Button className="w-full ai-button-primary">
+                    {method.action}
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Contact Form & Info */}
+      <section className="py-16">
+        <div className="container mx-auto px-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+            {/* Contact Form */}
+            <Card className="ai-card">
+              <CardHeader>
+                <CardTitle className="text-2xl">أرسل لنا رسالة</CardTitle>
+                <CardDescription>
+                  املأ النموذج أدناه وسنتواصل معك في أقرب وقت ممكن
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleSubmit} className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="firstName">الاسم الأول</Label>
+                      <Input id="firstName" placeholder="أدخل اسمك الأول" required />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="lastName">الاسم الأخير</Label>
+                      <Input id="lastName" placeholder="أدخل اسمك الأخير" required />
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="email">البريد الإلكتروني</Label>
+                    <Input id="email" type="email" placeholder="أدخل بريدك الإلكتروني" required />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="phone">رقم الهاتف (اختياري)</Label>
+                    <Input id="phone" type="tel" placeholder="أدخل رقم هاتفك" />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="subject">الموضوع</Label>
+                    <Input id="subject" placeholder="موضوع رسالتك" required />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="message">الرسالة</Label>
+                    <Textarea 
+                      id="message" 
+                      placeholder="اكتب رسالتك هنا..."
+                      className="min-h-[120px]"
+                      required 
+                    />
+                  </div>
+                  
+                  <Button type="submit" className="w-full ai-button-primary">
+                    <Send className="h-4 w-4 mr-2" />
+                    إرسال الرسالة
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+
+            {/* Office Information */}
+            <div className="space-y-8">
+              <Card className="ai-card">
+                <CardHeader>
+                  <CardTitle className="text-2xl">معلومات التواصل</CardTitle>
+                  <CardDescription>
+                    تفاصيل مكتبنا وساعات العمل
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-6">
+                    {officeInfo.map((info, index) => (
+                      <div key={index} className="flex items-start gap-4">
+                        <div className="bg-primary/10 rounded-lg p-2">
+                          {info.icon}
+                        </div>
+                        <div>
+                          <h4 className="font-medium mb-1">{info.title}</h4>
+                          <p className="text-muted-foreground">{info.value}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* FAQ Card */}
+              <Card className="ai-card">
+                <CardHeader>
+                  <CardTitle>أسئلة شائعة</CardTitle>
+                  <CardDescription>
+                    إجابات للأسئلة الأكثر شيوعاً
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div>
+                      <h4 className="font-medium mb-2">كم يستغرق الرد على الاستفسارات؟</h4>
+                      <p className="text-sm text-muted-foreground">
+                        نهدف للرد خلال 24 ساعة كحد أقصى، وفي معظم الأحيان نرد خلال ساعات قليلة.
+                      </p>
+                    </div>
+                    <div>
+                      <h4 className="font-medium mb-2">هل يمكنني طلب استشارة مخصصة؟</h4>
+                      <p className="text-sm text-muted-foreground">
+                        بالطبع! نقدم استشارات مخصصة للشركات والأفراد في مجال الذكاء الاصطناعي.
+                      </p>
+                    </div>
+                    <div>
+                      <h4 className="font-medium mb-2">كيف يمكنني المساهمة في المحتوى؟</h4>
+                      <p className="text-sm text-muted-foreground">
+                        يمكنك زيارة صفحة "انضم إلينا" لمعرفة كيفية المساهمة في المحتوى والمراجعات.
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Map Section */}
+      <section className="py-16 bg-muted/30">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold mb-4">موقعنا</h2>
+            <p className="text-muted-foreground">
+              نحن متواجدون في قلب الرياض لخدمتك
+            </p>
+          </div>
+          <Card className="ai-card">
+            <CardContent className="p-0">
+              <div className="bg-gradient-to-br from-primary/20 to-primary/5 h-64 flex items-center justify-center rounded-lg">
+                <div className="text-center">
+                  <MapPin className="h-12 w-12 text-primary mx-auto mb-4" />
+                  <h3 className="text-xl font-semibold mb-2">AI HUB المملكة العربية السعودية</h3>
+                  <p className="text-muted-foreground">الرياض، المملكة العربية السعودية</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+    </div>
+  );
+};
+
+export default Contact;
