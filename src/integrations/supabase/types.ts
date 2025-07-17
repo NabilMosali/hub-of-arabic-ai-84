@@ -14,7 +14,222 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      ai_tools: {
+        Row: {
+          arabic_support: boolean
+          category: string
+          country: string | null
+          created_at: string
+          description: string
+          description_ar: string
+          featured: boolean
+          features: string[] | null
+          id: string
+          image: string | null
+          name: string
+          name_ar: string
+          pricing: string
+          rating: number | null
+          supported_languages: string[] | null
+          users: string | null
+          website: string
+        }
+        Insert: {
+          arabic_support?: boolean
+          category: string
+          country?: string | null
+          created_at?: string
+          description: string
+          description_ar: string
+          featured?: boolean
+          features?: string[] | null
+          id?: string
+          image?: string | null
+          name: string
+          name_ar: string
+          pricing?: string
+          rating?: number | null
+          supported_languages?: string[] | null
+          users?: string | null
+          website: string
+        }
+        Update: {
+          arabic_support?: boolean
+          category?: string
+          country?: string | null
+          created_at?: string
+          description?: string
+          description_ar?: string
+          featured?: boolean
+          features?: string[] | null
+          id?: string
+          image?: string | null
+          name?: string
+          name_ar?: string
+          pricing?: string
+          rating?: number | null
+          supported_languages?: string[] | null
+          users?: string | null
+          website?: string
+        }
+        Relationships: []
+      }
+      articles: {
+        Row: {
+          author: string
+          category: string
+          content: string
+          content_ar: string
+          created_at: string
+          excerpt: string
+          excerpt_ar: string
+          id: string
+          image: string | null
+          published: boolean
+          title: string
+          title_ar: string
+          updated_at: string
+        }
+        Insert: {
+          author?: string
+          category: string
+          content: string
+          content_ar: string
+          created_at?: string
+          excerpt: string
+          excerpt_ar: string
+          id?: string
+          image?: string | null
+          published?: boolean
+          title: string
+          title_ar: string
+          updated_at?: string
+        }
+        Update: {
+          author?: string
+          category?: string
+          content?: string
+          content_ar?: string
+          created_at?: string
+          excerpt?: string
+          excerpt_ar?: string
+          id?: string
+          image?: string | null
+          published?: boolean
+          title?: string
+          title_ar?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      news: {
+        Row: {
+          category: string
+          content: string | null
+          content_ar: string | null
+          created_at: string
+          id: string
+          image: string | null
+          published: boolean
+          source: string
+          summary: string | null
+          summary_ar: string | null
+          title: string
+          title_ar: string
+          trending: boolean
+          urgent: boolean
+          url: string | null
+        }
+        Insert: {
+          category: string
+          content?: string | null
+          content_ar?: string | null
+          created_at?: string
+          id?: string
+          image?: string | null
+          published?: boolean
+          source: string
+          summary?: string | null
+          summary_ar?: string | null
+          title: string
+          title_ar: string
+          trending?: boolean
+          urgent?: boolean
+          url?: string | null
+        }
+        Update: {
+          category?: string
+          content?: string | null
+          content_ar?: string | null
+          created_at?: string
+          id?: string
+          image?: string | null
+          published?: boolean
+          source?: string
+          summary?: string | null
+          summary_ar?: string | null
+          title?: string
+          title_ar?: string
+          trending?: boolean
+          urgent?: boolean
+          url?: string | null
+        }
+        Relationships: []
+      }
+      videos: {
+        Row: {
+          author: string
+          category: string
+          created_at: string
+          description: string
+          description_ar: string
+          duration: string
+          featured: boolean
+          id: string
+          likes: string | null
+          published: boolean
+          thumbnail: string | null
+          title: string
+          title_ar: string
+          views: string | null
+          youtube_url: string | null
+        }
+        Insert: {
+          author?: string
+          category: string
+          created_at?: string
+          description: string
+          description_ar: string
+          duration: string
+          featured?: boolean
+          id?: string
+          likes?: string | null
+          published?: boolean
+          thumbnail?: string | null
+          title: string
+          title_ar: string
+          views?: string | null
+          youtube_url?: string | null
+        }
+        Update: {
+          author?: string
+          category?: string
+          created_at?: string
+          description?: string
+          description_ar?: string
+          duration?: string
+          featured?: boolean
+          id?: string
+          likes?: string | null
+          published?: boolean
+          thumbnail?: string | null
+          title?: string
+          title_ar?: string
+          views?: string | null
+          youtube_url?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
