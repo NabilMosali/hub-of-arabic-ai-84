@@ -1,14 +1,41 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Calendar, ExternalLink, TrendingUp, Zap } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
 
 const News = () => {
-  const { t } = useLanguage();
+  const { t, isRTL } = useLanguage();
+  const [newsItems, setNewsItems] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const newsItems = [
+  // جلب الأخبار من Supabase
+  useEffect(() => {
+    const fetchNews = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('news')
+          .select('*')
+          .eq('published', true)
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+
+        setNewsItems(data || []);
+      } catch (error) {
+        console.error('Error fetching news:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchNews();
+  }, []);
+
+  // البيانات النموذجية كـ fallback
+  const sampleNews = [
     {
       id: 1,
       title: {
@@ -151,11 +178,19 @@ const News = () => {
       {/* News Grid */}
       <section className="py-12">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Main News */}
-            <div className="lg:col-span-2">
-              <div className="space-y-6">
-                {newsItems.slice(0, 3).map((news) => (
+          {loading ? (
+            <div className="text-center py-16">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
+              <p className="mt-4 text-muted-foreground">
+                {isRTL ? 'جاري تحميل الأخبار...' : 'Loading news...'}
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              {/* Main News */}
+              <div className="lg:col-span-2">
+                <div className="space-y-6">
+                  {(newsItems.length > 0 ? newsItems : sampleNews).slice(0, 3).map((news) => (
                   <Card key={news.id} className="ai-card group cursor-pointer">
                     <CardHeader>
                       <div className="flex items-center gap-2 mb-2">
@@ -171,13 +206,13 @@ const News = () => {
                             رائج
                           </Badge>
                         )}
-                        <Badge variant="secondary">{news.category.ar}</Badge>
+                        <Badge variant="secondary">{news.category}</Badge>
                       </div>
                       <CardTitle className="group-hover:text-primary transition-colors">
-                        {news.title.ar}
+                        {isRTL ? news.title_ar : news.title}
                       </CardTitle>
                       <CardDescription className="text-base">
-                        {news.summary.ar}
+                        {isRTL ? news.summary_ar : news.summary}
                       </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -186,7 +221,7 @@ const News = () => {
                           <span>{news.source}</span>
                           <div className="flex items-center gap-1">
                             <Calendar className="h-4 w-4" />
-                            <span>{news.date}</span>
+                            <span>{new Date(news.created_at).toLocaleDateString('ar-SA')}</span>
                           </div>
                         </div>
                         <Button variant="ghost" size="sm">
@@ -211,13 +246,13 @@ const News = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {newsItems.filter(news => news.trending).map((news) => (
+                    {(newsItems.length > 0 ? newsItems : sampleNews).filter(news => news.trending).map((news) => (
                       <div key={news.id} className="p-3 rounded-lg bg-muted/50 hover:bg-muted cursor-pointer transition-colors">
                         <h4 className="font-medium text-sm mb-1 line-clamp-2">
-                          {news.title.ar}
+                          {isRTL ? news.title_ar : news.title}
                         </h4>
                         <p className="text-xs text-muted-foreground">
-                          {news.source} • {news.date}
+                          {news.source} • {new Date(news.created_at).toLocaleDateString('ar-SA')}
                         </p>
                       </div>
                     ))}
@@ -232,13 +267,13 @@ const News = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {newsItems.slice(3).map((news) => (
+                    {(newsItems.length > 0 ? newsItems : sampleNews).slice(3).map((news) => (
                       <div key={news.id} className="p-3 rounded-lg bg-muted/50 hover:bg-muted cursor-pointer transition-colors">
                         <h4 className="font-medium text-sm mb-1 line-clamp-2">
-                          {news.title.ar}
+                          {isRTL ? news.title_ar : news.title}
                         </h4>
                         <p className="text-xs text-muted-foreground">
-                          {news.source} • {news.date}
+                          {news.source} • {new Date(news.created_at).toLocaleDateString('ar-SA')}
                         </p>
                       </div>
                     ))}
@@ -247,6 +282,7 @@ const News = () => {
               </Card>
             </div>
           </div>
+          )}
         </div>
       </section>
     </div>

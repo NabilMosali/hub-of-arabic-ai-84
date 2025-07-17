@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Search, Filter, Grid, List, SlidersHorizontal } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import AIToolCard from '@/components/common/AIToolCard';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { supabase } from '@/integrations/supabase/client';
 import aiToolsBg from '@/assets/ai-tools-bg.jpg';
 
 const AITools = () => {
@@ -17,9 +18,50 @@ const AITools = () => {
   const [sortBy, setSortBy] = useState('latest');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [showFilters, setShowFilters] = useState(false);
+  const [allTools, setAllTools] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  // Sample tools data - in a real app, this would come from an API
-  const allTools = [
+  // جلب البيانات من Supabase
+  useEffect(() => {
+    const fetchTools = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('ai_tools')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+
+        // تحويل البيانات إلى الشكل المطلوب
+        const formattedTools = data?.map(tool => ({
+          id: tool.id,
+          name: tool.name,
+          description: isRTL ? tool.description_ar : tool.description,
+          category: tool.category,
+          pricing: tool.pricing.toLowerCase(),
+          website: tool.website,
+          logo: tool.image || 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=64&h=64&fit=crop&crop=center',
+          rating: tool.rating || 0,
+          users: tool.users || '0',
+          supportedLanguages: tool.supported_languages || [],
+          features: tool.features || [],
+          country: tool.country || 'Unknown',
+          addedDate: tool.created_at
+        })) || [];
+
+        setAllTools(formattedTools);
+      } catch (error) {
+        console.error('Error fetching tools:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTools();
+  }, [isRTL]);
+
+  // البيانات النموذجية كـ fallback
+  const sampleTools = [
     {
       id: '1',
       name: 'ChatGPT',
@@ -157,7 +199,8 @@ const AITools = () => {
   ];
 
   const filteredTools = useMemo(() => {
-    let filtered = allTools.filter(tool => {
+    const toolsToFilter = allTools.length > 0 ? allTools : sampleTools;
+    let filtered = toolsToFilter.filter(tool => {
       const matchesSearch = tool.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                            tool.description.toLowerCase().includes(searchQuery.toLowerCase());
       const matchesCategory = selectedCategory === 'all' || tool.category === selectedCategory;
@@ -186,7 +229,7 @@ const AITools = () => {
     });
 
     return filtered;
-  }, [allTools, searchQuery, selectedCategory, selectedPricing, selectedLanguage, sortBy]);
+  }, [allTools, sampleTools, searchQuery, selectedCategory, selectedPricing, selectedLanguage, sortBy]);
 
   const clearFilters = () => {
     setSearchQuery('');
@@ -389,7 +432,14 @@ const AITools = () => {
         )}
 
         {/* Tools Grid */}
-        {filteredTools.length > 0 ? (
+        {loading ? (
+          <div className="text-center py-16">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
+            <p className="mt-4 text-muted-foreground">
+              {isRTL ? 'جاري تحميل الأدوات...' : 'Loading tools...'}
+            </p>
+          </div>
+        ) : filteredTools.length > 0 ? (
           <div className={`grid gap-6 ${
             viewMode === 'grid' 
               ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' 

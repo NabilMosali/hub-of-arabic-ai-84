@@ -1,6 +1,7 @@
 import React from 'react';
 import HeroSection from '@/components/common/HeroSection';
 import AIToolCard from '@/components/common/AIToolCard';
+import PopulateDatabase from '@/components/PopulateDatabase';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -168,6 +169,24 @@ const Index = () => {
                 </p>
               </Link>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Database Setup Section */}
+      <section className="py-16 bg-muted/30">
+        <div className="container mx-auto px-4 text-center">
+          <h2 className="heading-lg mb-4">
+            {isRTL ? 'إعداد قاعدة البيانات' : 'Database Setup'}
+          </h2>
+          <p className="text-muted-foreground text-lg max-w-2xl mx-auto mb-8">
+            {isRTL 
+              ? 'قم بتحديث قاعدة البيانات بالمحتوى المجمع من المواقع المختلفة'
+              : 'Populate the database with content gathered from various websites'
+            }
+          </p>
+          <div className="flex justify-center">
+            <PopulateDatabase />
           </div>
         </div>
       </section>
