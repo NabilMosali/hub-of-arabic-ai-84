@@ -18,6 +18,7 @@ import Agents from "./pages/Agents";
 import Contact from "./pages/Contact";
 import Join from "./pages/Join";
 import Admin from "./pages/Admin";
+import Articles from "./pages/Articles";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -37,6 +38,7 @@ const App = () => (
                   <Route path="/" element={<Index />} />
                   <Route path="/tools" element={<AITools />} />
                   <Route path="/blog" element={<Blog />} />
+                  <Route path="/articles" element={<Articles />} />
                   <Route path="/news" element={<News />} />
                   <Route path="/videos" element={<Videos />} />
                   <Route path="/models" element={<Models />} />
