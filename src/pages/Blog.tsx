@@ -1,14 +1,38 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Calendar, Clock, User, ArrowRight } from 'lucide-react';
+import { Calendar, Clock, User, ArrowRight, Loader2 } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
 
 const Blog = () => {
   const { t } = useLanguage();
+  const [articles, setArticles] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const blogPosts = [
+  useEffect(() => {
+    fetchArticles();
+  }, []);
+
+  const fetchArticles = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('articles')
+        .select('*')
+        .eq('published', true)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      setArticles(data || []);
+    } catch (error) {
+      console.error('Error fetching articles:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const mockPosts = [
     {
       id: 1,
       title: {
@@ -68,6 +92,8 @@ const Blog = () => {
     }
   ];
 
+  const displayArticles = articles.length > 0 ? articles : mockPosts;
+
   const categories = [
     { ar: 'جميع المقالات', en: 'All Articles' },
     { ar: 'أدوات الذكاء الاصطناعي', en: 'AI Tools' },
@@ -76,6 +102,17 @@ const Blog = () => {
     { ar: 'تطبيقات عملية', en: 'Practical Applications' }
   ];
 
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4" />
+          <p className="text-muted-foreground">جاري تحميل المقالات...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background">
       {/* Hero Section */}
@@ -83,10 +120,10 @@ const Blog = () => {
         <div className="container mx-auto px-4">
           <div className="text-center max-w-4xl mx-auto">
             <h1 className="text-4xl md:text-6xl font-bold gradient-text mb-6">
-              {t('blog.title')}
+              مدونة الذكاء الاصطناعي
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground mb-8">
-              {t('blog.subtitle')}
+              مقالات متخصصة في الذكاء الاصطناعي وتطبيقاته
             </p>
           </div>
         </div>
@@ -113,7 +150,7 @@ const Blog = () => {
       <section className="py-12">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {blogPosts.map((post) => (
+            {displayArticles.map((post) => (
               <Card key={post.id} className="ai-card group cursor-pointer">
                 <div className="aspect-video bg-gradient-to-br from-primary/20 to-primary/5 rounded-t-lg mb-4"></div>
                 <CardHeader>
@@ -121,10 +158,10 @@ const Blog = () => {
                     <Badge variant="secondary">{post.category.ar}</Badge>
                   </div>
                   <CardTitle className="group-hover:text-primary transition-colors line-clamp-2">
-                    {post.title.ar}
+                    {post.title_ar || post.title?.ar}
                   </CardTitle>
                   <CardDescription className="line-clamp-3">
-                    {post.excerpt.ar}
+                    {post.excerpt_ar || post.excerpt?.ar}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -136,12 +173,12 @@ const Blog = () => {
                       </div>
                       <div className="flex items-center gap-1">
                         <Calendar className="h-4 w-4" />
-                        <span>{post.date}</span>
+                        <span>{new Date(post.created_at).toLocaleDateString('ar-SA')}</span>
                       </div>
                     </div>
                     <div className="flex items-center gap-1">
                       <Clock className="h-4 w-4" />
-                      <span>{post.readTime}</span>
+                      <span>{post.readTime || '5 دقائق'}</span>
                     </div>
                   </div>
                   <Button className="w-full ai-button-primary group">

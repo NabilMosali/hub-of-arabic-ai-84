@@ -1,14 +1,39 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Play, Clock, Eye, ThumbsUp, User } from 'lucide-react';
+import { Play, Clock, Eye, ThumbsUp, User, Loader2 } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
 
 const Videos = () => {
   const { t } = useLanguage();
+  const [videos, setVideos] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedCategory, setSelectedCategory] = useState('');
 
-  const videos = [
+  useEffect(() => {
+    fetchVideos();
+  }, []);
+
+  const fetchVideos = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('videos')
+        .select('*')
+        .eq('published', true)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      setVideos(data || []);
+    } catch (error) {
+      console.error('Error fetching videos:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const mockVideos = [
     {
       id: 1,
       title: {
@@ -143,6 +168,9 @@ const Videos = () => {
     }
   ];
 
+  const displayVideos = videos.length > 0 ? videos : mockVideos;
+  const featuredVideos = displayVideos.filter(video => video.featured);
+
   const categories = [
     { ar: 'جميع الفيديوهات', en: 'All Videos' },
     { ar: 'تعليمي', en: 'Educational' },
@@ -152,6 +180,17 @@ const Videos = () => {
     { ar: 'تحليلات', en: 'Analysis' },
     { ar: 'أعمال', en: 'Business' }
   ];
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4" />
+          <p className="text-muted-foreground">جاري تحميل الفيديوهات...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -191,7 +230,7 @@ const Videos = () => {
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-bold mb-8 text-center">الفيديوهات المميزة</h2>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-16">
-            {videos.filter(video => video.featured).map((video) => (
+            {featuredVideos.map((video) => (
               <Card key={video.id} className="ai-card group cursor-pointer overflow-hidden">
                 <div className="relative">
                   <div className="aspect-video bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
@@ -211,10 +250,10 @@ const Videos = () => {
                     <Badge variant="secondary">{video.category.ar}</Badge>
                   </div>
                   <CardTitle className="group-hover:text-primary transition-colors">
-                    {video.title.ar}
+                    {video.title_ar || video.title?.ar}
                   </CardTitle>
                   <CardDescription>
-                    {video.description.ar}
+                    {video.description_ar || video.description?.ar}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -233,7 +272,7 @@ const Videos = () => {
                         <span>{video.likes}</span>
                       </div>
                     </div>
-                    <span>{video.date}</span>
+                    <span>{new Date(video.created_at).toLocaleDateString('ar-SA')}</span>
                   </div>
                 </CardContent>
               </Card>
@@ -247,7 +286,7 @@ const Videos = () => {
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-bold mb-8 text-center">جميع الفيديوهات</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {videos.map((video) => (
+            {displayVideos.map((video) => (
               <Card key={video.id} className="ai-card group cursor-pointer overflow-hidden">
                 <div className="relative">
                   <div className="aspect-video bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
@@ -264,7 +303,7 @@ const Videos = () => {
                     <Badge variant="secondary" className="text-xs">{video.category.ar}</Badge>
                   </div>
                   <CardTitle className="text-lg group-hover:text-primary transition-colors line-clamp-2">
-                    {video.title.ar}
+                    {video.title_ar || video.title?.ar}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -279,7 +318,7 @@ const Videos = () => {
                         <span>{video.likes}</span>
                       </div>
                     </div>
-                    <span>{video.date}</span>
+                    <span>{new Date(video.created_at).toLocaleDateString('ar-SA')}</span>
                   </div>
                 </CardContent>
               </Card>
