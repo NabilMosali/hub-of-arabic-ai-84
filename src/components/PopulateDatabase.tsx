@@ -11,7 +11,11 @@ const PopulateDatabase = () => {
 
   const populateDatabase = async () => {
     setLoading(true);
+    setSuccess(false);
+    
     try {
+      console.log('Starting database population...');
+      
       const response = await fetch('https://ytipvfrlsmazamdyfidk.supabase.co/functions/v1/populate-database', {
         method: 'POST',
         headers: {
@@ -19,26 +23,34 @@ const PopulateDatabase = () => {
         },
       });
 
+      console.log('Response status:', response.status);
+      
       if (!response.ok) {
-        throw new Error('Failed to populate database');
+        const errorText = await response.text();
+        console.error('Response error:', errorText);
+        throw new Error(`HTTP ${response.status}: ${errorText}`);
       }
 
       const result = await response.json();
+      console.log('Population result:', result);
       
-      toast({
-        title: "نجح تحديث قاعدة البيانات!",
-        description: `تم إدخال ${result.inserted.tools} أداة، ${result.inserted.news} خبر، ${result.inserted.articles} مقال، و ${result.inserted.videos} فيديو.`,
-        duration: 5000,
-      });
-
-      setSuccess(true);
+      if (result.success) {
+        toast({
+          title: "✅ نجح تحديث قاعدة البيانات!",
+          description: `تم إدخال ${result.inserted.tools} أداة، ${result.inserted.news} خبر، ${result.inserted.articles} مقال، و ${result.inserted.videos} فيديو من بيانات sijil.ai.`,
+          duration: 5000,
+        });
+        setSuccess(true);
+      } else {
+        throw new Error(result.error || 'Unknown error occurred');
+      }
     } catch (error) {
       console.error('Error populating database:', error);
       toast({
-        title: "خطأ في تحديث قاعدة البيانات",
-        description: "حدث خطأ أثناء تحديث قاعدة البيانات. يرجى المحاولة مرة أخرى.",
+        title: "❌ خطأ في تحديث قاعدة البيانات",
+        description: `حدث خطأ: ${error.message}. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.`,
         variant: "destructive",
-        duration: 5000,
+        duration: 8000,
       });
     } finally {
       setLoading(false);

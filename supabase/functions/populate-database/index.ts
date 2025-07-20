@@ -18,75 +18,143 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
-    // إدخال أدوات الذكاء الاصطناعي
+    // إدخال أدوات الذكاء الاصطناعي من بيانات sijil.ai الحقيقية
     const aiTools = [
       {
         name: 'Writesonic',
-        name_ar: 'Writesonic',
-        description: 'AI-powered writing platform for marketing content with chatbots, article writers, and marketing tools.',
-        description_ar: 'منصة توحد أدوات الذكاء الاصطناعي للكتابة التسويقية، تشمل مساعد الدردشة بالذكاء الاصطناعي، وكاتب المقالات، وأدوات التسويق.',
+        name_ar: 'رايتسونيك',
+        description: 'AI-powered writing platform that unifies AI tools for marketing copy, including AI chatbot (Chatsonic), AI article writer, and marketing tools.',
+        description_ar: 'منصة توحد أدوات الذكاء الاصطناعي للكتابة التسويقية، تشمل مساعد الدردشة بالذكاء الاصطناعي (Chatsonic)، وكاتب المقالات بالذكاء الاصطناعي، وأدوات التسويق.',
         category: 'writing',
         website: 'https://writesonic.com',
-        pricing: 'Freemium',
+        pricing: 'freemium',
         arabic_support: true,
         rating: 4.5,
         users: '5M+',
         supported_languages: ['English', 'Arabic'],
-        features: ['Content Creation', 'SEO Writing', 'Chatbot', 'Marketing'],
+        features: ['Content Writing', 'SEO Optimization', 'Marketing Copy', 'AI Chatbot'],
         country: 'US',
-        image: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?w=400&h=400&fit=crop',
+        image: 'https://images.unsplash.com/photo-1542744095-fcf48d80b0fd?w=400&h=300&fit=crop',
         featured: true
       },
       {
         name: 'Unscreen',
-        name_ar: 'Unscreen',
-        description: 'Automatically remove video backgrounds without green screens or complex techniques.',
-        description_ar: 'أداة تقوم بإزالة خلفيات الفيديو تلقائيًا دون الحاجة إلى الشاشات الخضراء أو التقنيات المعقدة.',
+        name_ar: 'انسكرين',
+        description: 'Automatically removes video backgrounds without complex techniques like chroma keying or green screens.',
+        description_ar: 'أداة تقوم بإزالة خلفيات الفيديو تلقائياً دون الحاجة إلى تقنيات معقدة مثل الشاشات الخضراء.',
         category: 'video',
         website: 'https://unscreen.com',
-        pricing: 'Freemium',
+        pricing: 'freemium',
         arabic_support: false,
         rating: 4.3,
         users: '2M+',
         supported_languages: ['English'],
         features: ['Background Removal', 'Video Editing', 'Automatic Processing'],
-        country: 'Germany',
-        image: 'https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=400&h=400&fit=crop',
+        country: 'AT',
+        image: 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=400&h=300&fit=crop',
+        featured: true
+      },
+      {
+        name: 'Magic Hour',
+        name_ar: 'ماجيك آور',
+        description: 'Integrated platform for AI video creation, simplifying content production from idea to actual production.',
+        description_ar: 'منصة متكاملة لإنشاء الفيديو بالذكاء الاصطناعي، تهدف إلى تبسيط إنتاج المحتوى من مرحلة الفكرة إلى الإنتاج الفعلي.',
+        category: 'video',
+        website: 'https://magichour.ai',
+        pricing: 'paid',
+        arabic_support: false,
+        rating: 4.4,
+        users: '1M+',
+        supported_languages: ['English'],
+        features: ['Video Generation', 'Content Production', 'AI Creation'],
+        country: 'US',
+        image: 'https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=400&h=300&fit=crop',
+        featured: true
+      },
+      {
+        name: 'Visily',
+        name_ar: 'فيزيلي',
+        description: 'AI-powered UI design platform that enables users to create wireframes, flowcharts, and interactive interface designs.',
+        description_ar: 'منصة تصميم واجهات الاستخدام مدعومة بالذكاء الاصطناعي، تمكن المستخدم من إنشاء wireframes، خرائط التدفق، وتصاميم واجهات تفاعلية.',
+        category: 'design',
+        website: 'https://visily.ai',
+        pricing: 'freemium',
+        arabic_support: false,
+        rating: 4.4,
+        users: '500K+',
+        supported_languages: ['English'],
+        features: ['UI Design', 'Wireframing', 'Prototyping', 'Team Collaboration'],
+        country: 'US',
+        image: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=400&h=300&fit=crop',
         featured: false
       },
       {
-        name: 'Synthesia',
-        name_ar: 'Synthesia',
-        description: 'Create AI videos with human presenters in over 80 languages without cameras or studios.',
-        description_ar: 'إنشاء فيديوهات بالذكاء الاصطناعي مع مقدمين بشريين بأكثر من 80 لغة دون كاميرات أو استوديوهات.',
+        name: 'Sora',
+        name_ar: 'سورا',
+        description: 'OpenAI AI model for generating video from text, creating realistic and imaginative high-quality videos.',
+        description_ar: 'نموذج ذكاء اصطناعي لتوليد الفيديو من النص، تم تطويره بواسطة شركة OpenAI، يهدف Sora إلى إنشاء مقاطع فيديو واقعية وخيالية عالية الجودة.',
         category: 'video',
-        website: 'https://synthesia.io',
-        pricing: 'Paid',
+        website: 'https://openai.com/sora',
+        pricing: 'paid',
         arabic_support: true,
-        rating: 4.7,
+        rating: 4.9,
         users: '1M+',
         supported_languages: ['English', 'Arabic'],
-        features: ['AI Avatars', 'Text-to-Video', 'Multilingual', 'Professional Quality'],
-        country: 'UK',
-        image: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=400&h=400&fit=crop',
+        features: ['Video Generation', 'Text-to-Video', 'Realistic Animation'],
+        country: 'US',
+        image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=400&h=300&fit=crop',
         featured: true
       },
       {
-        name: 'Claude',
-        name_ar: 'Claude',
-        description: 'Advanced AI assistant by Anthropic focused on safety and helpfulness.',
-        description_ar: 'مساعد ذكي متقدم من Anthropic يركز على الأمان والمساعدة الفعالة.',
+        name: 'ChatGPT',
+        name_ar: 'شات جي بي تي',
+        description: 'Advanced AI conversational model for writing, coding, and creative tasks from OpenAI.',
+        description_ar: 'نموذج ذكي متقدم للمحادثة والكتابة والبرمجة والمهام الإبداعية من OpenAI.',
         category: 'chatbot',
-        website: 'https://claude.ai',
-        pricing: 'Freemium',
+        website: 'https://chat.openai.com',
+        pricing: 'freemium',
+        arabic_support: true,
+        rating: 4.8,
+        users: '100M+',
+        supported_languages: ['English', 'Arabic', 'Spanish', 'French'],
+        features: ['Text Generation', 'Code Writing', 'Analysis', 'Creative Writing'],
+        country: 'US',
+        image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=400&h=300&fit=crop',
+        featured: true
+      },
+      {
+        name: 'Quizizz',
+        name_ar: 'كويزيز',
+        description: 'Interactive online educational platform offering quizzes, lessons, activities, and homework.',
+        description_ar: 'منصة تعليمية تفاعلية عبر الإنترنت تُقدم اختبارات قصيرة ودروسًا وأنشطة وواجبات منزلية.',
+        category: 'education',
+        website: 'https://quizizz.com',
+        pricing: 'freemium',
         arabic_support: true,
         rating: 4.6,
-        users: '10M+',
+        users: '50M+',
         supported_languages: ['English', 'Arabic'],
-        features: ['Analysis', 'Code Review', 'Writing', 'Research'],
+        features: ['Interactive Quizzes', 'Gamified Learning', 'Educational Activities'],
         country: 'US',
-        image: 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=400&h=400&fit=crop',
-        featured: true
+        image: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=400&h=300&fit=crop',
+        featured: false
+      },
+      {
+        name: 'MagicSchool.ai',
+        name_ar: 'ماجيك سكول',
+        description: 'AI-powered educational platform designed to enhance teaching and learning experiences.',
+        description_ar: 'منصة تعليمية مدعومة بالذكاء الاصطناعي مصممة لتحسين تجارب التدريس والتعلم.',
+        category: 'education',
+        website: 'https://magicschool.ai',
+        pricing: 'freemium',
+        arabic_support: false,
+        rating: 4.5,
+        users: '2M+',
+        supported_languages: ['English'],
+        features: ['Educational AI', 'Teaching Tools', 'Learning Enhancement'],
+        country: 'US',
+        image: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=400&h=300&fit=crop',
+        featured: false
       }
     ];
 
@@ -197,7 +265,15 @@ serve(async (req) => {
       }
     ];
 
+    // مسح البيانات الموجودة أولاً (اختياري)
+    console.log('Clearing existing data...')
+    await supabaseClient.from('ai_tools').delete().neq('id', '00000000-0000-0000-0000-000000000000')
+    await supabaseClient.from('news').delete().neq('id', '00000000-0000-0000-0000-000000000000')
+    await supabaseClient.from('articles').delete().neq('id', '00000000-0000-0000-0000-000000000000')
+    await supabaseClient.from('videos').delete().neq('id', '00000000-0000-0000-0000-000000000000')
+
     // حفظ البيانات في قاعدة البيانات
+    console.log('Inserting AI tools...')
     const { error: toolsError } = await supabaseClient
       .from('ai_tools')
       .insert(aiTools);
