@@ -174,19 +174,27 @@ const Index = () => {
       </section>
 
       {/* Database Setup Section */}
-      <section className="py-16 bg-muted/30">
+      <section className="py-16 bg-gradient-to-br from-primary/10 to-secondary/10 border-y border-border/50">
         <div className="container mx-auto px-4 text-center">
-          <h2 className="heading-lg mb-4">
-            {isRTL ? 'إعداد قاعدة البيانات' : 'Database Setup'}
-          </h2>
-          <p className="text-muted-foreground text-lg max-w-2xl mx-auto mb-8">
-            {isRTL 
-              ? 'قم بتحديث قاعدة البيانات بالمحتوى المجمع من المواقع المختلفة'
-              : 'Populate the database with content gathered from various websites'
-            }
-          </p>
-          <div className="flex justify-center">
-            <PopulateDatabase />
+          <div className="max-w-4xl mx-auto">
+            <h2 className="heading-lg mb-4 text-primary">
+              {isRTL ? '🚀 إعداد قاعدة البيانات' : '🚀 Database Setup'}
+            </h2>
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto mb-8">
+              {isRTL 
+                ? 'ابدأ بملء قاعدة البيانات بالمحتوى الأصيل من sijil.ai والمواقع المختلفة. انقر على الزر أدناه لتحديث البيانات.'
+                : 'Start by populating the database with authentic content from sijil.ai and various websites. Click the button below to update the data.'
+              }
+            </p>
+            <div className="bg-background/80 backdrop-blur rounded-2xl p-8 shadow-lg border border-border/50 max-w-md mx-auto">
+              <PopulateDatabase />
+            </div>
+            <div className="mt-6 text-sm text-muted-foreground">
+              {isRTL 
+                ? '⚡ سيتم تحديث: أدوات الذكاء الاصطناعي، الأخبار، المقالات، والفيديوهات'
+                : '⚡ Will update: AI Tools, News, Articles, and Videos'
+              }
+            </div>
           </div>
         </div>
       </section>
