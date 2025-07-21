@@ -1,0 +1,26 @@
+-- Create sample data for immediate functionality
+
+-- Insert sample AI tools
+INSERT INTO public.ai_tools (name, description, category, pricing, website, logo, rating, users_count, supported_languages, features, country, added_date) VALUES
+('ChatGPT', 'نموذج ذكي للمحادثة من OpenAI يساعد في الكتابة والإجابة على الأسئلة والبرمجة والمهام الإبداعية.', 'chatbot', 'freemium', 'https://chat.openai.com', 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=100&h=100&fit=crop', 4.8, '100M+', ARRAY['English', 'Arabic'], ARRAY['Text Generation', 'Code Writing', 'Analysis'], 'US', '2024-01-01'),
+('Midjourney', 'أداة توليد الصور بالذكاء الاصطناعي تنتج صوراً فنية عالية الجودة من النصوص.', 'image', 'paid', 'https://midjourney.com', 'https://images.unsplash.com/photo-1633356122102-3fe601e05bd2?w=100&h=100&fit=crop', 4.7, '20M+', ARRAY['English'], ARRAY['Image Generation', 'Art Creation', 'Style Transfer'], 'US', '2024-01-02'),
+('Runway ML', 'منصة شاملة لإنتاج وتحرير الفيديو بالذكاء الاصطناعي مع ميزات متقدمة للمبدعين.', 'video', 'freemium', 'https://runwayml.com', 'https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=100&h=100&fit=crop', 4.6, '5M+', ARRAY['English'], ARRAY['Video Generation', 'Motion Graphics', 'AI Editing'], 'US', '2024-01-03'),
+('سجل الذكاء الاصطناعي', 'منصة عربية شاملة لكل ما يتعلق بالذكاء الاصطناعي من أدوات وأخبار ومقالات.', 'platform', 'free', 'https://sijil.ai', 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=100&h=100&fit=crop', 4.9, '1M+', ARRAY['Arabic', 'English'], ARRAY['AI Directory', 'News', 'Articles', 'Reviews'], 'SA', '2024-01-04');
+
+-- Insert sample news
+INSERT INTO public.news (title, summary, content, source, published_date, tags, image_url) VALUES
+('تطوير جديد في تقنيات الذكاء الاصطناعي لعام 2024', 'أحدث التطورات في مجال الذكاء الاصطناعي وتأثيرها على المستقبل', 'تشهد تقنيات الذكاء الاصطناعي تطورات مهمة في عام 2024، حيث تركز الشركات على تطوير نماذج أكثر كفاءة وأماناً. من أبرز هذه التطورات...', 'سجل الذكاء الاصطناعي', '2024-01-15', ARRAY['تطوير', 'تقنية', '2024'], 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=400&h=200&fit=crop'),
+('الذكاء الاصطناعي في التعليم: ثورة حقيقية', 'كيف يغير الذكاء الاصطناعي وجه التعليم في العالم العربي', 'يشهد قطاع التعليم تحولاً جذرياً بفضل تقنيات الذكاء الاصطناعي، حيث تساعد هذه التقنيات في تخصيص التعلم وتحسين النتائج...', 'سجل الذكاء الاصطناعي', '2024-01-20', ARRAY['تعليم', 'تحول رقمي'], 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400&h=200&fit=crop'),
+('أمان الذكاء الاصطناعي: التحديات والحلول', 'نظرة على أهم التحديات الأمنية في تقنيات الذكاء الاصطناعي', 'مع تزايد استخدام تقنيات الذكاء الاصطناعي، تبرز تحديات أمنية جديدة تتطلب حلولاً مبتكرة لضمان الاستخدام الآمن...', 'سجل الذكاء الاصطناعي', '2024-01-25', ARRAY['أمان', 'تحديات'], 'https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=400&h=200&fit=crop');
+
+-- Insert sample articles
+INSERT INTO public.articles (title, summary, content, author, published_date, tags, image_url) VALUES
+('دليل المبتدئين لفهم الذكاء الاصطناعي', 'دليل شامل يشرح أساسيات الذكاء الاصطناعي بطريقة مبسطة', 'الذكاء الاصطناعي مصطلح يثير الكثير من التساؤلات، وفي هذا المقال سنستكشف معاً أساسيات هذا المجال المثير...', 'أحمد محمد', '2024-01-10', ARRAY['تعليمي', 'مبتدئين'], 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=400&h=200&fit=crop'),
+('أفضل أدوات الذكاء الاصطناعي للمطورين', 'مراجعة شاملة لأهم الأدوات التي يحتاجها المطورون', 'يحتاج المطورون اليوم إلى مجموعة متنوعة من أدوات الذكاء الاصطناعي لتحسين إنتاجيتهم، وفي هذا المقال نستعرض الأفضل منها...', 'فاطمة أحمد', '2024-01-12', ARRAY['برمجة', 'أدوات'], 'https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=400&h=200&fit=crop'),
+('مستقبل الذكاء الاصطناعي في المنطقة العربية', 'نظرة على التوجهات المستقبلية للذكاء الاصطناعي عربياً', 'تشهد المنطقة العربية نمواً متزايداً في مجال الذكاء الاصطناعي، مع استثمارات ضخمة ومبادرات حكومية طموحة...', 'محمد علي', '2024-01-18', ARRAY['مستقبل', 'عربي'], 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=400&h=200&fit=crop');
+
+-- Insert sample videos
+INSERT INTO public.videos (title, description, url, duration, author, published_date, tags, thumbnail_url) VALUES
+('مقدمة في الذكاء الاصطناعي - الجزء الأول', 'شرح مبسط لأساسيات الذكاء الاصطناعي للمبتدئين', 'https://www.youtube.com/watch?v=example1', 15, 'د. أحمد التقني', '2024-01-05', ARRAY['تعليمي', 'مبتدئين'], 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=480&h=270&fit=crop'),
+('كيفية استخدام ChatGPT بفعالية', 'نصائح وحيل لاستخدام ChatGPT في مختلف المجالات', 'https://www.youtube.com/watch?v=example2', 22, 'سارة الخبيرة', '2024-01-08', ARRAY['ChatGPT', 'نصائح'], 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=480&h=270&fit=crop'),
+('أدوات الذكاء الاصطناعي للتصميم', 'استعراض أفضل أدوات تصميم الجرافيك بالذكاء الاصطناعي', 'https://www.youtube.com/watch?v=example3', 18, 'محمد المصمم', '2024-01-14', ARRAY['تصميم', 'أدوات'], 'https://images.unsplash.com/photo-1633356122102-3fe601e05bd2?w=480&h=270&fit=crop');
