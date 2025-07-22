@@ -71,6 +71,33 @@ export type NewsItem = {
   created_at: string
 }
 
+export type JoinApplication = {
+  id: string
+  full_name: string
+  email: string
+  phone?: string
+  role: string
+  experience?: string
+  skills?: string[]
+  portfolio_url?: string
+  motivation?: string
+  availability?: string
+  agree_to_terms: boolean
+  status: string
+  created_at: string
+  updated_at: string
+}
+
+export type NewsletterSubscription = {
+  id: string
+  email: string
+  name?: string
+  subscribed_at: string
+  is_active: boolean
+  unsubscribed_at?: string
+  preferences?: Record<string, any>
+}
+
 export function useArticles() {
   const [articles, setArticles] = useState<Article[]>([])
   const [loading, setLoading] = useState(true)

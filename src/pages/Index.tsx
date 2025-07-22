@@ -1,6 +1,7 @@
 import React from 'react';
 import HeroSection from '@/components/common/HeroSection';
 import AIToolCard from '@/components/common/AIToolCard';
+import NewsletterSignup from '@/components/common/NewsletterSignup';
 import PopulateDatabase from '@/components/PopulateDatabase';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Link } from 'react-router-dom';
@@ -200,31 +201,7 @@ const Index = () => {
       </section>
 
       {/* Newsletter Section */}
-      <section className="py-16 bg-gradient-ai">
-        <div className="container mx-auto px-4 text-center">
-          <div className="max-w-2xl mx-auto text-white">
-            <h2 className="heading-lg mb-4">
-              {isRTL ? 'انضم إلى مجتمعنا' : 'Join Our Community'}
-            </h2>
-            <p className="text-lg opacity-90 mb-8">
-              {isRTL 
-                ? 'كن أول من يعلم بآخر الأدوات والتقنيات في عالم الذكاء الاصطناعي'
-                : 'Be the first to know about the latest tools and technologies in AI'
-              }
-            </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4 rtl:sm:space-x-reverse">
-              <input
-                type="email"
-                placeholder={isRTL ? 'أدخل بريدك الإلكتروني' : 'Enter your email'}
-                className="w-full sm:w-auto flex-1 max-w-sm px-4 py-3 rounded-xl bg-white/10 backdrop-blur border border-white/20 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50"
-              />
-              <Button className="bg-white text-primary hover:bg-gray-100 font-medium px-8 py-3 rounded-xl">
-                {isRTL ? 'اشتراك' : 'Subscribe'}
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
+      <NewsletterSignup />
     </div>
   );
 };

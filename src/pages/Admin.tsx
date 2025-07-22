@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import React, { useState } from 'react'
 import { useLanguage } from '@/contexts/LanguageContext'
-import { useArticles, useAITools, useVideos, useNews } from '@/hooks/useSupabase'
+import { useArticles, useAITools, useVideos, useNews, JoinApplication } from '@/hooks/useSupabase'
+import { supabase } from '@/integrations/supabase/client'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
@@ -36,6 +37,51 @@ export default function Admin() {
   const { tools, loading: toolsLoading, addTool, updateTool, deleteTool } = useAITools()
   const { videos, loading: videosLoading, addVideo, updateVideo, deleteVideo } = useVideos()
   const { news, loading: newsLoading, addNews, updateNews, deleteNews } = useNews()
+  
+  // Additional data
+  const [joinApplications, setJoinApplications] = useState<JoinApplication[]>([])
+  const [newsletterSubscriptions, setNewsletterSubscriptions] = useState<any[]>([])
+  const [applicationsLoading, setApplicationsLoading] = useState(true)
+  const [subscriptionsLoading, setSubscriptionsLoading] = useState(true)
+
+  // Fetch join applications and newsletter subscriptions
+  const fetchApplications = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('join_applications')
+        .select('*')
+        .order('created_at', { ascending: false })
+      
+      if (error) throw error
+      setJoinApplications(data || [])
+    } catch (error) {
+      console.error('Error fetching applications:', error)
+    } finally {
+      setApplicationsLoading(false)
+    }
+  }
+
+  const fetchSubscriptions = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('newsletter_subscriptions')
+        .select('*')
+        .order('subscribed_at', { ascending: false })
+      
+      if (error) throw error
+      setNewsletterSubscriptions(data || [])
+    } catch (error) {
+      console.error('Error fetching subscriptions:', error)
+    } finally {
+      setSubscriptionsLoading(false)
+    }
+  }
+
+  // Load data on component mount
+  React.useEffect(() => {
+    fetchApplications()
+    fetchSubscriptions()
+  }, [])
   
   // Form states
   const [isAddingArticle, setIsAddingArticle] = useState(false)
@@ -158,7 +204,7 @@ export default function Admin() {
         </div>
 
         <Tabs value={selectedTab} onValueChange={setSelectedTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-5 mb-8">
+          <TabsList className="grid w-full grid-cols-7 mb-8">
             <TabsTrigger value="overview" className="flex items-center gap-2">
               <BarChart3 className="w-4 h-4" />
               {language === 'ar' ? 'نظرة عامة' : 'Overview'}
@@ -178,6 +224,14 @@ export default function Admin() {
             <TabsTrigger value="news" className="flex items-center gap-2">
               <Newspaper className="w-4 h-4" />
               {language === 'ar' ? 'الأخبار' : 'News'}
+            </TabsTrigger>
+            <TabsTrigger value="applications" className="flex items-center gap-2">
+              <Users className="w-4 h-4" />
+              {language === 'ar' ? 'طلبات الانضمام' : 'Applications'}
+            </TabsTrigger>
+            <TabsTrigger value="newsletter" className="flex items-center gap-2">
+              <Users className="w-4 h-4" />
+              {language === 'ar' ? 'القائمة البريدية' : 'Newsletter'}
             </TabsTrigger>
           </TabsList>
 
@@ -815,6 +869,60 @@ export default function Admin() {
                             <Trash2 className="w-4 h-4" />
                           </Button>
                         </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))
+              )}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="applications" className="space-y-6">
+            <h2 className="text-2xl font-bold text-foreground">
+              {language === 'ar' ? 'طلبات الانضمام' : 'Join Applications'}
+            </h2>
+            <div className="grid gap-4">
+              {applicationsLoading ? (
+                <div className="flex justify-center p-8">
+                  <Loader2 className="w-8 h-8 animate-spin" />
+                </div>
+              ) : (
+                joinApplications.map((app) => (
+                  <Card key={app.id} className="border border-border/50">
+                    <CardContent className="p-6">
+                      <div className="space-y-2">
+                        <h3 className="font-semibold">{app.full_name}</h3>
+                        <p className="text-sm text-muted-foreground">{app.email} | {app.role}</p>
+                        <Badge variant={app.status === 'pending' ? 'secondary' : 'default'}>
+                          {app.status}
+                        </Badge>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))
+              )}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="newsletter" className="space-y-6">
+            <h2 className="text-2xl font-bold text-foreground">
+              {language === 'ar' ? 'القائمة البريدية' : 'Newsletter Subscriptions'}
+            </h2>
+            <div className="grid gap-4">
+              {subscriptionsLoading ? (
+                <div className="flex justify-center p-8">
+                  <Loader2 className="w-8 h-8 animate-spin" />
+                </div>
+              ) : (
+                newsletterSubscriptions.map((sub) => (
+                  <Card key={sub.id} className="border border-border/50">
+                    <CardContent className="p-6">
+                      <div className="space-y-2">
+                        <h3 className="font-semibold">{sub.name || 'غير محدد'}</h3>
+                        <p className="text-sm text-muted-foreground">{sub.email}</p>
+                        <Badge variant={sub.is_active ? 'default' : 'secondary'}>
+                          {sub.is_active ? 'نشط' : 'غير نشط'}
+                        </Badge>
                       </div>
                     </CardContent>
                   </Card>
