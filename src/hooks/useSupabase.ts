@@ -1,6 +1,75 @@
 import { useState, useEffect } from 'react'
-import { supabase, type Article, type AITool, type Video, type NewsItem } from '@/lib/supabase'
+import { supabase } from '@/integrations/supabase/client'
 import { useToast } from '@/hooks/use-toast'
+
+// Types for our database tables
+export type Article = {
+  id: string
+  title: string
+  title_ar: string
+  content: string
+  content_ar: string
+  excerpt: string
+  excerpt_ar: string
+  author: string
+  category: string
+  image: string
+  published: boolean
+  created_at: string
+  updated_at: string
+}
+
+export type AITool = {
+  id: string
+  name: string
+  name_ar: string
+  description: string
+  description_ar: string
+  category: string
+  website: string
+  pricing: string
+  arabic_support: boolean
+  rating?: number
+  image?: string
+  featured: boolean
+  created_at: string
+  country?: string
+  features?: string[]
+  users?: string
+  supported_languages?: string[]
+}
+
+export type Video = {
+  id: string
+  title: string
+  title_ar: string
+  description: string
+  description_ar: string
+  youtube_url: string
+  thumbnail: string
+  duration: string
+  category: string
+  published: boolean
+  created_at: string
+}
+
+export type NewsItem = {
+  id: string
+  title: string
+  title_ar: string
+  content?: string
+  content_ar?: string
+  summary?: string
+  summary_ar?: string
+  source: string
+  category: string
+  url?: string
+  image?: string
+  published: boolean
+  trending?: boolean
+  urgent?: boolean
+  created_at: string
+}
 
 export function useArticles() {
   const [articles, setArticles] = useState<Article[]>([])

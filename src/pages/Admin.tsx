@@ -106,6 +106,7 @@ export default function Admin() {
       content: formData.get('content') as string,
       content_ar: formData.get('content_ar') as string,
       source: formData.get('source') as string,
+      category: formData.get('category') as string || 'General',
       url: formData.get('url') as string,
       image: formData.get('image') as string,
       published: formData.get('published') === 'on'
