@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Globe, Sun, Moon, Search } from 'lucide-react';
+import { Menu, X, Globe, Sun, Moon, Search, LogOut, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from 'next-themes';
 
 const Header = () => {
@@ -11,6 +12,7 @@ const Header = () => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const { language, setLanguage, t, isRTL } = useLanguage();
   const { theme, setTheme } = useTheme();
+  const { user, signOut, isAdmin } = useAuth();
   const location = useLocation();
 
   const navigation = [
@@ -119,12 +121,40 @@ const Header = () => {
               )}
             </Button>
 
-            {/* Join Us Button */}
-            <Link to="/join">
-              <Button className="ai-button-primary hidden sm:inline-flex">
-                {t('nav.join')}
-              </Button>
-            </Link>
+            {/* Auth Section */}
+            {user ? (
+              <div className="flex items-center space-x-2 rtl:space-x-reverse">
+                {isAdmin && (
+                  <Link to="/admin">
+                    <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
+                      لوحة التحكم
+                    </Button>
+                  </Link>
+                )}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={signOut}
+                  className="flex items-center space-x-1 rtl:space-x-reverse"
+                >
+                  <LogOut className="h-4 w-4" />
+                  <span className="hidden sm:inline">خروج</span>
+                </Button>
+              </div>
+            ) : (
+              <div className="flex items-center space-x-2 rtl:space-x-reverse">
+                <Link to="/auth">
+                  <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
+                    دخول
+                  </Button>
+                </Link>
+                <Link to="/join">
+                  <Button className="ai-button-primary hidden sm:inline-flex">
+                    {t('nav.join')}
+                  </Button>
+                </Link>
+              </div>
+            )}
 
             {/* Mobile Menu Toggle */}
             <Button
@@ -160,12 +190,43 @@ const Header = () => {
                   {item.name}
                 </Link>
               ))}
-              <div className="px-4 pt-3 border-t border-border">
-                <Link to="/join" onClick={() => setIsMenuOpen(false)}>
-                  <Button className="ai-button-primary w-full">
-                    {t('nav.join')}
-                  </Button>
-                </Link>
+              <div className="px-4 pt-3 border-t border-border space-y-2">
+                {user ? (
+                  <>
+                    {isAdmin && (
+                      <Link to="/admin" onClick={() => setIsMenuOpen(false)}>
+                        <Button variant="ghost" className="w-full justify-start">
+                          <User className="h-4 w-4 mr-2" />
+                          لوحة التحكم
+                        </Button>
+                      </Link>
+                    )}
+                    <Button
+                      variant="ghost"
+                      onClick={() => {
+                        signOut();
+                        setIsMenuOpen(false);
+                      }}
+                      className="w-full justify-start"
+                    >
+                      <LogOut className="h-4 w-4 mr-2" />
+                      خروج
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Link to="/auth" onClick={() => setIsMenuOpen(false)}>
+                      <Button variant="ghost" className="w-full">
+                        دخول
+                      </Button>
+                    </Link>
+                    <Link to="/join" onClick={() => setIsMenuOpen(false)}>
+                      <Button className="ai-button-primary w-full">
+                        {t('nav.join')}
+                      </Button>
+                    </Link>
+                  </>
+                )}
               </div>
             </nav>
           </div>
