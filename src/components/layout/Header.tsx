@@ -17,14 +17,26 @@ const Header = () => {
 
   const navigation = [
     { name: t('nav.home'), href: '/' },
-    { name: t('nav.tools'), href: '/tools' },
-    { name: t('nav.blog'), href: '/blog' },
-    { name: t('nav.news'), href: '/news' },
-    { name: t('nav.videos'), href: '/videos' },
-    { name: t('nav.models'), href: '/models' },
-    { name: t('nav.agents'), href: '/agents' },
-    { name: t('nav.about'), href: '/about' },
-    { name: t('nav.contact'), href: '/contact' },
+    { name: 'أدوات الذكاء الاصطناعي', href: '/tools' },
+    { 
+      name: 'المدونة', 
+      href: '/blog',
+      subMenu: [
+        { name: 'أخبار الذكاء الاصطناعي', href: '/news' },
+        { name: 'الوكلاء الذكيين', href: '/agents' },
+        { name: 'نماذج الذكاء الاصطناعي', href: '/models' }
+      ]
+    },
+    { 
+      name: 'خدماتنا', 
+      href: '/services',
+      subMenu: [
+        { name: 'معرض الصور', href: '/gallery' },
+        { name: 'مركز الفيديو', href: '/videos' }
+      ]
+    },
+    { name: 'من نحن', href: '/about' },
+    { name: 'اتصل بنا', href: '/contact' },
   ];
 
   const isActive = (path: string) => location.pathname === path;

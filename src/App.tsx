@@ -21,6 +21,8 @@ import Join from "./pages/Join";
 import Admin from "./pages/Admin";
 import Articles from "./pages/Articles";
 import Auth from "./pages/Auth";
+import Services from "./pages/Services";
+import Gallery from "./pages/Gallery";
 import ProtectedRoute from "./components/ProtectedRoute";
 import NotFound from "./pages/NotFound";
 
@@ -47,6 +49,8 @@ const App = () => (
                   <Route path="/videos" element={<Videos />} />
                   <Route path="/models" element={<Models />} />
                   <Route path="/agents" element={<Agents />} />
+                  <Route path="/services" element={<Services />} />
+                  <Route path="/gallery" element={<Gallery />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/contact" element={<Contact />} />
                   <Route path="/join" element={<Join />} />

@@ -37,7 +37,7 @@ const PopulateDatabase = () => {
       if (result.success) {
         toast({
           title: "✅ نجح تحديث قاعدة البيانات!",
-          description: `تم إدخال ${result.inserted.tools} أداة، ${result.inserted.news} خبر، ${result.inserted.articles} مقال، و ${result.inserted.videos} فيديو من بيانات sijil.ai.`,
+          description: `تم إدخال ${result.inserted.tools} أداة، ${result.inserted.news} خبر، ${result.inserted.articles} مقال، و ${result.inserted.videos} فيديو من مصادر متنوعة.`,
           duration: 5000,
         });
         setSuccess(true);
