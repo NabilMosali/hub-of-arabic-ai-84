@@ -5,10 +5,13 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { JoinApplication, NewsletterSubscription } from '@/hooks/useSupabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import { Eye, FileText, Video, Mail, Users, Trash2, Shield, UserCheck } from 'lucide-react';
+import { Eye, FileText, Video, Mail, Users, Trash2, Shield, UserCheck, Plus, Edit, Newspaper, Bot } from 'lucide-react';
 
 type UserProfile = {
   id: string;
@@ -25,6 +28,12 @@ const Admin = () => {
   const [loading, setLoading] = useState(false);
   const [joinApplications, setJoinApplications] = useState<JoinApplication[]>([]);
   const [newsletterSubscriptions, setNewsletterSubscriptions] = useState<any[]>([]);
+  const [articles, setArticles] = useState<any[]>([]);
+  const [aiTools, setAiTools] = useState<any[]>([]);
+  const [videos, setVideos] = useState<any[]>([]);
+  const [news, setNews] = useState<any[]>([]);
+  const [editingItem, setEditingItem] = useState<any>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const fetchJoinApplications = async () => {
     const { data } = await supabase.from('join_applications').select('*');
@@ -36,10 +45,34 @@ const Admin = () => {
     setNewsletterSubscriptions(data || []);
   };
 
+  const fetchArticles = async () => {
+    const { data } = await supabase.from('articles').select('*').order('created_at', { ascending: false });
+    setArticles(data || []);
+  };
+
+  const fetchAiTools = async () => {
+    const { data } = await supabase.from('ai_tools').select('*').order('created_at', { ascending: false });
+    setAiTools(data || []);
+  };
+
+  const fetchVideos = async () => {
+    const { data } = await supabase.from('videos').select('*').order('created_at', { ascending: false });
+    setVideos(data || []);
+  };
+
+  const fetchNews = async () => {
+    const { data } = await supabase.from('news').select('*').order('created_at', { ascending: false });
+    setNews(data || []);
+  };
+
   React.useEffect(() => {
     fetchJoinApplications();
     fetchNewsletterSubscriptions();
     fetchUsers();
+    fetchArticles();
+    fetchAiTools();
+    fetchVideos();
+    fetchNews();
   }, []);
 
   const fetchUsers = async () => {
@@ -149,6 +182,94 @@ const Admin = () => {
     }
   };
 
+  // CRUD Functions
+  const handleCreate = async (table: 'articles' | 'ai_tools' | 'videos' | 'news', data: any) => {
+    try {
+      const { error } = await supabase.from(table).insert(data);
+      if (error) throw error;
+      
+      // Refresh data
+      switch (table) {
+        case 'articles': fetchArticles(); break;
+        case 'ai_tools': fetchAiTools(); break;
+        case 'videos': fetchVideos(); break;
+        case 'news': fetchNews(); break;
+      }
+      setIsDialogOpen(false);
+      setEditingItem(null);
+    } catch (error) {
+      console.error('Error creating:', error);
+    }
+  };
+
+  const handleUpdate = async (table: 'articles' | 'ai_tools' | 'videos' | 'news', id: string, data: any) => {
+    try {
+      const { error } = await supabase.from(table).update(data).eq('id', id);
+      if (error) throw error;
+      
+      // Refresh data
+      switch (table) {
+        case 'articles': fetchArticles(); break;
+        case 'ai_tools': fetchAiTools(); break;
+        case 'videos': fetchVideos(); break;
+        case 'news': fetchNews(); break;
+      }
+      setIsDialogOpen(false);
+      setEditingItem(null);
+    } catch (error) {
+      console.error('Error updating:', error);
+    }
+  };
+
+  const handleDelete = async (table: 'articles' | 'ai_tools' | 'videos' | 'news', id: string) => {
+    try {
+      const { error } = await supabase.from(table).delete().eq('id', id);
+      if (error) throw error;
+      
+      // Refresh data
+      switch (table) {
+        case 'articles': fetchArticles(); break;
+        case 'ai_tools': fetchAiTools(); break;
+        case 'videos': fetchVideos(); break;
+        case 'news': fetchNews(); break;
+      }
+    } catch (error) {
+      console.error('Error deleting:', error);
+    }
+  };
+
+  const openCreateDialog = (table: string) => {
+    setEditingItem({ table, isNew: true });
+    setIsDialogOpen(true);
+  };
+
+  const openEditDialog = (table: string, item: any) => {
+    setEditingItem({ ...item, table, isNew: false });
+    setIsDialogOpen(true);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const formData = new FormData(e.target as HTMLFormElement);
+    const data: any = {};
+    
+    formData.forEach((value, key) => {
+      if (key === 'published' || key === 'featured' || key === 'arabic_support') {
+        data[key] = value === 'true';
+      } else if (key === 'supported_languages' || key === 'features') {
+        data[key] = value ? (value as string).split(',').map(s => s.trim()) : [];
+      } else {
+        data[key] = value;
+      }
+    });
+
+    if (editingItem.isNew) {
+      handleCreate(editingItem.table, data);
+    } else {
+      handleUpdate(editingItem.table, editingItem.id, data);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-8">
@@ -162,7 +283,7 @@ const Admin = () => {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-4 mb-8">
+          <TabsList className="grid w-full grid-cols-8 mb-8">
             <TabsTrigger value="overview" className="flex items-center gap-2">
               <Eye className="h-4 w-4" />
               نظرة عامة
@@ -170,6 +291,22 @@ const Admin = () => {
             <TabsTrigger value="users" className="flex items-center gap-2">
               <Users className="h-4 w-4" />
               المستخدمين
+            </TabsTrigger>
+            <TabsTrigger value="articles" className="flex items-center gap-2">
+              <FileText className="h-4 w-4" />
+              المقالات
+            </TabsTrigger>
+            <TabsTrigger value="ai-tools" className="flex items-center gap-2">
+              <Bot className="h-4 w-4" />
+              أدوات الذكاء
+            </TabsTrigger>
+            <TabsTrigger value="videos" className="flex items-center gap-2">
+              <Video className="h-4 w-4" />
+              الفيديوهات
+            </TabsTrigger>
+            <TabsTrigger value="news" className="flex items-center gap-2">
+              <Newspaper className="h-4 w-4" />
+              الأخبار
             </TabsTrigger>
             <TabsTrigger value="applications" className="flex items-center gap-2">
               <UserCheck className="h-4 w-4" />
@@ -379,6 +516,274 @@ const Admin = () => {
             </Card>
           </TabsContent>
 
+          <TabsContent value="articles">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 justify-between">
+                  <div className="flex items-center gap-2">
+                    <FileText className="h-5 w-5" />
+                    إدارة المقالات
+                  </div>
+                  <Button onClick={() => openCreateDialog('articles')}>
+                    <Plus className="h-4 w-4 ml-2" />
+                    إضافة مقال
+                  </Button>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>العنوان</TableHead>
+                        <TableHead>الكاتب</TableHead>
+                        <TableHead>القسم</TableHead>
+                        <TableHead>الحالة</TableHead>
+                        <TableHead>تاريخ الإنشاء</TableHead>
+                        <TableHead>إجراءات</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {articles.map((article) => (
+                        <TableRow key={article.id}>
+                          <TableCell className="font-medium">{article.title}</TableCell>
+                          <TableCell>{article.author}</TableCell>
+                          <TableCell>{article.category}</TableCell>
+                          <TableCell>
+                            <Badge variant={article.published ? 'default' : 'secondary'}>
+                              {article.published ? 'منشور' : 'مسودة'}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>{formatDate(article.created_at)}</TableCell>
+                          <TableCell>
+                            <div className="flex gap-2">
+                              <Button 
+                                variant="outline" 
+                                size="sm"
+                                onClick={() => openEditDialog('articles', article)}
+                              >
+                                <Edit className="h-4 w-4" />
+                              </Button>
+                              <Button 
+                                variant="destructive" 
+                                size="sm"
+                                onClick={() => handleDelete('articles', article.id)}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="ai-tools">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 justify-between">
+                  <div className="flex items-center gap-2">
+                    <Bot className="h-5 w-5" />
+                    إدارة أدوات الذكاء الاصطناعي
+                  </div>
+                  <Button onClick={() => openCreateDialog('ai_tools')}>
+                    <Plus className="h-4 w-4 ml-2" />
+                    إضافة أداة
+                  </Button>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>الاسم</TableHead>
+                        <TableHead>القسم</TableHead>
+                        <TableHead>السعر</TableHead>
+                        <TableHead>التقييم</TableHead>
+                        <TableHead>مميز</TableHead>
+                        <TableHead>إجراءات</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {aiTools.map((tool) => (
+                        <TableRow key={tool.id}>
+                          <TableCell className="font-medium">{tool.name}</TableCell>
+                          <TableCell>{tool.category}</TableCell>
+                          <TableCell>{tool.pricing}</TableCell>
+                          <TableCell>{tool.rating || 'غير مقيم'}</TableCell>
+                          <TableCell>
+                            <Badge variant={tool.featured ? 'default' : 'secondary'}>
+                              {tool.featured ? 'مميز' : 'عادي'}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex gap-2">
+                              <Button 
+                                variant="outline" 
+                                size="sm"
+                                onClick={() => openEditDialog('ai_tools', tool)}
+                              >
+                                <Edit className="h-4 w-4" />
+                              </Button>
+                              <Button 
+                                variant="destructive" 
+                                size="sm"
+                                onClick={() => handleDelete('ai_tools', tool.id)}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="videos">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 justify-between">
+                  <div className="flex items-center gap-2">
+                    <Video className="h-5 w-5" />
+                    إدارة الفيديوهات
+                  </div>
+                  <Button onClick={() => openCreateDialog('videos')}>
+                    <Plus className="h-4 w-4 ml-2" />
+                    إضافة فيديو
+                  </Button>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>العنوان</TableHead>
+                        <TableHead>المدة</TableHead>
+                        <TableHead>القسم</TableHead>
+                        <TableHead>الحالة</TableHead>
+                        <TableHead>المشاهدات</TableHead>
+                        <TableHead>إجراءات</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {videos.map((video) => (
+                        <TableRow key={video.id}>
+                          <TableCell className="font-medium">{video.title}</TableCell>
+                          <TableCell>{video.duration}</TableCell>
+                          <TableCell>{video.category}</TableCell>
+                          <TableCell>
+                            <Badge variant={video.published ? 'default' : 'secondary'}>
+                              {video.published ? 'منشور' : 'مسودة'}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>{video.views || '0'}</TableCell>
+                          <TableCell>
+                            <div className="flex gap-2">
+                              <Button 
+                                variant="outline" 
+                                size="sm"
+                                onClick={() => openEditDialog('videos', video)}
+                              >
+                                <Edit className="h-4 w-4" />
+                              </Button>
+                              <Button 
+                                variant="destructive" 
+                                size="sm"
+                                onClick={() => handleDelete('videos', video.id)}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="news">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 justify-between">
+                  <div className="flex items-center gap-2">
+                    <Newspaper className="h-5 w-5" />
+                    إدارة الأخبار
+                  </div>
+                  <Button onClick={() => openCreateDialog('news')}>
+                    <Plus className="h-4 w-4 ml-2" />
+                    إضافة خبر
+                  </Button>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>العنوان</TableHead>
+                        <TableHead>المصدر</TableHead>
+                        <TableHead>القسم</TableHead>
+                        <TableHead>الحالة</TableHead>
+                        <TableHead>مهم</TableHead>
+                        <TableHead>إجراءات</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {news.map((newsItem) => (
+                        <TableRow key={newsItem.id}>
+                          <TableCell className="font-medium">{newsItem.title}</TableCell>
+                          <TableCell>{newsItem.source}</TableCell>
+                          <TableCell>{newsItem.category}</TableCell>
+                          <TableCell>
+                            <Badge variant={newsItem.published ? 'default' : 'secondary'}>
+                              {newsItem.published ? 'منشور' : 'مسودة'}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant={newsItem.urgent ? 'destructive' : 'secondary'}>
+                              {newsItem.urgent ? 'عاجل' : 'عادي'}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex gap-2">
+                              <Button 
+                                variant="outline" 
+                                size="sm"
+                                onClick={() => openEditDialog('news', newsItem)}
+                              >
+                                <Edit className="h-4 w-4" />
+                              </Button>
+                              <Button 
+                                variant="destructive" 
+                                size="sm"
+                                onClick={() => handleDelete('news', newsItem.id)}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
           <TabsContent value="newsletter">
             <Card>
               <CardHeader>
@@ -430,6 +835,311 @@ const Admin = () => {
             </Card>
           </TabsContent>
         </Tabs>
+
+        {/* Edit/Create Dialog */}
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>
+                {editingItem?.isNew ? 'إضافة جديد' : 'تعديل'}
+              </DialogTitle>
+            </DialogHeader>
+            {editingItem && (
+              <form onSubmit={handleSubmit} className="space-y-4">
+                {editingItem.table === 'articles' && (
+                  <>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium mb-1">العنوان</label>
+                        <Input name="title" defaultValue={editingItem.title || ''} required />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-1">العنوان بالعربية</label>
+                        <Input name="title_ar" defaultValue={editingItem.title_ar || ''} required />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-1">المحتوى</label>
+                      <Textarea name="content" defaultValue={editingItem.content || ''} rows={4} required />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-1">المحتوى بالعربية</label>
+                      <Textarea name="content_ar" defaultValue={editingItem.content_ar || ''} rows={4} required />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium mb-1">الملخص</label>
+                        <Textarea name="excerpt" defaultValue={editingItem.excerpt || ''} rows={2} />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-1">الملخص بالعربية</label>
+                        <Textarea name="excerpt_ar" defaultValue={editingItem.excerpt_ar || ''} rows={2} />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-3 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium mb-1">الكاتب</label>
+                        <Input name="author" defaultValue={editingItem.author || 'نبيل موصلي'} />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-1">القسم</label>
+                        <Input name="category" defaultValue={editingItem.category || ''} required />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-1">رابط الصورة</label>
+                        <Input name="image" defaultValue={editingItem.image || ''} />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="flex items-center gap-2">
+                        <input 
+                          type="checkbox" 
+                          name="published" 
+                          value="true"
+                          defaultChecked={editingItem.published || false} 
+                        />
+                        منشور
+                      </label>
+                    </div>
+                  </>
+                )}
+
+                {editingItem.table === 'ai_tools' && (
+                  <>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium mb-1">الاسم</label>
+                        <Input name="name" defaultValue={editingItem.name || ''} required />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-1">الاسم بالعربية</label>
+                        <Input name="name_ar" defaultValue={editingItem.name_ar || ''} required />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium mb-1">الوصف</label>
+                        <Textarea name="description" defaultValue={editingItem.description || ''} rows={3} required />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-1">الوصف بالعربية</label>
+                        <Textarea name="description_ar" defaultValue={editingItem.description_ar || ''} rows={3} required />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-3 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium mb-1">القسم</label>
+                        <Input name="category" defaultValue={editingItem.category || ''} required />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-1">الموقع</label>
+                        <Input name="website" defaultValue={editingItem.website || ''} required />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-1">السعر</label>
+                        <Input name="pricing" defaultValue={editingItem.pricing || 'Free'} />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium mb-1">التقييم</label>
+                        <Input name="rating" type="number" step="0.1" min="0" max="5" defaultValue={editingItem.rating || ''} />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-1">عدد المستخدمين</label>
+                        <Input name="users" defaultValue={editingItem.users || ''} />
+                      </div>
+                    </div>
+                    <div className="flex gap-4">
+                      <label className="flex items-center gap-2">
+                        <input 
+                          type="checkbox" 
+                          name="featured" 
+                          value="true"
+                          defaultChecked={editingItem.featured || false} 
+                        />
+                        مميز
+                      </label>
+                      <label className="flex items-center gap-2">
+                        <input 
+                          type="checkbox" 
+                          name="arabic_support" 
+                          value="true"
+                          defaultChecked={editingItem.arabic_support || false} 
+                        />
+                        يدعم العربية
+                      </label>
+                    </div>
+                  </>
+                )}
+
+                {editingItem.table === 'videos' && (
+                  <>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium mb-1">العنوان</label>
+                        <Input name="title" defaultValue={editingItem.title || ''} required />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-1">العنوان بالعربية</label>
+                        <Input name="title_ar" defaultValue={editingItem.title_ar || ''} required />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium mb-1">الوصف</label>
+                        <Textarea name="description" defaultValue={editingItem.description || ''} rows={3} required />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-1">الوصف بالعربية</label>
+                        <Textarea name="description_ar" defaultValue={editingItem.description_ar || ''} rows={3} required />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-4 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium mb-1">المدة</label>
+                        <Input name="duration" defaultValue={editingItem.duration || ''} required />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-1">القسم</label>
+                        <Input name="category" defaultValue={editingItem.category || ''} required />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-1">المشاهدات</label>
+                        <Input name="views" defaultValue={editingItem.views || '0'} />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-1">الإعجابات</label>
+                        <Input name="likes" defaultValue={editingItem.likes || '0'} />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium mb-1">رابط يوتيوب</label>
+                        <Input name="youtube_url" defaultValue={editingItem.youtube_url || ''} />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-1">الصورة المصغرة</label>
+                        <Input name="thumbnail" defaultValue={editingItem.thumbnail || ''} />
+                      </div>
+                    </div>
+                    <div className="flex gap-4">
+                      <label className="flex items-center gap-2">
+                        <input 
+                          type="checkbox" 
+                          name="published" 
+                          value="true"
+                          defaultChecked={editingItem.published || false} 
+                        />
+                        منشور
+                      </label>
+                      <label className="flex items-center gap-2">
+                        <input 
+                          type="checkbox" 
+                          name="featured" 
+                          value="true"
+                          defaultChecked={editingItem.featured || false} 
+                        />
+                        مميز
+                      </label>
+                    </div>
+                  </>
+                )}
+
+                {editingItem.table === 'news' && (
+                  <>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium mb-1">العنوان</label>
+                        <Input name="title" defaultValue={editingItem.title || ''} required />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-1">العنوان بالعربية</label>
+                        <Input name="title_ar" defaultValue={editingItem.title_ar || ''} required />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium mb-1">المحتوى</label>
+                        <Textarea name="content" defaultValue={editingItem.content || ''} rows={4} />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-1">المحتوى بالعربية</label>
+                        <Textarea name="content_ar" defaultValue={editingItem.content_ar || ''} rows={4} />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium mb-1">الملخص</label>
+                        <Textarea name="summary" defaultValue={editingItem.summary || ''} rows={2} />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-1">الملخص بالعربية</label>
+                        <Textarea name="summary_ar" defaultValue={editingItem.summary_ar || ''} rows={2} />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-3 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium mb-1">المصدر</label>
+                        <Input name="source" defaultValue={editingItem.source || ''} required />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-1">القسم</label>
+                        <Input name="category" defaultValue={editingItem.category || ''} required />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-1">رابط الخبر</label>
+                        <Input name="url" defaultValue={editingItem.url || ''} />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-1">رابط الصورة</label>
+                      <Input name="image" defaultValue={editingItem.image || ''} />
+                    </div>
+                    <div className="flex gap-4">
+                      <label className="flex items-center gap-2">
+                        <input 
+                          type="checkbox" 
+                          name="published" 
+                          value="true"
+                          defaultChecked={editingItem.published || false} 
+                        />
+                        منشور
+                      </label>
+                      <label className="flex items-center gap-2">
+                        <input 
+                          type="checkbox" 
+                          name="trending" 
+                          value="true"
+                          defaultChecked={editingItem.trending || false} 
+                        />
+                        متداول
+                      </label>
+                      <label className="flex items-center gap-2">
+                        <input 
+                          type="checkbox" 
+                          name="urgent" 
+                          value="true"
+                          defaultChecked={editingItem.urgent || false} 
+                        />
+                        عاجل
+                      </label>
+                    </div>
+                  </>
+                )}
+
+                <div className="flex justify-end gap-2 pt-4">
+                  <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
+                    إلغاء
+                  </Button>
+                  <Button type="submit">
+                    {editingItem.isNew ? 'إضافة' : 'تحديث'}
+                  </Button>
+                </div>
+              </form>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );
