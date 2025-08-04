@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Camera, Video, ArrowRight } from 'lucide-react';
+import { Camera, Video, ArrowRight, GraduationCap, Users, Bot } from 'lucide-react';
 
 const Services = () => {
   const services = [
@@ -19,6 +19,27 @@ const Services = () => {
       icon: Video,
       href: '/videos',
       color: 'bg-purple-500'
+    },
+    {
+      title: 'التدريب',
+      description: 'دورات تدريبية متخصصة في الذكاء الاصطناعي وتطبيقاته العملية',
+      icon: GraduationCap,
+      href: '/contact',
+      color: 'bg-green-500'
+    },
+    {
+      title: 'الاستشارات',
+      description: 'استشارات متخصصة لتطبيق الذكاء الاصطناعي في مؤسستك',
+      icon: Users,
+      href: '/contact',
+      color: 'bg-orange-500'
+    },
+    {
+      title: 'الأتمتة',
+      description: 'حلول أتمتة ذكية لتحسين كفاءة العمليات وزيادة الإنتاجية',
+      icon: Bot,
+      href: '/contact',
+      color: 'bg-red-500'
     }
   ];
 
@@ -34,7 +55,7 @@ const Services = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
           {services.map((service, index) => (
             <Card key={service.href} className="ai-card hover:scale-105 transition-all duration-300">
               <CardHeader>

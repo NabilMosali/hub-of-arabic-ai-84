@@ -6,7 +6,7 @@ import PopulateDatabase from '@/components/PopulateDatabase';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, TrendingUp, BookOpen, Video, Zap } from 'lucide-react';
+import { ArrowRight, TrendingUp, BookOpen, Video, Zap, Newspaper } from 'lucide-react';
 
 const Index = () => {
   const { t, isRTL } = useLanguage();
@@ -94,6 +94,13 @@ const Index = () => {
       icon: Zap,
       href: '/models',
       color: 'bg-orange-500'
+    },
+    {
+      title: isRTL ? 'أخبار مركز الذكاء الاصطناعي' : 'AI Center News',
+      description: isRTL ? 'آخر الأخبار والتطورات من مركزنا' : 'Latest news and developments from our center',
+      icon: Newspaper,
+      href: '/news',
+      color: 'bg-cyan-500'
     }
   ];
 
@@ -151,7 +158,7 @@ const Index = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
             {quickLinks.map((link, index) => (
               <Link 
                 key={link.href} 

@@ -95,23 +95,14 @@ const NewsletterSignup = ({ variant = 'full', className = '' }: NewsletterSignup
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-3">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <Input
-                type="text"
-                placeholder="الاسم (اختياري)"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="bg-background"
-              />
-              <Input
-                type="email"
-                placeholder="البريد الإلكتروني"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="bg-background"
-              />
-            </div>
+            <Input
+              type="email"
+              placeholder="البريد الإلكتروني"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="bg-background"
+            />
             <Button 
               type="submit" 
               className="w-full ai-button-primary" 
@@ -164,21 +155,13 @@ const NewsletterSignup = ({ variant = 'full', className = '' }: NewsletterSignup
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
-                  <div className="space-y-3">
-                    <Input
-                      type="text"
-                      placeholder="الاسم (اختياري)"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                    />
-                    <Input
-                      type="email"
-                      placeholder="البريد الإلكتروني"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      required
-                    />
-                  </div>
+                  <Input
+                    type="email"
+                    placeholder="البريد الإلكتروني"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
                   
                   <Button 
                     type="submit" 
