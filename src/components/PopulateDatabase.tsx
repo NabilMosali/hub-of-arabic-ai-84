@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Database, Loader2, CheckCircle } from 'lucide-react';
+import { Database, Loader2, CheckCircle, Download } from 'lucide-react';
 
 const PopulateDatabase = () => {
   const [loading, setLoading] = useState(false);
@@ -57,6 +57,54 @@ const PopulateDatabase = () => {
     }
   };
 
+  const updateFromSijil = async () => {
+    setLoading(true);
+    setSuccess(false);
+    
+    try {
+      console.log('Starting update from sijil.ai...');
+      
+      const response = await fetch('https://ytipvfrlsmazamdyfidk.supabase.co/functions/v1/update-from-sijil', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      console.log('Response status:', response.status);
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('Response error:', errorText);
+        throw new Error(`HTTP ${response.status}: ${errorText}`);
+      }
+
+      const result = await response.json();
+      console.log('Update result:', result);
+      
+      if (result.success) {
+        toast({
+          title: "✅ تم تحديث البيانات من sijil.ai!",
+          description: `تم تحديث ${result.total_tools} أداة و ${result.total_articles} مقال بنجاح.`,
+          duration: 5000,
+        });
+        setSuccess(true);
+      } else {
+        throw new Error(result.error || 'Unknown error occurred');
+      }
+    } catch (error) {
+      console.error('Error updating from sijil.ai:', error);
+      toast({
+        title: "❌ خطأ في التحديث من sijil.ai",
+        description: `حدث خطأ: ${error.message}. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.`,
+        variant: "destructive",
+        duration: 8000,
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
@@ -68,11 +116,12 @@ const PopulateDatabase = () => {
           قم بملء قاعدة البيانات بالمحتوى المجمع من المواقع المختلفة
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-3">
         <Button 
           onClick={populateDatabase} 
           disabled={loading || success}
           className="w-full"
+          variant="outline"
         >
           {loading ? (
             <>
@@ -85,7 +134,30 @@ const PopulateDatabase = () => {
               تم التحديث بنجاح
             </>
           ) : (
-            'تحديث قاعدة البيانات'
+            'تحديث عام لقاعدة البيانات'
+          )}
+        </Button>
+
+        <Button 
+          onClick={updateFromSijil} 
+          disabled={loading || success}
+          className="w-full ai-button-primary"
+        >
+          {loading ? (
+            <>
+              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              جاري التحديث من sijil.ai...
+            </>
+          ) : success ? (
+            <>
+              <CheckCircle className="h-4 w-4 mr-2" />
+              تم التحديث من sijil.ai
+            </>
+          ) : (
+            <>
+              <Download className="h-4 w-4 mr-2" />
+              تحديث من sijil.ai
+            </>
           )}
         </Button>
         
