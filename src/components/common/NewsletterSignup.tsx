@@ -14,7 +14,6 @@ interface NewsletterSignupProps {
 const NewsletterSignup = ({ variant = 'full', className = '' }: NewsletterSignupProps) => {
   const { toast } = useToast();
   const [email, setEmail] = useState('');
-  const [name, setName] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubscribed, setIsSubscribed] = useState(false);
 
@@ -38,7 +37,6 @@ const NewsletterSignup = ({ variant = 'full', className = '' }: NewsletterSignup
         .insert([
           {
             email: email.toLowerCase().trim(),
-            name: name.trim() || null,
           }
         ]);
 
@@ -59,7 +57,6 @@ const NewsletterSignup = ({ variant = 'full', className = '' }: NewsletterSignup
         });
         setIsSubscribed(true);
         setEmail('');
-        setName('');
       }
     } catch (error) {
       console.error('Error subscribing to newsletter:', error);
