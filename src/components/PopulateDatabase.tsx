@@ -85,7 +85,7 @@ const PopulateDatabase = () => {
       if (result.success) {
         toast({
           title: "✅ تم تحديث البيانات من sijil.ai!",
-          description: `تم تحديث ${result.total_tools} أداة و ${result.total_articles} مقال بنجاح.`,
+          description: `تم تحديث ${result.total_tools} أداة، ${result.total_articles} مقال، و ${result.total_news} خبر بنجاح.`,
           duration: 5000,
         });
         setSuccess(true);
