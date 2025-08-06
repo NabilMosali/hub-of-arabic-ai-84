@@ -113,7 +113,7 @@ const PopulateDatabase = () => {
           تحديث قاعدة البيانات
         </CardTitle>
         <CardDescription>
-          قم بملء قاعدة البيانات بالمحتوى المجمع من المواقع المختلفة
+          قم بملء قاعدة البيانات بالمحتوى المجمع من المواقع المختلفة وسجل sijil.ai
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">

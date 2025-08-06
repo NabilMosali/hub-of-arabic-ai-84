@@ -182,6 +182,27 @@ const Index = () => {
       </section>
 
 
+      {/* Database Management Section */}
+      <section className="py-16 bg-muted/30">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="heading-lg mb-4">
+              {isRTL ? 'إدارة قاعدة البيانات' : 'Database Management'}
+            </h2>
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+              {isRTL 
+                ? 'قم بتحديث قاعدة البيانات وجلب أحدث البيانات من مصادر متنوعة'
+                : 'Update the database and fetch latest data from various sources'
+              }
+            </p>
+          </div>
+          
+          <div className="flex justify-center">
+            <PopulateDatabase />
+          </div>
+        </div>
+      </section>
+
       {/* Newsletter Section */}
       <NewsletterSignup />
     </div>
