@@ -1054,4 +1054,3 @@ async function fetchNews() {
 
   return news
 }
-}
