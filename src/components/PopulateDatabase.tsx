@@ -63,15 +63,17 @@ const PopulateDatabase = () => {
     
     try {
       console.log('Starting update from sijil.ai...');
+      console.log('Making request to:', 'https://ytipvfrlsmazamdyfidk.supabase.co/functions/v1/update-from-sijil');
       
       const response = await fetch('https://ytipvfrlsmazamdyfidk.supabase.co/functions/v1/update-from-sijil', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
+        body: JSON.stringify({ action: 'update_tools' })
       });
 
-      console.log('Response status:', response.status);
+      console.log('Response received, status:', response.status);
       
       if (!response.ok) {
         const errorText = await response.text();
