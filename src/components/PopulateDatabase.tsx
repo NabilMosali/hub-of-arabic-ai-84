@@ -20,6 +20,7 @@ const PopulateDatabase = () => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl0aXB2ZnJsc21hemFtZHlmaWRrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTI2NDYyNjMsImV4cCI6MjA2ODIyMjI2M30.BjElshEQm5Sq41n_-5gdlGZH6Euauwuo6a4quSSMxUQ`
         },
       });
 
@@ -69,6 +70,7 @@ const PopulateDatabase = () => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl0aXB2ZnJsc21hemFtZHlmaWRrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTI2NDYyNjMsImV4cCI6MjA2ODIyMjI2M30.BjElshEQm5Sq41n_-5gdlGZH6Euauwuo6a4quSSMxUQ'}`
         },
         body: JSON.stringify({ action: 'update_tools' })
       });
