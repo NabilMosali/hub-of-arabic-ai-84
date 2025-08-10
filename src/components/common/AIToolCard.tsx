@@ -1,5 +1,6 @@
 import React from 'react';
 import { ExternalLink, Star, Users, Globe, Crown } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -65,6 +66,11 @@ const AIToolCard: React.FC<AIToolCardProps> = ({ tool, featured = false }) => {
               src={tool.logo}
               alt={`${tool.name} logo`}
               className="w-12 h-12 rounded-xl object-cover border border-border"
+              loading="lazy"
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = '/placeholder.svg';
+              }}
             />
           ) : (
             <div className="w-12 h-12 rounded-xl bg-gradient-ai flex items-center justify-center">
@@ -157,23 +163,22 @@ const AIToolCard: React.FC<AIToolCardProps> = ({ tool, featured = false }) => {
           {new Date(tool.addedDate).toLocaleDateString(isRTL ? 'ar' : 'en')}
         </span>
         
-        <div className="flex items-center space-x-2 rtl:space-x-reverse">
-          <Button variant="outline" size="sm" asChild>
-            <a
-              href={tool.website}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center space-x-1 rtl:space-x-reverse"
-            >
-              <span>{t('tools.button.visit')}</span>
-              <ExternalLink className="h-3 w-3" />
-            </a>
-          </Button>
-          
-          <Button size="sm" className="ai-button-primary">
-            {t('tools.button.details')}
-          </Button>
-        </div>
+          <div className="flex items-center space-x-2 rtl:space-x-reverse">
+            <Button variant="outline" size="sm" asChild>
+              <a
+                href={tool.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center space-x-1 rtl:space-x-reverse"
+              >
+                <span>{t('tools.button.visit')}</span>
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            </Button>
+            <Button size="sm" className="ai-button-primary" asChild>
+              <Link to={`/tools/${tool.id}`}>{t('tools.button.details')}</Link>
+            </Button>
+          </div>
       </div>
     </div>
   );

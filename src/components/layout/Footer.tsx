@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, MessageCircle, Twitter, Github, Linkedin, ExternalLink } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import NewsletterSignup from '@/components/common/NewsletterSignup';
 
 const Footer = () => {
   const { t, isRTL } = useLanguage();
@@ -116,25 +117,7 @@ const Footer = () => {
         {/* Newsletter Section */}
         <div className="mt-12 pt-8 border-t border-border">
           <div className="max-w-md">
-            <h3 className="font-semibold text-foreground mb-2">
-              {isRTL ? 'اشترك في النشرة الإخبارية' : 'Subscribe to our newsletter'}
-            </h3>
-            <p className="text-muted-foreground text-sm mb-4">
-              {isRTL 
-                ? 'احصل على آخر أخبار وأدوات الذكاء الاصطناعي مباشرة في بريدك الإلكتروني'
-                : 'Get the latest AI news and tools delivered directly to your inbox'
-              }
-            </p>
-            <div className="flex space-x-2 rtl:space-x-reverse">
-              <input
-                type="email"
-                placeholder={isRTL ? 'أدخل بريدك الإلكتروني' : 'Enter your email'}
-                className="flex-1 px-3 py-2 text-sm bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-              />
-              <button className="ai-button-primary text-sm">
-                {isRTL ? 'اشتراك' : 'Subscribe'}
-              </button>
-            </div>
+            <NewsletterSignup variant="inline" />
           </div>
         </div>
 

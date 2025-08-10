@@ -4,6 +4,7 @@ import AIToolCard from '@/components/common/AIToolCard';
 import NewsletterSignup from '@/components/common/NewsletterSignup';
 import Announcement from '@/components/common/Announcement';
 import PopulateDatabase from '@/components/PopulateDatabase';
+import ToolsMarquee from '@/components/common/ToolsMarquee';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';

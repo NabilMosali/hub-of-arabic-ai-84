@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Calendar, Clock, User, ArrowRight, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { Link } from 'react-router-dom';
 
 const Blog = () => {
   const { t } = useLanguage();
@@ -181,9 +182,11 @@ const Blog = () => {
                       <span>{post.readTime || '5 دقائق'}</span>
                     </div>
                   </div>
-                  <Button className="w-full ai-button-primary group">
-                    قراءة المزيد
-                    <ArrowRight className="h-4 w-4 mr-2 group-hover:translate-x-1 transition-transform" />
+                  <Button className="w-full ai-button-primary group" asChild>
+                    <Link to={`/blog/${post.id}`}>
+                      قراءة المزيد
+                      <ArrowRight className="h-4 w-4 mr-2 group-hover:translate-x-1 transition-transform" />
+                    </Link>
                   </Button>
                 </CardContent>
               </Card>

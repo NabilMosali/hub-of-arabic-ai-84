@@ -25,6 +25,9 @@ import Services from "./pages/Services";
 import Gallery from "./pages/Gallery";
 import ProtectedRoute from "./components/ProtectedRoute";
 import NotFound from "./pages/NotFound";
+import ToolDetails from "./pages/ToolDetails";
+import ArticleDetails from "./pages/ArticleDetails";
+import NewsDetails from "./pages/NewsDetails";
 
 const queryClient = new QueryClient();
 
@@ -60,6 +63,10 @@ const App = () => (
                       <Admin />
                     </ProtectedRoute>
                   } />
+                  <Route path="/tools/:id" element={<ToolDetails />} />
+                  <Route path="/articles/:id" element={<ArticleDetails />} />
+                  <Route path="/blog/:id" element={<ArticleDetails />} />
+                  <Route path="/news/:id" element={<NewsDetails />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </main>

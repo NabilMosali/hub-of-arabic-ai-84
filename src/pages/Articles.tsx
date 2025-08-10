@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Calendar, Clock, User, ArrowRight, Loader2, BookOpen } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { Link } from 'react-router-dom';
 
 const Articles = () => {
   const { t } = useLanguage();
@@ -159,9 +160,11 @@ const Articles = () => {
                       <span>5 دقائق</span>
                     </div>
                   </div>
-                  <Button className="w-full ai-button-primary group">
-                    قراءة المقال كاملاً
-                    <ArrowRight className="h-4 w-4 mr-2 group-hover:translate-x-1 transition-transform" />
+                  <Button className="w-full ai-button-primary group" asChild>
+                    <Link to={`/articles/${article.id}`}>
+                      قراءة المقال كاملاً
+                      <ArrowRight className="h-4 w-4 mr-2 group-hover:translate-x-1 transition-transform" />
+                    </Link>
                   </Button>
                 </CardContent>
               </Card>

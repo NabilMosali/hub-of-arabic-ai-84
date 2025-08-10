@@ -40,7 +40,7 @@ const AITools = () => {
           category: tool.category,
           pricing: tool.pricing.toLowerCase(),
           website: tool.website,
-          logo: tool.image || 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=64&h=64&fit=crop&crop=center',
+          logo: tool.image || (tool as any).logo || 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=64&h=64&fit=crop&crop=center',
           rating: tool.rating || 0,
           users: tool.users || '0',
           supportedLanguages: tool.supported_languages || [],

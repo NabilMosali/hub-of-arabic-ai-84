@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Calendar, ExternalLink, TrendingUp, Zap } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { Link } from 'react-router-dom';
 
 const News = () => {
   const { t, isRTL } = useLanguage();
@@ -224,8 +225,10 @@ const News = () => {
                             <span>{new Date(news.created_at).toLocaleDateString('ar-SA')}</span>
                           </div>
                         </div>
-                        <Button variant="ghost" size="sm">
-                          <ExternalLink className="h-4 w-4" />
+                        <Button size="sm" className="ai-button-primary" asChild>
+                          <Link to={`/news/${news.id}`}>
+                            {isRTL ? 'تفاصيل' : 'Details'}
+                          </Link>
                         </Button>
                       </div>
                     </CardContent>
