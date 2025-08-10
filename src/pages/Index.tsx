@@ -2,6 +2,7 @@ import React from 'react';
 import HeroSection from '@/components/common/HeroSection';
 import AIToolCard from '@/components/common/AIToolCard';
 import NewsletterSignup from '@/components/common/NewsletterSignup';
+import Announcement from '@/components/common/Announcement';
 import PopulateDatabase from '@/components/PopulateDatabase';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Link } from 'react-router-dom';
@@ -108,6 +109,9 @@ const Index = () => {
     <div className="min-h-screen">
       {/* Hero Section */}
       <HeroSection />
+
+      {/* Announcement Section */}
+      <Announcement />
 
       {/* Featured Tools Section */}
       <section className="py-16 bg-muted/30">
