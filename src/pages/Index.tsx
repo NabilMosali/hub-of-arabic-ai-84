@@ -208,8 +208,8 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Newsletter Section */}
-      <NewsletterSignup />
+      {/* Tools Marquee Section */}
+      <ToolsMarquee />
     </div>
   );
 };
