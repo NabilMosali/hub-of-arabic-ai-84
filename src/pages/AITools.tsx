@@ -433,43 +433,115 @@ const AITools = () => {
 
         {/* Tools Grid */}
         {loading ? (
-          <div className="text-center py-16">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-            <p className="mt-4 text-muted-foreground">
-              {isRTL ? 'جاري تحميل الأدوات...' : 'Loading tools...'}
-            </p>
-          </div>
-        ) : filteredTools.length > 0 ? (
-          <div className={`grid gap-6 ${
-            viewMode === 'grid' 
-              ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' 
-              : 'grid-cols-1'
-          }`}>
-            {filteredTools.map((tool, index) => (
-              <div
-                key={tool.id}
-                className="animate-fade-in"
-                style={{ animationDelay: `${index * 0.05}s` }}
-              >
-                <AIToolCard tool={tool} />
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div key={i} className="bg-card border border-border rounded-2xl overflow-hidden animate-pulse">
+                <div className="h-48 bg-muted"></div>
+                <div className="p-6 space-y-4">
+                  <div className="flex items-center space-x-3 rtl:space-x-reverse">
+                    <div className="w-12 h-12 bg-muted rounded-xl"></div>
+                    <div className="flex-1 space-y-2">
+                      <div className="h-5 bg-muted rounded w-3/4"></div>
+                      <div className="h-4 bg-muted rounded w-1/2"></div>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="h-4 bg-muted rounded w-full"></div>
+                    <div className="h-4 bg-muted rounded w-4/5"></div>
+                    <div className="h-4 bg-muted rounded w-2/3"></div>
+                  </div>
+                  <div className="flex gap-2">
+                    <div className="h-6 bg-muted rounded-full w-16"></div>
+                    <div className="h-6 bg-muted rounded-full w-20"></div>
+                  </div>
+                  <div className="flex justify-between pt-4">
+                    <div className="h-4 bg-muted rounded w-20"></div>
+                    <div className="flex gap-2">
+                      <div className="h-8 bg-muted rounded w-16"></div>
+                      <div className="h-8 bg-muted rounded w-20"></div>
+                    </div>
+                  </div>
+                </div>
               </div>
             ))}
           </div>
+        ) : filteredTools.length > 0 ? (
+          <>
+            {/* Results Summary */}
+            <div className="flex items-center justify-between mb-8 pb-4 border-b border-border/50">
+              <div className="flex items-center gap-4">
+                <h2 className="text-xl font-bold text-foreground">
+                  {isRTL ? 'النتائج' : 'Results'}
+                </h2>
+                <span className="text-sm text-muted-foreground bg-primary/10 text-primary px-4 py-2 rounded-full font-medium">
+                  {filteredTools.length} {isRTL ? 'أداة' : 'tools'}
+                </span>
+              </div>
+              <div className="text-sm text-muted-foreground hidden md:block">
+                {isRTL ? 'مرتب حسب:' : 'Sorted by:'} <span className="font-medium">{sortOptions.find(opt => opt.value === sortBy)?.label}</span>
+              </div>
+            </div>
+
+            <div className={`grid gap-8 ${
+              viewMode === 'grid' 
+                ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3' 
+                : 'grid-cols-1 max-w-4xl mx-auto'
+            }`}>
+              {filteredTools.map((tool, index) => (
+                <div
+                  key={tool.id}
+                  className="animate-fade-in"
+                  style={{ 
+                    animationDelay: `${index * 0.1}s`,
+                    opacity: 0,
+                    animation: `fadeInUp 0.6s ease-out ${index * 0.1}s both`
+                  }}
+                >
+                  <AIToolCard 
+                    tool={tool} 
+                    featured={index < 2 && sortBy === 'latest'} 
+                  />
+                </div>
+              ))}
+            </div>
+
+            {/* Pagination Info */}
+            {filteredTools.length > 9 && (
+              <div className="text-center pt-12 border-t border-border/50 mt-12">
+                <div className="bg-muted/30 rounded-xl p-6 max-w-md mx-auto">
+                  <p className="text-muted-foreground mb-4 text-sm">
+                    {isRTL 
+                      ? `عرض جميع ${filteredTools.length} أداة متاحة`
+                      : `Showing all ${filteredTools.length} available tools`
+                    }
+                  </p>
+                  <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground">
+                    <span>{isRTL ? 'البحث والفلترة متاحة أعلاه' : 'Use search and filters above'}</span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </>
         ) : (
-          <div className="text-center py-16">
+          <div className="text-center py-20">
             <div className="max-w-md mx-auto">
-              <Filter className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-lg font-semibold mb-2">
+              <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-muted/30 flex items-center justify-center">
+                <Filter className="h-12 w-12 text-muted-foreground/60" />
+              </div>
+              <h3 className="text-2xl font-bold mb-4 text-foreground">
                 {isRTL ? 'لا توجد نتائج' : 'No results found'}
               </h3>
-              <p className="text-muted-foreground mb-4">
+              <p className="text-muted-foreground mb-8 leading-relaxed">
                 {isRTL 
-                  ? 'لم نتمكن من العثور على أدوات تطابق معايير البحث الخاصة بك'
-                  : "We couldn't find any tools matching your search criteria"
+                  ? 'لم نتمكن من العثور على أدوات تطابق معايير البحث الخاصة بك. جرب تعديل المرشحات أو البحث بكلمات مختلفة.'
+                  : "We couldn't find any tools matching your search criteria. Try adjusting your filters or searching with different keywords."
                 }
               </p>
-              <Button onClick={clearFilters}>
-                {t('common.clear')} {isRTL ? 'المرشحات' : 'Filters'}
+              <Button 
+                onClick={clearFilters}
+                className="bg-gradient-to-r from-primary to-accent text-white hover:from-primary/90 hover:to-accent/90 shadow-lg"
+              >
+                {t('common.clear')} {isRTL ? 'جميع المرشحات' : 'All Filters'}
               </Button>
             </div>
           </div>
