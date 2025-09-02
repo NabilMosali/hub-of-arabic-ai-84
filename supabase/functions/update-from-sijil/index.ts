@@ -108,6 +108,22 @@ serve(async (req) => {
       }
     }
 
+    // Log update metadata
+    await supabase
+      .from('update_logs')
+      .insert([{
+        source: 'sijil.ai',
+        total_tools: toolResults.length,
+        total_articles: articleResults.length,
+        total_news: newsResults.length,
+        status: 'success',
+        details: JSON.stringify({
+          tools_inserted: toolResults.filter(r => r.action === 'inserted').length,
+          articles_inserted: articleResults.filter(r => r.action === 'inserted').length,
+          news_inserted: newsResults.filter(r => r.action === 'inserted').length
+        })
+      }])
+
     console.log('Update completed:', [...toolResults, ...articleResults, ...newsResults])
 
     return new Response(JSON.stringify({
