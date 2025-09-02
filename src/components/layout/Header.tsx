@@ -27,15 +27,15 @@ const Header = () => {
         { name: 'نماذج الذكاء الاصطناعي', href: '/models' }
       ]
     },
+    { name: 'خدماتنا', href: '/services' },
     { 
-      name: 'خدماتنا', 
-      href: '/services',
+      name: 'من نحن', 
+      href: '/about',
       subMenu: [
         { name: 'معرض الصور', href: '/gallery' },
         { name: 'مركز الفيديو', href: '/videos' }
       ]
     },
-    { name: 'من نحن', href: '/about' },
     { name: 'اتصل بنا', href: '/contact' },
   ];
 

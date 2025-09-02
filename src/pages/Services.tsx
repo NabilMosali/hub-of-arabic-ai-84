@@ -7,20 +7,6 @@ import { Camera, Video, ArrowRight, GraduationCap, Users, Bot } from 'lucide-rea
 const Services = () => {
   const services = [
     {
-      title: 'معرض الصور',
-      description: 'استكشف مجموعة متنوعة من الصور المولدة بالذكاء الاصطناعي وتقنيات التصوير الحديثة',
-      icon: Camera,
-      href: '/gallery',
-      color: 'bg-blue-500'
-    },
-    {
-      title: 'مركز الفيديو',
-      description: 'شاهد فيديوهات تعليمية ومحتوى تقني متخصص في مجال الذكاء الاصطناعي',
-      icon: Video,
-      href: '/videos',
-      color: 'bg-purple-500'
-    },
-    {
       title: 'التدريب',
       description: 'دورات تدريبية متخصصة في الذكاء الاصطناعي وتطبيقاته العملية',
       icon: GraduationCap,
