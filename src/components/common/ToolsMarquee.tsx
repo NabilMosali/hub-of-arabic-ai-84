@@ -29,7 +29,7 @@ const ToolsMarquee: React.FC = () => {
     <section className="py-16 bg-muted/30">
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
-          <h2 className="heading-lg mb-4">شركاء النجاح في الأتمتة</h2>
+          <h2 className="heading-lg mb-4">شركاء النجاح في الأتمتة ووكلاء الذكاء الاصطناعي</h2>
           <p className="text-muted-foreground text-lg max-w-3xl mx-auto">
             نتعامل مع أفضل أدوات الأتمتة ووكلاء الذكاء الاصطناعي لنوفر لك حلولاً متكاملة تسهل عليك إدارة أعمالك وتزيد من إنتاجيتك
           </p>

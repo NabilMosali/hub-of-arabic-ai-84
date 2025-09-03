@@ -18,6 +18,8 @@ const Header = () => {
   const navigation = [
     { name: t('nav.home'), href: '/' },
     { name: 'أدوات الذكاء الاصطناعي', href: '/tools' },
+    { name: 'الأتمتة', href: '/automation' },
+    { name: 'وكلاء الذكاء الاصطناعي', href: '/ai-agents' },
     { 
       name: 'المدونة', 
       href: '/blog',

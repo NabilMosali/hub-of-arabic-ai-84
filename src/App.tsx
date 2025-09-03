@@ -10,6 +10,8 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Index from "./pages/Index";
 import AITools from "./pages/AITools";
+import Automation from "./pages/Automation";
+import AIAgents from "./pages/AIAgents";
 import About from "./pages/About";
 import Blog from "./pages/Blog";
 import News from "./pages/News";
@@ -46,6 +48,8 @@ const App = () => (
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/tools" element={<AITools />} />
+                  <Route path="/automation" element={<Automation />} />
+                  <Route path="/ai-agents" element={<AIAgents />} />
                   <Route path="/blog" element={<Blog />} />
                   <Route path="/articles" element={<Articles />} />
                   <Route path="/news" element={<News />} />
