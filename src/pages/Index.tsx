@@ -4,7 +4,6 @@ import AIToolCard from '@/components/common/AIToolCard';
 import NewsletterSignup from '@/components/common/NewsletterSignup';
 import Announcement from '@/components/common/Announcement';
 import PopulateDatabase from '@/components/PopulateDatabase';
-import ToolsMarquee from '@/components/common/ToolsMarquee';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -208,8 +207,58 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Tools Marquee Section */}
-      <ToolsMarquee />
+      {/* Automation Overview Section */}
+      <section className="py-16">
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto text-center">
+            <h2 className="heading-lg mb-6">
+              {isRTL ? 'شركاء النجاح في الأتمتة ووكلاء الذكاء الاصطناعي' : 'Success Partners in Automation and AI Agents'}
+            </h2>
+            <p className="text-muted-foreground text-lg mb-8 leading-relaxed">
+              {isRTL 
+                ? 'في عصر الإنتاجية الجديدة، يتم دمج خوارزميات الذكاء الاصطناعي مع آليات الأتمتة الذكية لتنفيذ مهام متكررة وتحليل البيانات واتخاذ قرارات شبه ذاتية، مما يحرر الأفراد للتركيز على الإبداع والابتكار.'
+                : 'In the new productivity era, AI algorithms are integrated with smart automation mechanisms to execute repetitive tasks, analyze data, and make semi-autonomous decisions, freeing individuals to focus on creativity and innovation.'
+              }
+            </p>
+            
+            <div className="ai-card p-8 bg-gradient-to-br from-primary/5 to-secondary/5 border border-primary/10 mb-12">
+              <h3 className="text-2xl font-bold mb-4">
+                {isRTL ? 'ما هو AI Automation؟' : 'What is AI Automation?'}
+              </h3>
+              <p className="text-muted-foreground leading-relaxed mb-4">
+                {isRTL 
+                  ? 'يقوم AI Automation بالمزج بين الذكاء الاصطناعي والأتمتة لتحقيق عمليات ذكية ذاتية التكيف. لا يقتصر الأمر على تنفيذ تعليمات برمجية محددة مسبقاً، بل يتضمن قدرة النظام على التعلم والتحسين المستمر.'
+                  : 'AI Automation combines artificial intelligence with automation to achieve smart, self-adaptive operations. It goes beyond executing pre-defined programming instructions to include the system\'s ability to learn and continuously improve.'
+                }
+              </p>
+              <p className="text-muted-foreground leading-relaxed">
+                {isRTL 
+                  ? 'تختلف عن الأتمتة التقليدية في أنها لا تتبع منطقاً صلباً، بل تعتمد على المرونة والتعلم والتكيف مع السيناريوهات المختلفة.'
+                  : 'It differs from traditional automation by not following rigid logic, instead relying on flexibility, learning, and adaptation to different scenarios.'
+                }
+              </p>
+            </div>
+            
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Link to="/automation">
+                <Button className="ai-button-primary text-lg px-8 py-4 group">
+                  {isRTL ? 'استكشف الأتمتة' : 'Explore Automation'}
+                  <ArrowRight className="w-5 h-5 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
+                </Button>
+              </Link>
+              <Link to="/ai-agents">
+                <Button variant="outline" className="text-lg px-8 py-4 group">
+                  {isRTL ? 'وكلاء الذكاء الاصطناعي' : 'AI Agents'}
+                  <ArrowRight className="w-5 h-5 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Newsletter Section */}
+      <NewsletterSignup />
     </div>
   );
 };
