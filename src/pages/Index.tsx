@@ -186,23 +186,71 @@ const Index = () => {
       </section>
 
 
-      {/* Database Management Section */}
+      {/* Training Courses Section */}
       <section className="py-16 bg-muted/30">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
             <h2 className="heading-lg mb-4">
-              {isRTL ? 'إدارة قاعدة البيانات' : 'Database Management'}
+              {isRTL ? 'الدورات التدريبية' : 'Training Courses'}
             </h2>
             <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
               {isRTL 
-                ? 'قم بتحديث قاعدة البيانات وجلب أحدث البيانات من مصادر متنوعة'
-                : 'Update the database and fetch latest data from various sources'
+                ? 'طور مهاراتك في الذكاء الاصطناعي مع دوراتنا التدريبية المتخصصة'
+                : 'Develop your AI skills with our specialized training courses'
               }
             </p>
           </div>
           
-          <div className="flex justify-center">
-            <PopulateDatabase />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            {[
+              {
+                title: 'التسويق الرقمي باستخدام الذكاء الاصطناعي',
+                description: 'تعلم استراتيجيات التسويق المتقدمة',
+                icon: '🎯',
+                duration: '8 أسابيع'
+              },
+              {
+                title: 'التصميم باستخدام الذكاء الاصطناعي',
+                description: 'أدوات التصميم الذكية والإبداعية',
+                icon: '🎨',
+                duration: '6 أسابيع'
+              },
+              {
+                title: 'البرمجة والتطوير بالذكاء الاصطناعي',
+                description: 'تسريع عملية التطوير بأدوات الذكاء الاصطناعي',
+                icon: '💻',
+                duration: '12 أسبوع'
+              },
+              {
+                title: 'إدارة المشاريع بالذكاء الاصطناعي',
+                description: 'أدوات إدارة ذكية لمشاريع أكثر كفاءة',
+                icon: '📊',
+                duration: '8 أسابيع'
+              }
+            ].map((course, index) => (
+              <div key={index} className="ai-card group hover:scale-105 transition-all duration-300">
+                <div className="text-4xl mb-4">{course.icon}</div>
+                <h3 className="font-semibold text-foreground mb-2 group-hover:text-primary transition-colors">
+                  {course.title}
+                </h3>
+                <p className="text-muted-foreground text-sm mb-3">
+                  {course.description}
+                </p>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-primary font-medium">{course.duration}</span>
+                  <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded">متاح</span>
+                </div>
+              </div>
+            ))}
+          </div>
+          
+          <div className="text-center">
+            <Link to="/courses">
+              <Button className="ai-button-primary group">
+                {isRTL ? 'عرض جميع الدورات' : 'View All Courses'}
+                <ArrowRight className="h-4 w-4 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
+              </Button>
+            </Link>
           </div>
         </div>
       </section>

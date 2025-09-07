@@ -30,6 +30,7 @@ import NotFound from "./pages/NotFound";
 import ToolDetails from "./pages/ToolDetails";
 import ArticleDetails from "./pages/ArticleDetails";
 import NewsDetails from "./pages/NewsDetails";
+import Courses from "./pages/Courses";
 
 const queryClient = new QueryClient();
 
@@ -60,6 +61,7 @@ const App = () => (
                   <Route path="/gallery" element={<Gallery />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/contact" element={<Contact />} />
+                  <Route path="/courses" element={<Courses />} />
                   <Route path="/join" element={<Join />} />
                   <Route path="/auth" element={<Auth />} />
                   <Route path="/admin" element={
