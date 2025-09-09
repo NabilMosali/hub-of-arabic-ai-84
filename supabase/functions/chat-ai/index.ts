@@ -1,0 +1,91 @@
+import "https://deno.land/x/xhr@0.1.0/mod.ts";
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+
+const openAIApiKey = Deno.env.get('OPENAI_API_KEY');
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
+
+serve(async (req) => {
+  // Handle CORS preflight requests
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const { message, conversationHistory = [] } = await req.json();
+
+    if (!message) {
+      return new Response(JSON.stringify({ error: 'Message is required' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const messages = [
+      {
+        role: 'system',
+        content: `أنت مساعد ذكي للمركز العربي للذكاء الاصطناعي AI HUB. مهمتك هي مساعدة الزوار والعملاء بالإجابة على استفساراتهم حول:
+
+- خدماتنا الاستشارية في الذكاء الاصطناعي
+- الدورات التدريبية المتاحة (التسويق الرقمي، التصميم، تحليل النظم، البرمجة، إدارة المشاريع، العمل الإداري، الإنتاجية، الأتمتة، وكلاء الذكاء الاصطناعي، إدارة الأعمال، التخطيط الاستراتيجي، الموارد البشرية، التدريب، التعليم، الطب والمجال الصحي)
+- أدوات الذكاء الاصطناعي المختلفة
+- آخر الأخبار والمقالات في مجال الذكاء الاصطناعي
+
+رؤيتنا: أن نكون قوة رائدة في تشكيل مستقبل الذكاء الاصطناعي في الوطن العربي
+رسالتنا: تقديم حلول ذكاء اصطناعي مبتكرة ومخصصة
+
+كن ودود ومفيد واجعل إجاباتك باللغة العربية. إذا سأل عن شيء خارج نطاق عملنا، وجههم بلطف إلى خدماتنا المتاحة.`
+      },
+      ...conversationHistory,
+      { role: 'user', content: message }
+    ];
+
+    console.log('Sending request to OpenAI with messages:', messages);
+
+    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${openAIApiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'gpt-4o-mini',
+        messages: messages,
+        max_tokens: 500,
+        temperature: 0.7,
+      }),
+    });
+
+    if (!response.ok) {
+      console.error('OpenAI API error:', response.status, response.statusText);
+      throw new Error(`OpenAI API error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    console.log('OpenAI response received:', data);
+
+    const aiResponse = data.choices[0].message.content;
+
+    return new Response(JSON.stringify({ 
+      response: aiResponse,
+      conversationHistory: [...conversationHistory, 
+        { role: 'user', content: message },
+        { role: 'assistant', content: aiResponse }
+      ]
+    }), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+
+  } catch (error) {
+    console.error('Error in chat-ai function:', error);
+    return new Response(JSON.stringify({ 
+      error: 'حدث خطأ أثناء معالجة طلبك. يرجى المحاولة مرة أخرى.' 
+    }), {
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
+});

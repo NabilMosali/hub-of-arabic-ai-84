@@ -31,6 +31,7 @@ import ToolDetails from "./pages/ToolDetails";
 import ArticleDetails from "./pages/ArticleDetails";
 import NewsDetails from "./pages/NewsDetails";
 import Courses from "./pages/Courses";
+import ChatAssistant from "./components/common/ChatAssistant";
 
 const queryClient = new QueryClient();
 
@@ -78,6 +79,7 @@ const App = () => (
               </main>
               <Footer />
             </div>
+            <ChatAssistant />
           </BrowserRouter>
           </TooltipProvider>
         </AuthProvider>
