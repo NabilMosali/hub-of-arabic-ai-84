@@ -186,6 +186,71 @@ const Index = () => {
       </section>
 
 
+      {/* Vision & Mission Section */}
+      <section className="py-16 bg-gradient-to-br from-primary/5 to-secondary/5">
+        <div className="container mx-auto px-4">
+          <div className="max-w-6xl mx-auto">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+              {/* Vision */}
+              <div className="ai-card p-8 bg-background/80 backdrop-blur-sm border border-primary/10">
+                <div className="text-center mb-6">
+                  <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <div className="text-2xl">🎯</div>
+                  </div>
+                  <h3 className="heading-md text-primary mb-4">
+                    {isRTL ? 'الرؤيـــة' : 'Vision'}
+                  </h3>
+                </div>
+                <p className="text-foreground leading-relaxed text-center">
+                  {isRTL 
+                    ? 'أن نكون قوة رائدة في تشكيل مستقبل الذكاء الاصطناعي في الوطن العربي من خلال تمكين الأفراد والمؤسسات على الاستفادة من إمكاناته في إحداث تغيير إيجابي.'
+                    : 'To be a leading force in shaping the future of AI in the Arab world by empowering individuals and institutions to harness its potential for positive change.'
+                  }
+                </p>
+              </div>
+
+              {/* Mission */}
+              <div className="ai-card p-8 bg-background/80 backdrop-blur-sm border border-primary/10">
+                <div className="text-center mb-6">
+                  <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <div className="text-2xl">🚀</div>
+                  </div>
+                  <h3 className="heading-md text-primary mb-4">
+                    {isRTL ? 'الرســـالة' : 'Mission'}
+                  </h3>
+                </div>
+                <div className="space-y-4">
+                  <p className="text-foreground leading-relaxed text-center mb-4">
+                    {isRTL 
+                      ? 'ملتزمون بتقديم حلول ذكاء اصطناعي مبتكرة ومخصصة تتناول التحديات الواقعية. تتمثل مهمتنا في:'
+                      : 'Committed to delivering innovative and customized AI solutions that address real challenges. Our mission includes:'
+                    }
+                  </p>
+                  <ul className="space-y-2 text-sm text-muted-foreground">
+                    <li className="flex items-start gap-2">
+                      <span className="text-primary mt-1">•</span>
+                      <span>{isRTL ? 'تصميم وتطوير تطبيقات ذكاء اصطناعي متطورة' : 'Design and develop advanced AI applications'}</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <span className="text-primary mt-1">•</span>
+                      <span>{isRTL ? 'تقديم خدمات استشارية متخصصة في مجال الذكاء الاصطناعي' : 'Provide specialized AI consulting services'}</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <span className="text-primary mt-1">•</span>
+                      <span>{isRTL ? 'تقديم برامج تدريبية في الذكاء الاصطناعي' : 'Deliver AI training programs'}</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <span className="text-primary mt-1">•</span>
+                      <span>{isRTL ? 'تعزيز تطوير الذكاء الاصطناعي المسؤول' : 'Promote responsible AI development'}</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Training Courses Section */}
       <section className="py-16 bg-muted/30">
         <div className="container mx-auto px-4">
@@ -248,6 +313,77 @@ const Index = () => {
             <Link to="/courses">
               <Button className="ai-button-primary group">
                 {isRTL ? 'عرض جميع الدورات' : 'View All Courses'}
+                <ArrowRight className="h-4 w-4 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Consulting Services Section */}
+      <section className="py-16">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="heading-lg mb-4">
+              {isRTL ? 'خدمات مركز الذكاء الاصطناعي الاستشارية' : 'AI Center Consulting Services'}
+            </h2>
+            <p className="text-muted-foreground text-lg max-w-3xl mx-auto">
+              {isRTL 
+                ? 'يقدم المركز العربي للذكاء الاصطناعي AI HUB خدمات استشارية في تقنية الذكاء الاصطناعي على تحسين أداء شركتكم ومؤسساتكم وتعزيز قابليتها للتوسع وقدرتها التنافسية عن طريق تمكين أحدث تقنيات الذكاء الاصطناعي'
+                : 'AI HUB provides AI technology consulting services to improve your company\'s performance and enhance its scalability and competitiveness through the latest AI technologies'
+              }
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+            {[
+              {
+                title: isRTL ? 'تطوير استراتيجية للذكاء الاصطناعي' : 'AI Strategy Development',
+                description: isRTL ? 'وضع استراتيجيات شاملة وتحديد الأهداف الرئيسية' : 'Comprehensive strategies and key objectives definition',
+                icon: '📋'
+              },
+              {
+                title: isRTL ? 'تحليل وتجميع البيانات' : 'Data Analysis & Preparation',
+                description: isRTL ? 'تحليل وتحضير البيانات لتطبيقات الذكاء الاصطناعي' : 'Data analysis and preparation for AI applications',
+                icon: '📊'
+              },
+              {
+                title: isRTL ? 'تنفيذ نماذج الذكاء الاصطناعي' : 'AI Model Implementation',
+                description: isRTL ? 'اختيار وتنفيذ النماذج الأكثر ملاءمة لأهدافكم' : 'Selection and implementation of the most suitable models',
+                icon: '🤖'
+              },
+              {
+                title: isRTL ? 'تقييم المخاطر والمراقبة' : 'Risk Assessment & Monitoring',
+                description: isRTL ? 'تقييم شامل للمخاطر ومراقبة الأداء' : 'Comprehensive risk assessment and performance monitoring',
+                icon: '🛡️'
+              },
+              {
+                title: isRTL ? 'بناء فريق الخبراء' : 'Expert Team Building',
+                description: isRTL ? 'تكوين فرق متخصصة من خبراء الذكاء الاصطناعي' : 'Building specialized AI expert teams',
+                icon: '👥'
+              },
+              {
+                title: isRTL ? 'معالجة اللغة الطبيعية' : 'Natural Language Processing',
+                description: isRTL ? 'حلول متقدمة في مجال معالجة اللغة الطبيعية' : 'Advanced NLP solutions and services',
+                icon: '💬'
+              }
+            ].map((service, index) => (
+              <div key={index} className="ai-card group hover:scale-105 transition-all duration-300">
+                <div className="text-4xl mb-4">{service.icon}</div>
+                <h3 className="font-semibold text-foreground mb-2 group-hover:text-primary transition-colors">
+                  {service.title}
+                </h3>
+                <p className="text-muted-foreground text-sm">
+                  {service.description}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="text-center">
+            <Link to="/services">
+              <Button className="ai-button-primary group">
+                {isRTL ? 'عرض جميع الخدمات الاستشارية' : 'View All Consulting Services'}
                 <ArrowRight className="h-4 w-4 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
               </Button>
             </Link>
