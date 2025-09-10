@@ -1,10 +1,10 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
-const openAIApiKey = Deno.env.get('OPENAI_API_KEY');
+const deepseekApiKey = Deno.env.get('DEEPSEEK_API_KEY');
 
-if (!openAIApiKey) {
-  console.error('OPENAI_API_KEY is not set');
+if (!deepseekApiKey) {
+  console.error('DEEPSEEK_API_KEY is not set');
 }
 
 const corsHeaders = {
@@ -19,9 +19,9 @@ serve(async (req) => {
   }
 
   try {
-    // Check if OpenAI API key is available
-    if (!openAIApiKey) {
-      console.error('OPENAI_API_KEY is missing');
+    // Check if DeepSeek API key is available
+    if (!deepseekApiKey) {
+      console.error('DEEPSEEK_API_KEY is missing');
       return new Response(JSON.stringify({ 
         error: 'تعذر الاتصال بالخدمة. يرجى المحاولة لاحقاً.' 
       }), {
@@ -58,25 +58,26 @@ serve(async (req) => {
       { role: 'user', content: message }
     ];
 
-    console.log('Sending request to OpenAI...');
+    console.log('Sending request to DeepSeek...');
 
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+    const response = await fetch('https://api.deepseek.com/chat/completions', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${openAIApiKey}`,
+        'Authorization': `Bearer ${deepseekApiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4o-mini',
+        model: 'deepseek-chat',
         messages: messages,
         max_tokens: 500,
         temperature: 0.7,
+        stream: false,
       }),
     });
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('OpenAI API error:', response.status, response.statusText, errorText);
+      console.error('DeepSeek API error:', response.status, response.statusText, errorText);
       
       // Handle specific error cases
       if (response.status === 429) {
@@ -106,10 +107,10 @@ serve(async (req) => {
     }
 
     const data = await response.json();
-    console.log('OpenAI response received successfully');
+    console.log('DeepSeek response received successfully');
 
     if (!data.choices || !data.choices[0] || !data.choices[0].message) {
-      console.error('Invalid OpenAI response structure:', data);
+      console.error('Invalid DeepSeek response structure:', data);
       return new Response(JSON.stringify({ 
         error: 'حدث خطأ في معالجة الرد. يرجى المحاولة مرة أخرى.' 
       }), {
