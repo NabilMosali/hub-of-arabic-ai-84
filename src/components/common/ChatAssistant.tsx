@@ -49,6 +49,7 @@ const ChatAssistant = () => {
     };
 
     setMessages(prev => [...prev, userMessage]);
+    const currentMessage = inputMessage;
     setInputMessage('');
     setIsLoading(true);
 
@@ -58,14 +59,26 @@ const ChatAssistant = () => {
         content: msg.content
       }));
 
+      console.log('Sending message to chat-ai function...');
+
       const { data, error } = await supabase.functions.invoke('chat-ai', {
         body: {
-          message: inputMessage,
+          message: currentMessage,
           conversationHistory
         }
       });
 
-      if (error) throw error;
+      console.log('Response received:', { data, error });
+
+      if (error) {
+        console.error('Supabase function error:', error);
+        throw new Error(error.message || 'خطأ في الاتصال بالخدمة');
+      }
+
+      if (!data || !data.response) {
+        console.error('Invalid response data:', data);
+        throw new Error('لم يتم استلام رد صحيح من الخدمة');
+      }
 
       const assistantMessage: Message = {
         role: 'assistant',
@@ -74,11 +87,30 @@ const ChatAssistant = () => {
       };
 
       setMessages(prev => [...prev, assistantMessage]);
+      
     } catch (error) {
       console.error('Error sending message:', error);
+      
+      // Remove the user message if there was an error
+      setMessages(prev => prev.slice(0, -1));
+      
+      // Restore the input message
+      setInputMessage(currentMessage);
+      
+      // Show appropriate error message
+      let errorMessage = "حدث خطأ أثناء إرسال الرسالة. يرجى المحاولة مرة أخرى.";
+      
+      if (error.message && typeof error.message === 'string') {
+        if (error.message.includes('تعذر الاتصال')) {
+          errorMessage = "تعذر الاتصال بالخدمة. يرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى.";
+        } else if (error.message.includes('الخدمة مزدحمة')) {
+          errorMessage = "الخدمة مزدحمة حالياً. يرجى المحاولة خلال دقائق قليلة.";
+        }
+      }
+      
       toast({
-        title: "خطأ",
-        description: "حدث خطأ أثناء إرسال الرسالة. يرجى المحاولة مرة أخرى.",
+        title: "خطأ في الشات",
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {

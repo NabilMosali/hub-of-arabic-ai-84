@@ -3,10 +3,6 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const deepseekApiKey = Deno.env.get('DEEPSEEK_API_KEY');
 
-if (!deepseekApiKey) {
-  console.error('DEEPSEEK_API_KEY is not set');
-}
-
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -19,6 +15,8 @@ serve(async (req) => {
   }
 
   try {
+    console.log('Chat AI function called');
+
     // Check if DeepSeek API key is available
     if (!deepseekApiKey) {
       console.error('DEEPSEEK_API_KEY is missing');
@@ -30,10 +28,16 @@ serve(async (req) => {
       });
     }
 
-    const { message, conversationHistory = [] } = await req.json();
+    const requestBody = await req.json();
+    console.log('Request received:', { hasMessage: !!requestBody.message });
+    
+    const { message, conversationHistory = [] } = requestBody;
 
-    if (!message) {
-      return new Response(JSON.stringify({ error: 'الرسالة مطلوبة' }), {
+    if (!message || typeof message !== 'string' || message.trim() === '') {
+      console.error('Invalid message:', message);
+      return new Response(JSON.stringify({ 
+        error: 'الرسالة مطلوبة' 
+      }), {
         status: 400,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
@@ -52,13 +56,13 @@ serve(async (req) => {
 رؤيتنا: أن نكون قوة رائدة في تشكيل مستقبل الذكاء الاصطناعي في الوطن العربي
 رسالتنا: تقديم حلول ذكاء اصطناعي مبتكرة ومخصصة
 
-كن ودود ومفيد واجعل إجاباتك باللغة العربية. إذا سأل عن شيء خارج نطاق عملنا، وجههم بلطف إلى خدماتنا المتاحة.`
+كن ودود ومفيد واجعل إجاباتك باللغة العربية واجعلها مختصرة ومفيدة. إذا سأل عن شيء خارج نطاق عملنا، وجههم بلطف إلى خدماتنا المتاحة.`
       },
-      ...conversationHistory,
-      { role: 'user', content: message }
+      ...conversationHistory.slice(-10), // Keep only last 10 messages to avoid token limits
+      { role: 'user', content: message.trim() }
     ];
 
-    console.log('Sending request to DeepSeek...');
+    console.log('Sending request to DeepSeek API...');
 
     const response = await fetch('https://api.deepseek.com/chat/completions', {
       method: 'POST',
@@ -69,34 +73,21 @@ serve(async (req) => {
       body: JSON.stringify({
         model: 'deepseek-chat',
         messages: messages,
-        max_tokens: 500,
+        max_tokens: 800,
         temperature: 0.7,
         stream: false,
       }),
     });
 
+    console.log('DeepSeek API response status:', response.status);
+
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('DeepSeek API error:', response.status, response.statusText, errorText);
-      
-      // Handle specific error cases
-      if (response.status === 429) {
-        return new Response(JSON.stringify({ 
-          error: 'الخدمة مزدحمة حالياً. يرجى المحاولة مرة أخرى خلال دقيقة.' 
-        }), {
-          status: 429,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-      }
-      
-      if (response.status === 401) {
-        return new Response(JSON.stringify({ 
-          error: 'خطأ في التوثيق. يرجى المحاولة لاحقاً.' 
-        }), {
-          status: 500,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-      }
+      console.error('DeepSeek API error:', {
+        status: response.status,
+        statusText: response.statusText,
+        errorText: errorText.substring(0, 500)
+      });
       
       return new Response(JSON.stringify({ 
         error: 'حدث خطأ في الخدمة. يرجى المحاولة مرة أخرى.' 
@@ -107,10 +98,15 @@ serve(async (req) => {
     }
 
     const data = await response.json();
-    console.log('DeepSeek response received successfully');
+    console.log('DeepSeek response structure:', {
+      hasChoices: !!data.choices,
+      choicesLength: data.choices?.length,
+      hasMessage: !!(data.choices?.[0]?.message),
+      hasContent: !!(data.choices?.[0]?.message?.content)
+    });
 
-    if (!data.choices || !data.choices[0] || !data.choices[0].message) {
-      console.error('Invalid DeepSeek response structure:', data);
+    if (!data.choices || !data.choices[0] || !data.choices[0].message || !data.choices[0].message.content) {
+      console.error('Invalid DeepSeek response structure');
       return new Response(JSON.stringify({ 
         error: 'حدث خطأ في معالجة الرد. يرجى المحاولة مرة أخرى.' 
       }), {
@@ -120,6 +116,7 @@ serve(async (req) => {
     }
 
     const aiResponse = data.choices[0].message.content;
+    console.log('AI response generated successfully');
 
     return new Response(JSON.stringify({ 
       response: aiResponse,
@@ -132,9 +129,14 @@ serve(async (req) => {
     });
 
   } catch (error) {
-    console.error('Error in chat-ai function:', error);
+    console.error('Unexpected error in chat-ai function:', {
+      name: error.name,
+      message: error.message,
+      stack: error.stack?.substring(0, 500)
+    });
+    
     return new Response(JSON.stringify({ 
-      error: 'حدث خطأ أثناء معالجة طلبك. يرجى المحاولة مرة أخرى.' 
+      error: 'حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.' 
     }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
