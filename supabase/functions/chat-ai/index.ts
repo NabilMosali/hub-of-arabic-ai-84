@@ -19,10 +19,21 @@ serve(async (req) => {
   }
 
   try {
+    // Check if OpenAI API key is available
+    if (!openAIApiKey) {
+      console.error('OPENAI_API_KEY is missing');
+      return new Response(JSON.stringify({ 
+        error: 'تعذر الاتصال بالخدمة. يرجى المحاولة لاحقاً.' 
+      }), {
+        status: 503,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     const { message, conversationHistory = [] } = await req.json();
 
     if (!message) {
-      return new Response(JSON.stringify({ error: 'Message is required' }), {
+      return new Response(JSON.stringify({ error: 'الرسالة مطلوبة' }), {
         status: 400,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
@@ -47,7 +58,7 @@ serve(async (req) => {
       { role: 'user', content: message }
     ];
 
-    console.log('Sending request to OpenAI with messages:', messages);
+    console.log('Sending request to OpenAI...');
 
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
@@ -64,12 +75,48 @@ serve(async (req) => {
     });
 
     if (!response.ok) {
-      console.error('OpenAI API error:', response.status, response.statusText);
-      throw new Error(`OpenAI API error: ${response.status}`);
+      const errorText = await response.text();
+      console.error('OpenAI API error:', response.status, response.statusText, errorText);
+      
+      // Handle specific error cases
+      if (response.status === 429) {
+        return new Response(JSON.stringify({ 
+          error: 'الخدمة مزدحمة حالياً. يرجى المحاولة مرة أخرى خلال دقيقة.' 
+        }), {
+          status: 429,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      
+      if (response.status === 401) {
+        return new Response(JSON.stringify({ 
+          error: 'خطأ في التوثيق. يرجى المحاولة لاحقاً.' 
+        }), {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      
+      return new Response(JSON.stringify({ 
+        error: 'حدث خطأ في الخدمة. يرجى المحاولة مرة أخرى.' 
+      }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
     const data = await response.json();
-    console.log('OpenAI response received:', data);
+    console.log('OpenAI response received successfully');
+
+    if (!data.choices || !data.choices[0] || !data.choices[0].message) {
+      console.error('Invalid OpenAI response structure:', data);
+      return new Response(JSON.stringify({ 
+        error: 'حدث خطأ في معالجة الرد. يرجى المحاولة مرة أخرى.' 
+      }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
     const aiResponse = data.choices[0].message.content;
 
