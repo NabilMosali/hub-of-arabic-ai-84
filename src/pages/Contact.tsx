@@ -1,14 +1,28 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Mail, Phone, MapPin, MessageSquare, Send, Clock, Users } from 'lucide-react';
+import { Mail, Phone, MapPin, MessageSquare, Send, Clock, Users, Loader2, CheckCircle } from 'lucide-react';
+import { useContactMessages } from '@/hooks/useContactMessages';
+import { useToast } from '@/components/ui/use-toast';
 
 const Contact = () => {
   const { t } = useLanguage();
+  const { submitContactMessage, loading, error } = useContactMessages();
+  const { toast } = useToast();
+  const [submitted, setSubmitted] = useState(false);
+  
+  const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    subject: '',
+    message: ''
+  });
 
   const contactMethods = [
     {
@@ -52,10 +66,47 @@ const Contact = () => {
     }
   ];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleInputChange = (field: string, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Handle form submission
-    console.log('Form submitted');
+    
+    const messageData = {
+      first_name: formData.firstName,
+      last_name: formData.lastName,
+      email: formData.email,
+      phone: formData.phone || undefined,
+      subject: formData.subject,
+      message: formData.message
+    };
+
+    const success = await submitContactMessage(messageData);
+    
+    if (success) {
+      setSubmitted(true);
+      setFormData({
+        firstName: '',
+        lastName: '',
+        email: '',
+        phone: '',
+        subject: '',
+        message: ''
+      });
+      toast({
+        title: "تم إرسال الرسالة بنجاح",
+        description: "شكراً لك! سنتواصل معك في أقرب وقت ممكن.",
+        duration: 5000,
+      });
+    } else {
+      toast({
+        title: "خطأ في الإرسال",
+        description: error || "حدث خطأ أثناء إرسال الرسالة. يرجى المحاولة مرة أخرى.",
+        variant: "destructive",
+        duration: 5000,
+      });
+    }
   };
 
   return (
@@ -118,48 +169,110 @@ const Contact = () => {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="firstName">الاسم الأول</Label>
-                      <Input id="firstName" placeholder="أدخل اسمك الأول" required />
+                {submitted ? (
+                  <div className="text-center py-8">
+                    <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
+                    <h3 className="text-2xl font-semibold text-green-600 mb-2">تم إرسال رسالتك بنجاح!</h3>
+                    <p className="text-muted-foreground mb-6">
+                      شكراً لك على تواصلك معنا. سنرد عليك في أقرب وقت ممكن.
+                    </p>
+                    <Button 
+                      onClick={() => setSubmitted(false)}
+                      className="ai-button-secondary"
+                    >
+                      إرسال رسالة أخرى
+                    </Button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleSubmit} className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="firstName">الاسم الأول</Label>
+                        <Input 
+                          id="firstName" 
+                          value={formData.firstName}
+                          onChange={(e) => handleInputChange('firstName', e.target.value)}
+                          placeholder="أدخل اسمك الأول" 
+                          required 
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="lastName">الاسم الأخير</Label>
+                        <Input 
+                          id="lastName" 
+                          value={formData.lastName}
+                          onChange={(e) => handleInputChange('lastName', e.target.value)}
+                          placeholder="أدخل اسمك الأخير" 
+                          required 
+                        />
+                      </div>
                     </div>
+                    
                     <div className="space-y-2">
-                      <Label htmlFor="lastName">الاسم الأخير</Label>
-                      <Input id="lastName" placeholder="أدخل اسمك الأخير" required />
+                      <Label htmlFor="email">البريد الإلكتروني</Label>
+                      <Input 
+                        id="email" 
+                        type="email" 
+                        value={formData.email}
+                        onChange={(e) => handleInputChange('email', e.target.value)}
+                        placeholder="أدخل بريدك الإلكتروني" 
+                        required 
+                      />
                     </div>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="email">البريد الإلكتروني</Label>
-                    <Input id="email" type="email" placeholder="أدخل بريدك الإلكتروني" required />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="phone">رقم الهاتف (اختياري)</Label>
-                    <Input id="phone" type="tel" placeholder="أدخل رقم هاتفك" />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="subject">الموضوع</Label>
-                    <Input id="subject" placeholder="موضوع رسالتك" required />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="message">الرسالة</Label>
-                    <Textarea 
-                      id="message" 
-                      placeholder="اكتب رسالتك هنا..."
-                      className="min-h-[120px]"
-                      required 
-                    />
-                  </div>
-                  
-                  <Button type="submit" className="w-full ai-button-primary">
-                    <Send className="h-4 w-4 mr-2" />
-                    إرسال الرسالة
-                  </Button>
-                </form>
+                    
+                    <div className="space-y-2">
+                      <Label htmlFor="phone">رقم الهاتف (اختياري)</Label>
+                      <Input 
+                        id="phone" 
+                        type="tel" 
+                        value={formData.phone}
+                        onChange={(e) => handleInputChange('phone', e.target.value)}
+                        placeholder="أدخل رقم هاتفك" 
+                      />
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Label htmlFor="subject">الموضوع</Label>
+                      <Input 
+                        id="subject" 
+                        value={formData.subject}
+                        onChange={(e) => handleInputChange('subject', e.target.value)}
+                        placeholder="موضوع رسالتك" 
+                        required 
+                      />
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Label htmlFor="message">الرسالة</Label>
+                      <Textarea 
+                        id="message" 
+                        value={formData.message}
+                        onChange={(e) => handleInputChange('message', e.target.value)}
+                        placeholder="اكتب رسالتك هنا..."
+                        className="min-h-[120px]"
+                        required 
+                      />
+                    </div>
+                    
+                    <Button 
+                      type="submit" 
+                      className="w-full ai-button-primary" 
+                      disabled={loading}
+                    >
+                      {loading ? (
+                        <>
+                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                          جاري الإرسال...
+                        </>
+                      ) : (
+                        <>
+                          <Send className="h-4 w-4 mr-2" />
+                          إرسال الرسالة
+                        </>
+                      )}
+                    </Button>
+                  </form>
+                )}
               </CardContent>
             </Card>
 
