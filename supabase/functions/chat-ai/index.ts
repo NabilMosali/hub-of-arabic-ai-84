@@ -16,6 +16,8 @@ serve(async (req) => {
 
   try {
     console.log('Chat AI function called');
+    console.log('DeepSeek API Key present:', !!deepseekApiKey);
+    console.log('DeepSeek API Key length:', deepseekApiKey?.length || 0);
 
     // Check if DeepSeek API key is available
     if (!deepseekApiKey) {
