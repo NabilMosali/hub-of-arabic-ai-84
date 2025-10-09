@@ -60,104 +60,90 @@ const ToolDetails: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Hero Section with Large Image */}
-      <section className="relative py-20 bg-gradient-to-br from-primary/5 to-accent/5 border-b border-border">
-        <div className="container mx-auto px-4">
-          <div className="flex items-center gap-4 mb-8">
-            <Button variant="ghost" asChild>
-              <Link to="/tools">
-                <ArrowLeft className="h-4 w-4" /> {isRTL ? 'رجوع إلى الأدوات' : 'Back to Tools'}
-              </Link>
-            </Button>
-          </div>
-          
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            {/* Tool Info */}
-            <div>
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-20 h-20 rounded-2xl bg-background border-2 border-border shadow-lg flex items-center justify-center overflow-hidden">
-                  {logo ? (
-                    <img 
-                      src={logo} 
-                      alt={`${tool.name} logo`} 
-                      className="w-full h-full object-cover" 
-                      loading="lazy" 
-                      onError={(e)=>{(e.currentTarget as HTMLImageElement).src='/placeholder.svg';}} 
-                    />
-                  ) : (
-                    <span className="font-bold text-2xl text-primary">{tool.name.charAt(0)}</span>
-                  )}
-                </div>
-                <div>
-                  <h1 className="text-4xl font-bold text-foreground mb-2">{tool.name}</h1>
-                  <div className="flex flex-wrap gap-2">
-                    <Badge variant="secondary" className="text-sm px-3 py-1">{tool.pricing}</Badge>
-                    <Badge variant="outline" className="text-sm px-3 py-1">{tool.category}</Badge>
-                    {tool.country && (
-                      <Badge variant="outline" className="text-sm px-3 py-1">
-                        {tool.country}
-                      </Badge>
-                    )}
-                  </div>
-                </div>
+      {/* Back Button */}
+      <div className="container mx-auto px-4 pt-8">
+        <Button variant="ghost" asChild className="mb-4">
+          <Link to="/tools" className="flex items-center gap-2">
+            <ArrowLeft className="h-4 w-4" />
+            {isRTL ? 'رجوع إلى الأدوات' : 'Back to Tools'}
+          </Link>
+        </Button>
+      </div>
+
+      {/* Hero Image Section */}
+      <section className="relative">
+        <div className="container mx-auto px-4 pb-8">
+          <div className="relative rounded-3xl overflow-hidden shadow-2xl">
+            {tool.image ? (
+              <div className="relative h-[400px] md:h-[500px]">
+                <img 
+                  src={tool.image} 
+                  alt={`${tool.name}`}
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                  onError={(e)=>{(e.currentTarget as HTMLImageElement).src='/placeholder.svg';}}
+                />
+                {/* Overlay Gradient */}
+                <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
+              </div>
+            ) : (
+              <div className="h-[400px] md:h-[500px] bg-gradient-to-br from-primary/20 via-accent/20 to-background flex items-center justify-center">
+                <div className="text-9xl font-bold text-primary/20">{tool.name.charAt(0)}</div>
+              </div>
+            )}
+            
+            {/* Tool Info Overlay */}
+            <div className="absolute bottom-0 left-0 right-0 p-8 md:p-12">
+              <div className="flex flex-wrap gap-3 mb-4">
+                <Badge variant="secondary" className="text-sm px-4 py-2 bg-background/90 backdrop-blur-sm">
+                  {tool.pricing}
+                </Badge>
+                <Badge variant="outline" className="text-sm px-4 py-2 bg-background/90 backdrop-blur-sm">
+                  {tool.category}
+                </Badge>
+                {tool.country && (
+                  <Badge variant="outline" className="text-sm px-4 py-2 bg-background/90 backdrop-blur-sm">
+                    {tool.country}
+                  </Badge>
+                )}
               </div>
               
-              <p className="text-lg text-muted-foreground leading-relaxed mb-6">{desc}</p>
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-4 drop-shadow-lg">
+                {tool.name}
+              </h1>
               
-              {/* Stats */}
-              <div className="grid grid-cols-2 gap-4 mb-8">
+              <p className="text-lg md:text-xl text-muted-foreground max-w-3xl leading-relaxed mb-6">
+                {desc}
+              </p>
+
+              {/* Stats Row */}
+              <div className="flex flex-wrap gap-6 mb-6">
                 {tool.rating && (
-                  <div className="bg-background/50 rounded-lg p-4 border border-border">
-                    <div className="text-2xl font-bold text-primary mb-1">
-                      {tool.rating}/5
-                    </div>
-                    <div className="text-sm text-muted-foreground">
-                      {isRTL ? 'التقييم' : 'Rating'}
+                  <div className="flex items-center gap-2 bg-background/90 backdrop-blur-sm rounded-xl px-4 py-3">
+                    <span className="text-2xl">⭐</span>
+                    <div>
+                      <div className="text-lg font-bold text-foreground">{tool.rating}/5</div>
+                      <div className="text-xs text-muted-foreground">{isRTL ? 'التقييم' : 'Rating'}</div>
                     </div>
                   </div>
                 )}
                 {tool.users && (
-                  <div className="bg-background/50 rounded-lg p-4 border border-border">
-                    <div className="text-2xl font-bold text-primary mb-1">
-                      {tool.users}
-                    </div>
-                    <div className="text-sm text-muted-foreground">
-                      {isRTL ? 'المستخدمون' : 'Users'}
+                  <div className="flex items-center gap-2 bg-background/90 backdrop-blur-sm rounded-xl px-4 py-3">
+                    <span className="text-2xl">👥</span>
+                    <div>
+                      <div className="text-lg font-bold text-foreground">{tool.users}</div>
+                      <div className="text-xs text-muted-foreground">{isRTL ? 'المستخدمون' : 'Users'}</div>
                     </div>
                   </div>
                 )}
               </div>
               
-              <Button size="lg" className="ai-button-primary" asChild>
+              <Button size="lg" className="ai-button-primary shadow-xl" asChild>
                 <a href={tool.website} target="_blank" rel="noopener noreferrer">
                   {isRTL ? 'زيارة الموقع الرسمي' : 'Visit Official Website'} 
                   <ExternalLink className="h-5 w-5 ml-2 rtl:mr-2 rtl:ml-0" />
                 </a>
               </Button>
-            </div>
-            
-            {/* Tool Image/Screenshot */}
-            <div className="relative">
-              <div className="aspect-video rounded-2xl overflow-hidden bg-muted border border-border shadow-xl">
-                {tool.image ? (
-                  <img 
-                    src={tool.image} 
-                    alt={`${tool.name} screenshot`}
-                    className="w-full h-full object-cover"
-                    loading="lazy"
-                    onError={(e)=>{(e.currentTarget as HTMLImageElement).src='/placeholder.svg';}}
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/10 to-accent/10">
-                    <div className="text-center">
-                      <div className="text-6xl mb-4 opacity-20">{tool.name.charAt(0)}</div>
-                      <p className="text-muted-foreground">
-                        {isRTL ? 'لا توجد صورة متاحة' : 'No image available'}
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </div>
             </div>
           </div>
         </div>
