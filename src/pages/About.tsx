@@ -37,7 +37,7 @@ const About = () => {
       description: isRTL
         ? 'خبير في الذكاء الاصطناعي وريادة الأعمال التقنية، يسعى لنشر المعرفة التقنية في المنطقة العربية.'
         : 'AI expert and tech entrepreneur, passionate about spreading technical knowledge in the Arab region.',
-      image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
+      image: '/nabil-mosali.jpg',
       linkedin: 'https://linkedin.com/in/nabilmosali',
       twitter: 'https://twitter.com/nabilmosali',
       email: 'nabil@aihub.com'
