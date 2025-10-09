@@ -54,6 +54,18 @@ const About = () => {
       twitter: '',
       facebook: '',
       email: 'sumaya@aihub.com'
+    },
+    {
+      name: 'Sahar Homeid',
+      title: isRTL ? 'مساعدة إدارية' : 'Administrative Assistant',
+      description: isRTL
+        ? 'مساعدة إدارية محترفة تتميز بمهارات تنظيمية عالية وقدرة على إدارة المهام المتعددة بكفاءة.'
+        : 'Professional administrative assistant with excellent organizational skills and the ability to efficiently manage multiple tasks.',
+      image: '/sahar-homeid.jpg',
+      linkedin: '',
+      twitter: '',
+      facebook: '',
+      email: 'sahar@aihub.com'
     }
   ];
 
