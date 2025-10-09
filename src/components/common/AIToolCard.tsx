@@ -75,11 +75,11 @@ const AIToolCard: React.FC<AIToolCardProps> = ({ tool, featured = false }) => {
       </div>
 
       {/* Tool Image - Large Display */}
-      <div className="relative h-48 bg-gradient-to-br from-muted/30 to-muted/10 overflow-hidden flex items-center justify-center">
+      <div className="relative overflow-hidden">
         <img
           src={tool.image || `https://logo.clearbit.com/${new URL(tool.website).hostname}`}
           alt={`${tool.name} logo`}
-          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+          className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
           loading="lazy"
           onError={(e) => {
             const target = e.currentTarget as HTMLImageElement;
