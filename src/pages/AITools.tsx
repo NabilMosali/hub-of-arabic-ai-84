@@ -33,21 +33,34 @@ const AITools = () => {
         if (error) throw error;
 
         // تحويل البيانات إلى الشكل المطلوب
-        const formattedTools = data?.map(tool => ({
-          id: tool.id,
-          name: tool.name,
-          description: isRTL ? tool.description_ar : tool.description,
-          category: tool.category,
-          pricing: tool.pricing.toLowerCase(),
-          website: tool.website,
-          logo: tool.image || (tool as any).logo || 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=64&h=64&fit=crop&crop=center',
-          rating: tool.rating || 0,
-          users: tool.users || '0',
-          supportedLanguages: tool.supported_languages || [],
-          features: tool.features || [],
-          country: tool.country || 'Unknown',
-          addedDate: tool.created_at
-        })) || [];
+        const formattedTools = data?.map(tool => {
+          // استخدام شعار حقيقي من Clearbit أو Google Favicons
+          let logo = tool.image;
+          if (!logo || logo === '/placeholder.svg') {
+            try {
+              const domain = new URL(tool.website).hostname;
+              logo = `https://logo.clearbit.com/${domain}`;
+            } catch {
+              logo = undefined;
+            }
+          }
+          
+          return {
+            id: tool.id,
+            name: tool.name,
+            description: isRTL ? tool.description_ar : tool.description,
+            category: tool.category,
+            pricing: tool.pricing.toLowerCase(),
+            website: tool.website,
+            logo: logo,
+            rating: tool.rating || 0,
+            users: tool.users || '0',
+            supportedLanguages: tool.supported_languages || [],
+            features: tool.features || [],
+            country: tool.country || 'Unknown',
+            addedDate: tool.created_at
+          };
+        }) || [];
 
         setAllTools(formattedTools);
       } catch (error) {

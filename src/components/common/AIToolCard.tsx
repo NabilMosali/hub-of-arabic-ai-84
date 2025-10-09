@@ -76,27 +76,29 @@ const AIToolCard: React.FC<AIToolCardProps> = ({ tool, featured = false }) => {
 
       {/* Tool Logo - Large Display */}
       <div className="relative h-40 bg-gradient-to-br from-muted/30 to-muted/10 overflow-hidden flex items-center justify-center">
-        {tool.logo && tool.logo !== '/placeholder.svg' ? (
-          <img
-            src={tool.logo}
-            alt={`${tool.name} logo`}
-            className="w-24 h-24 object-contain group-hover:scale-110 transition-transform duration-300 filter drop-shadow-lg"
-            loading="lazy"
-            onError={(e) => {
-              const target = e.currentTarget as HTMLImageElement;
-              target.onerror = null;
-              target.parentElement!.innerHTML = `
-                <div class="w-24 h-24 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-xl">
-                  <span class="text-white font-bold text-3xl">${tool.name.charAt(0)}</span>
-                </div>
-              `;
-            }}
-          />
-        ) : (
-          <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-xl">
-            <span className="text-white font-bold text-3xl">{tool.name.charAt(0)}</span>
-          </div>
-        )}
+        <img
+          src={tool.logo || `https://logo.clearbit.com/${new URL(tool.website).hostname}`}
+          alt={`${tool.name} logo`}
+          className="w-24 h-24 object-contain group-hover:scale-110 transition-transform duration-300 filter drop-shadow-lg"
+          loading="lazy"
+          onError={(e) => {
+            const target = e.currentTarget as HTMLImageElement;
+            if (!target.dataset.fallbackAttempted) {
+              target.dataset.fallbackAttempted = 'true';
+              // Try Google favicon service as fallback
+              target.src = `https://www.google.com/s2/favicons?domain=${new URL(tool.website).hostname}&sz=128`;
+              target.onerror = () => {
+                // Final fallback to letter avatar
+                target.onerror = null;
+                target.parentElement!.innerHTML = `
+                  <div class="w-24 h-24 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-xl">
+                    <span class="text-white font-bold text-3xl">${tool.name.charAt(0)}</span>
+                  </div>
+                `;
+              };
+            }
+          }}
+        />
       </div>
 
       {/* Content */}
