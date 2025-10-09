@@ -12,7 +12,7 @@ interface AITool {
   category: string;
   pricing: 'free' | 'paid' | 'freemium';
   website: string;
-  logo?: string;
+  image?: string;
   rating?: number;
   users?: string;
   supportedLanguages: string[];
@@ -74,12 +74,12 @@ const AIToolCard: React.FC<AIToolCardProps> = ({ tool, featured = false }) => {
         )}
       </div>
 
-      {/* Tool Logo - Large Display */}
+      {/* Tool Image - Large Display */}
       <div className="relative h-48 bg-gradient-to-br from-muted/30 to-muted/10 overflow-hidden flex items-center justify-center">
         <img
-          src={tool.logo || `https://logo.clearbit.com/${new URL(tool.website).hostname}`}
+          src={tool.image || `https://logo.clearbit.com/${new URL(tool.website).hostname}`}
           alt={`${tool.name} logo`}
-          className="w-24 h-24 object-contain group-hover:scale-110 transition-transform duration-300 filter drop-shadow-lg"
+          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
           loading="lazy"
           onError={(e) => {
             const target = e.currentTarget as HTMLImageElement;
