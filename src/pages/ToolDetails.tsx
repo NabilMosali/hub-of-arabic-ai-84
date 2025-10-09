@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ExternalLink, ArrowLeft } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 
@@ -22,6 +23,12 @@ interface Tool {
   users?: string;
   country?: string;
   created_at?: string;
+  detailed_description?: string;
+  detailed_description_ar?: string;
+  use_cases?: string[];
+  use_cases_ar?: string[];
+  advantages?: string[];
+  advantages_ar?: string[];
 }
 
 const ToolDetails: React.FC = () => {
@@ -150,6 +157,92 @@ const ToolDetails: React.FC = () => {
       </section>
 
       {/* Detailed Information */}
+      <section className="py-16 bg-muted/30">
+        <div className="container mx-auto px-4">
+          {/* Main Detailed Description */}
+          {(tool.detailed_description || tool.detailed_description_ar) && (
+            <div className="max-w-4xl mx-auto mb-12">
+              <Card className="border-2">
+                <CardHeader>
+                  <CardTitle className="text-3xl text-center">
+                    {isRTL ? 'نظرة شاملة على الأداة' : 'Tool Overview'}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-lg leading-relaxed text-muted-foreground whitespace-pre-line">
+                    {isRTL 
+                      ? tool.detailed_description_ar || tool.detailed_description
+                      : tool.detailed_description || tool.detailed_description_ar
+                    }
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          <div className="grid lg:grid-cols-2 gap-8">
+            {/* Use Cases */}
+            {((tool.use_cases && tool.use_cases.length > 0) || (tool.use_cases_ar && tool.use_cases_ar.length > 0)) && (
+              <Card className="shadow-lg">
+                <CardHeader className="bg-gradient-to-r from-primary/10 to-accent/10">
+                  <CardTitle className="text-2xl flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center">
+                      <span className="text-2xl">🎯</span>
+                    </div>
+                    {isRTL ? 'حالات الاستخدام' : 'Use Cases'}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-6">
+                  <div className="space-y-4">
+                    {(isRTL 
+                      ? (tool.use_cases_ar || tool.use_cases || [])
+                      : (tool.use_cases || tool.use_cases_ar || [])
+                    ).map((useCase, i) => (
+                      <div key={i} className="flex items-start gap-3 p-4 rounded-xl bg-background hover:bg-muted/50 transition-colors border border-border">
+                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center flex-shrink-0 mt-1">
+                          <span className="text-white font-bold text-sm">{i + 1}</span>
+                        </div>
+                        <p className="text-foreground leading-relaxed flex-1">{useCase}</p>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Advantages */}
+            {((tool.advantages && tool.advantages.length > 0) || (tool.advantages_ar && tool.advantages_ar.length > 0)) && (
+              <Card className="shadow-lg">
+                <CardHeader className="bg-gradient-to-r from-accent/10 to-secondary/10">
+                  <CardTitle className="text-2xl flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-accent/20 flex items-center justify-center">
+                      <span className="text-2xl">⭐</span>
+                    </div>
+                    {isRTL ? 'المميزات الرئيسية' : 'Key Advantages'}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-6">
+                  <div className="space-y-4">
+                    {(isRTL 
+                      ? (tool.advantages_ar || tool.advantages || [])
+                      : (tool.advantages || tool.advantages_ar || [])
+                    ).map((advantage, i) => (
+                      <div key={i} className="flex items-start gap-3 p-4 rounded-xl bg-background hover:bg-muted/50 transition-colors border border-border">
+                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center flex-shrink-0">
+                          <span className="text-white text-lg">✓</span>
+                        </div>
+                        <p className="text-foreground leading-relaxed flex-1">{advantage}</p>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Original Features and Languages Section */}
       <section className="py-16">
         <div className="container mx-auto px-4">
           <div className="grid lg:grid-cols-2 gap-12">

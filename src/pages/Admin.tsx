@@ -13,6 +13,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { Eye, FileText, Video, Mail, Users, Trash2, Shield, UserCheck, Plus, Edit, Newspaper, Bot, Check, X } from 'lucide-react';
 import UpdateToolImages from '@/components/admin/UpdateToolImages';
+import GenerateToolDetails from '@/components/admin/GenerateToolDetails';
 
 type UserProfile = {
   id: string;
@@ -681,8 +682,9 @@ const Admin = () => {
               </CardContent>
             </Card>
             
-            <div className="mt-6">
+            <div className="mt-6 space-y-4">
               <UpdateToolImages />
+              <GenerateToolDetails />
             </div>
           </TabsContent>
 

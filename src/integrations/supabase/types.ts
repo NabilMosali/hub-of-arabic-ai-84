@@ -16,12 +16,16 @@ export type Database = {
     Tables: {
       ai_tools: {
         Row: {
+          advantages: string[] | null
+          advantages_ar: string[] | null
           arabic_support: boolean
           category: string
           country: string | null
           created_at: string
           description: string
           description_ar: string
+          detailed_description: string | null
+          detailed_description_ar: string | null
           featured: boolean
           features: string[] | null
           id: string
@@ -31,16 +35,22 @@ export type Database = {
           pricing: string
           rating: number | null
           supported_languages: string[] | null
+          use_cases: string[] | null
+          use_cases_ar: string[] | null
           users: string | null
           website: string
         }
         Insert: {
+          advantages?: string[] | null
+          advantages_ar?: string[] | null
           arabic_support?: boolean
           category: string
           country?: string | null
           created_at?: string
           description: string
           description_ar: string
+          detailed_description?: string | null
+          detailed_description_ar?: string | null
           featured?: boolean
           features?: string[] | null
           id?: string
@@ -50,16 +60,22 @@ export type Database = {
           pricing?: string
           rating?: number | null
           supported_languages?: string[] | null
+          use_cases?: string[] | null
+          use_cases_ar?: string[] | null
           users?: string | null
           website: string
         }
         Update: {
+          advantages?: string[] | null
+          advantages_ar?: string[] | null
           arabic_support?: boolean
           category?: string
           country?: string | null
           created_at?: string
           description?: string
           description_ar?: string
+          detailed_description?: string | null
+          detailed_description_ar?: string | null
           featured?: boolean
           features?: string[] | null
           id?: string
@@ -69,6 +85,8 @@ export type Database = {
           pricing?: string
           rating?: number | null
           supported_languages?: string[] | null
+          use_cases?: string[] | null
+          use_cases_ar?: string[] | null
           users?: string | null
           website?: string
         }
