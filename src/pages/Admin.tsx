@@ -390,18 +390,19 @@ const Admin = () => {
                         <TableHead>الصلاحية</TableHead>
                         <TableHead>تاريخ التسجيل</TableHead>
                         <TableHead>الحالة</TableHead>
+                        <TableHead>إجراءات</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {loading ? (
                         <TableRow>
-                          <TableCell colSpan={5} className="text-center py-8">
+                          <TableCell colSpan={6} className="text-center py-8">
                             جاري التحميل...
                           </TableCell>
                         </TableRow>
                       ) : users.length === 0 ? (
                         <TableRow>
-                          <TableCell colSpan={5} className="text-center py-8">
+                          <TableCell colSpan={6} className="text-center py-8">
                             لا توجد مستخدمين
                           </TableCell>
                         </TableRow>
@@ -416,6 +417,7 @@ const Admin = () => {
                               <Select
                                 value={userProfile.role}
                                 onValueChange={(value) => handleRoleChange(userProfile.id, value as 'user' | 'moderator' | 'admin')}
+                                disabled={userProfile.id === user?.id}
                               >
                                 <SelectTrigger className="w-32">
                                   <SelectValue />
@@ -434,6 +436,27 @@ const Admin = () => {
                               <Badge variant={getRoleBadgeVariant(userProfile.role || 'user')}>
                                 {getRoleLabel(userProfile.role || 'user')}
                               </Badge>
+                            </TableCell>
+                            <TableCell>
+                              <Button
+                                size="sm"
+                                variant="destructive"
+                                onClick={async () => {
+                                  if (confirm('هل أنت متأكد من حذف هذا المستخدم؟')) {
+                                    try {
+                                      const { error } = await supabase.auth.admin.deleteUser(userProfile.id);
+                                      if (error) throw error;
+                                      fetchUsers();
+                                    } catch (error) {
+                                      console.error('Error deleting user:', error);
+                                    }
+                                  }
+                                }}
+                                disabled={userProfile.id === user?.id}
+                              >
+                                <Trash2 className="h-4 w-4 ml-1" />
+                                حذف
+                              </Button>
                             </TableCell>
                           </TableRow>
                         ))
