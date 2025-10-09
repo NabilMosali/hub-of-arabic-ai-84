@@ -192,16 +192,39 @@ const News = () => {
               <div className="lg:col-span-2">
                 <div className="space-y-6">
                   {(newsItems.length > 0 ? newsItems : sampleNews).slice(0, 3).map((news) => (
-                  <Card key={news.id} className="ai-card group cursor-pointer">
+                  <Card key={news.id} className="ai-card group cursor-pointer overflow-hidden">
+                    {news.image && (
+                      <div className="relative h-64 w-full overflow-hidden">
+                        <img 
+                          src={news.image} 
+                          alt={isRTL ? news.title_ar : news.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                        <div className="absolute top-4 right-4 flex gap-2">
+                          {news.urgent && (
+                            <Badge variant="destructive" className="text-xs">
+                              <Zap className="h-3 w-3 mr-1" />
+                              عاجل
+                            </Badge>
+                          )}
+                          {news.trending && (
+                            <Badge variant="default" className="text-xs">
+                              <TrendingUp className="h-3 w-3 mr-1" />
+                              رائج
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+                    )}
                     <CardHeader>
                       <div className="flex items-center gap-2 mb-2">
-                        {news.urgent && (
+                        {!news.image && news.urgent && (
                           <Badge variant="destructive" className="text-xs">
                             <Zap className="h-3 w-3 mr-1" />
                             عاجل
                           </Badge>
                         )}
-                        {news.trending && (
+                        {!news.image && news.trending && (
                           <Badge variant="default" className="text-xs">
                             <TrendingUp className="h-3 w-3 mr-1" />
                             رائج
@@ -209,10 +232,10 @@ const News = () => {
                         )}
                         <Badge variant="secondary">{news.category}</Badge>
                       </div>
-                      <CardTitle className="group-hover:text-primary transition-colors">
+                      <CardTitle className="group-hover:text-primary transition-colors text-xl">
                         {isRTL ? news.title_ar : news.title}
                       </CardTitle>
-                      <CardDescription className="text-base">
+                      <CardDescription className="text-base line-clamp-3">
                         {isRTL ? news.summary_ar : news.summary}
                       </CardDescription>
                     </CardHeader>
@@ -227,7 +250,7 @@ const News = () => {
                         </div>
                         <Button size="sm" className="ai-button-primary" asChild>
                           <Link to={`/news/${news.id}`}>
-                            {isRTL ? 'تفاصيل' : 'Details'}
+                            {isRTL ? 'قراءة المزيد' : 'Read More'}
                           </Link>
                         </Button>
                       </div>
