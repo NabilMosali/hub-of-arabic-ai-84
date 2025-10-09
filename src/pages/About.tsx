@@ -1,5 +1,5 @@
 import React from 'react';
-import { Users, Target, Eye, Heart, Linkedin, Twitter, Mail } from 'lucide-react';
+import { Users, Target, Eye, Heart, Linkedin, Twitter, Mail, Facebook } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
 
@@ -38,8 +38,9 @@ const About = () => {
         ? 'خبير في الذكاء الاصطناعي وريادة الأعمال التقنية، يسعى لنشر المعرفة التقنية في المنطقة العربية.'
         : 'AI expert and tech entrepreneur, passionate about spreading technical knowledge in the Arab region.',
       image: '/nabil-mosali.jpg',
-      linkedin: 'https://linkedin.com/in/nabilmosali',
-      twitter: 'https://twitter.com/nabilmosali',
+      linkedin: 'https://www.linkedin.com/in/nabilmosali/',
+      twitter: 'https://x.com/nabilmosali',
+      facebook: 'https://www.facebook.com/nabilmosali',
       email: 'nabil@aihub.com'
     }
   ];
@@ -166,6 +167,14 @@ const About = () => {
                     className="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-100 text-blue-400 hover:bg-blue-400 hover:text-white transition-colors duration-200"
                   >
                     <Twitter className="h-4 w-4" />
+                  </a>
+                  <a
+                    href={member.facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-100 text-blue-600 hover:bg-blue-600 hover:text-white transition-colors duration-200"
+                  >
+                    <Facebook className="h-4 w-4" />
                   </a>
                   <a
                     href={`mailto:${member.email}`}
