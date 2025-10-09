@@ -10,7 +10,7 @@ const HeroSection = () => {
 
   const stats = [
     { number: '500+', label: isRTL ? 'أداة ذكية' : 'AI Tools' },
-    { number: '50+', label: isRTL ? 'نموذج ذكي' : 'AI Models' },
+    { number: '50+', label: 'Workflow Automation Templates' },
     { number: '1000+', label: isRTL ? 'مقال ودرس' : 'Articles & Tutorials' },
     { number: '24/7', label: isRTL ? 'دعم متواصل' : 'Support' },
   ];
