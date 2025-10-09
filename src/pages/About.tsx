@@ -42,6 +42,18 @@ const About = () => {
       twitter: 'https://x.com/nabilmosali',
       facebook: 'https://www.facebook.com/nabilmosali',
       email: 'nabil@aihub.com'
+    },
+    {
+      name: 'Sumaya Ahmed',
+      title: isRTL ? 'مصممة جرافيك' : 'Graphic Designer',
+      description: isRTL
+        ? 'مصممة مبدعة متخصصة في تصميم الهوية البصرية والتصميم الرقمي، تجمع بين الفن والتقنية لإنشاء تصاميم مبتكرة.'
+        : 'Creative designer specializing in visual identity and digital design, combining art and technology to create innovative designs.',
+      image: '/sumaya-ahmed.jpg',
+      linkedin: '',
+      twitter: '',
+      facebook: '',
+      email: 'sumaya@aihub.com'
     }
   ];
 
