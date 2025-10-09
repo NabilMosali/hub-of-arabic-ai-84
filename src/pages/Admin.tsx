@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { JoinApplication, NewsletterSubscription } from '@/hooks/useSupabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import { Eye, FileText, Video, Mail, Users, Trash2, Shield, UserCheck, Plus, Edit, Newspaper, Bot } from 'lucide-react';
+import { Eye, FileText, Video, Mail, Users, Trash2, Shield, UserCheck, Plus, Edit, Newspaper, Bot, Check, X } from 'lucide-react';
 
 type UserProfile = {
   id: string;
@@ -484,27 +484,37 @@ const Admin = () => {
                             <TableCell>{application.phone || 'غير محدد'}</TableCell>
                             <TableCell>{application.role}</TableCell>
                             <TableCell>
-                              <Select
-                                value={application.status}
-                                onValueChange={(value) => handleApplicationStatusChange(application.id, value)}
-                              >
-                                <SelectTrigger className="w-32">
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="pending">في الانتظار</SelectItem>
-                                  <SelectItem value="approved">موافق عليه</SelectItem>
-                                  <SelectItem value="rejected">مرفوض</SelectItem>
-                                </SelectContent>
-                              </Select>
+                              <Badge variant={getStatusBadgeVariant(application.status)}>
+                                {getStatusLabel(application.status)}
+                              </Badge>
                             </TableCell>
                             <TableCell>
                               {formatDate(application.created_at)}
                             </TableCell>
                             <TableCell>
-                              <Badge variant={getStatusBadgeVariant(application.status)}>
-                                {getStatusLabel(application.status)}
-                              </Badge>
+                              <div className="flex gap-2">
+                                {application.status !== 'approved' && (
+                                  <Button
+                                    size="sm"
+                                    variant="default"
+                                    onClick={() => handleApplicationStatusChange(application.id, 'approved')}
+                                    className="bg-green-600 hover:bg-green-700"
+                                  >
+                                    <Check className="h-4 w-4 ml-1" />
+                                    قبول
+                                  </Button>
+                                )}
+                                {application.status !== 'rejected' && (
+                                  <Button
+                                    size="sm"
+                                    variant="destructive"
+                                    onClick={() => handleApplicationStatusChange(application.id, 'rejected')}
+                                  >
+                                    <X className="h-4 w-4 ml-1" />
+                                    رفض
+                                  </Button>
+                                )}
+                              </div>
                             </TableCell>
                           </TableRow>
                         ))
