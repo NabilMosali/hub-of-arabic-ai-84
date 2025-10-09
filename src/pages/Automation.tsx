@@ -25,37 +25,160 @@ const Automation = () => {
 
   const tools = [
     {
-      name: "n8n",
-      description: "منصة أتمتة مرئية مفتوحة المصدر تتيح إنشاء سير العمل باستخدام واجهة سحب وإفلات",
+      name: "Zapier",
+      description: "أداة أتمتة شهيرة لربط أكثر من 7000 تطبيق مختلف بدون الحاجة لكتابة أكواد",
+      image: "https://images.ctfassets.net/lzny33ho1g45/5n2P3M5bAD2FkDJNRKlOVl/2fa7cbc4c5fcfef7c5e9a4c4c2c5c6d3/zapier-logo.png",
       features: [
-        "التكامل مع مئات الأدوات والخدمات",
-        "إمكانية تضمين كود مخصص",
-        "دعم الذكاء الاصطناعي مع OpenAI و HuggingFace",
-        "تشغيل عمليات ذكية من استلام البريد إلى اتخاذ القرارات"
+        "أكثر من 7000 تكامل مع التطبيقات الشهيرة",
+        "سهولة الإعداد والاستخدام بدون برمجة",
+        "قوالب جاهزة للاستخدام الفوري",
+        "دعم فني ممتاز ومجتمع نشط",
+        "أتمتة متعددة الخطوات"
       ],
-      category: "أتمتة العمليات"
+      category: "أتمتة الأعمال"
     },
     {
       name: "Make (Integromat)",
-      description: "منصة قوية لأتمتة سير العمل وربط التطبيقات المختلفة",
+      description: "منصة قوية لأتمتة سير العمل وربط التطبيقات بواجهة مرئية متقدمة",
+      image: "https://www.make.com/en/help/api/images/logo/make-logo.png",
       features: [
         "واجهة مرئية سهلة الاستخدام",
-        "تكاملات واسعة مع التطبيقات",
-        "معالجة البيانات المتقدمة",
-        "تشغيل متوازي للعمليات"
+        "تكاملات واسعة مع أكثر من 1500 تطبيق",
+        "معالجة البيانات المتقدمة والتحويلات",
+        "تشغيل متوازي للعمليات المعقدة",
+        "تحليلات وتقارير مفصلة"
       ],
       category: "ربط التطبيقات"
     },
     {
-      name: "Zapier",
-      description: "أداة أتمتة شهيرة لربط أكثر من 5000 تطبيق مختلف",
+      name: "n8n",
+      description: "منصة أتمتة مرئية مفتوحة المصدر تتيح إنشاء سير العمل باستخدام واجهة سحب وإفلات",
+      image: "https://n8n.io/favicon.svg",
       features: [
-        "سهولة الإعداد والاستخدام",
-        "مكتبة ضخمة من التكاملات",
-        "قوالب جاهزة للاستخدام",
-        "دعم فني ممتاز"
+        "مفتوح المصدر ومجاني للاستخدام",
+        "التكامل مع مئات الأدوات والخدمات",
+        "إمكانية تضمين كود JavaScript مخصص",
+        "دعم الذكاء الاصطناعي مع OpenAI و HuggingFace",
+        "استضافة ذاتية أو سحابية"
       ],
-      category: "أتمتة الأعمال"
+      category: "أتمتة العمليات"
+    },
+    {
+      name: "IFTTT",
+      description: "خدمة أتمتة بسيطة تربط بين التطبيقات والأجهزة المختلفة بقواعد If-This-Then-That",
+      image: "https://assets.ifttt.com/images/channels/2107379463/icons/monochrome_large.png",
+      features: [
+        "سهولة الاستخدام للمبتدئين",
+        "التكامل مع الأجهزة الذكية والتطبيقات",
+        "قوالب جاهزة (Applets) للاستخدام الفوري",
+        "دعم الأتمتة المنزلية الذكية",
+        "تطبيق موبايل سهل الاستخدام"
+      ],
+      category: "أتمتة بسيطة"
+    },
+    {
+      name: "Power Automate",
+      description: "حل أتمتة من Microsoft لربط التطبيقات والخدمات وأتمتة سير العمل",
+      image: "https://powerautomate.microsoft.com/images/application-logos/svg/power-automate.svg",
+      features: [
+        "تكامل عميق مع منتجات Microsoft 365",
+        "أتمتة العمليات الروبوتية (RPA)",
+        "قوالب جاهزة للسيناريوهات الشائعة",
+        "موافقات وعمليات الأعمال",
+        "أمان وامتثال على مستوى المؤسسات"
+      ],
+      category: "أتمتة المؤسسات"
+    },
+    {
+      name: "UiPath",
+      description: "منصة رائدة في مجال أتمتة العمليات الروبوتية (RPA) للمؤسسات الكبيرة",
+      image: "https://www.uipath.com/hs-fs/hubfs/UiPath-Logo.png",
+      features: [
+        "أتمتة العمليات الروبوتية المتقدمة",
+        "دعم الذكاء الاصطناعي والتعلم الآلي",
+        "قابلية التوسع للمؤسسات الكبيرة",
+        "أتمتة المهام المعقدة والمتكررة",
+        "تحليلات وتقارير شاملة"
+      ],
+      category: "RPA للمؤسسات"
+    },
+    {
+      name: "Automation Anywhere",
+      description: "منصة RPA ذكية تجمع بين الأتمتة الروبوتية والذكاء الاصطناعي",
+      image: "https://www.automationanywhere.com/sites/default/files/images/site-logo.svg",
+      features: [
+        "أتمتة ذكية مدعومة بالذكاء الاصطناعي",
+        "معالجة المستندات الذكية (IDP)",
+        "أتمتة سحابية آمنة",
+        "تكامل مع أنظمة المؤسسات",
+        "ROI سريع للشركات"
+      ],
+      category: "أتمتة ذكية"
+    },
+    {
+      name: "Workato",
+      description: "منصة أتمتة متقدمة للمؤسسات مع دعم قوي للتكامل والأمان",
+      image: "https://www.workato.com/wp-content/themes/workato/images/workato-logo.svg",
+      features: [
+        "تكاملات على مستوى المؤسسات",
+        "أتمتة معقدة متعددة الخطوات",
+        "أمان وامتثال متقدم",
+        "دعم API قوي ومرن",
+        "قابلية توسع عالية"
+      ],
+      category: "أتمتة المؤسسات"
+    },
+    {
+      name: "Tray.io",
+      description: "منصة أتمتة مرئية متقدمة للشركات التي تحتاج إلى تكاملات معقدة",
+      image: "https://tray.io/favicon.ico",
+      features: [
+        "واجهة سحب وإفلات متقدمة",
+        "تكاملات غير محدودة",
+        "معالجة بيانات قوية",
+        "أتمتة على مستوى المؤسسات",
+        "دعم فني متميز"
+      ],
+      category: "تكامل المؤسسات"
+    },
+    {
+      name: "Integromat (Make)",
+      description: "أداة أتمتة مرئية قوية مع قدرات متقدمة لمعالجة البيانات",
+      image: "https://www.integromat.com/integromat-share-image.png",
+      features: [
+        "تصميم سير العمل المرئي",
+        "معالجة بيانات متقدمة",
+        "سيناريوهات معقدة متعددة المسارات",
+        "تسعير مرن حسب العمليات",
+        "مجتمع نشط ودعم قوي"
+      ],
+      category: "أتمتة متقدمة"
+    },
+    {
+      name: "ActivePieces",
+      description: "منصة أتمتة مفتوحة المصدر بديلة لـ Zapier مع واجهة حديثة وسهلة",
+      image: "https://www.activepieces.com/favicon.ico",
+      features: [
+        "مفتوح المصدر ومجاني",
+        "واجهة حديثة وجذابة",
+        "استضافة ذاتية أو سحابية",
+        "تكاملات متنوعة",
+        "سهولة في الإعداد والاستخدام"
+      ],
+      category: "أتمتة مفتوحة المصدر"
+    },
+    {
+      name: "Pabbly Connect",
+      description: "بديل ميسور التكلفة لـ Zapier بدون حدود على عدد المهام",
+      image: "https://www.pabbly.com/wp-content/uploads/2019/04/Pabbly-Logo.png",
+      features: [
+        "مهام غير محدودة",
+        "تسعير ثابت ميسور",
+        "تكاملات متعددة",
+        "أتمتة متعددة الخطوات",
+        "دعم فني سريع"
+      ],
+      category: "أتمتة اقتصادية"
     }
   ];
 
@@ -195,28 +318,40 @@ const Automation = () => {
               </p>
             </div>
             
-            <div className="grid lg:grid-cols-3 gap-8">
+            <div className="grid lg:grid-cols-3 md:grid-cols-2 gap-8">
               {tools.map((tool, index) => (
-                <Card key={index} className="ai-card p-8 hover-lift">
-                  <div className="flex items-center justify-between mb-6">
-                    <h3 className="text-2xl font-bold">{tool.name}</h3>
-                    <Badge variant="secondary">{tool.category}</Badge>
+                <Card key={index} className="ai-card overflow-hidden hover-lift">
+                  <div className="h-48 bg-gradient-to-br from-primary/5 to-secondary/5 flex items-center justify-center p-6">
+                    <img 
+                      src={tool.image} 
+                      alt={tool.name}
+                      className="max-h-20 max-w-[80%] object-contain"
+                      onError={(e) => {
+                        e.currentTarget.src = 'https://via.placeholder.com/200x80/667eea/ffffff?text=' + encodeURIComponent(tool.name);
+                      }}
+                    />
                   </div>
-                  <p className="text-muted-foreground mb-6 leading-relaxed">
-                    {tool.description}
-                  </p>
-                  <div className="space-y-3">
-                    <h4 className="font-semibold text-lg">المميزات الرئيسية:</h4>
-                    <ul className="space-y-2">
-                      {tool.features.map((feature, featureIndex) => (
-                        <li key={featureIndex} className="flex items-start">
-                          <div className="w-2 h-2 bg-primary rounded-full mt-2 ml-3 flex-shrink-0" />
-                          <span className="text-muted-foreground text-sm leading-relaxed">
-                            {feature}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
+                  <div className="p-8">
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="text-xl font-bold">{tool.name}</h3>
+                      <Badge variant="secondary" className="text-xs">{tool.category}</Badge>
+                    </div>
+                    <p className="text-muted-foreground mb-6 leading-relaxed text-sm">
+                      {tool.description}
+                    </p>
+                    <div className="space-y-3">
+                      <h4 className="font-semibold">المميزات الرئيسية:</h4>
+                      <ul className="space-y-2">
+                        {tool.features.map((feature, featureIndex) => (
+                          <li key={featureIndex} className="flex items-start">
+                            <div className="w-2 h-2 bg-primary rounded-full mt-2 ml-3 flex-shrink-0" />
+                            <span className="text-muted-foreground text-sm leading-relaxed">
+                              {feature}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
                 </Card>
               ))}
