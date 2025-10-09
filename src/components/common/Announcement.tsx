@@ -17,16 +17,16 @@ const Announcement: React.FC = () => {
               <div className="p-8 flex flex-col justify-center">
                 <div className="flex items-center gap-2 text-primary mb-3">
                   <Rocket className="h-5 w-5" />
-                  <span className="text-sm font-medium">🚀 قريبًا</span>
+                  <span className="text-sm font-medium">🎉 انطلاقة جديدة</span>
                 </div>
                 <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">
-                  قريبًا.. من فكرة إلى واقع!
+                  مرحباً بكم في AI HUB!
                 </h2>
                 <p className="text-muted-foreground leading-relaxed mb-3">
-                  يسعدني أن أعلن لكم عن قرب إطلاق موقعي الجديد: <strong>AI HUB</strong> — مركز الذكاء الاصطناعي للتدريب والاستشارات.
+                  يسعدني أن أعلن لكم عن إطلاق منصتي الجديدة: <strong>AI HUB</strong> — مركز الذكاء الاصطناعي للتدريب والاستشارات.
                 </p>
                 <p className="text-muted-foreground leading-relaxed mb-4">
-                  بدأت الفكرة من نقاش بسيط مع أحد الأصدقاء، وكانت الدافع: «ليش ما في موقع عربي يصنّف أدوات الذكاء الاصطناعي بشكل منظم وسهل؟» ومن هنا انطلقت الشرارة 💡. موقع صُمّم ليكون دليلك العملي لاستخدام أدوات الذكاء الاصطناعي في حياتك اليومية وعملك، بأسلوب واضح وبسيط.
+                  بدأت الفكرة من نقاش بسيط مع أحد الأصدقاء، وكانت الدافع: «ليش ما في موقع عربي يصنّف أدوات الذكاء الاصطناعي بشكل منظم وسهل؟» ومن هنا انطلقت الشرارة 💡. منصة صُمّمت لتكون دليلك العملي لاستخدام أدوات الذكاء الاصطناعي في حياتك اليومية وعملك، بأسلوب واضح وبسيط.
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
@@ -70,8 +70,8 @@ const Announcement: React.FC = () => {
               {/* Image */}
               <div className="relative min-h-[260px] md:min-h-full">
                 <img
-                  src="/lovable-uploads/126f82b7-43ed-49dd-8a11-d8f3ea8691aa.png"
-                  alt="ملصق إعلان AI HUB"
+                  src="/nabil-mosali.jpg"
+                  alt="نبيل موصلي - مؤسس مركز الذكاء الاصطناعي AI HUB"
                   loading="lazy"
                   className="w-full h-full object-cover"
                 />
