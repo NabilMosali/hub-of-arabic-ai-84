@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from 'next-themes';
+import logo from '@/assets/logo.png';
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -58,10 +59,7 @@ const Header = () => {
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
           <Link to="/" className="flex items-center space-x-2 rtl:space-x-reverse">
-            <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-ai">
-              <span className="text-white font-bold text-lg">AI</span>
-            </div>
-            <span className="font-bold text-xl gradient-text ltr-override">AI HUB</span>
+            <img src={logo} alt="AI HUB Logo" className="h-12 w-auto" />
           </Link>
 
           {/* Desktop Navigation */}

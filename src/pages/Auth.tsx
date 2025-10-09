@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/contexts/AuthContext';
 import { Lock, Mail, User } from 'lucide-react';
+import logo from '@/assets/logo.png';
 
 const Auth = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -47,7 +48,10 @@ const Auth = () => {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background to-secondary/20">
       <div className="w-full max-w-md p-6">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
+          <div className="flex justify-center mb-4">
+            <img src={logo} alt="AI HUB Logo" className="h-16 w-auto" />
+          </div>
+          <h1 className="text-2xl font-bold text-foreground">
             مركز الذكاء الاصطناعي
           </h1>
           <p className="text-muted-foreground mt-2">

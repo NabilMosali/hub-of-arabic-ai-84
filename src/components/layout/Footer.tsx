@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Mail, MessageCircle, Twitter, Github, Linkedin, ExternalLink } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import NewsletterSignup from '@/components/common/NewsletterSignup';
+import logo from '@/assets/logo.png';
 
 const Footer = () => {
   const { t, isRTL } = useLanguage();
@@ -61,11 +62,8 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
           {/* Brand Section */}
           <div className="lg:col-span-1">
-            <Link to="/" className="flex items-center space-x-2 rtl:space-x-reverse mb-4">
-              <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-ai">
-                <span className="text-white font-bold text-lg">AI</span>
-              </div>
-              <span className="font-bold text-xl gradient-text ltr-override">AI HUB</span>
+            <Link to="/" className="flex items-center mb-4">
+              <img src={logo} alt="AI HUB Logo" className="h-12 w-auto" />
             </Link>
             <p className="text-muted-foreground text-sm mb-4 max-w-xs">
               {isRTL 
