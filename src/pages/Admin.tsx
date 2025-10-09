@@ -12,6 +12,7 @@ import { JoinApplication, NewsletterSubscription } from '@/hooks/useSupabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { Eye, FileText, Video, Mail, Users, Trash2, Shield, UserCheck, Plus, Edit, Newspaper, Bot, Check, X } from 'lucide-react';
+import UpdateToolImages from '@/components/admin/UpdateToolImages';
 
 type UserProfile = {
   id: string;
@@ -679,6 +680,10 @@ const Admin = () => {
                 </div>
               </CardContent>
             </Card>
+            
+            <div className="mt-6">
+              <UpdateToolImages />
+            </div>
           </TabsContent>
 
           <TabsContent value="videos">
