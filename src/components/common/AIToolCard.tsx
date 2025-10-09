@@ -75,7 +75,7 @@ const AIToolCard: React.FC<AIToolCardProps> = ({ tool, featured = false }) => {
       </div>
 
       {/* Tool Logo - Large Display */}
-      <div className="relative h-40 bg-gradient-to-br from-muted/30 to-muted/10 overflow-hidden flex items-center justify-center">
+      <div className="relative h-48 bg-gradient-to-br from-muted/30 to-muted/10 overflow-hidden flex items-center justify-center">
         <img
           src={tool.logo || `https://logo.clearbit.com/${new URL(tool.website).hostname}`}
           alt={`${tool.name} logo`}
