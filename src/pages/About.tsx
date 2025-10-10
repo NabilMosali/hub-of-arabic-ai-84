@@ -43,6 +43,18 @@ const About = () => {
       facebook: 'https://www.facebook.com/nabilmosali',
       email: 'nabil@aihub.com'
     },
+      {
+      name: 'Karam qutran',
+      title: isRTL ? 'مطور برمجيات' : 'Software Engineer',
+      description: isRTL
+        ? 'مهندسة برمجيات متخصصة في تطوير الأنظمة والتطبيقات، تمتلك خبرة في بناء حلول تقنية مبتكرة تعزز الكفاءة والأداء.'
+        : 'Software engineer specializing in developing systems and applications, with experience in building innovative solutions that enhance efficiency and performance.',
+          image: '/karam-qatran.jpg',
+      linkedin: '',
+      twitter: '',
+      facebook: '',
+      email: 'karm02013.kq@gmail.com'
+    },
     {
       name: 'Sumaya Ahmed',
       title: isRTL ? 'مصممة جرافيك' : 'Graphic Designer',
@@ -66,18 +78,6 @@ const About = () => {
       twitter: '',
       facebook: '',
       email: 'sahar@aihub.com'
-    },
-    {
-      name: 'كرم أمين قطران',
-      title: isRTL ? 'مهندس برمجيات' : 'Software Engineer',
-      description: isRTL
-        ? 'مهندس برمجيات محترف متخصص في تطوير التطبيقات والحلول التقنية المبتكرة.'
-        : 'Professional software engineer specializing in developing innovative applications and technical solutions.',
-      image: '/karam-qatran.jpg',
-      linkedin: '',
-      twitter: '',
-      facebook: '',
-      email: 'karam@aihub.com'
     }
   ];
 
