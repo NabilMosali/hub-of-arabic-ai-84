@@ -66,6 +66,18 @@ const About = () => {
       twitter: '',
       facebook: '',
       email: 'sahar@aihub.com'
+    },
+    {
+      name: 'كرم أمين قطران',
+      title: isRTL ? 'مهندس برمجيات' : 'Software Engineer',
+      description: isRTL
+        ? 'مهندس برمجيات محترف متخصص في تطوير التطبيقات والحلول التقنية المبتكرة.'
+        : 'Professional software engineer specializing in developing innovative applications and technical solutions.',
+      image: '/karam-qatran.jpg',
+      linkedin: '',
+      twitter: '',
+      facebook: '',
+      email: 'karam@aihub.com'
     }
   ];
 
