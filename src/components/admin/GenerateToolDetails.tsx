@@ -15,6 +15,7 @@ const GenerateToolDetails: React.FC = () => {
       setIsGenerating(true);
       setResults([]);
 
+      // تجربه رفع تحديث
       toast({
         title: "جاري إنشاء المعلومات التفصيلية",
         description: "هذه العملية قد تستغرق عدة دقائق...",
