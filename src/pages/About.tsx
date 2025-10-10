@@ -43,18 +43,6 @@ const About = () => {
       facebook: 'https://www.facebook.com/nabilmosali',
       email: 'nabil@aihub.com'
     },
-      {
-      name: 'Karam qutran',
-      title: isRTL ? 'مطور برمجيات' : 'Software Engineer',
-      description: isRTL
-        ? 'مهندسة برمجيات متخصصة في تطوير الأنظمة والتطبيقات، تمتلك خبرة في بناء حلول تقنية مبتكرة تعزز الكفاءة والأداء.'
-        : 'Software engineer specializing in developing systems and applications, with experience in building innovative solutions that enhance efficiency and performance.',
-          image: '/karam-qutran.jpg',
-      linkedin: '',
-      twitter: '',
-      facebook: '',
-      email: 'karm02013@gmail.com'
-    },
     {
       name: 'Sumaya Ahmed',
       title: isRTL ? 'مصممة جرافيك' : 'Graphic Designer',
