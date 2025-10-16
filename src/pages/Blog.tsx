@@ -3,9 +3,10 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Calendar, Clock, User, ArrowRight, Loader2 } from 'lucide-react';
+import { Calendar, Clock, User, ArrowRight, Loader2, BookOpen, TrendingUp } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Link } from 'react-router-dom';
+import blogHero from '@/assets/blog-hero.jpg';
 
 const Blog = () => {
   const { t } = useLanguage();
@@ -116,29 +117,51 @@ const Blog = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Hero Section */}
-      <section className="py-24 bg-gradient-to-br from-primary/20 to-primary/5">
-        <div className="container mx-auto px-4">
+      {/* Hero Section with Background Image */}
+      <section className="relative py-32 overflow-hidden">
+        <div className="absolute inset-0">
+          <img 
+            src={blogHero} 
+            alt="AI Blog Hero" 
+            className="w-full h-full object-cover opacity-40"
+          />
+          <div className="absolute inset-0 bg-gradient-to-br from-background/95 via-background/80 to-primary/20"></div>
+        </div>
+        <div className="container mx-auto px-4 relative z-10">
           <div className="text-center max-w-4xl mx-auto">
-            <h1 className="text-4xl md:text-6xl font-bold gradient-text mb-6">
+            <div className="flex items-center justify-center gap-3 mb-6">
+              <BookOpen className="h-12 w-12 text-primary animate-pulse-glow" />
+            </div>
+            <h1 className="text-5xl md:text-7xl font-bold gradient-text mb-6 animate-fade-in">
               مدونة الذكاء الاصطناعي
             </h1>
-            <p className="text-lg md:text-xl text-muted-foreground mb-8">
-              مقالات متخصصة في الذكاء الاصطناعي وتطبيقاته
+            <p className="text-xl md:text-2xl text-muted-foreground mb-8 leading-relaxed">
+              استكشف أحدث المقالات والأبحاث في عالم الذكاء الاصطناعي
             </p>
+            <div className="flex items-center justify-center gap-6 text-sm text-muted-foreground">
+              <div className="flex items-center gap-2">
+                <TrendingUp className="h-5 w-5 text-primary" />
+                <span>محتوى تقني متخصص</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <BookOpen className="h-5 w-5 text-primary" />
+                <span>{articles.length} مقالة متاحة</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       {/* Categories Filter */}
-      <section className="py-12">
+      <section className="py-8 bg-muted/30">
         <div className="container mx-auto px-4">
-          <div className="flex flex-wrap gap-2 justify-center mb-12">
+          <div className="flex flex-wrap gap-3 justify-center">
             {categories.map((category, index) => (
               <Button
                 key={index}
                 variant={index === 0 ? "default" : "outline"}
-                className="ai-button-secondary"
+                className={index === 0 ? "ai-button-primary shadow-elegant" : "ai-button-outline hover:scale-105"}
+                size="lg"
               >
                 {category.ar}
               </Button>
@@ -148,47 +171,60 @@ const Blog = () => {
       </section>
 
       {/* Blog Posts */}
-      <section className="py-12">
+      <section className="py-16">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {displayArticles.map((post) => (
-              <Card key={post.id} className="ai-card group cursor-pointer">
-                <div className="aspect-video bg-gradient-to-br from-primary/20 to-primary/5 rounded-t-lg mb-4"></div>
-                <CardHeader>
-                  <div className="flex items-center gap-2 mb-2">
-                    <Badge variant="secondary">{post.category.ar}</Badge>
-                  </div>
-                  <CardTitle className="group-hover:text-primary transition-colors line-clamp-2">
-                    {post.title_ar || post.title?.ar}
-                  </CardTitle>
-                  <CardDescription className="line-clamp-3">
-                    {post.excerpt_ar || post.excerpt?.ar}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex items-center justify-between text-sm text-muted-foreground mb-4">
-                    <div className="flex items-center gap-4">
-                      <div className="flex items-center gap-1">
-                        <User className="h-4 w-4" />
-                        <span>{post.author}</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <Calendar className="h-4 w-4" />
-                        <span>{new Date(post.created_at).toLocaleDateString('ar-SA')}</span>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Clock className="h-4 w-4" />
-                      <span>{post.readTime || '5 دقائق'}</span>
+            {displayArticles.map((post, index) => (
+              <Card 
+                key={post.id} 
+                className="ai-card group cursor-pointer hover:shadow-elegant overflow-hidden"
+                style={{ animationDelay: `${index * 100}ms` }}
+              >
+                <Link to={`/blog/${post.id}`}>
+                  <div className="aspect-video bg-gradient-to-br from-primary via-primary/80 to-accent rounded-t-lg mb-4 relative overflow-hidden group-hover:scale-105 transition-transform duration-500">
+                    {post.image ? (
+                      <img 
+                        src={post.image} 
+                        alt={post.title_ar || post.title?.ar}
+                        className="w-full h-full object-cover opacity-80"
+                      />
+                    ) : null}
+                    <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent"></div>
+                    <div className="absolute top-4 right-4">
+                      <Badge className="bg-primary/90 backdrop-blur-sm shadow-lg">
+                        {post.category}
+                      </Badge>
                     </div>
                   </div>
-                  <Button className="w-full ai-button-primary group" asChild>
-                    <Link to={`/blog/${post.id}`}>
+                  <CardHeader>
+                    <CardTitle className="text-xl font-bold group-hover:text-primary transition-colors line-clamp-2 mb-3">
+                      {post.title_ar || post.title?.ar}
+                    </CardTitle>
+                    <CardDescription className="line-clamp-3 text-base leading-relaxed">
+                      {post.excerpt_ar || post.excerpt?.ar}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex items-center justify-between text-sm text-muted-foreground mb-4 pb-4 border-b border-border/50">
+                      <div className="flex items-center gap-2">
+                        <User className="h-4 w-4 text-primary" />
+                        <span className="font-medium">{post.author}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Clock className="h-4 w-4 text-primary" />
+                        <span>5 دقائق</span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
+                      <Calendar className="h-4 w-4" />
+                      <span>{new Date(post.created_at || Date.now()).toLocaleDateString('ar-SA')}</span>
+                    </div>
+                    <Button className="w-full ai-button-primary group" size="lg">
                       قراءة المزيد
-                      <ArrowRight className="h-4 w-4 mr-2 group-hover:translate-x-1 transition-transform" />
-                    </Link>
-                  </Button>
-                </CardContent>
+                      <ArrowRight className="h-5 w-5 mr-2 group-hover:translate-x-1 transition-transform" />
+                    </Button>
+                  </CardContent>
+                </Link>
               </Card>
             ))}
           </div>
@@ -196,10 +232,11 @@ const Blog = () => {
       </section>
 
       {/* Load More */}
-      <section className="py-12 text-center">
+      <section className="py-16 text-center bg-gradient-to-t from-muted/30 to-transparent">
         <div className="container mx-auto px-4">
-          <Button size="lg" className="ai-button-outline">
+          <Button size="lg" className="ai-button-outline px-12 py-6 text-lg shadow-elegant hover:shadow-glow">
             تحميل المزيد من المقالات
+            <ArrowRight className="h-5 w-5 mr-3" />
           </Button>
         </div>
       </section>
