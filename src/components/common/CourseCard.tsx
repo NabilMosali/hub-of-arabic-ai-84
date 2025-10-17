@@ -13,7 +13,6 @@ interface Course {
   level: string;
   students: number;
   rating: number;
-  price: string;
   category: string;
   instructor: string;
   image: string;
@@ -85,14 +84,9 @@ const CourseCard: React.FC<CourseCardProps> = ({ course }) => {
           </div>
         </div>
 
-        <div className="flex items-center justify-between">
-          <div className="text-lg font-bold text-primary">
-            {course.price}
-          </div>
-          <Button className="ai-button-primary">
-            {isRTL ? 'التسجيل الآن' : 'Enroll Now'}
-          </Button>
-        </div>
+        <Button className="ai-button-primary w-full">
+          {isRTL ? 'التسجيل الآن' : 'Enroll Now'}
+        </Button>
       </CardContent>
     </Card>
   );

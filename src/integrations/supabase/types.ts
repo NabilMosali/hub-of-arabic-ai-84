@@ -179,6 +179,48 @@ export type Database = {
         }
         Relationships: []
       }
+      gallery: {
+        Row: {
+          category: string
+          created_at: string
+          description: string | null
+          description_ar: string | null
+          display_order: number | null
+          id: string
+          image_url: string
+          published: boolean
+          title: string
+          title_ar: string
+          updated_at: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          description?: string | null
+          description_ar?: string | null
+          display_order?: number | null
+          id?: string
+          image_url: string
+          published?: boolean
+          title: string
+          title_ar: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          description_ar?: string | null
+          display_order?: number | null
+          id?: string
+          image_url?: string
+          published?: boolean
+          title?: string
+          title_ar?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       join_applications: {
         Row: {
           agree_to_terms: boolean

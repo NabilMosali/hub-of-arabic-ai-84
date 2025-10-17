@@ -1,66 +1,47 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Camera, Palette, Sparkles } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { Badge } from '@/components/ui/badge';
 
 const Gallery = () => {
-  const images = [
-    {
-      id: 1,
-      title: 'دورة تدريبية في الذكاء الاصطناعي',
-      description: 'مجموعة من المتدربين في حفل تخرج دورة الذكاء الاصطناعي',
-      url: '/training/training-group-1.jpg',
-      category: 'دورات تدريبية'
-    },
-    {
-      id: 2,
-      title: 'محاضر خبير في الذكاء الاصطناعي',
-      description: 'مدرب متخصص يقدم دورات في الذكاء الاصطناعي وتطبيقاته',
-      url: '/training/training-instructor.jpg',
-      category: 'مدربون'
-    },
-    {
-      id: 3,
-      title: 'تخرج دفعة الذكاء الاصطناعي',
-      description: 'المتدربون يحصلون على شهادات إتمام دورة الذكاء الاصطناعي',
-      url: '/training/training-certificates-1.jpg',
-      category: 'شهادات'
-    },
-    {
-      id: 4,
-      title: 'جلسة تدريبية تفاعلية',
-      description: 'متدربون في قاعة التدريب يتعلمون تطبيقات الذكاء الاصطناعي',
-      url: '/training/training-class.jpg',
-      category: 'قاعات التدريب'
-    },
-    {
-      id: 5,
-      title: 'حفل توزيع الشهادات',
-      description: 'احتفال بتخرج دفعة جديدة من دورات الذكاء الاصطناعي',
-      url: '/training/training-certificates-2.jpg',
-      category: 'شهادات'
-    },
-    {
-      id: 6,
-      title: 'فريق التدريب المتخصص',
-      description: 'المدربون المعتمدون في مجال الذكاء الاصطناعي',
-      url: '/training/training-duo.jpg',
-      category: 'مدربون'
-    },
-    {
-      id: 7,
-      title: 'محاضرة تفاعلية',
-      description: 'جلسة تدريبية عملية في تطبيقات الذكاء الاصطناعي',
-      url: '/training/training-lecture-1.jpg',
-      category: 'دورات تدريبية'
-    },
-    {
-      id: 8,
-      title: 'تدريب عملي متقدم',
-      description: 'ورشة عمل متقدمة في تقنيات الذكاء الاصطناعي الحديثة',
-      url: '/training/training-lecture-2.jpg',
-      category: 'دورات تدريبية'
-    }
+  const { isRTL } = useLanguage();
+  const [images, setImages] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedCategory, setSelectedCategory] = useState('all');
+
+  useEffect(() => {
+    const fetchGalleryImages = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('gallery')
+          .select('*')
+          .eq('published', true)
+          .order('display_order', { ascending: true });
+
+        if (error) throw error;
+        setImages(data || []);
+      } catch (error) {
+        console.error('Error fetching gallery images:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchGalleryImages();
+  }, []);
+
+  const categories = [
+    { id: 'all', name: isRTL ? 'الكل' : 'All' },
+    { id: 'training', name: isRTL ? 'دورات تدريبية' : 'Training' },
+    { id: 'certificates', name: isRTL ? 'شهادات' : 'Certificates' },
+    { id: 'instructors', name: isRTL ? 'مدربون' : 'Instructors' }
   ];
+
+  const filteredImages = selectedCategory === 'all' 
+    ? images 
+    : images.filter(img => img.category === selectedCategory);
 
   return (
     <div className="min-h-screen bg-background">
@@ -72,38 +53,61 @@ const Gallery = () => {
             </div>
           </div>
           <h1 className="text-4xl font-bold gradient-text mb-4">
-            معرض الصور
+            {isRTL ? 'معرض الصور' : 'Photo Gallery'}
           </h1>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            استكشف مجموعة متنوعة من الصور المولدة والمحسنة بالذكاء الاصطناعي
+            {isRTL 
+              ? 'استكشف لحظات مميزة من دوراتنا التدريبية وإنجازات متدربينا' 
+              : 'Explore special moments from our training courses and achievements of our trainees'
+            }
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {images.map((image, index) => (
-            <Card key={image.id} className="ai-card hover:scale-105 transition-all duration-300 overflow-hidden animate-fade-in" style={{ animationDelay: `${index * 0.1}s` }}>
-              <div className="relative h-48 overflow-hidden">
-                <img 
-                  src={image.url} 
-                  alt={image.title}
-                  className="w-full h-full object-cover hover:scale-110 transition-transform duration-500"
-                />
-                <div className="absolute top-2 right-2 bg-black/70 text-white px-2 py-1 rounded-lg text-xs">
-                  {image.category}
-                </div>
-              </div>
-              <CardHeader>
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <Palette className="h-5 w-5 text-primary" />
-                  {image.title}
-                </CardTitle>
-                <CardDescription>
-                  {image.description}
-                </CardDescription>
-              </CardHeader>
-            </Card>
+        {/* Category Filter */}
+        <div className="flex flex-wrap justify-center gap-2 mb-8">
+          {categories.map((category) => (
+            <Badge
+              key={category.id}
+              variant={selectedCategory === category.id ? "default" : "outline"}
+              className="cursor-pointer hover:scale-105 transition-transform"
+              onClick={() => setSelectedCategory(category.id)}
+            >
+              {category.name}
+            </Badge>
           ))}
         </div>
+
+        {loading ? (
+          <div className="text-center py-12">
+            <p className="text-muted-foreground">{isRTL ? 'جاري التحميل...' : 'Loading...'}</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredImages.map((image, index) => (
+              <Card key={image.id} className="ai-card hover:scale-105 transition-all duration-300 overflow-hidden animate-fade-in" style={{ animationDelay: `${index * 0.1}s` }}>
+                <div className="relative h-48 overflow-hidden">
+                  <img 
+                    src={image.image_url} 
+                    alt={isRTL ? image.title_ar : image.title}
+                    className="w-full h-full object-cover hover:scale-110 transition-transform duration-500"
+                  />
+                  <div className="absolute top-2 right-2 bg-black/70 text-white px-2 py-1 rounded-lg text-xs">
+                    {categories.find(c => c.id === image.category)?.name || image.category}
+                  </div>
+                </div>
+                <CardHeader>
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    <Palette className="h-5 w-5 text-primary" />
+                    {isRTL ? image.title_ar : image.title}
+                  </CardTitle>
+                  <CardDescription>
+                    {isRTL ? image.description_ar : image.description}
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+            ))}
+          </div>
+        )}
 
         <div className="text-center mt-12">
           <Card className="ai-card max-w-2xl mx-auto">
