@@ -320,6 +320,75 @@ const Index = () => {
         </div>
       </section>
 
+      {/* Training Gallery Section */}
+      <section className="py-16 bg-gradient-to-br from-primary/5 to-secondary/5">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="heading-lg mb-4">
+              {isRTL ? 'معرض الدورات التدريبية' : 'Training Gallery'}
+            </h2>
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+              {isRTL 
+                ? 'لحظات من دوراتنا التدريبية وإنجازات متدربينا'
+                : 'Moments from our training courses and achievements of our trainees'
+              }
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            {[
+              {
+                url: '/training/training-class.jpg',
+                title: 'جلسة تدريبية تفاعلية',
+                description: 'متدربون يتعلمون تطبيقات الذكاء الاصطناعي'
+              },
+              {
+                url: '/training/training-certificates-1.jpg',
+                title: 'حفل تخرج',
+                description: 'توزيع الشهادات للمتدربين المتميزين'
+              },
+              {
+                url: '/training/training-lecture-1.jpg',
+                title: 'محاضرة تفاعلية',
+                description: 'جلسة تدريبية عملية في الذكاء الاصطناعي'
+              },
+              {
+                url: '/training/training-group-1.jpg',
+                title: 'فريق المتدربين',
+                description: 'مجموعة من المتدربين المتميزين'
+              }
+            ].map((image, index) => (
+              <div key={index} className="ai-card overflow-hidden group hover:scale-105 transition-all duration-300 animate-fade-in" style={{ animationDelay: `${index * 0.1}s` }}>
+                <div className="relative h-48 overflow-hidden">
+                  <img 
+                    src={image.url} 
+                    alt={image.title}
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                  />
+                </div>
+                <div className="p-4">
+                  <h3 className="font-semibold text-foreground mb-2 group-hover:text-primary transition-colors">
+                    {image.title}
+                  </h3>
+                  <p className="text-muted-foreground text-sm">
+                    {image.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="text-center">
+            <Link to="/gallery">
+              <Button className="ai-button-primary group">
+                {isRTL ? 'عرض جميع الصور' : 'View All Photos'}
+                <ArrowRight className="h-4 w-4 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* Consulting Services Section */}
       <section className="py-16">
         <div className="container mx-auto px-4">

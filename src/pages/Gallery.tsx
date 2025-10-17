@@ -6,45 +6,59 @@ const Gallery = () => {
   const images = [
     {
       id: 1,
-      title: 'منظر طبيعي بالذكاء الاصطناعي',
-      description: 'صورة مولدة بالذكاء الاصطناعي لمنظر طبيعي خلاب',
-      url: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop',
-      category: 'طبيعة'
+      title: 'دورة تدريبية في الذكاء الاصطناعي',
+      description: 'مجموعة من المتدربين في حفل تخرج دورة الذكاء الاصطناعي',
+      url: '/training/training-group-1.jpg',
+      category: 'دورات تدريبية'
     },
     {
       id: 2,
-      title: 'تصميم رقمي متقدم',
-      description: 'عمل فني رقمي باستخدام تقنيات الذكاء الاصطناعي',
-      url: 'https://images.unsplash.com/photo-1535223289827-42f1e9919769?w=400&h=300&fit=crop',
-      category: 'فن رقمي'
+      title: 'محاضر خبير في الذكاء الاصطناعي',
+      description: 'مدرب متخصص يقدم دورات في الذكاء الاصطناعي وتطبيقاته',
+      url: '/training/training-instructor.jpg',
+      category: 'مدربون'
     },
     {
       id: 3,
-      title: 'مشهد مستقبلي',
-      description: 'تصور للمستقبل من خلال تقنيات التصوير الحديثة',
-      url: 'https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=400&h=300&fit=crop',
-      category: 'خيال علمي'
+      title: 'تخرج دفعة الذكاء الاصطناعي',
+      description: 'المتدربون يحصلون على شهادات إتمام دورة الذكاء الاصطناعي',
+      url: '/training/training-certificates-1.jpg',
+      category: 'شهادات'
     },
     {
       id: 4,
-      title: 'بورتريه فني',
-      description: 'لوحة شخصية مُحسنة بالذكاء الاصطناعي',
-      url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=300&fit=crop',
-      category: 'بورتريه'
+      title: 'جلسة تدريبية تفاعلية',
+      description: 'متدربون في قاعة التدريب يتعلمون تطبيقات الذكاء الاصطناعي',
+      url: '/training/training-class.jpg',
+      category: 'قاعات التدريب'
     },
     {
       id: 5,
-      title: 'تجريد معاصر',
-      description: 'عمل تجريدي حديث باستخدام الذكاء الاصطناعي',
-      url: 'https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=400&h=300&fit=crop',
-      category: 'تجريد'
+      title: 'حفل توزيع الشهادات',
+      description: 'احتفال بتخرج دفعة جديدة من دورات الذكاء الاصطناعي',
+      url: '/training/training-certificates-2.jpg',
+      category: 'شهادات'
     },
     {
       id: 6,
-      title: 'مناظر حضرية',
-      description: 'تصوير المدن الحديثة بنظرة فنية متقدمة',
-      url: 'https://images.unsplash.com/photo-1480714378408-67cf0d13bc1f?w=400&h=300&fit=crop',
-      category: 'حضري'
+      title: 'فريق التدريب المتخصص',
+      description: 'المدربون المعتمدون في مجال الذكاء الاصطناعي',
+      url: '/training/training-duo.jpg',
+      category: 'مدربون'
+    },
+    {
+      id: 7,
+      title: 'محاضرة تفاعلية',
+      description: 'جلسة تدريبية عملية في تطبيقات الذكاء الاصطناعي',
+      url: '/training/training-lecture-1.jpg',
+      category: 'دورات تدريبية'
+    },
+    {
+      id: 8,
+      title: 'تدريب عملي متقدم',
+      description: 'ورشة عمل متقدمة في تقنيات الذكاء الاصطناعي الحديثة',
+      url: '/training/training-lecture-2.jpg',
+      category: 'دورات تدريبية'
     }
   ];
 
