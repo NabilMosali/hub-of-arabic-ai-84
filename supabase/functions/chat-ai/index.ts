@@ -15,15 +15,15 @@ serve(async (req) => {
   try {
     console.log('=== Chat AI function called ===');
     
-    // Get DeepSeek API key
-    const deepseekApiKey = Deno.env.get('DEEPSEEK_API_KEY');
+    // Get Gemini API key
+    const geminiApiKey = Deno.env.get('GEMINI_API_KEY');
     console.log('API Key check:', {
-      hasKey: !!deepseekApiKey,
-      keyLength: deepseekApiKey?.length || 0
+      hasKey: !!geminiApiKey,
+      keyLength: geminiApiKey?.length || 0
     });
 
-    if (!deepseekApiKey) {
-      console.error('DEEPSEEK_API_KEY is missing from environment');
+    if (!geminiApiKey) {
+      console.error('GEMINI_API_KEY is missing from environment');
       return new Response(JSON.stringify({ 
         error: 'مفتاح API غير متوفر. يرجى التحقق من الإعدادات.' 
       }), {
@@ -65,11 +65,8 @@ serve(async (req) => {
       });
     }
 
-    // Prepare messages for API
-    const messages = [
-      {
-        role: 'system',
-        content: `أنت مساعد ذكي للمركز العربي للذكاء الاصطناعي AI HUB. مهمتك هي مساعدة الزوار والعملاء بالإجابة على استفساراتهم حول:
+    // Prepare system instruction and conversation for Gemini
+    const systemInstruction = `أنت مساعد ذكي للمركز العربي للذكاء الاصطناعي AI HUB. مهمتك هي مساعدة الزوار والعملاء بالإجابة على استفساراتهم حول:
 
 - خدماتنا الاستشارية في الذكاء الاصطناعي
 - الدورات التدريبية المتاحة (التسويق الرقمي، التصميم، تحليل النظم، البرمجة، إدارة المشاريع، العمل الإداري، الإنتاجية، الأتمتة، وكلاء الذكاء الاصطناعي، إدارة الأعمال، التخطيط الاستراتيجي، الموارد البشرية، التدريب، التعليم، الطب والمجال الصحي)
@@ -79,37 +76,61 @@ serve(async (req) => {
 رؤيتنا: أن نكون قوة رائدة في تشكيل مستقبل الذكاء الاصطناعي في الوطن العربي
 رسالتنا: تقديم حلول ذكاء اصطناعي مبتكرة ومخصصة
 
-كن ودود ومفيد واجعل إجاباتك باللغة العربية واجعلها مختصرة ومفيدة. إذا سأل عن شيء خارج نطاق عملنا، وجههم بلطف إلى خدماتنا المتاحة.`
-      },
-      ...conversationHistory.slice(-8), // Keep last 8 messages to avoid token limits
-      { role: 'user', content: message.trim() }
-    ];
+كن ودود ومفيد واجعل إجاباتك باللغة العربية واجعلها مختصرة ومفيدة. إذا سأل عن شيء خارج نطاق عملنا، وجههم بلطف إلى خدماتنا المتاحة.`;
 
-    console.log('Prepared messages for API:', { 
-      totalMessages: messages.length,
-      systemMessage: !!messages[0]?.content,
-      userMessage: !!messages[messages.length - 1]?.content
-    });
-
-    // Call DeepSeek API
-    console.log('Calling DeepSeek API...');
+    // Format conversation history for Gemini
+    const contents = [];
     
-    const apiResponse = await fetch('https://api.deepseek.com/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${deepseekApiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'deepseek-chat',
-        messages: messages,
-        max_tokens: 500,
-        temperature: 0.7,
-        stream: false,
-      }),
+    // Add conversation history
+    conversationHistory.slice(-8).forEach((msg: any) => {
+      if (msg.role === 'user') {
+        contents.push({
+          role: 'user',
+          parts: [{ text: msg.content }]
+        });
+      } else if (msg.role === 'assistant') {
+        contents.push({
+          role: 'model',
+          parts: [{ text: msg.content }]
+        });
+      }
     });
 
-    console.log('DeepSeek API response received:', {
+    // Add current user message
+    contents.push({
+      role: 'user',
+      parts: [{ text: message.trim() }]
+    });
+
+    console.log('Prepared contents for Gemini API:', { 
+      totalContents: contents.length,
+      hasSystemInstruction: !!systemInstruction
+    });
+
+    // Call Gemini API
+    console.log('Calling Gemini API...');
+    
+    const apiResponse = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${geminiApiKey}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          system_instruction: {
+            parts: [{ text: systemInstruction }]
+          },
+          contents: contents,
+          generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 500,
+          }
+        }),
+      }
+    );
+
+    console.log('Gemini API response received:', {
       status: apiResponse.status,
       statusText: apiResponse.statusText,
       ok: apiResponse.ok
@@ -119,7 +140,7 @@ serve(async (req) => {
       let errorText = '';
       try {
         errorText = await apiResponse.text();
-        console.error('DeepSeek API error details:', {
+        console.error('Gemini API error details:', {
           status: apiResponse.status,
           statusText: apiResponse.statusText,
           errorText: errorText.substring(0, 300)
@@ -141,11 +162,11 @@ serve(async (req) => {
     try {
       responseData = await apiResponse.json();
       console.log('Response parsed successfully:', {
-        hasChoices: !!responseData.choices,
-        choicesCount: responseData.choices?.length || 0,
-        hasFirstChoice: !!responseData.choices?.[0],
-        hasMessage: !!responseData.choices?.[0]?.message,
-        hasContent: !!responseData.choices?.[0]?.message?.content
+        hasCandidates: !!responseData.candidates,
+        candidatesCount: responseData.candidates?.length || 0,
+        hasFirstCandidate: !!responseData.candidates?.[0],
+        hasContent: !!responseData.candidates?.[0]?.content,
+        hasParts: !!responseData.candidates?.[0]?.content?.parts
       });
     } catch (jsonError) {
       console.error('Failed to parse API response as JSON:', jsonError.message);
@@ -158,15 +179,15 @@ serve(async (req) => {
     }
 
     // Validate response structure
-    if (!responseData.choices || 
-        !Array.isArray(responseData.choices) || 
-        responseData.choices.length === 0 ||
-        !responseData.choices[0]?.message?.content) {
+    if (!responseData.candidates || 
+        !Array.isArray(responseData.candidates) || 
+        responseData.candidates.length === 0 ||
+        !responseData.candidates[0]?.content?.parts?.[0]?.text) {
       console.error('Invalid API response structure:', {
-        hasChoices: !!responseData.choices,
-        isArray: Array.isArray(responseData.choices),
-        length: responseData.choices?.length,
-        firstChoice: responseData.choices?.[0]
+        hasCandidates: !!responseData.candidates,
+        isArray: Array.isArray(responseData.candidates),
+        length: responseData.candidates?.length,
+        firstCandidate: responseData.candidates?.[0]
       });
       
       return new Response(JSON.stringify({ 
@@ -177,7 +198,7 @@ serve(async (req) => {
       });
     }
 
-    const aiResponse = responseData.choices[0].message.content;
+    const aiResponse = responseData.candidates[0].content.parts[0].text;
     console.log('AI response extracted successfully:', {
       contentLength: aiResponse?.length || 0,
       hasContent: !!aiResponse
