@@ -74,10 +74,10 @@ const AIToolCard: React.FC<AIToolCardProps> = ({ tool, featured = false }) => {
         )}
       </div>
 
-      {/* Tool Image - Large Display */}
+      {/* Tool Image - High Quality Display */}
       <div className="relative overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900">
         <img
-          src={tool.image || `https://img.logo.dev/${new URL(tool.website).hostname}?token=pk_X-3BLLkNS6W6qVVU8-Tr6w&size=400`}
+          src={tool.image || `https://img.logo.dev/${new URL(tool.website).hostname}?token=pk_X-3BLLkNS6W6qVVU8-Tr6w&size=800&quality=best&retina=true`}
           alt={`${tool.name} logo`}
           className="w-full h-48 object-contain p-6 group-hover:scale-110 transition-transform duration-300"
           loading="lazy"
@@ -85,11 +85,11 @@ const AIToolCard: React.FC<AIToolCardProps> = ({ tool, featured = false }) => {
             const target = e.currentTarget as HTMLImageElement;
             if (!target.dataset.fallbackAttempted) {
               target.dataset.fallbackAttempted = 'true';
-              // Try Clearbit with higher resolution
-              target.src = `https://logo.clearbit.com/${new URL(tool.website).hostname}?size=400`;
+              // Try Clearbit with maximum resolution
+              target.src = `https://logo.clearbit.com/${new URL(tool.website).hostname}?size=800&greyscale=false&format=png`;
               target.onerror = () => {
-                // Try Favicon service
-                target.src = `https://www.google.com/s2/favicons?domain=${new URL(tool.website).hostname}&sz=256`;
+                // Try high-res Favicon service
+                target.src = `https://www.google.com/s2/favicons?domain=${new URL(tool.website).hostname}&sz=512`;
                 target.onerror = () => {
                   // Final fallback to letter avatar
                   target.onerror = null;
