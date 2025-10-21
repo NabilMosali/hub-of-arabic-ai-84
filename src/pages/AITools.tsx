@@ -4,6 +4,15 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 import AIToolCard from '@/components/common/AIToolCard';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -20,6 +29,8 @@ const AITools = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [allTools, setAllTools] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 24;
 
   // جلب البيانات من Supabase
   useEffect(() => {
@@ -243,6 +254,19 @@ const AITools = () => {
 
     return filtered;
   }, [allTools, sampleTools, searchQuery, selectedCategory, selectedPricing, selectedLanguage, sortBy]);
+
+  // حساب الصفحات
+  const totalPages = Math.ceil(filteredTools.length / itemsPerPage);
+  const paginatedTools = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    return filteredTools.slice(startIndex, endIndex);
+  }, [filteredTools, currentPage, itemsPerPage]);
+
+  // إعادة تعيين الصفحة عند تغيير الفلاتر
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, selectedCategory, selectedPricing, selectedLanguage, sortBy]);
 
   const clearFilters = () => {
     setSearchQuery('');
@@ -495,45 +519,110 @@ const AITools = () => {
               </div>
             </div>
 
-            <div className={`grid gap-8 ${
-              viewMode === 'grid' 
-                ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3' 
-                : 'grid-cols-1 max-w-4xl mx-auto'
-            }`}>
-              {filteredTools.map((tool, index) => (
-                <div
-                  key={tool.id}
-                  className="animate-fade-in"
-                  style={{ 
-                    animationDelay: `${index * 0.1}s`,
-                    opacity: 0,
-                    animation: `fadeInUp 0.6s ease-out ${index * 0.1}s both`
-                  }}
-                >
-                  <AIToolCard 
-                    tool={tool} 
-                    featured={index < 2 && sortBy === 'latest'} 
-                  />
-                </div>
-              ))}
-            </div>
+             <div className={`grid gap-8 ${
+               viewMode === 'grid' 
+                 ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3' 
+                 : 'grid-cols-1 max-w-4xl mx-auto'
+             }`}>
+               {paginatedTools.map((tool, index) => (
+                 <div
+                   key={tool.id}
+                   className="animate-fade-in"
+                   style={{ 
+                     animationDelay: `${index * 0.1}s`,
+                     opacity: 0,
+                     animation: `fadeInUp 0.6s ease-out ${index * 0.1}s both`
+                   }}
+                 >
+                   <AIToolCard 
+                     tool={tool} 
+                     featured={index < 2 && sortBy === 'latest' && currentPage === 1} 
+                   />
+                 </div>
+               ))}
+             </div>
 
-            {/* Pagination Info */}
-            {filteredTools.length > 9 && (
-              <div className="text-center pt-12 border-t border-border/50 mt-12">
-                <div className="bg-muted/30 rounded-xl p-6 max-w-md mx-auto">
-                  <p className="text-muted-foreground mb-4 text-sm">
-                    {isRTL 
-                      ? `عرض جميع ${filteredTools.length} أداة متاحة`
-                      : `Showing all ${filteredTools.length} available tools`
-                    }
-                  </p>
-                  <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground">
-                    <span>{isRTL ? 'البحث والفلترة متاحة أعلاه' : 'Use search and filters above'}</span>
-                  </div>
-                </div>
-              </div>
-            )}
+             {/* Pagination */}
+             {totalPages > 1 && (
+               <div className="mt-12 flex justify-center">
+                 <Pagination>
+                   <PaginationContent>
+                     <PaginationItem>
+                       <PaginationPrevious
+                         onClick={() => {
+                           if (currentPage > 1) {
+                             setCurrentPage(currentPage - 1);
+                             window.scrollTo({ top: 0, behavior: 'smooth' });
+                           }
+                         }}
+                         className={currentPage === 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
+                       />
+                     </PaginationItem>
+                     
+                     {[...Array(Math.min(5, totalPages))].map((_, i) => {
+                       let pageNum: number;
+                       if (totalPages <= 5) {
+                         pageNum = i + 1;
+                       } else if (currentPage <= 3) {
+                         pageNum = i + 1;
+                       } else if (currentPage >= totalPages - 2) {
+                         pageNum = totalPages - 4 + i;
+                       } else {
+                         pageNum = currentPage - 2 + i;
+                       }
+
+                       return (
+                         <PaginationItem key={pageNum}>
+                           <PaginationLink
+                             onClick={() => {
+                               setCurrentPage(pageNum);
+                               window.scrollTo({ top: 0, behavior: 'smooth' });
+                             }}
+                             isActive={currentPage === pageNum}
+                             className="cursor-pointer"
+                           >
+                             {pageNum}
+                           </PaginationLink>
+                         </PaginationItem>
+                       );
+                     })}
+
+                     {totalPages > 5 && currentPage < totalPages - 2 && (
+                       <PaginationItem>
+                         <PaginationEllipsis />
+                       </PaginationItem>
+                     )}
+
+                     <PaginationItem>
+                       <PaginationNext
+                         onClick={() => {
+                           if (currentPage < totalPages) {
+                             setCurrentPage(currentPage + 1);
+                             window.scrollTo({ top: 0, behavior: 'smooth' });
+                           }
+                         }}
+                         className={currentPage === totalPages ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
+                       />
+                     </PaginationItem>
+                   </PaginationContent>
+                 </Pagination>
+               </div>
+             )}
+
+             {/* Pagination Info */}
+             <div className="text-center pt-12 border-t border-border/50 mt-12">
+               <div className="bg-muted/30 rounded-xl p-6 max-w-md mx-auto">
+                 <p className="text-muted-foreground mb-4 text-sm">
+                   {isRTL 
+                     ? `عرض ${(currentPage - 1) * itemsPerPage + 1} - ${Math.min(currentPage * itemsPerPage, filteredTools.length)} من ${filteredTools.length} أداة`
+                     : `Showing ${(currentPage - 1) * itemsPerPage + 1} - ${Math.min(currentPage * itemsPerPage, filteredTools.length)} of ${filteredTools.length} tools`
+                   }
+                 </p>
+                 <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground">
+                   <span>{isRTL ? 'البحث والفلترة متاحة أعلاه' : 'Use search and filters above'}</span>
+                 </div>
+               </div>
+             </div>
           </>
         ) : (
           <div className="text-center py-20">
