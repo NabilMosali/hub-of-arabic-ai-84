@@ -125,6 +125,26 @@ const Automation = () => {
                 ? 'اكتشف أكثر من 50 قالب جاهز للاستخدام من n8n لأتمتة أعملك وزيادة إنتاجيتك' 
                 : 'Discover 50+ ready-to-use n8n templates to automate your work and boost productivity'}
             </p>
+            
+            {/* Quick Navigation Buttons */}
+            <div className="flex flex-wrap items-center justify-center gap-4 mb-6">
+              <Button 
+                className="ai-button-primary shadow-elegant"
+                onClick={() => document.getElementById('about-section')?.scrollIntoView({ behavior: 'smooth' })}
+              >
+                <Brain className={`w-5 h-5 ${isRTL ? 'ml-2' : 'mr-2'}`} />
+                {isRTL ? 'ما هو AI Automation؟' : 'What is AI Automation?'}
+              </Button>
+              <Button 
+                variant="outline"
+                className="ai-button-outline hover:scale-105 transition-all"
+                onClick={() => document.getElementById('templates-section')?.scrollIntoView({ behavior: 'smooth' })}
+              >
+                <Cog className={`w-5 h-5 ${isRTL ? 'ml-2' : 'mr-2'}`} />
+                {isRTL ? 'قوالب الأتمتة' : 'Automation Templates'}
+              </Button>
+            </div>
+
             <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground">
               <div className="flex items-center gap-2">
                 <Zap className="h-5 w-5 text-primary" />
@@ -140,9 +160,9 @@ const Automation = () => {
       </section>
 
       {/* What is AI Automation Section */}
-      <section className="py-16 bg-muted/30">
+      <section id="about-section" className="py-16 bg-muted/30 scroll-mt-20">
         <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto">
+          <div className="max-w-6xl mx-auto">
             <div className="text-center mb-12">
               <h2 className="text-3xl md:text-4xl font-bold mb-4">
                 {isRTL ? 'ما هو AI Automation؟' : 'What is AI Automation?'}
@@ -190,6 +210,73 @@ const Automation = () => {
                 </div>
               </div>
             </Card>
+
+            {/* الفرق بين الأتمتة التقليدية والذكية */}
+            <div className="grid md:grid-cols-2 gap-6 mb-8">
+              <Card className="p-6 bg-muted/50">
+                <h3 className="text-xl font-bold mb-4 text-center">
+                  {isRTL ? 'الأتمتة التقليدية' : 'Traditional Automation'}
+                </h3>
+                <ul className="space-y-3">
+                  <li className="flex items-start gap-3">
+                    <div className="w-2 h-2 rounded-full bg-muted-foreground mt-2" />
+                    <span className="text-muted-foreground">
+                      {isRTL ? 'تتبع منطقاً صلباً ومحدداً مسبقاً' : 'Follows rigid predefined logic'}
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <div className="w-2 h-2 rounded-full bg-muted-foreground mt-2" />
+                    <span className="text-muted-foreground">
+                      {isRTL ? 'لا تتكيف مع التغييرات' : 'Does not adapt to changes'}
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <div className="w-2 h-2 rounded-full bg-muted-foreground mt-2" />
+                    <span className="text-muted-foreground">
+                      {isRTL ? 'تحتاج برمجة مسبقة لكل سيناريو' : 'Requires pre-programming for each scenario'}
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <div className="w-2 h-2 rounded-full bg-muted-foreground mt-2" />
+                    <span className="text-muted-foreground">
+                      {isRTL ? 'محدودة المرونة' : 'Limited flexibility'}
+                    </span>
+                  </li>
+                </ul>
+              </Card>
+
+              <Card className="p-6 bg-gradient-to-br from-primary/10 to-secondary/5">
+                <h3 className="text-xl font-bold mb-4 text-center">
+                  {isRTL ? 'الأتمتة الذكية (AI)' : 'Smart Automation (AI)'}
+                </h3>
+                <ul className="space-y-3">
+                  <li className="flex items-start gap-3">
+                    <div className="w-2 h-2 rounded-full bg-primary mt-2" />
+                    <span className="font-medium">
+                      {isRTL ? 'تعتمد على المرونة والتعلم' : 'Based on flexibility and learning'}
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <div className="w-2 h-2 rounded-full bg-primary mt-2" />
+                    <span className="font-medium">
+                      {isRTL ? 'تتكيف مع السيناريوهات المختلفة' : 'Adapts to different scenarios'}
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <div className="w-2 h-2 rounded-full bg-primary mt-2" />
+                    <span className="font-medium">
+                      {isRTL ? 'تتعلم من البيانات الجديدة' : 'Learns from new data'}
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <div className="w-2 h-2 rounded-full bg-primary mt-2" />
+                    <span className="font-medium">
+                      {isRTL ? 'تحسن أداءها بمرور الوقت' : 'Improves performance over time'}
+                    </span>
+                  </li>
+                </ul>
+              </Card>
+            </div>
           </div>
         </div>
       </section>
@@ -224,8 +311,210 @@ const Automation = () => {
         </div>
       </section>
 
+      {/* Automation Tools Section */}
+      <section className="py-16">
+        <div className="container mx-auto px-4">
+          <div className="max-w-7xl mx-auto">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl md:text-4xl font-bold mb-4">
+                {isRTL ? 'أدوات الأتمتة الذكية' : 'Smart Automation Tools'}
+              </h2>
+              <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+                {isRTL 
+                  ? 'أفضل الأدوات التي تُمكّن المنظمات من بناء أنظمة ذكية وسلسة'
+                  : 'Best tools that enable organizations to build intelligent and seamless systems'}
+              </p>
+            </div>
+
+            <div className="grid lg:grid-cols-3 md:grid-cols-2 gap-6">
+              {[
+                {
+                  name: 'Zapier',
+                  name_ar: 'Zapier',
+                  description: 'أداة أتمتة شهيرة لربط أكثر من 7000 تطبيق مختلف بدون الحاجة لكتابة أكواد',
+                  description_en: 'Popular automation tool connecting 7000+ apps without coding',
+                  category: 'أتمتة الأعمال',
+                  category_en: 'Business Automation',
+                  url: 'https://zapier.com',
+                  features: [
+                    'أكثر من 7000 تكامل',
+                    'بدون برمجة',
+                    'قوالب جاهزة',
+                    'دعم فني ممتاز',
+                    'أتمتة متعددة الخطوات'
+                  ],
+                  features_en: [
+                    '7000+ integrations',
+                    'No-code platform',
+                    'Ready templates',
+                    'Excellent support',
+                    'Multi-step automation'
+                  ]
+                },
+                {
+                  name: 'Make (Integromat)',
+                  name_ar: 'Make (Integromat)',
+                  description: 'منصة قوية لأتمتة سير العمل وربط التطبيقات بواجهة مرئية متقدمة',
+                  description_en: 'Powerful platform for workflow automation with advanced visual interface',
+                  category: 'ربط التطبيقات',
+                  category_en: 'App Integration',
+                  url: 'https://www.make.com',
+                  features: [
+                    'واجهة مرئية سهلة',
+                    'أكثر من 1500 تطبيق',
+                    'معالجة بيانات متقدمة',
+                    'تشغيل متوازي',
+                    'تحليلات مفصلة'
+                  ],
+                  features_en: [
+                    'Easy visual interface',
+                    '1500+ apps',
+                    'Advanced data processing',
+                    'Parallel execution',
+                    'Detailed analytics'
+                  ]
+                },
+                {
+                  name: 'n8n',
+                  name_ar: 'n8n',
+                  description: 'منصة أتمتة مرئية مفتوحة المصدر تتيح إنشاء سير العمل باستخدام واجهة سحب وإفلات',
+                  description_en: 'Open-source visual automation platform with drag-and-drop interface',
+                  category: 'أتمتة العمليات',
+                  category_en: 'Process Automation',
+                  url: 'https://n8n.io',
+                  features: [
+                    'مفتوح المصدر',
+                    'مئات التكاملات',
+                    'كود JavaScript مخصص',
+                    'دعم الذكاء الاصطناعي',
+                    'استضافة ذاتية أو سحابية'
+                  ],
+                  features_en: [
+                    'Open source',
+                    'Hundreds of integrations',
+                    'Custom JavaScript',
+                    'AI support',
+                    'Self-hosted or cloud'
+                  ]
+                },
+                {
+                  name: 'IFTTT',
+                  name_ar: 'IFTTT',
+                  description: 'خدمة أتمتة بسيطة تربط بين التطبيقات والأجهزة المختلفة بقواعد If-This-Then-That',
+                  description_en: 'Simple automation service connecting apps and devices with If-This-Then-That rules',
+                  category: 'أتمتة بسيطة',
+                  category_en: 'Simple Automation',
+                  url: 'https://ifttt.com',
+                  features: [
+                    'سهل للمبتدئين',
+                    'الأجهزة الذكية',
+                    'قوالب جاهزة (Applets)',
+                    'أتمتة منزلية ذكية',
+                    'تطبيق موبايل'
+                  ],
+                  features_en: [
+                    'Beginner friendly',
+                    'Smart devices',
+                    'Ready Applets',
+                    'Smart home automation',
+                    'Mobile app'
+                  ]
+                },
+                {
+                  name: 'Power Automate',
+                  name_ar: 'Power Automate',
+                  description: 'حل أتمتة من Microsoft لربط التطبيقات والخدمات وأتمتة سير العمل',
+                  description_en: 'Microsoft automation solution for connecting apps and automating workflows',
+                  category: 'أتمتة المؤسسات',
+                  category_en: 'Enterprise Automation',
+                  url: 'https://powerautomate.microsoft.com',
+                  features: [
+                    'تكامل Microsoft 365',
+                    'أتمتة روبوتية (RPA)',
+                    'قوالب جاهزة',
+                    'موافقات وعمليات',
+                    'أمان المؤسسات'
+                  ],
+                  features_en: [
+                    'Microsoft 365 integration',
+                    'Robotic automation (RPA)',
+                    'Ready templates',
+                    'Approvals & processes',
+                    'Enterprise security'
+                  ]
+                },
+                {
+                  name: 'ActivePieces',
+                  name_ar: 'ActivePieces',
+                  description: 'منصة أتمتة مفتوحة المصدر بديلة لـ Zapier مع واجهة حديثة وسهلة',
+                  description_en: 'Open-source automation platform alternative to Zapier with modern interface',
+                  category: 'أتمتة مفتوحة المصدر',
+                  category_en: 'Open Source Automation',
+                  url: 'https://www.activepieces.com',
+                  features: [
+                    'مفتوح المصدر',
+                    'واجهة حديثة',
+                    'استضافة ذاتية/سحابية',
+                    'تكاملات متنوعة',
+                    'إعداد سهل'
+                  ],
+                  features_en: [
+                    'Open source',
+                    'Modern interface',
+                    'Self/cloud hosted',
+                    'Various integrations',
+                    'Easy setup'
+                  ]
+                }
+              ].map((tool, index) => (
+                <Card key={index} className="ai-card p-6 hover-lift">
+                  <div className="flex items-start justify-between mb-4">
+                    <div>
+                      <h3 className="text-xl font-bold mb-2">{isRTL ? tool.name_ar : tool.name}</h3>
+                      <Badge variant="secondary" className="text-xs">
+                        {isRTL ? tool.category : tool.category_en}
+                      </Badge>
+                    </div>
+                    <Zap className="w-8 h-8 text-primary" />
+                  </div>
+                  
+                  <p className="text-muted-foreground text-sm mb-4 leading-relaxed">
+                    {isRTL ? tool.description : tool.description_en}
+                  </p>
+
+                  <div className="space-y-2 mb-4">
+                    <p className="text-sm font-semibold">
+                      {isRTL ? 'المميزات الرئيسية:' : 'Key Features:'}
+                    </p>
+                    <ul className="space-y-1">
+                      {(isRTL ? tool.features : tool.features_en).slice(0, 3).map((feature, idx) => (
+                        <li key={idx} className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <div className="w-1.5 h-1.5 rounded-full bg-primary" />
+                          <span>{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <Button 
+                    variant="outline" 
+                    className="w-full group"
+                    asChild
+                  >
+                    <a href={tool.url} target="_blank" rel="noopener noreferrer">
+                      {isRTL ? 'زيارة الموقع' : 'Visit Website'}
+                      <ExternalLink className={`w-4 h-4 ${isRTL ? 'mr-2' : 'ml-2'} group-hover:translate-x-1 transition-transform`} />
+                    </a>
+                  </Button>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Templates Section */}
-      <section className="py-16 bg-muted/30">
+      <section id="templates-section" className="py-16 bg-muted/30 scroll-mt-20">
         <div className="container mx-auto px-4">
           <div className="max-w-7xl mx-auto">
             <div className="text-center mb-12">
