@@ -140,6 +140,63 @@ export type Database = {
         }
         Relationships: []
       }
+      automation_templates: {
+        Row: {
+          author: string | null
+          category: string
+          created_at: string
+          description: string
+          description_ar: string
+          id: string
+          image: string | null
+          n8n_url: string | null
+          n8n_workflow_id: string | null
+          name: string
+          name_ar: string
+          nodes_count: number | null
+          popularity: number | null
+          published: boolean
+          tags: string[] | null
+          updated_at: string
+        }
+        Insert: {
+          author?: string | null
+          category: string
+          created_at?: string
+          description: string
+          description_ar: string
+          id?: string
+          image?: string | null
+          n8n_url?: string | null
+          n8n_workflow_id?: string | null
+          name: string
+          name_ar: string
+          nodes_count?: number | null
+          popularity?: number | null
+          published?: boolean
+          tags?: string[] | null
+          updated_at?: string
+        }
+        Update: {
+          author?: string | null
+          category?: string
+          created_at?: string
+          description?: string
+          description_ar?: string
+          id?: string
+          image?: string | null
+          n8n_url?: string | null
+          n8n_workflow_id?: string | null
+          name?: string
+          name_ar?: string
+          nodes_count?: number | null
+          popularity?: number | null
+          published?: boolean
+          tags?: string[] | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       contact_messages: {
         Row: {
           created_at: string
