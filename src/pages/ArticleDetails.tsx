@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { ArrowLeft, User, Calendar, Clock } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 interface Article {
@@ -55,19 +56,58 @@ const ArticleDetails: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <section className="py-10 border-b border-border">
-        <div className="container mx-auto px-4">
-          <Button variant="ghost" asChild>
+      {/* Hero Section */}
+      <section className="relative py-20 overflow-hidden border-b border-border/50">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-accent/5 to-background"></div>
+        <div className="container mx-auto px-4 relative z-10">
+          <Button variant="ghost" className="mb-6 hover:translate-x-2 transition-transform" asChild>
             <Link to="/articles">
-              <ArrowLeft className="h-4 w-4" /> {isRTL ? 'رجوع' : 'Back'}
+              <ArrowLeft className="h-4 w-4 ml-2" /> {isRTL ? 'رجوع إلى المقالات' : 'Back to Articles'}
             </Link>
           </Button>
-          <h1 className="heading-lg mt-4 mb-3">{title}</h1>
-          <p className="text-muted-foreground mb-6">{article.author} • {new Date(article.created_at || '').toLocaleDateString(isRTL ? 'ar' : 'en')}</p>
+          
           {article.image && (
-            <img src={article.image} alt={title} className="w-full rounded-lg border border-border mb-6" loading="lazy" />
+            <div className="aspect-video max-w-5xl mx-auto rounded-2xl overflow-hidden shadow-elegant mb-8">
+              <img 
+                src={article.image} 
+                alt={title} 
+                className="w-full h-full object-cover" 
+                loading="lazy" 
+              />
+            </div>
           )}
-          <article className="prose dark:prose-invert max-w-none">
+          
+          <div className="max-w-4xl mx-auto text-center">
+            <div className="flex items-center justify-center gap-4 mb-6">
+              <Badge className="bg-primary/90 backdrop-blur-sm shadow-lg text-base px-4 py-1">
+                {article.category}
+              </Badge>
+            </div>
+            <h1 className="text-4xl md:text-6xl font-bold gradient-text mb-6 leading-tight">
+              {title}
+            </h1>
+            <div className="flex items-center justify-center gap-6 text-muted-foreground mb-4">
+              <div className="flex items-center gap-2">
+                <User className="h-5 w-5 text-primary" />
+                <span className="font-medium">{article.author}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Calendar className="h-5 w-5 text-primary" />
+                <span>{new Date(article.created_at || '').toLocaleDateString(isRTL ? 'ar-SA' : 'en-US')}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Clock className="h-5 w-5 text-primary" />
+                <span>5 دقائق</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Article Content */}
+      <section className="py-16">
+        <div className="container mx-auto px-4">
+          <article className="prose dark:prose-invert max-w-4xl mx-auto prose-lg prose-headings:gradient-text prose-a:text-primary prose-strong:text-foreground prose-code:text-primary">
             <div dangerouslySetInnerHTML={{ __html: content || '' }} />
           </article>
         </div>

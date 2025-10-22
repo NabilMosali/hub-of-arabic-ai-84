@@ -96,13 +96,28 @@ const Blog = () => {
 
   const displayArticles = articles.length > 0 ? articles : mockPosts;
 
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [visibleArticles, setVisibleArticles] = useState(9);
+
   const categories = [
-    { ar: 'جميع المقالات', en: 'All Articles' },
-    { ar: 'أدوات الذكاء الاصطناعي', en: 'AI Tools' },
-    { ar: 'نماذج الذكاء الاصطناعي', en: 'AI Models' },
+    { ar: 'الكل', en: 'All' },
+    { ar: 'تعليم', en: 'Education' },
+    { ar: 'أدوات', en: 'Tools' },
     { ar: 'تحليلات', en: 'Analysis' },
-    { ar: 'تطبيقات عملية', en: 'Practical Applications' }
+    { ar: 'تطبيقات عملية', en: 'Practical Applications' },
+    { ar: 'أتمتة', en: 'Automation' }
   ];
+
+  const filteredArticles = selectedCategory && selectedCategory !== 'الكل'
+    ? displayArticles.filter(article => article.category === selectedCategory)
+    : displayArticles;
+
+  const articlesToShow = filteredArticles.slice(0, visibleArticles);
+  const hasMore = visibleArticles < filteredArticles.length;
+
+  const loadMore = () => {
+    setVisibleArticles(prev => prev + 9);
+  };
 
   if (loading) {
     return (
@@ -153,28 +168,44 @@ const Blog = () => {
       </section>
 
       {/* Categories Filter */}
-      <section className="py-8 bg-muted/30">
+      <section className="py-12 bg-gradient-to-b from-muted/50 to-background">
         <div className="container mx-auto px-4">
-          <div className="flex flex-wrap gap-3 justify-center">
+          <div className="flex flex-wrap gap-3 justify-center max-w-5xl mx-auto">
             {categories.map((category, index) => (
               <Button
                 key={index}
-                variant={index === 0 ? "default" : "outline"}
-                className={index === 0 ? "ai-button-primary shadow-elegant" : "ai-button-outline hover:scale-105"}
+                variant={selectedCategory === category.ar || (index === 0 && !selectedCategory) ? "default" : "outline"}
+                className={selectedCategory === category.ar || (index === 0 && !selectedCategory) 
+                  ? "ai-button-primary shadow-elegant" 
+                  : "ai-button-outline hover:scale-105 transition-all"}
                 size="lg"
+                onClick={() => setSelectedCategory(index === 0 ? '' : category.ar)}
               >
                 {category.ar}
               </Button>
             ))}
           </div>
+          <div className="text-center mt-6">
+            <p className="text-muted-foreground">
+              عرض {articlesToShow.length} من {filteredArticles.length} مقالة
+            </p>
+          </div>
         </div>
       </section>
 
       {/* Blog Posts */}
-      <section className="py-16">
+      <section className="py-20 bg-gradient-to-b from-background via-muted/20 to-background">
         <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl md:text-5xl font-bold gradient-text mb-4">
+              {selectedCategory ? `مقالات ${selectedCategory}` : 'أحدث المقالات'}
+            </h2>
+            <p className="text-muted-foreground text-lg">
+              استكشف مجموعة متنوعة من المقالات المتخصصة
+            </p>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {displayArticles.map((post, index) => (
+            {articlesToShow.map((post, index) => (
               <Card 
                 key={post.id} 
                 className="ai-card group cursor-pointer hover:shadow-elegant overflow-hidden"
@@ -232,14 +263,20 @@ const Blog = () => {
       </section>
 
       {/* Load More */}
-      <section className="py-16 text-center bg-gradient-to-t from-muted/30 to-transparent">
-        <div className="container mx-auto px-4">
-          <Button size="lg" className="ai-button-outline px-12 py-6 text-lg shadow-elegant hover:shadow-glow">
-            تحميل المزيد من المقالات
-            <ArrowRight className="h-5 w-5 mr-3" />
-          </Button>
-        </div>
-      </section>
+      {hasMore && (
+        <section className="py-16 text-center">
+          <div className="container mx-auto px-4">
+            <Button 
+              size="lg" 
+              className="ai-button-outline px-12 py-6 text-lg shadow-elegant hover:shadow-glow"
+              onClick={loadMore}
+            >
+              تحميل المزيد من المقالات
+              <ArrowRight className="h-5 w-5 mr-3" />
+            </Button>
+          </div>
+        </section>
+      )}
     </div>
   );
 };
