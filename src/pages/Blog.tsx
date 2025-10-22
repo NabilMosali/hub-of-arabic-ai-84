@@ -3,27 +3,57 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Calendar, Clock, User, ArrowRight, Loader2, BookOpen, TrendingUp } from 'lucide-react';
+import { Calendar, Clock, User, ArrowRight, Loader2, BookOpen, TrendingUp, ChevronLeft, ChevronRight } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Link } from 'react-router-dom';
 import blogHero from '@/assets/blog-hero.jpg';
 
+const ARTICLES_PER_PAGE = 9;
+
 const Blog = () => {
-  const { t } = useLanguage();
+  const { t, isRTL } = useLanguage();
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalArticles, setTotalArticles] = useState(0);
+  const [selectedCategory, setSelectedCategory] = useState('');
 
   useEffect(() => {
     fetchArticles();
-  }, []);
+  }, [currentPage, selectedCategory]);
 
   const fetchArticles = async () => {
+    setLoading(true);
     try {
-      const { data, error } = await supabase
+      // Get total count
+      let countQuery = supabase
+        .from('articles')
+        .select('*', { count: 'exact', head: true })
+        .eq('published', true);
+      
+      if (selectedCategory) {
+        countQuery = countQuery.eq('category', selectedCategory);
+      }
+      
+      const { count } = await countQuery;
+      setTotalArticles(count || 0);
+
+      // Get paginated articles
+      const from = (currentPage - 1) * ARTICLES_PER_PAGE;
+      const to = from + ARTICLES_PER_PAGE - 1;
+
+      let query = supabase
         .from('articles')
         .select('*')
         .eq('published', true)
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .range(from, to);
+
+      if (selectedCategory) {
+        query = query.eq('category', selectedCategory);
+      }
+
+      const { data, error } = await query;
 
       if (error) throw error;
       setArticles(data || []);
@@ -34,89 +64,25 @@ const Blog = () => {
     }
   };
 
-  const mockPosts = [
-    {
-      id: 1,
-      title: {
-        ar: 'كيفية استخدام ChatGPT لتحسين الإنتاجية',
-        en: 'How to Use ChatGPT to Boost Your Productivity'
-      },
-      excerpt: {
-        ar: 'تعلم أفضل الطرق لاستخدام ChatGPT في المهام اليومية وزيادة الإنتاجية بطرق مبتكرة.',
-        en: 'Learn the best ways to use ChatGPT in daily tasks and increase productivity with innovative methods.'
-      },
-      author: 'نبيل موصلي',
-      date: '2024-01-15',
-      readTime: '5 دقائق',
-      category: {
-        ar: 'أدوات الذكاء الاصطناعي',
-        en: 'AI Tools'
-      },
-      image: '/api/placeholder/400/200'
-    },
-    {
-      id: 2,
-      title: {
-        ar: 'مقارنة شاملة بين نماذج الذكاء الاصطناعي الحديثة',
-        en: 'Comprehensive Comparison of Modern AI Models'
-      },
-      excerpt: {
-        ar: 'دراسة تفصيلية لأهم نماذج الذكاء الاصطناعي المتاحة حالياً ومقارنة قدراتها وأداءها.',
-        en: 'Detailed study of the most important AI models currently available and comparison of their capabilities and performance.'
-      },
-      author: 'نبيل موصلي',
-      date: '2024-01-10',
-      readTime: '8 دقائق',
-      category: {
-        ar: 'نماذج الذكاء الاصطناعي',
-        en: 'AI Models'
-      },
-      image: '/api/placeholder/400/200'
-    },
-    {
-      id: 3,
-      title: {
-        ar: 'مستقبل الذكاء الاصطناعي في العالم العربي',
-        en: 'The Future of AI in the Arab World'
-      },
-      excerpt: {
-        ar: 'نظرة على التطورات المتوقعة في مجال الذكاء الاصطناعي وتأثيرها على المنطقة العربية.',
-        en: 'A look at expected developments in AI and their impact on the Arab region.'
-      },
-      author: 'نبيل موصلي',
-      date: '2024-01-08',
-      readTime: '6 دقائق',
-      category: {
-        ar: 'تحليلات',
-        en: 'Analysis'
-      },
-      image: '/api/placeholder/400/200'
-    }
-  ];
-
-  const displayArticles = articles.length > 0 ? articles : mockPosts;
-
-  const [selectedCategory, setSelectedCategory] = useState('');
-  const [visibleArticles, setVisibleArticles] = useState(9);
-
   const categories = [
-    { ar: 'الكل', en: 'All' },
-    { ar: 'تعليم', en: 'Education' },
-    { ar: 'أدوات', en: 'Tools' },
-    { ar: 'تحليلات', en: 'Analysis' },
-    { ar: 'تطبيقات عملية', en: 'Practical Applications' },
-    { ar: 'أتمتة', en: 'Automation' }
+    { ar: 'الكل', en: 'All', value: '' },
+    { ar: 'تعليم', en: 'Education', value: 'تعليم' },
+    { ar: 'أدوات', en: 'Tools', value: 'أدوات' },
+    { ar: 'تحليلات', en: 'Analysis', value: 'تحليلات' },
+    { ar: 'تطبيقات عملية', en: 'Practical Applications', value: 'تطبيقات عملية' },
+    { ar: 'أتمتة', en: 'Automation', value: 'أتمتة' }
   ];
 
-  const filteredArticles = selectedCategory && selectedCategory !== 'الكل'
-    ? displayArticles.filter(article => article.category === selectedCategory)
-    : displayArticles;
+  const totalPages = Math.ceil(totalArticles / ARTICLES_PER_PAGE);
 
-  const articlesToShow = filteredArticles.slice(0, visibleArticles);
-  const hasMore = visibleArticles < filteredArticles.length;
+  const handleCategoryChange = (category: string) => {
+    setSelectedCategory(category);
+    setCurrentPage(1); // Reset to first page when changing category
+  };
 
-  const loadMore = () => {
-    setVisibleArticles(prev => prev + 9);
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   if (loading) {
@@ -148,19 +114,19 @@ const Blog = () => {
               <BookOpen className="h-12 w-12 text-primary animate-pulse-glow" />
             </div>
             <h1 className="text-5xl md:text-7xl font-bold gradient-text mb-6 animate-fade-in">
-              مدونة الذكاء الاصطناعي
+              {isRTL ? 'مدونة الذكاء الاصطناعي' : 'AI Blog'}
             </h1>
             <p className="text-xl md:text-2xl text-muted-foreground mb-8 leading-relaxed">
-              استكشف أحدث المقالات والأبحاث في عالم الذكاء الاصطناعي
+              {isRTL ? 'استكشف أحدث المقالات والأبحاث في عالم الذكاء الاصطناعي' : 'Explore the latest articles and research in AI'}
             </p>
             <div className="flex items-center justify-center gap-6 text-sm text-muted-foreground">
               <div className="flex items-center gap-2">
                 <TrendingUp className="h-5 w-5 text-primary" />
-                <span>محتوى تقني متخصص</span>
+                <span>{isRTL ? 'محتوى تقني متخصص' : 'Specialized Content'}</span>
               </div>
               <div className="flex items-center gap-2">
                 <BookOpen className="h-5 w-5 text-primary" />
-                <span>{articles.length} مقالة متاحة</span>
+                <span>{totalArticles} {isRTL ? 'مقالة متاحة' : 'articles'}</span>
               </div>
             </div>
           </div>
@@ -174,20 +140,22 @@ const Blog = () => {
             {categories.map((category, index) => (
               <Button
                 key={index}
-                variant={selectedCategory === category.ar || (index === 0 && !selectedCategory) ? "default" : "outline"}
-                className={selectedCategory === category.ar || (index === 0 && !selectedCategory) 
+                variant={selectedCategory === category.value ? "default" : "outline"}
+                className={selectedCategory === category.value
                   ? "ai-button-primary shadow-elegant" 
                   : "ai-button-outline hover:scale-105 transition-all"}
                 size="lg"
-                onClick={() => setSelectedCategory(index === 0 ? '' : category.ar)}
+                onClick={() => handleCategoryChange(category.value)}
               >
-                {category.ar}
+                {isRTL ? category.ar : category.en}
               </Button>
             ))}
           </div>
           <div className="text-center mt-6">
             <p className="text-muted-foreground">
-              عرض {articlesToShow.length} من {filteredArticles.length} مقالة
+              {isRTL 
+                ? `عرض ${articles.length} من ${totalArticles} مقالة` 
+                : `Showing ${articles.length} of ${totalArticles} articles`}
             </p>
           </div>
         </div>
@@ -198,85 +166,140 @@ const Blog = () => {
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
             <h2 className="text-4xl md:text-5xl font-bold gradient-text mb-4">
-              {selectedCategory ? `مقالات ${selectedCategory}` : 'أحدث المقالات'}
+              {selectedCategory 
+                ? (isRTL ? `مقالات ${selectedCategory}` : `${selectedCategory} Articles`) 
+                : (isRTL ? 'أحدث المقالات' : 'Latest Articles')}
             </h2>
             <p className="text-muted-foreground text-lg">
-              استكشف مجموعة متنوعة من المقالات المتخصصة
+              {isRTL ? 'استكشف مجموعة متنوعة من المقالات المتخصصة' : 'Explore specialized articles'}
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {articlesToShow.map((post, index) => (
-              <Card 
-                key={post.id} 
-                className="ai-card group cursor-pointer hover:shadow-elegant overflow-hidden"
-                style={{ animationDelay: `${index * 100}ms` }}
-              >
-                <Link to={`/blog/${post.id}`}>
-                  <div className="aspect-video bg-gradient-to-br from-primary via-primary/80 to-accent rounded-t-lg mb-4 relative overflow-hidden group-hover:scale-105 transition-transform duration-500">
-                    {post.image ? (
-                      <img 
-                        src={post.image} 
-                        alt={post.title_ar || post.title?.ar}
-                        className="w-full h-full object-cover opacity-80"
-                      />
-                    ) : null}
-                    <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent"></div>
-                    <div className="absolute top-4 right-4">
-                      <Badge className="bg-primary/90 backdrop-blur-sm shadow-lg">
-                        {post.category}
-                      </Badge>
-                    </div>
+
+          {loading ? (
+            <div className="flex items-center justify-center py-20">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
+          ) : articles.length === 0 ? (
+            <div className="text-center py-20">
+              <BookOpen className="h-16 w-16 mx-auto mb-4 text-muted-foreground" />
+              <p className="text-xl text-muted-foreground">
+                {isRTL ? 'لا توجد مقالات في هذه الفئة' : 'No articles in this category'}
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+                {articles.map((post, index) => (
+                  <Card 
+                    key={post.id} 
+                    className="ai-card group cursor-pointer hover:shadow-elegant overflow-hidden"
+                    style={{ animationDelay: `${index * 100}ms` }}
+                  >
+                    <Link to={`/blog/${post.id}`}>
+                      <div className="aspect-video relative overflow-hidden">
+                        {post.image ? (
+                          <img 
+                            src={post.image} 
+                            alt={isRTL ? post.title_ar : post.title}
+                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-gradient-to-br from-primary via-primary/80 to-accent" />
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/40 to-transparent"></div>
+                        <div className="absolute top-4 right-4">
+                          <Badge className="bg-primary/90 backdrop-blur-sm shadow-lg">
+                            {post.category}
+                          </Badge>
+                        </div>
+                      </div>
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-xl font-bold group-hover:text-primary transition-colors line-clamp-2 mb-3">
+                          {isRTL ? post.title_ar : post.title}
+                        </CardTitle>
+                        <CardDescription className="line-clamp-3 text-base leading-relaxed">
+                          {isRTL ? post.excerpt_ar : post.excerpt}
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="flex items-center justify-between text-sm text-muted-foreground mb-4 pb-4 border-b border-border/50">
+                          <div className="flex items-center gap-2">
+                            <User className="h-4 w-4 text-primary" />
+                            <span className="font-medium">{post.author}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Clock className="h-4 w-4 text-primary" />
+                            <span>{isRTL ? '5 دقائق' : '5 min'}</span>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
+                          <Calendar className="h-4 w-4" />
+                          <span>{new Date(post.created_at || Date.now()).toLocaleDateString(isRTL ? 'ar-SA' : 'en-US')}</span>
+                        </div>
+                        <Button className="w-full ai-button-primary group" size="lg">
+                          {isRTL ? 'قراءة المزيد' : 'Read More'}
+                          <ArrowRight className={`h-5 w-5 ${isRTL ? 'mr-2' : 'ml-2'} group-hover:translate-x-1 transition-transform`} />
+                        </Button>
+                      </CardContent>
+                    </Link>
+                  </Card>
+                ))}
+              </div>
+
+              {/* Pagination */}
+              {totalPages > 1 && (
+                <div className="flex items-center justify-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    disabled={currentPage === 1}
+                    className="ai-button-outline"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </Button>
+                  
+                  <div className="flex items-center gap-2">
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => {
+                      // Show first page, last page, current page, and pages around current
+                      if (
+                        page === 1 ||
+                        page === totalPages ||
+                        (page >= currentPage - 1 && page <= currentPage + 1)
+                      ) {
+                        return (
+                          <Button
+                            key={page}
+                            variant={currentPage === page ? "default" : "outline"}
+                            onClick={() => handlePageChange(page)}
+                            className={currentPage === page ? "ai-button-primary" : "ai-button-outline"}
+                          >
+                            {page}
+                          </Button>
+                        );
+                      } else if (page === currentPage - 2 || page === currentPage + 2) {
+                        return <span key={page} className="px-2">...</span>;
+                      }
+                      return null;
+                    })}
                   </div>
-                  <CardHeader>
-                    <CardTitle className="text-xl font-bold group-hover:text-primary transition-colors line-clamp-2 mb-3">
-                      {post.title_ar || post.title?.ar}
-                    </CardTitle>
-                    <CardDescription className="line-clamp-3 text-base leading-relaxed">
-                      {post.excerpt_ar || post.excerpt?.ar}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="flex items-center justify-between text-sm text-muted-foreground mb-4 pb-4 border-b border-border/50">
-                      <div className="flex items-center gap-2">
-                        <User className="h-4 w-4 text-primary" />
-                        <span className="font-medium">{post.author}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Clock className="h-4 w-4 text-primary" />
-                        <span>5 دقائق</span>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
-                      <Calendar className="h-4 w-4" />
-                      <span>{new Date(post.created_at || Date.now()).toLocaleDateString('ar-SA')}</span>
-                    </div>
-                    <Button className="w-full ai-button-primary group" size="lg">
-                      قراءة المزيد
-                      <ArrowRight className="h-5 w-5 mr-2 group-hover:translate-x-1 transition-transform" />
-                    </Button>
-                  </CardContent>
-                </Link>
-              </Card>
-            ))}
-          </div>
+
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                    className="ai-button-outline"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
         </div>
       </section>
-
-      {/* Load More */}
-      {hasMore && (
-        <section className="py-16 text-center">
-          <div className="container mx-auto px-4">
-            <Button 
-              size="lg" 
-              className="ai-button-outline px-12 py-6 text-lg shadow-elegant hover:shadow-glow"
-              onClick={loadMore}
-            >
-              تحميل المزيد من المقالات
-              <ArrowRight className="h-5 w-5 mr-3" />
-            </Button>
-          </div>
-        </section>
-      )}
     </div>
   );
 };
