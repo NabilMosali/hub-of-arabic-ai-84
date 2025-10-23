@@ -2,7 +2,8 @@ import React from 'react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Bot, MessageSquare, Zap, Shield, Cpu, Network } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ArrowRight, Bot, MessageSquare, Zap, Shield, Cpu, Network, TrendingUp, Sparkles, Search, Code, Monitor, Mic, Link2, Brain } from 'lucide-react';
 
 const AIAgents = () => {
   const agentTypes = [
@@ -72,6 +73,75 @@ const AIAgents = () => {
     }
   ];
 
+  const trends = [
+    {
+      icon: <Search className="w-8 h-8" />,
+      title: "Agentic RAG",
+      subtitle: "استرجاع معزز بالذكاء مع التخطيط",
+      description: "وكيل ذكي يستطيع استرجاع المعلومات من الإنترنت أو قواعد البيانات، ثم يفكر ويولّد محتوى دقيقًا بناءً على ما وجد.",
+      features: ["استخدام ذاكرة (Memory) وتخطيط (Planning)", "فهم السياق واتخاذ القرار الأفضل"],
+      examples: [
+        { name: "Glean AI", desc: "وكيل يبحث داخل مستنداتك الداخلية ويجيب بدقة" },
+        { name: "Perplexity AI", desc: "يجمع إجابات من الويب ويقدمها بأسلوب منطقي" },
+        { name: "Harvey AI", desc: "يستخدمه المحامون لتحليل القضايا والوثائق القانونية" }
+      ]
+    },
+    {
+      icon: <Link2 className="w-8 h-8" />,
+      title: "AI Agent Protocols",
+      subtitle: "بروتوكولات التواصل بين الوكلاء",
+      description: "لكي تتحدث الوكلاء مع بعضها، لا بد من لغة موحدة تتيح التواصل بين وكلاء من شركات مختلفة.",
+      features: ["A2A (Agent-to-Agent) للتواصل بين الوكلاء", "IBM ACP و OpenAI SLIM لتوحيد الاتصال"],
+      examples: [
+        { name: "مثال تطبيقي", desc: "وكيل التسويق يتحدث مع وكيل البرمجة ووكيل الأبحاث ليبنوا حملة ذكية متكاملة" }
+      ]
+    },
+    {
+      icon: <Brain className="w-8 h-8" />,
+      title: "DeepResearch Agents",
+      subtitle: "وكلاء الأبحاث العميقة",
+      description: "فئة من الوكلاء مصممة لإجراء أبحاث عميقة بشكل تعاوني. يقوم عدة وكلاء بدور فريق بحث متكامل.",
+      features: ["البحث في الإنترنت", "تحليل النتائج", "كتابة التقارير بأسلوب أكاديمي"],
+      examples: [
+        { name: "مثال عملي", desc: "شركة ناشئة تعد تقرير عن السوق في ساعتين بدل أسبوعين" }
+      ]
+    },
+    {
+      icon: <Code className="w-8 h-8" />,
+      title: "Coding Agents",
+      subtitle: "وكلاء البرمجة",
+      description: "وكلاء متخصصون في البرمجة يكتبون الأكواد، يصلحون الأخطاء، ويقترحون تحسينات، بل يبنون تطبيقات كاملة من الصفر.",
+      features: ["كتابة أكواد نظيفة", "إصلاح الأخطاء تلقائياً", "بناء تطبيقات كاملة"],
+      examples: [
+        { name: "Devin", desc: "أول وكيل برمجة متكامل ينفّذ مشاريع حقيقية (من Cognition Labs)" },
+        { name: "GitHub Copilot Workspace", desc: "بيئة تطوير ذكية تنفذ المهام عبر فهم الأوامر النصية" }
+      ]
+    },
+    {
+      icon: <Monitor className="w-8 h-8" />,
+      title: "CUA Agents",
+      subtitle: "وكلاء استخدام الحاسوب",
+      description: "وكلاء قادرون على استخدام الحاسوب كما يفعل الإنسان. يفتحون البرامج، ينقرون بالماوس، ويملؤون النماذج.",
+      features: ["فتح وتشغيل البرامج", "التفاعل مع الواجهات", "ملء النماذج والأنظمة"],
+      examples: [
+        { name: "مثال", desc: "وكيل يدخل نظام الموارد البشرية ويحدث بيانات الموظفين" },
+        { name: "Desktop Sandbox", desc: "وكيل يتعامل مع ملفات Excel وWord وPowerPoint مباشرة" }
+      ]
+    },
+    {
+      icon: <Mic className="w-8 h-8" />,
+      title: "Voice Agents",
+      subtitle: "وكلاء الصوت",
+      description: "وكلاء يتحدثون بلغة البشر، يجمعون بين التعرّف على الصوت (STT) والنطق الطبيعي (TTS) ليتحدثوا معك بشكل بشري.",
+      features: ["فهم الكلام الطبيعي", "نطق طبيعي متقدم", "تفاعل صوتي ذكي"],
+      examples: [
+        { name: "ChatGPT Voice", desc: "من OpenAI للتفاعل الصوتي" },
+        { name: "Pi AI Voice", desc: "من Inflection للمحادثات الطبيعية" },
+        { name: "Mercedes MBUX", desc: "وكلاء السيارات الذكية" }
+      ]
+    }
+  ];
+
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
@@ -97,7 +167,24 @@ const AIAgents = () => {
         </div>
       </section>
 
-      {/* What are AI Agents Section */}
+      {/* Tabs Section */}
+      <section className="py-8">
+        <div className="container mx-auto px-4">
+          <Tabs defaultValue="overview" className="w-full">
+            <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-12">
+              <TabsTrigger value="overview" className="text-base">
+                <Sparkles className="w-4 h-4 ml-2" />
+                نظرة عامة
+              </TabsTrigger>
+              <TabsTrigger value="trends" className="text-base">
+                <TrendingUp className="w-4 h-4 ml-2" />
+                اتجاهات حديثة
+              </TabsTrigger>
+            </TabsList>
+
+            {/* Overview Tab Content */}
+            <TabsContent value="overview" className="space-y-0">
+              {/* What are AI Agents Section */}
       <section className="py-16 bg-muted/30">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
@@ -244,6 +331,248 @@ const AIAgents = () => {
               ))}
             </div>
           </div>
+        </div>
+      </section>
+            </TabsContent>
+
+            {/* Trends Tab Content */}
+            <TabsContent value="trends" className="space-y-16">
+              {/* Trends Grid */}
+              <section>
+                <div className="max-w-6xl mx-auto">
+                  <div className="text-center mb-12">
+                    <h2 className="text-3xl md:text-4xl font-bold mb-4">
+                      اتجاهات وكلاء الذكاء الاصطناعي 2025
+                    </h2>
+                    <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+                      أحدث التطورات والتقنيات في عالم وكلاء الذكاء الاصطناعي
+                    </p>
+                  </div>
+                  
+                  <div className="grid lg:grid-cols-2 gap-8 mb-16">
+                    {trends.map((trend, index) => (
+                      <Card key={index} className="ai-card p-8 hover-lift">
+                        <div className="flex items-start gap-4 mb-6">
+                          <div className="w-14 h-14 bg-gradient-ai rounded-xl flex items-center justify-center flex-shrink-0">
+                            {trend.icon}
+                          </div>
+                          <div>
+                            <h3 className="text-2xl font-bold mb-1">{trend.title}</h3>
+                            <p className="text-sm text-muted-foreground">{trend.subtitle}</p>
+                          </div>
+                        </div>
+                        
+                        <p className="text-muted-foreground mb-6 leading-relaxed">
+                          {trend.description}
+                        </p>
+                        
+                        <div className="space-y-4 mb-6">
+                          <h4 className="font-semibold">المميزات الرئيسية:</h4>
+                          <ul className="space-y-2">
+                            {trend.features.map((feature, featureIndex) => (
+                              <li key={featureIndex} className="flex items-start">
+                                <div className="w-2 h-2 bg-primary rounded-full ml-3 mt-2 flex-shrink-0" />
+                                <span className="text-sm text-muted-foreground">{feature}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                        
+                        <div className="space-y-3">
+                          <h4 className="font-semibold">أمثلة تطبيقية:</h4>
+                          {trend.examples.map((example, exampleIndex) => (
+                            <div key={exampleIndex} className="bg-muted/50 p-4 rounded-lg">
+                              <p className="font-medium text-sm mb-1">{example.name}</p>
+                              <p className="text-xs text-muted-foreground">{example.desc}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              </section>
+
+              {/* Integration Section */}
+              <section className="bg-muted/30 py-16 -mx-4 px-4">
+                <div className="max-w-4xl mx-auto">
+                  <Card className="ai-card p-8">
+                    <div className="text-center mb-8">
+                      <div className="w-16 h-16 bg-gradient-secondary rounded-2xl flex items-center justify-center mx-auto mb-6">
+                        <Network className="w-8 h-8 text-white" />
+                      </div>
+                      <h2 className="text-3xl font-bold mb-4">التكامل العظيم: النظام المتعاون</h2>
+                      <p className="text-muted-foreground leading-relaxed">
+                        في 2025 لن تعمل هذه الأنواع منفصلة، بل كمنظومة واحدة متكاملة
+                      </p>
+                    </div>
+                    
+                    <div className="space-y-4 mb-8">
+                      <div className="flex items-center gap-3 p-4 bg-background rounded-lg">
+                        <Mic className="w-6 h-6 text-primary flex-shrink-0" />
+                        <p className="text-sm">وكيل صوتي يتحدث معك</p>
+                      </div>
+                      <div className="flex items-center gap-3 p-4 bg-background rounded-lg">
+                        <Search className="w-6 h-6 text-primary flex-shrink-0" />
+                        <p className="text-sm">يوكل البحث إلى DeepResearch الذي يستخدم Agentic RAG</p>
+                      </div>
+                      <div className="flex items-center gap-3 p-4 bg-background rounded-lg">
+                        <Code className="w-6 h-6 text-primary flex-shrink-0" />
+                        <p className="text-sm">يطلب من Coding Agent بناء النموذج</p>
+                      </div>
+                      <div className="flex items-center gap-3 p-4 bg-background rounded-lg">
+                        <Monitor className="w-6 h-6 text-primary flex-shrink-0" />
+                        <p className="text-sm">ينفذه عبر CUA على جهازك</p>
+                      </div>
+                    </div>
+                    
+                    <div className="bg-gradient-to-br from-primary/10 to-secondary/10 p-6 rounded-lg">
+                      <p className="text-center font-semibold">
+                        🎯 شبكة من الوكلاء المتعاونين تعمل معاً كفريق بشري متكامل
+                      </p>
+                    </div>
+                  </Card>
+                </div>
+              </section>
+
+              {/* Impact Section */}
+              <section>
+                <div className="max-w-6xl mx-auto">
+                  <div className="text-center mb-12">
+                    <h2 className="text-3xl md:text-4xl font-bold mb-4">
+                      تأثير ذلك على حياتنا
+                    </h2>
+                    <p className="text-xl text-muted-foreground">
+                      كيف ستغير وكلاء الذكاء الاصطناعي طريقة عملنا وحياتنا
+                    </p>
+                  </div>
+                  
+                  <div className="grid md:grid-cols-3 gap-6">
+                    <Card className="ai-card p-6">
+                      <div className="text-3xl mb-4">📚</div>
+                      <h3 className="text-xl font-bold mb-3">في التعليم</h3>
+                      <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+                        المعلم سيحظى بوكيل يساعده في تحضير الدروس، تصحيح الواجبات، وتحليل أداء الطلاب.
+                      </p>
+                      <Badge variant="secondary">تعليم أذكى</Badge>
+                    </Card>
+                    
+                    <Card className="ai-card p-6">
+                      <div className="text-3xl mb-4">💼</div>
+                      <h3 className="text-xl font-bold mb-3">في الأعمال</h3>
+                      <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+                        الموظفون سيشرفون على وكلاء ينفذون المهام اليومية مثل إرسال التقارير وتحليل البيانات.
+                      </p>
+                      <Badge variant="secondary">إنتاجية أعلى</Badge>
+                    </Card>
+                    
+                    <Card className="ai-card p-6">
+                      <div className="text-3xl mb-4">🏛️</div>
+                      <h3 className="text-xl font-bold mb-3">في الحكومة</h3>
+                      <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+                        وكيل ذكي يمكنه أتمتة المعاملات الحكومية والرد على الاستفسارات ومتابعة الطلبات.
+                      </p>
+                      <Badge variant="secondary">خدمات أسرع</Badge>
+                    </Card>
+                  </div>
+                </div>
+              </section>
+
+              {/* Context Engineering Section */}
+              <section className="bg-muted/30 py-16 -mx-4 px-4">
+                <div className="max-w-4xl mx-auto">
+                  <Card className="ai-card p-8">
+                    <div className="flex items-start gap-4 mb-6">
+                      <div className="w-14 h-14 bg-gradient-ai rounded-xl flex items-center justify-center flex-shrink-0">
+                        <Brain className="w-8 h-8" />
+                      </div>
+                      <div>
+                        <h2 className="text-2xl md:text-3xl font-bold mb-2">
+                          هندسة السياق (Context Engineering)
+                        </h2>
+                        <p className="text-muted-foreground">
+                          المهارة الجديدة لبناء وكلاء ذكاء اصطناعي فعّالين
+                        </p>
+                      </div>
+                    </div>
+                    
+                    <div className="space-y-6">
+                      <div>
+                        <h3 className="text-lg font-semibold mb-3">الفرق الأساسي</h3>
+                        <div className="space-y-2">
+                          <div className="flex items-center gap-3 p-3 bg-background rounded-lg">
+                            <span className="font-semibold text-sm">هندسة الأوامر:</span>
+                            <span className="text-sm text-muted-foreground">ما تقوله للنموذج</span>
+                          </div>
+                          <div className="flex items-center gap-3 p-3 bg-primary/10 rounded-lg">
+                            <span className="font-semibold text-sm">هندسة السياق:</span>
+                            <span className="text-sm text-muted-foreground">ما يراه النموذج</span>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div>
+                        <h3 className="text-lg font-semibold mb-3">استراتيجيات هندسة السياق</h3>
+                        <ul className="space-y-3">
+                          <li className="flex items-start gap-3">
+                            <div className="w-6 h-6 bg-primary/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                              <span className="text-xs font-bold">1</span>
+                            </div>
+                            <div>
+                              <p className="font-medium text-sm mb-1">اختيار المفيد فقط</p>
+                              <p className="text-xs text-muted-foreground">عرض المعلومات ذات الصلة المباشرة فقط</p>
+                            </div>
+                          </li>
+                          <li className="flex items-start gap-3">
+                            <div className="w-6 h-6 bg-primary/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                              <span className="text-xs font-bold">2</span>
+                            </div>
+                            <div>
+                              <p className="font-medium text-sm mb-1">تلخيص ما أصبح قديماً</p>
+                              <p className="text-xs text-muted-foreground">الاحتفاظ بخلاصة ذكية بدلاً من التاريخ الكامل</p>
+                            </div>
+                          </li>
+                          <li className="flex items-start gap-3">
+                            <div className="w-6 h-6 bg-primary/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                              <span className="text-xs font-bold">3</span>
+                            </div>
+                            <div>
+                              <p className="font-medium text-sm mb-1">جلب البيانات عند الحاجة</p>
+                              <p className="text-xs text-muted-foreground">استدعاء المعلومة وقت استخدامها فقط</p>
+                            </div>
+                          </li>
+                          <li className="flex items-start gap-3">
+                            <div className="w-6 h-6 bg-primary/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                              <span className="text-xs font-bold">4</span>
+                            </div>
+                            <div>
+                              <p className="font-medium text-sm mb-1">تدوين منظم للملاحظات</p>
+                              <p className="text-xs text-muted-foreground">إنشاء ذاكرة خارجية للوكيل</p>
+                            </div>
+                          </li>
+                          <li className="flex items-start gap-3">
+                            <div className="w-6 h-6 bg-primary/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                              <span className="text-xs font-bold">5</span>
+                            </div>
+                            <div>
+                              <p className="font-medium text-sm mb-1">تفويض المهام</p>
+                              <p className="text-xs text-muted-foreground">تقسيم العمل على وكلاء فرعيين متخصصين</p>
+                            </div>
+                          </li>
+                        </ul>
+                      </div>
+                      
+                      <div className="bg-gradient-to-br from-secondary/10 to-primary/5 p-6 rounded-lg">
+                        <p className="text-sm leading-relaxed">
+                          💡 <strong>الخلاصة:</strong> المستقبل لا يعتمد فقط على بناء نماذج أكبر، بل على بناء نماذج أذكى في إدارة السياق. تعامل مع السياق كموارد محدودة وعالية القيمة تستحق التخطيط والهندسة.
+                        </p>
+                      </div>
+                    </div>
+                  </Card>
+                </div>
+              </section>
+            </TabsContent>
+          </Tabs>
         </div>
       </section>
 
