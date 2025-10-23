@@ -29,21 +29,21 @@ const Contact = () => {
       icon: <Mail className="h-6 w-6" />,
       title: 'البريد الإلكتروني',
       description: 'راسلنا في أي وقت وسنرد عليك خلال 24 ساعة',
-      contact: 'info@aihub.com',
+      contact: 'info@aihubnm.com',
       action: 'إرسال رسالة'
     },
     {
       icon: <MessageSquare className="h-6 w-6" />,
       title: 'واتساب',
       description: 'تواصل معنا مباشرة عبر واتساب للحصول على رد سريع',
-      contact: '+966 50 123 4567',
+      contact: '+967-770 336 665',
       action: 'فتح واتساب'
     },
     {
       icon: <Phone className="h-6 w-6" />,
       title: 'الهاتف',
       description: 'اتصل بنا مباشرة خلال ساعات العمل الرسمية',
-      contact: '+966 11 234 5678',
+      contact: '+967-770 336 665',
       action: 'اتصال'
     }
   ];
@@ -130,7 +130,19 @@ const Contact = () => {
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
             {contactMethods.map((method, index) => (
-              <Card key={index} className="ai-card text-center group cursor-pointer hover:scale-105 transition-transform">
+              <Card 
+                key={index} 
+                className="ai-card text-center group cursor-pointer hover:scale-105 transition-transform"
+                onClick={() => {
+                  if (method.title === 'واتساب') {
+                    window.open('https://wa.me/967770336665', '_blank');
+                  } else if (method.title === 'البريد الإلكتروني') {
+                    window.location.href = 'mailto:info@aihubnm.com';
+                  } else if (method.title === 'الهاتف') {
+                    window.location.href = 'tel:+967770336665';
+                  }
+                }}
+              >
                 <CardHeader>
                   <div className="flex justify-center mb-4">
                     <div className="bg-primary/10 rounded-full p-4 group-hover:bg-primary/20 transition-colors">

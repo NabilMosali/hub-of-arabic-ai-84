@@ -51,8 +51,8 @@ const Footer = () => {
     { name: 'Twitter', icon: Twitter, href: 'https://twitter.com/aihub' },
     { name: 'GitHub', icon: Github, href: 'https://github.com/aihub' },
     { name: 'LinkedIn', icon: Linkedin, href: 'https://linkedin.com/company/aihub' },
-    { name: 'Email', icon: Mail, href: 'mailto:info@aihub.com' },
-    { name: 'WhatsApp', icon: MessageCircle, href: 'https://wa.me/your-number' },
+    { name: 'Email', icon: Mail, href: 'mailto:info@aihubnm.com' },
+    { name: 'WhatsApp', icon: MessageCircle, href: 'https://wa.me/967770336665' },
   ];
 
   return (

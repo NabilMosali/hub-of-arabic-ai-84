@@ -7,13 +7,15 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { JoinApplication, NewsletterSubscription } from '@/hooks/useSupabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import { Eye, FileText, Video, Mail, Users, Trash2, Shield, UserCheck, Plus, Edit, Newspaper, Bot, Check, X } from 'lucide-react';
+import { Eye, FileText, Video, Mail, Users, Trash2, Shield, UserCheck, Plus, Edit, Newspaper, Bot, Check, X, Send, Loader2 } from 'lucide-react';
 import UpdateToolImages from '@/components/admin/UpdateToolImages';
 import GenerateToolDetails from '@/components/admin/GenerateToolDetails';
+import { useToast } from '@/hooks/use-toast';
 
 type UserProfile = {
   id: string;
@@ -25,6 +27,7 @@ type UserProfile = {
 
 const Admin = () => {
   const { user } = useAuth();
+  const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('overview');
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(false);
@@ -825,54 +828,192 @@ const Admin = () => {
           </TabsContent>
 
           <TabsContent value="newsletter">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Mail className="h-5 w-5" />
-                  مشتركي القائمة البريدية
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>الاسم</TableHead>
-                        <TableHead>البريد الإلكتروني</TableHead>
-                        <TableHead>تاريخ الاشتراك</TableHead>
-                        <TableHead>الحالة</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {newsletterSubscriptions.length === 0 ? (
+            <div className="space-y-6">
+              {/* زر إرسال النشرة البريدية */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center justify-between">
+                    <span className="flex items-center gap-2">
+                      <Mail className="h-5 w-5" />
+                      إرسال نشرة بريدية
+                    </span>
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Button className="ai-button-primary">
+                          <Send className="h-4 w-4 mr-2" />
+                          إرسال نشرة جديدة
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+                        <DialogHeader>
+                          <DialogTitle>إرسال نشرة بريدية للمشتركين</DialogTitle>
+                        </DialogHeader>
+                        <form onSubmit={async (e) => {
+                          e.preventDefault();
+                          const formData = new FormData(e.currentTarget);
+                          
+                          try {
+                            setLoading(true);
+                            const { data: { session } } = await supabase.auth.getSession();
+                            
+                            const response = await fetch(
+                              'https://ytipvfrlsmazamdyfidk.supabase.co/functions/v1/send-newsletter',
+                              {
+                                method: 'POST',
+                                headers: {
+                                  'Content-Type': 'application/json',
+                                  'Authorization': `Bearer ${session?.access_token}`,
+                                },
+                                body: JSON.stringify({
+                                  subject: formData.get('subject'),
+                                  content: formData.get('content'),
+                                  subject_ar: formData.get('subject_ar'),
+                                  content_ar: formData.get('content_ar'),
+                                }),
+                              }
+                            );
+
+                            const result = await response.json();
+                            
+                            if (response.ok) {
+                              toast({
+                                title: "تم إرسال النشرة بنجاح",
+                                description: `تم إرسال ${result.sent} رسالة من أصل ${result.total}`,
+                              });
+                              e.currentTarget.reset();
+                            } else {
+                              throw new Error(result.error || 'فشل الإرسال');
+                            }
+                          } catch (error: any) {
+                            toast({
+                              title: "خطأ في إرسال النشرة",
+                              description: error.message,
+                              variant: "destructive",
+                            });
+                          } finally {
+                            setLoading(false);
+                          }
+                        }} className="space-y-4">
+                          <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                              <Label htmlFor="subject">الموضوع (English)</Label>
+                              <Input 
+                                id="subject" 
+                                name="subject" 
+                                placeholder="Newsletter Subject" 
+                                required 
+                              />
+                            </div>
+                            <div className="space-y-2">
+                              <Label htmlFor="subject_ar">الموضوع (عربي)</Label>
+                              <Input 
+                                id="subject_ar" 
+                                name="subject_ar" 
+                                placeholder="موضوع النشرة" 
+                                required 
+                              />
+                            </div>
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label htmlFor="content">المحتوى (English)</Label>
+                            <Textarea 
+                              id="content" 
+                              name="content" 
+                              placeholder="Newsletter content in English..."
+                              rows={8}
+                              required 
+                            />
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label htmlFor="content_ar">المحتوى (عربي)</Label>
+                            <Textarea 
+                              id="content_ar" 
+                              name="content_ar" 
+                              placeholder="محتوى النشرة بالعربية..."
+                              rows={8}
+                              required 
+                            />
+                          </div>
+
+                          <div className="flex justify-end gap-2">
+                            <DialogTrigger asChild>
+                              <Button type="button" variant="outline">
+                                إلغاء
+                              </Button>
+                            </DialogTrigger>
+                            <Button type="submit" disabled={loading}>
+                              {loading ? (
+                                <>
+                                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                                  جاري الإرسال...
+                                </>
+                              ) : (
+                                <>
+                                  <Send className="h-4 w-4 mr-2" />
+                                  إرسال النشرة
+                                </>
+                              )}
+                            </Button>
+                          </div>
+                        </form>
+                      </DialogContent>
+                    </Dialog>
+                  </CardTitle>
+                </CardHeader>
+              </Card>
+
+              {/* قائمة المشتركين */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Users className="h-5 w-5" />
+                    مشتركي القائمة البريدية ({newsletterSubscriptions.length})
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader>
                         <TableRow>
-                          <TableCell colSpan={4} className="text-center py-8">
-                            لا توجد اشتراكات في القائمة البريدية
-                          </TableCell>
+                          <TableHead>الاسم</TableHead>
+                          <TableHead>البريد الإلكتروني</TableHead>
+                          <TableHead>تاريخ الاشتراك</TableHead>
+                          <TableHead>الحالة</TableHead>
                         </TableRow>
-                      ) : (
-                        newsletterSubscriptions.map((subscription) => (
-                          <TableRow key={subscription.id}>
-                            <TableCell className="font-medium">
-                              {subscription.name || 'غير محدد'}
-                            </TableCell>
-                            <TableCell>{subscription.email}</TableCell>
-                            <TableCell>
-                              {formatDate(subscription.subscribed_at)}
-                            </TableCell>
-                            <TableCell>
-                              <Badge variant={subscription.is_active ? 'default' : 'secondary'}>
-                                {subscription.is_active ? 'نشط' : 'غير نشط'}
-                              </Badge>
+                      </TableHeader>
+                      <TableBody>
+                        {newsletterSubscriptions.length === 0 ? (
+                          <TableRow>
+                            <TableCell colSpan={4} className="text-center py-8">
+                              لا توجد اشتراكات في القائمة البريدية
                             </TableCell>
                           </TableRow>
-                        ))
-                      )}
-                    </TableBody>
-                  </Table>
-                </div>
-              </CardContent>
-            </Card>
+                        ) : (
+                          newsletterSubscriptions.map((subscription) => (
+                            <TableRow key={subscription.id}>
+                              <TableCell className="font-medium">
+                                {subscription.name || 'غير محدد'}
+                              </TableCell>
+                              <TableCell>{subscription.email}</TableCell>
+                              <TableCell>
+                                {formatDate(subscription.subscribed_at)}
+                              </TableCell>
+                              <TableCell>
+                                <Badge variant={subscription.is_active ? 'default' : 'secondary'}>
+                                  {subscription.is_active ? 'نشط' : 'غير نشط'}
+                                </Badge>
+                              </TableCell>
+                            </TableRow>
+                          ))
+                        )}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
         </Tabs>
 
