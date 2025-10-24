@@ -36,15 +36,29 @@ const AITools = () => {
   useEffect(() => {
     const fetchTools = async () => {
       try {
-        const { data, error } = await supabase
+        console.log('Fetching AI tools from database...');
+        
+        // Set timeout for the query
+        const timeoutPromise = new Promise((_, reject) => 
+          setTimeout(() => reject(new Error('Request timeout')), 10000)
+        );
+        
+        const queryPromise = supabase
           .from('ai_tools')
           .select('*')
           .order('created_at', { ascending: false });
 
-        if (error) throw error;
+        const { data, error } = await Promise.race([queryPromise, timeoutPromise]) as any;
+
+        if (error) {
+          console.error('Supabase error:', error);
+          throw error;
+        }
+
+        console.log('Fetched data:', data?.length, 'tools');
 
         // تحويل البيانات إلى الشكل المطلوب
-        const formattedTools = data?.map(tool => {
+        const formattedTools = data?.map((tool: any) => {
           // استخدام شعار حقيقي من Clearbit أو Google Favicons
           let logo = tool.image;
           if (!logo || logo === '/placeholder.svg') {
@@ -58,14 +72,14 @@ const AITools = () => {
           
           return {
             id: tool.id,
-            name: tool.name,
-            description: isRTL ? tool.description_ar : tool.description,
+            name: isRTL ? (tool.name_ar || tool.name) : tool.name,
+            description: isRTL ? (tool.description_ar || tool.description || '') : (tool.description || tool.description_ar || ''),
             category: tool.category,
-            pricing: tool.pricing.toLowerCase(),
+            pricing: tool.pricing?.toLowerCase() || 'free',
             website: tool.website,
             logo: logo,
-            rating: tool.rating || 0,
-            users: tool.users || '0',
+            rating: tool.rating || 4.5,
+            users: tool.users || '1000+',
             supportedLanguages: tool.supported_languages || [],
             features: tool.features || [],
             country: tool.country || 'Unknown',
@@ -73,9 +87,13 @@ const AITools = () => {
           };
         }) || [];
 
-        setAllTools(formattedTools);
+        console.log('Loaded tools from database:', formattedTools.length);
+        if (formattedTools.length > 0) {
+          setAllTools(formattedTools);
+        }
       } catch (error) {
         console.error('Error fetching tools:', error);
+        // في حالة الخطأ، لا تفعل شيء - سيستخدم الكود sample data
       } finally {
         setLoading(false);
       }
