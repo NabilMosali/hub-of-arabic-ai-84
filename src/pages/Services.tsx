@@ -131,7 +131,7 @@ const Services = () => {
             </p>
             <Link to="/contact">
               <Button className="ai-button-primary text-lg px-8 py-4 group">
-                {isRTL ? 'احصل على استشارة مجانية' : 'Get Free Consultation'}
+                {isRTL ? 'احصل على استشارة' : 'Get Consultation'}
                 <ArrowRight className="w-5 h-5 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
               </Button>
             </Link>

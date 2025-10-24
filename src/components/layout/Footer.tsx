@@ -121,21 +121,12 @@ const Footer = () => {
 
         {/* Bottom Bar */}
         <div className="mt-8 pt-8 border-t border-border flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0">
-          <p className="text-muted-foreground text-sm">
-            © 2024 AI HUB. {isRTL ? 'جميع الحقوق محفوظة' : 'All rights reserved'}.
-          </p>
-          <div className="flex items-center space-x-4 rtl:space-x-reverse text-sm text-muted-foreground">
-            <span>
-              {isRTL ? 'تأسست بواسطة' : 'Founded by'}{' '}
-              <a 
-                href="https://linkedin.com/in/nabilmosali" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="text-primary hover:underline"
-              >
-                Nabil Mosali
-              </a>
-            </span>
+          <div className="flex flex-wrap gap-4 text-sm text-muted-foreground justify-center sm:justify-start">
+            <span>© 2025 AI HUB. {isRTL ? 'جميع الحقوق محفوظة' : 'All rights reserved'}.</span>
+            <span>{isRTL ? 'تصميم وتطوير: المركز العربي للذكاء الاصطناعي' : 'Design & Development: AI HUB'}</span>
+            <span>{isRTL ? 'المؤسس: نبيل موصلي' : 'Founder: Nabil Mosali'}</span>
+            <span>{isRTL ? 'اليمن - صنعاء' : 'Yemen - Sana\'a'}</span>
+            <span>00967770336665</span>
           </div>
         </div>
       </div>

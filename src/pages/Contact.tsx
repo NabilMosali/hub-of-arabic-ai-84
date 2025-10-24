@@ -52,12 +52,12 @@ const Contact = () => {
     {
       icon: <MapPin className="h-5 w-5" />,
       title: 'العنوان',
-      value: 'الرياض، المملكة العربية السعودية'
+      value: 'اليمن - صنعاء'
     },
     {
       icon: <Clock className="h-5 w-5" />,
       title: 'ساعات العمل',
-      value: 'الأحد - الخميس: 9:00 ص - 6:00 م'
+      value: 'السبت - الخميس: 9:00 ص - 6:00 م'
     },
     {
       icon: <Users className="h-5 w-5" />,
@@ -356,7 +356,7 @@ const Contact = () => {
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold mb-4">موقعنا</h2>
             <p className="text-muted-foreground">
-              نحن متواجدون في قلب الرياض لخدمتك
+              نحن متواجدون لخدمتك
             </p>
           </div>
           <Card className="ai-card">
@@ -364,8 +364,8 @@ const Contact = () => {
               <div className="bg-gradient-to-br from-primary/20 to-primary/5 h-64 flex items-center justify-center rounded-lg">
                 <div className="text-center">
                   <MapPin className="h-12 w-12 text-primary mx-auto mb-4" />
-                  <h3 className="text-xl font-semibold mb-2">AI HUB المملكة العربية السعودية</h3>
-                  <p className="text-muted-foreground">الرياض، المملكة العربية السعودية</p>
+                  <h3 className="text-xl font-semibold mb-2">AI HUB اليمن</h3>
+                  <p className="text-muted-foreground">اليمن - صنعاء</p>
                 </div>
               </div>
             </CardContent>
