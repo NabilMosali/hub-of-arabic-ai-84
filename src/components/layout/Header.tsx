@@ -1,11 +1,19 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Globe, Sun, Moon, Search, LogOut, User } from 'lucide-react';
+import { Menu, X, Globe, Sun, Moon, Search, LogOut, User, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from 'next-themes';
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+} from "@/components/ui/navigation-menu";
 import logo from '@/assets/logo.png';
 
 const Header = () => {
@@ -68,21 +76,54 @@ const Header = () => {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-6 rtl:space-x-reverse">
-            {navigation.map((item) => (
-              <Link
-                key={item.href}
-                to={item.href}
-                className={`text-sm font-medium transition-colors duration-200 hover:text-primary ${
-                  isActive(item.href)
-                    ? 'text-primary border-b-2 border-primary pb-1'
-                    : 'text-muted-foreground'
-                }`}
-              >
-                {item.name}
-              </Link>
-            ))}
-          </nav>
+          <NavigationMenu className="hidden md:flex">
+            <NavigationMenuList className="space-x-2 rtl:space-x-reverse">
+              {navigation.map((item) => (
+                <NavigationMenuItem key={item.href}>
+                  {item.subMenu ? (
+                    <>
+                      <NavigationMenuTrigger className={`text-sm font-medium ${
+                        isActive(item.href) ? 'text-primary' : 'text-muted-foreground'
+                      }`}>
+                        {item.name}
+                      </NavigationMenuTrigger>
+                      <NavigationMenuContent>
+                        <ul className="grid w-[200px] gap-2 p-3">
+                          {item.subMenu.map((subItem) => (
+                            <li key={subItem.href}>
+                              <NavigationMenuLink asChild>
+                                <Link
+                                  to={subItem.href}
+                                  className={`block select-none rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground ${
+                                    isActive(subItem.href) ? 'bg-accent text-accent-foreground' : ''
+                                  }`}
+                                >
+                                  <div className="text-sm font-medium">{subItem.name}</div>
+                                </Link>
+                              </NavigationMenuLink>
+                            </li>
+                          ))}
+                        </ul>
+                      </NavigationMenuContent>
+                    </>
+                  ) : (
+                    <NavigationMenuLink asChild>
+                      <Link
+                        to={item.href}
+                        className={`text-sm font-medium transition-colors duration-200 hover:text-primary px-4 py-2 ${
+                          isActive(item.href)
+                            ? 'text-primary'
+                            : 'text-muted-foreground'
+                        }`}
+                      >
+                        {item.name}
+                      </Link>
+                    </NavigationMenuLink>
+                  )}
+                </NavigationMenuItem>
+              ))}
+            </NavigationMenuList>
+          </NavigationMenu>
 
           {/* Right Side Actions */}
           <div className="flex items-center space-x-3 rtl:space-x-reverse">
@@ -193,20 +234,40 @@ const Header = () => {
         {/* Mobile Navigation */}
         {isMenuOpen && (
           <div className="md:hidden py-4 border-t border-border animate-fade-in">
-            <nav className="flex flex-col space-y-3">
+            <nav className="flex flex-col space-y-1">
               {navigation.map((item) => (
-                <Link
-                  key={item.href}
-                  to={item.href}
-                  className={`px-4 py-2 text-sm font-medium transition-colors duration-200 rounded-lg ${
-                    isActive(item.href)
-                      ? 'text-primary bg-primary/10'
-                      : 'text-muted-foreground hover:text-primary hover:bg-muted/50'
-                  }`}
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  {item.name}
-                </Link>
+                <div key={item.href}>
+                  <Link
+                    to={item.href}
+                    className={`px-4 py-2 text-sm font-medium transition-colors duration-200 rounded-lg flex items-center justify-between ${
+                      isActive(item.href)
+                        ? 'text-primary bg-primary/10'
+                        : 'text-muted-foreground hover:text-primary hover:bg-muted/50'
+                    }`}
+                    onClick={() => !item.subMenu && setIsMenuOpen(false)}
+                  >
+                    {item.name}
+                    {item.subMenu && <ChevronDown className="h-4 w-4" />}
+                  </Link>
+                  {item.subMenu && (
+                    <div className="pr-4 rtl:pl-4 space-y-1 mt-1">
+                      {item.subMenu.map((subItem) => (
+                        <Link
+                          key={subItem.href}
+                          to={subItem.href}
+                          className={`block px-4 py-2 text-sm rounded-lg transition-colors ${
+                            isActive(subItem.href)
+                              ? 'text-primary bg-primary/10'
+                              : 'text-muted-foreground hover:text-primary hover:bg-muted/50'
+                          }`}
+                          onClick={() => setIsMenuOpen(false)}
+                        >
+                          {subItem.name}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
               ))}
               <div className="px-4 pt-3 border-t border-border space-y-2">
                 {user ? (
