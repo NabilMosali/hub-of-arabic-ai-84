@@ -81,11 +81,23 @@ const Header = () => {
               {navigation.map((item) => (
                 <NavigationMenuItem key={item.href}>
                   {item.subMenu ? (
-                    <>
-                      <NavigationMenuTrigger className={`text-sm font-medium ${
+                    <div className="flex items-center">
+                      <NavigationMenuLink asChild>
+                        <Link
+                          to={item.href}
+                          className={`text-sm font-medium transition-colors duration-200 hover:text-primary px-4 py-2 ${
+                            isActive(item.href)
+                              ? 'text-primary'
+                              : 'text-muted-foreground'
+                          }`}
+                        >
+                          {item.name}
+                        </Link>
+                      </NavigationMenuLink>
+                      <NavigationMenuTrigger className={`text-sm font-medium px-1 ${
                         isActive(item.href) ? 'text-primary' : 'text-muted-foreground'
                       }`}>
-                        {item.name}
+                        <ChevronDown className="h-4 w-4" />
                       </NavigationMenuTrigger>
                       <NavigationMenuContent>
                         <ul className="grid w-[200px] gap-2 p-3">
@@ -105,7 +117,7 @@ const Header = () => {
                           ))}
                         </ul>
                       </NavigationMenuContent>
-                    </>
+                    </div>
                   ) : (
                     <NavigationMenuLink asChild>
                       <Link
