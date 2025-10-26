@@ -66,11 +66,18 @@ const Blog = () => {
 
   const categories = [
     { ar: 'الكل', en: 'All', value: '' },
-    { ar: 'تعليم', en: 'Education', value: 'تعليم' },
-    { ar: 'أدوات', en: 'Tools', value: 'أدوات' },
-    { ar: 'تحليلات', en: 'Analysis', value: 'تحليلات' },
-    { ar: 'تطبيقات عملية', en: 'Practical Applications', value: 'تطبيقات عملية' },
-    { ar: 'أتمتة', en: 'Automation', value: 'أتمتة' }
+    { ar: 'تعلم الآلة', en: 'Machine Learning', value: 'تعلم الآلة' },
+    { ar: 'التعلم العميق', en: 'Deep Learning', value: 'التعلم العميق' },
+    { ar: 'معالجة اللغة الطبيعية', en: 'NLP', value: 'معالجة اللغة الطبيعية' },
+    { ar: 'الرؤية الحاسوبية', en: 'Computer Vision', value: 'الرؤية الحاسوبية' },
+    { ar: 'الروبوتات', en: 'Robotics', value: 'الروبوتات' },
+    { ar: 'أنظمة الخبراء', en: 'Expert Systems', value: 'أنظمة الخبراء' },
+    { ar: 'الذكاء الاصطناعي التنبؤي', en: 'Predictive AI', value: 'الذكاء الاصطناعي التنبؤي' },
+    { ar: 'المركبات الذاتية', en: 'Autonomous Vehicles', value: 'المركبات الذاتية' },
+    { ar: 'الألعاب والترفيه', en: 'Gaming & Entertainment', value: 'الألعاب والترفيه' },
+    { ar: 'البيانات والخوارزميات', en: 'Data & Algorithms', value: 'البيانات والخوارزميات' },
+    { ar: 'الشبكات العصبية', en: 'Neural Networks', value: 'الشبكات العصبية' },
+    { ar: 'الذكاء الاصطناعي الأخلاقي', en: 'Ethical AI', value: 'الذكاء الاصطناعي الأخلاقي' }
   ];
 
   const totalPages = Math.ceil(totalArticles / ARTICLES_PER_PAGE);
