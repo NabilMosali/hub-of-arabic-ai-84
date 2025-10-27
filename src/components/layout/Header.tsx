@@ -26,10 +26,21 @@ const Header = () => {
 
   const navigation = [
     { name: t('nav.home'), href: '/' },
-    { name: 'أدوات الذكاء الاصطناعي', href: '/tools' },
-    { name: 'الدورات التدريبية', href: '/courses' },
-    { name: 'الأتمتة', href: '/automation' },
-    { name: 'وكلاء الذكاء الاصطناعي', href: '/ai-agents' },
+    { 
+      name: 'من نحن', 
+      href: '/about',
+      subMenu: [
+        { name: 'معرض الصور', href: '/gallery' },
+        { name: 'مركز الفيديو', href: '/videos' }
+      ]
+    },
+    { 
+      name: 'خدماتنا', 
+      href: '/services',
+      subMenu: [
+        { name: 'انضم إلينا', href: '/join' }
+      ]
+    },
     { 
       name: 'المدونة', 
       href: '/blog',
@@ -39,21 +50,9 @@ const Header = () => {
         { name: 'نماذج الذكاء الاصطناعي', href: '/models' }
       ]
     },
-    { 
-      name: 'خدماتنا', 
-      href: '/services',
-      subMenu: [
-        { name: 'الدورات التدريبية', href: '/courses' }
-      ]
-    },
-    { 
-      name: 'من نحن', 
-      href: '/about',
-      subMenu: [
-        { name: 'معرض الصور', href: '/gallery' },
-        { name: 'مركز الفيديو', href: '/videos' }
-      ]
-    },
+    { name: 'أدوات الذكاء الاصطناعي', href: '/tools' },
+    { name: 'الأتمتة', href: '/automation' },
+    { name: 'وكلاء الذكاء الاصطناعي', href: '/ai-agents' },
     { name: 'اتصل بنا', href: '/contact' },
   ];
 
