@@ -10,106 +10,178 @@ const Services = () => {
   const services = [
     {
       id: 'strategy',
-      title: 'تطوير استراتيجية للذكاء الاصطناعي',
+      titleAr: 'تطوير استراتيجية للذكاء الاصطناعي',
+      titleEn: 'AI Strategy Development',
       icon: '📋',
-      description: 'يساعد المركز العربي للذكاء الاصطناعي AI HUB الشركات في وضع استراتيجيات شاملة للذكاء الاصطناعي، متضمنة تحديد الأهداف الرئيسية، وتحليل السوق، وتقييم البنية التحتية التقنية. نقدم استشارات متخصصة لتحديد الفرص التكنولوجية وتقديم خارطة طريق لتحقيق النجاح. نهدف إلى تعزيز الكفاءة التنافسية للشركات وتمكينها من الاستفادة القصوى من إمكانيات الذكاء الاصطناعي.',
-      features: [
+      descriptionAr: 'يساعد المركز العربي للذكاء الاصطناعي AI HUB الشركات في وضع استراتيجيات شاملة للذكاء الاصطناعي، متضمنة تحديد الأهداف الرئيسية، وتحليل السوق، وتقييم البنية التحتية التقنية. نقدم استشارات متخصصة لتحديد الفرص التكنولوجية وتقديم خارطة طريق لتحقيق النجاح. نهدف إلى تعزيز الكفاءة التنافسية للشركات وتمكينها من الاستفادة القصوى من إمكانيات الذكاء الاصطناعي.',
+      descriptionEn: 'AI HUB helps companies develop comprehensive AI strategies, including defining key objectives, market analysis, and technical infrastructure assessment. We provide specialized consultations to identify technological opportunities and deliver a roadmap for success. We aim to enhance companies\' competitive efficiency and enable them to maximize AI capabilities.',
+      featuresAr: [
         'تحديد الأهداف الرئيسية للذكاء الاصطناعي',
         'تحليل السوق والمنافسين',
         'تقييم البنية التحتية التقنية',
         'وضع خارطة طريق للتنفيذ',
         'تحديد الفرص التكنولوجية'
+      ],
+      featuresEn: [
+        'Define key AI objectives',
+        'Market and competitor analysis',
+        'Technical infrastructure assessment',
+        'Implementation roadmap development',
+        'Identify technological opportunities'
       ]
     },
     {
       id: 'data-analysis',
-      title: 'تحليل وتجميع البيانات وتحضيرها',
+      titleAr: 'تحليل وتجميع البيانات وتحضيرها',
+      titleEn: 'Data Analysis, Collection and Preparation',
       icon: '📊',
-      description: 'يوفر المركز العربي للذكاء الاصطناعي AI HUB خدمات متقدمة لتحليل وتجميع وتحضير البيانات لضمان جاهزيتها لتطبيقات الذكاء الاصطناعي. تشمل خدماتنا تنظيف البيانات، تحويلها، وتحليلها لاستخراج الأنماط والمعلومات القيمة. نهدف إلى تحسين دقة وكفاءة نماذج الذكاء الاصطناعي من خلال توفير بيانات نظيفة ومهيأة بشكل صحيح.',
-      features: [
+      descriptionAr: 'يوفر المركز العربي للذكاء الاصطناعي AI HUB خدمات متقدمة لتحليل وتجميع وتحضير البيانات لضمان جاهزيتها لتطبيقات الذكاء الاصطناعي. تشمل خدماتنا تنظيف البيانات، تحويلها، وتحليلها لاستخراج الأنماط والمعلومات القيمة. نهدف إلى تحسين دقة وكفاءة نماذج الذكاء الاصطناعي من خلال توفير بيانات نظيفة ومهيأة بشكل صحيح.',
+      descriptionEn: 'AI HUB provides advanced services for data analysis, collection, and preparation to ensure readiness for AI applications. Our services include data cleaning, transformation, and analysis to extract patterns and valuable insights. We aim to improve the accuracy and efficiency of AI models through properly cleaned and prepared data.',
+      featuresAr: [
         'تنظيف وتحويل البيانات',
         'استخراج الأنماط والمعلومات القيمة',
         'ضمان جودة البيانات',
         'تحضير البيانات لنماذج الذكاء الاصطناعي',
         'تحليل البيانات المتقدم'
+      ],
+      featuresEn: [
+        'Data cleaning and transformation',
+        'Extract patterns and valuable insights',
+        'Ensure data quality',
+        'Prepare data for AI models',
+        'Advanced data analysis'
       ]
     },
     {
       id: 'ai-models',
-      title: 'اختيار وتنفيذ نماذج الذكاء الاصطناعي',
+      titleAr: 'اختيار وتنفيذ نماذج الذكاء الاصطناعي',
+      titleEn: 'AI Model Selection and Implementation',
       icon: '🤖',
-      description: 'يساعد المركز العربي للذكاء الاصطناعي AI HUB الشركات في اختيار النماذج الأكثر ملاءمة لتحقيق أهدافها، ونقوم بتنفيذها لضمان الأداء الأمثل. تشمل خدماتنا تقييم النماذج المختلفة، اختبارها، وتحسينها لتحقيق أفضل النتائج. نسعى لتوفير حلول مخصصة تلبي احتياجات العملاء بدقة وفعالية.',
-      features: [
+      descriptionAr: 'يساعد المركز العربي للذكاء الاصطناعي AI HUB الشركات في اختيار النماذج الأكثر ملاءمة لتحقيق أهدافها، ونقوم بتنفيذها لضمان الأداء الأمثل. تشمل خدماتنا تقييم النماذج المختلفة، اختبارها، وتحسينها لتحقيق أفضل النتائج. نسعى لتوفير حلول مخصصة تلبي احتياجات العملاء بدقة وفعالية.',
+      descriptionEn: 'AI HUB helps companies select the most suitable models to achieve their goals and implement them to ensure optimal performance. Our services include evaluating different models, testing, and optimizing them for best results. We strive to provide customized solutions that meet client needs with precision and effectiveness.',
+      featuresAr: [
         'تقييم واختيار النماذج المناسبة',
         'تحسين أداء النماذج',
         'اختبار وتطوير النماذج',
         'تخصيص الحلول حسب الاحتياجات',
         'ضمان الأداء الأمثل'
+      ],
+      featuresEn: [
+        'Evaluate and select appropriate models',
+        'Optimize model performance',
+        'Test and develop models',
+        'Customize solutions per needs',
+        'Ensure optimal performance'
       ]
     },
     {
       id: 'risk-assessment',
-      title: 'تقييم المخاطر ومراقبة نماذج الذكاء الاصطناعي',
+      titleAr: 'تقييم المخاطر ومراقبة نماذج الذكاء الاصطناعي',
+      titleEn: 'Risk Assessment and AI Model Monitoring',
       icon: '🛡️',
-      description: 'يوفر المركز العربي للذكاء الاصطناعي AI HUB خدمات شاملة لتقييم المخاطر المرتبطة بنماذج الذكاء الاصطناعي ومراقبة أدائها. نستخدم تقنيات متقدمة لتحليل المخاطر المحتملة وضمان التزام النماذج بالمعايير الأخلاقية والتنظيمية. نهدف إلى تحسين الثقة والأمان في استخدام الذكاء الاصطناعي عبر إجراءات مراقبة دقيقة ومستدامة.',
-      features: [
+      descriptionAr: 'يوفر المركز العربي للذكاء الاصطناعي AI HUB خدمات شاملة لتقييم المخاطر المرتبطة بنماذج الذكاء الاصطناعي ومراقبة أدائها. نستخدم تقنيات متقدمة لتحليل المخاطر المحتملة وضمان التزام النماذج بالمعايير الأخلاقية والتنظيمية. نهدف إلى تحسين الثقة والأمان في استخدام الذكاء الاصطناعي عبر إجراءات مراقبة دقيقة ومستدامة.',
+      descriptionEn: 'AI HUB provides comprehensive services for assessing risks associated with AI models and monitoring their performance. We use advanced techniques to analyze potential risks and ensure model compliance with ethical and regulatory standards. We aim to improve trust and security in AI use through accurate and sustainable monitoring procedures.',
+      featuresAr: [
         'تحليل المخاطر المحتملة',
         'مراقبة أداء النماذج',
         'ضمان الالتزام بالمعايير الأخلاقية',
         'تطبيق إجراءات الأمان',
         'المراقبة المستمرة والتحسين'
+      ],
+      featuresEn: [
+        'Analyze potential risks',
+        'Monitor model performance',
+        'Ensure ethical compliance',
+        'Apply security procedures',
+        'Continuous monitoring and improvement'
       ]
     },
     {
       id: 'team-building',
-      title: 'بناء فريق من خبراء الذكاء الاصطناعي',
+      titleAr: 'بناء فريق من خبراء الذكاء الاصطناعي',
+      titleEn: 'Building an AI Expert Team',
       icon: '👥',
-      description: 'يقدم المركز العربي للذكاء الاصطناعي AI HUB استشارات لتكوين فرق متخصصة من خبراء الذكاء الاصطناعي، تشمل تقييم المهارات المطلوبة، توفير التدريب اللازم، وتقديم الدعم الفني. نساعد الشركات في بناء فرق قادرة على تطوير وتنفيذ حلول مبتكرة، مما يساهم في تحقيق النمو والتطور المستدام.',
-      features: [
+      descriptionAr: 'يقدم المركز العربي للذكاء الاصطناعي AI HUB استشارات لتكوين فرق متخصصة من خبراء الذكاء الاصطناعي، تشمل تقييم المهارات المطلوبة، توفير التدريب اللازم، وتقديم الدعم الفني. نساعد الشركات في بناء فرق قادرة على تطوير وتنفيذ حلول مبتكرة، مما يساهم في تحقيق النمو والتطور المستدام.',
+      descriptionEn: 'AI HUB provides consultations for forming specialized AI expert teams, including assessing required skills, providing necessary training, and offering technical support. We help companies build capable teams for developing and implementing innovative solutions, contributing to sustainable growth and development.',
+      featuresAr: [
         'تقييم المهارات المطلوبة',
         'توفير التدريب المتخصص',
         'تقديم الدعم الفني',
         'بناء فرق متخصصة',
         'ضمان النمو المستدام'
+      ],
+      featuresEn: [
+        'Assess required skills',
+        'Provide specialized training',
+        'Offer technical support',
+        'Build specialized teams',
+        'Ensure sustainable growth'
       ]
     },
     {
       id: 'nlp',
-      title: 'خدمات معالجة اللغة الطبيعية (NLP)',
+      titleAr: 'خدمات معالجة اللغة الطبيعية (NLP)',
+      titleEn: 'Natural Language Processing (NLP) Services',
       icon: '💬',
-      description: 'يوفر المركز العربي للذكاء الاصطناعي AI HUB حلولاً متقدمة في مجال معالجة اللغة الطبيعية (NLP) لتحليل وفهم البيانات اللغوية. تشمل خدماتنا تطوير تطبيقات تعتمد على NLP لتحسين التفاعل مع العملاء، تحليل النصوص، واستخراج المعلومات. نهدف إلى تحسين تجربة المستخدم وزيادة الكفاءة التشغيلية عبر تقنيات اللغة الطبيعية.',
-      features: [
+      descriptionAr: 'يوفر المركز العربي للذكاء الاصطناعي AI HUB حلولاً متقدمة في مجال معالجة اللغة الطبيعية (NLP) لتحليل وفهم البيانات اللغوية. تشمل خدماتنا تطوير تطبيقات تعتمد على NLP لتحسين التفاعل مع العملاء، تحليل النصوص، واستخراج المعلومات. نهدف إلى تحسين تجربة المستخدم وزيادة الكفاءة التشغيلية عبر تقنيات اللغة الطبيعية.',
+      descriptionEn: 'AI HUB provides advanced solutions in Natural Language Processing (NLP) for analyzing and understanding linguistic data. Our services include developing NLP-based applications to improve customer interaction, text analysis, and information extraction. We aim to improve user experience and increase operational efficiency through natural language technologies.',
+      featuresAr: [
         'تطوير تطبيقات معالجة اللغة',
         'تحليل النصوص المتقدم',
         'استخراج المعلومات الذكي',
         'تحسين التفاعل مع العملاء',
         'دعم اللغة العربية المتخصص'
+      ],
+      featuresEn: [
+        'Develop language processing apps',
+        'Advanced text analysis',
+        'Intelligent information extraction',
+        'Improve customer interaction',
+        'Specialized Arabic language support'
       ]
     },
     {
       id: 'chatbots',
-      title: 'تطوير المحادثة الآلية',
+      titleAr: 'تطوير المحادثة الآلية',
+      titleEn: 'Chatbot Development',
       icon: '🤖',
-      description: 'يقدم المركز العربي للذكاء الاصطناعي AI HUB خدمات تطوير أنظمة المحادثة الآلية لتحسين تجربة العملاء وتعزيز الكفاءة التشغيلية. تشمل خدماتنا تصميم وتنفيذ حلول تعتمد على الذكاء الاصطناعي لتقديم دعم فوري وتفاعلي للعملاء. نسعى لإنشاء تجارب محادثة طبيعية وفعالة تلبي احتياجات العملاء بمرونة ودقة.',
-      features: [
+      descriptionAr: 'يقدم المركز العربي للذكاء الاصطناعي AI HUB خدمات تطوير أنظمة المحادثة الآلية لتحسين تجربة العملاء وتعزيز الكفاءة التشغيلية. تشمل خدماتنا تصميم وتنفيذ حلول تعتمد على الذكاء الاصطناعي لتقديم دعم فوري وتفاعلي للعملاء. نسعى لإنشاء تجارب محادثة طبيعية وفعالة تلبي احتياجات العملاء بمرونة ودقة.',
+      descriptionEn: 'AI HUB provides chatbot system development services to improve customer experience and enhance operational efficiency. Our services include designing and implementing AI-based solutions for providing instant and interactive customer support. We strive to create natural and effective conversation experiences that meet customer needs with flexibility and accuracy.',
+      featuresAr: [
         'تصميم روبوتات المحادثة الذكية',
         'دعم العملاء التفاعلي',
         'تجارب محادثة طبيعية',
         'الدعم الفوري للعملاء',
         'التكامل مع الأنظمة الموجودة'
+      ],
+      featuresEn: [
+        'Design intelligent chatbots',
+        'Interactive customer support',
+        'Natural conversation experiences',
+        'Instant customer support',
+        'Integration with existing systems'
       ]
     },
     {
       id: 'ai-ethics',
-      title: 'خدمات أخلاقيات الذكاء الاصطناعي وحوكمته',
+      titleAr: 'خدمات أخلاقيات الذكاء الاصطناعي وحوكمته',
+      titleEn: 'AI Ethics and Governance Services',
       icon: '⚖️',
-      description: 'يوفر المركز العربي للذكاء الاصطناعي AI HUB استشارات لضمان التزام نماذج الذكاء الاصطناعي بالمعايير الأخلاقية والسياسات الحوكمة. نساعد الشركات في تطوير سياسات وإجراءات لضمان الاستخدام المسؤول والآمن للذكاء الاصطناعي.',
-      features: [
+      descriptionAr: 'يوفر المركز العربي للذكاء الاصطناعي AI HUB استشارات لضمان التزام نماذج الذكاء الاصطناعي بالمعايير الأخلاقية والسياسات الحوكمة. نساعد الشركات في تطوير سياسات وإجراءات لضمان الاستخدام المسؤول والآمن للذكاء الاصطناعي.',
+      descriptionEn: 'AI HUB provides consultations to ensure AI models comply with ethical standards and governance policies. We help companies develop policies and procedures to ensure responsible and safe AI use.',
+      featuresAr: [
         'تطوير سياسات الأخلاقيات',
         'ضمان الاستخدام المسؤول',
         'تطبيق معايير الحوكمة',
         'إجراءات الامتثال',
         'الاستشارات الأخلاقية المتخصصة'
+      ],
+      featuresEn: [
+        'Develop ethics policies',
+        'Ensure responsible use',
+        'Apply governance standards',
+        'Compliance procedures',
+        'Specialized ethical consultations'
       ]
     }
   ];
@@ -121,17 +193,14 @@ const Services = () => {
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto text-center">
             <h1 className="heading-xl mb-6">
-              {isRTL ? 'خدمات مركز الذكاء الاصطناعي الاستشارية' : 'AI Center Consulting Services'}
+              {t('services.title')}
             </h1>
             <p className="text-muted-foreground text-lg leading-relaxed mb-8">
-              {isRTL 
-                ? 'يقدم المركز العربي للذكاء الاصطناعي AI HUB خدمات استشارية في تقنية الذكاء الاصطناعي على تحسين أداء شركتكم ومؤسساتكم وتعزيز قابليتها للتوسع وقدرتها التنافسية عن طريق تمكين أحدث تقنيات الذكاء الاصطناعي، بدءًا من وضع الاستراتيجيات وصولًا إلى تنفيذ الحلول باحترافية فائقة.'
-                : 'AI HUB provides AI technology consulting services to improve your company\'s performance and enhance its scalability and competitiveness through the latest AI technologies, from strategy development to professional solution implementation.'
-              }
+              {t('services.subtitle')}
             </p>
             <Link to="/contact">
               <Button className="ai-button-primary text-lg px-8 py-4 group">
-                {isRTL ? 'احصل على استشارة' : 'Get Consultation'}
+                {t('services.getConsultation')}
                 <ArrowRight className="w-5 h-5 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
               </Button>
             </Link>
@@ -155,15 +224,15 @@ const Services = () => {
                         {service.icon}
                       </div>
                       <h2 className="heading-lg text-primary">
-                        {service.title}
+                        {isRTL ? service.titleAr : service.titleEn}
                       </h2>
                     </div>
                     <p className="text-muted-foreground leading-relaxed mb-6">
-                      {service.description}
+                      {isRTL ? service.descriptionAr : service.descriptionEn}
                     </p>
                     <Link to="/contact">
                       <Button variant="outline" className="group">
-                        {isRTL ? 'طلب هذه الخدمة' : 'Request This Service'}
+                        {t('services.requestService')}
                         <ArrowRight className="w-4 h-4 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
                       </Button>
                     </Link>
@@ -172,10 +241,10 @@ const Services = () => {
                   <div className={`${index % 2 === 1 ? 'lg:order-1' : ''}`}>
                     <div className="ai-card p-6">
                       <h3 className="font-semibold text-foreground mb-4">
-                        {isRTL ? 'ما نقدمه:' : 'What We Offer:'}
+                        {t('services.whatWeOffer')}
                       </h3>
                       <ul className="space-y-3">
-                        {service.features.map((feature, featureIndex) => (
+                        {(isRTL ? service.featuresAr : service.featuresEn).map((feature, featureIndex) => (
                           <li key={featureIndex} className="flex items-start gap-3">
                             <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
                             <span className="text-muted-foreground">{feature}</span>
@@ -196,24 +265,21 @@ const Services = () => {
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto text-center">
             <h2 className="heading-lg mb-6">
-              {isRTL ? 'جاهز لتحويل مؤسستك بالذكاء الاصطناعي؟' : 'Ready to Transform Your Organization with AI?'}
+              {t('services.readyToTransform')}
             </h2>
             <p className="text-muted-foreground text-lg mb-8">
-              {isRTL 
-                ? 'ابدأ رحلتك نحو المستقبل الذكي مع فريق خبرائنا المتخصصين'
-                : 'Start your journey towards an intelligent future with our specialized expert team'
-              }
+              {t('services.readyDesc')}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link to="/contact">
                 <Button className="ai-button-primary text-lg px-8 py-4 group">
-                  {isRTL ? 'تواصل معنا اليوم' : 'Contact Us Today'}
+                  {t('services.contactToday')}
                   <ArrowRight className="w-5 h-5 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
                 </Button>
               </Link>
               <Link to="/about">
                 <Button variant="outline" className="text-lg px-8 py-4 group">
-                  {isRTL ? 'تعرف علينا أكثر' : 'Learn More About Us'}
+                  {t('services.learnMore')}
                   <ArrowRight className="w-5 h-5 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
                 </Button>
               </Link>

@@ -27,42 +27,42 @@ const Contact = () => {
   const contactMethods = [
     {
       icon: <Mail className="h-6 w-6" />,
-      title: 'البريد الإلكتروني',
-      description: 'راسلنا في أي وقت وسنرد عليك خلال 24 ساعة',
+      title: t('contact.email'),
+      description: t('contact.emailDesc'),
       contact: 'info@aihubnm.com',
-      action: 'إرسال رسالة'
+      action: t('contact.emailAction')
     },
     {
       icon: <MessageSquare className="h-6 w-6" />,
-      title: 'واتساب',
-      description: 'تواصل معنا مباشرة عبر واتساب للحصول على رد سريع',
+      title: t('contact.whatsapp'),
+      description: t('contact.whatsappDesc'),
       contact: '+967-770 336 665',
-      action: 'فتح واتساب'
+      action: t('contact.whatsappAction')
     },
     {
       icon: <Phone className="h-6 w-6" />,
-      title: 'الهاتف',
-      description: 'اتصل بنا مباشرة خلال ساعات العمل الرسمية',
+      title: t('contact.phone'),
+      description: t('contact.phoneDesc'),
       contact: '+967-770 336 665',
-      action: 'اتصال'
+      action: t('contact.phoneAction')
     }
   ];
 
   const officeInfo = [
     {
       icon: <MapPin className="h-5 w-5" />,
-      title: 'العنوان',
-      value: 'اليمن - صنعاء'
+      title: t('contact.address'),
+      value: t('contact.addressValue')
     },
     {
       icon: <Clock className="h-5 w-5" />,
-      title: 'ساعات العمل',
-      value: 'السبت - الخميس: 9:00 ص - 6:00 م'
+      title: t('contact.workingHours'),
+      value: t('contact.workingHoursValue')
     },
     {
       icon: <Users className="h-5 w-5" />,
-      title: 'فريق الدعم',
-      value: 'متاح 24/7 عبر الإنترنت'
+      title: t('contact.supportTeam'),
+      value: t('contact.supportTeamValue')
     }
   ];
 
@@ -116,10 +116,10 @@ const Contact = () => {
         <div className="container mx-auto px-4">
           <div className="text-center max-w-4xl mx-auto">
             <h1 className="text-4xl md:text-6xl font-bold gradient-text mb-6">
-              تواصل معنا
+              {t('contact.title')}
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground mb-8">
-              نحن هنا للإجابة على جميع استفساراتك ومساعدتك في رحلتك مع الذكاء الاصطناعي
+              {t('contact.subtitle')}
             </p>
           </div>
         </div>
@@ -175,92 +175,92 @@ const Contact = () => {
             {/* Contact Form */}
             <Card className="ai-card">
               <CardHeader>
-                <CardTitle className="text-2xl">أرسل لنا رسالة</CardTitle>
+                <CardTitle className="text-2xl">{t('contact.formTitle')}</CardTitle>
                 <CardDescription>
-                  املأ النموذج أدناه وسنتواصل معك في أقرب وقت ممكن
+                  {t('contact.formDesc')}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 {submitted ? (
                   <div className="text-center py-8">
                     <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
-                    <h3 className="text-2xl font-semibold text-green-600 mb-2">تم إرسال رسالتك بنجاح!</h3>
+                    <h3 className="text-2xl font-semibold text-green-600 mb-2">{t('contact.successTitle')}</h3>
                     <p className="text-muted-foreground mb-6">
-                      شكراً لك على تواصلك معنا. سنرد عليك في أقرب وقت ممكن.
+                      {t('contact.successDesc')}
                     </p>
                     <Button 
                       onClick={() => setSubmitted(false)}
                       className="ai-button-secondary"
                     >
-                      إرسال رسالة أخرى
+                      {t('contact.sendAnother')}
                     </Button>
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} className="space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="firstName">الاسم الأول</Label>
+                        <Label htmlFor="firstName">{t('contact.firstName')}</Label>
                         <Input 
                           id="firstName" 
                           value={formData.firstName}
                           onChange={(e) => handleInputChange('firstName', e.target.value)}
-                          placeholder="أدخل اسمك الأول" 
+                          placeholder={t('contact.firstName')}
                           required 
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="lastName">الاسم الأخير</Label>
+                        <Label htmlFor="lastName">{t('contact.lastName')}</Label>
                         <Input 
                           id="lastName" 
                           value={formData.lastName}
                           onChange={(e) => handleInputChange('lastName', e.target.value)}
-                          placeholder="أدخل اسمك الأخير" 
+                          placeholder={t('contact.lastName')}
                           required 
                         />
                       </div>
                     </div>
                     
                     <div className="space-y-2">
-                      <Label htmlFor="email">البريد الإلكتروني</Label>
+                      <Label htmlFor="email">{t('contact.emailLabel')}</Label>
                       <Input 
                         id="email" 
                         type="email" 
                         value={formData.email}
                         onChange={(e) => handleInputChange('email', e.target.value)}
-                        placeholder="أدخل بريدك الإلكتروني" 
+                        placeholder={t('contact.emailLabel')}
                         required 
                       />
                     </div>
                     
                     <div className="space-y-2">
-                      <Label htmlFor="phone">رقم الهاتف (اختياري)</Label>
+                      <Label htmlFor="phone">{t('contact.phoneLabel')}</Label>
                       <Input 
                         id="phone" 
                         type="tel" 
                         value={formData.phone}
                         onChange={(e) => handleInputChange('phone', e.target.value)}
-                        placeholder="أدخل رقم هاتفك" 
+                        placeholder={t('contact.phoneLabel')}
                       />
                     </div>
                     
                     <div className="space-y-2">
-                      <Label htmlFor="subject">الموضوع</Label>
+                      <Label htmlFor="subject">{t('contact.subject')}</Label>
                       <Input 
                         id="subject" 
                         value={formData.subject}
                         onChange={(e) => handleInputChange('subject', e.target.value)}
-                        placeholder="موضوع رسالتك" 
+                        placeholder={t('contact.subject')}
                         required 
                       />
                     </div>
                     
                     <div className="space-y-2">
-                      <Label htmlFor="message">الرسالة</Label>
+                      <Label htmlFor="message">{t('contact.message')}</Label>
                       <Textarea 
                         id="message" 
                         value={formData.message}
                         onChange={(e) => handleInputChange('message', e.target.value)}
-                        placeholder="اكتب رسالتك هنا..."
+                        placeholder={t('contact.message')}
                         className="min-h-[120px]"
                         required 
                       />
@@ -274,12 +274,12 @@ const Contact = () => {
                       {loading ? (
                         <>
                           <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                          جاري الإرسال...
+                          {t('contact.sending')}
                         </>
                       ) : (
                         <>
                           <Send className="h-4 w-4 mr-2" />
-                          إرسال الرسالة
+                          {t('contact.send')}
                         </>
                       )}
                     </Button>
@@ -292,9 +292,9 @@ const Contact = () => {
             <div className="space-y-8">
               <Card className="ai-card">
                 <CardHeader>
-                  <CardTitle className="text-2xl">معلومات التواصل</CardTitle>
+                  <CardTitle className="text-2xl">{t('contact.infoTitle')}</CardTitle>
                   <CardDescription>
-                    تفاصيل مكتبنا وساعات العمل
+                    {t('contact.infoDesc')}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -317,29 +317,29 @@ const Contact = () => {
               {/* FAQ Card */}
               <Card className="ai-card">
                 <CardHeader>
-                  <CardTitle>أسئلة شائعة</CardTitle>
+                  <CardTitle>{t('contact.faqTitle')}</CardTitle>
                   <CardDescription>
-                    إجابات للأسئلة الأكثر شيوعاً
+                    {t('contact.faqDesc')}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
                     <div>
-                      <h4 className="font-medium mb-2">كم يستغرق الرد على الاستفسارات؟</h4>
+                      <h4 className="font-medium mb-2">{t('contact.faq1Q')}</h4>
                       <p className="text-sm text-muted-foreground">
-                        نهدف للرد خلال 24 ساعة كحد أقصى، وفي معظم الأحيان نرد خلال ساعات قليلة.
+                        {t('contact.faq1A')}
                       </p>
                     </div>
                     <div>
-                      <h4 className="font-medium mb-2">هل يمكنني طلب استشارة مخصصة؟</h4>
+                      <h4 className="font-medium mb-2">{t('contact.faq2Q')}</h4>
                       <p className="text-sm text-muted-foreground">
-                        بالطبع! نقدم استشارات مخصصة للشركات والأفراد في مجال الذكاء الاصطناعي.
+                        {t('contact.faq2A')}
                       </p>
                     </div>
                     <div>
-                      <h4 className="font-medium mb-2">كيف يمكنني المساهمة في المحتوى؟</h4>
+                      <h4 className="font-medium mb-2">{t('contact.faq3Q')}</h4>
                       <p className="text-sm text-muted-foreground">
-                        يمكنك زيارة صفحة "انضم إلينا" لمعرفة كيفية المساهمة في المحتوى والمراجعات.
+                        {t('contact.faq3A')}
                       </p>
                     </div>
                   </div>
@@ -354,9 +354,9 @@ const Contact = () => {
       <section className="py-16 bg-muted/30">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold mb-4">موقعنا</h2>
+            <h2 className="text-3xl font-bold mb-4">{t('contact.locationTitle')}</h2>
             <p className="text-muted-foreground">
-              نحن متواجدون لخدمتك
+              {t('contact.locationDesc')}
             </p>
           </div>
           <Card className="ai-card">
@@ -364,8 +364,8 @@ const Contact = () => {
               <div className="bg-gradient-to-br from-primary/20 to-primary/5 h-64 flex items-center justify-center rounded-lg">
                 <div className="text-center">
                   <MapPin className="h-12 w-12 text-primary mx-auto mb-4" />
-                  <h3 className="text-xl font-semibold mb-2">AI HUB اليمن</h3>
-                  <p className="text-muted-foreground">اليمن - صنعاء</p>
+                  <h3 className="text-xl font-semibold mb-2">{t('contact.locationName')}</h3>
+                  <p className="text-muted-foreground">{t('contact.addressValue')}</p>
                 </div>
               </div>
             </CardContent>

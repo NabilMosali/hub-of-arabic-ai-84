@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Search, Filter, BookOpen, Briefcase, Code, Palette, BarChart3, Users, Zap, Settings, TrendingUp, Brain, GraduationCap, Stethoscope } from 'lucide-react';
 
 const Courses = () => {
-  const { isRTL } = useLanguage();
+  const { isRTL, t } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
 
@@ -240,13 +240,10 @@ const Courses = () => {
         {/* Header Section */}
         <div className="text-center mb-12">
           <h1 className="heading-xl mb-4">
-            {isRTL ? 'الدورات التدريبية' : 'Training Courses'}
+            {t('courses.title')}
           </h1>
           <p className="text-muted-foreground text-lg max-w-3xl mx-auto">
-            {isRTL 
-              ? 'طور مهاراتك في الذكاء الاصطناعي مع دوراتنا التدريبية المتخصصة التي يقدمها خبراء في المجال'
-              : 'Develop your AI skills with our specialized training courses delivered by field experts'
-            }
+            {t('courses.subtitle')}
           </p>
         </div>
 
@@ -256,7 +253,7 @@ const Courses = () => {
             <div className="relative flex-1">
               <Search className="absolute left-3 rtl:right-3 rtl:left-auto top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input
-                placeholder={isRTL ? 'ابحث عن دورة...' : 'Search for courses...'}
+                placeholder={t('courses.searchPlaceholder')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10 rtl:pr-10 rtl:pl-3"
@@ -264,7 +261,7 @@ const Courses = () => {
             </div>
             <Button variant="outline" className="md:w-auto">
               <Filter className="h-4 w-4 mr-2" />
-              {isRTL ? 'فلترة' : 'Filter'}
+              {t('courses.filter')}
             </Button>
           </div>
 
@@ -291,7 +288,7 @@ const Courses = () => {
         {/* Results Info */}
         <div className="mb-6">
           <p className="text-muted-foreground">
-            عرض {filteredCourses.length} من أصل {courses.length} دورة
+            {t('courses.showingResults')} {filteredCourses.length} {t('courses.of')} {courses.length} {t('courses.courses')}
           </p>
         </div>
 
@@ -312,8 +309,8 @@ const Courses = () => {
         {filteredCourses.length === 0 && (
           <div className="text-center py-12">
             <BookOpen className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-            <h3 className="text-lg font-medium mb-2">لا توجد دورات مطابقة</h3>
-            <p className="text-muted-foreground">جرب تغيير كلمات البحث أو الفلتر</p>
+            <h3 className="text-lg font-medium mb-2">{t('courses.noResults')}</h3>
+            <p className="text-muted-foreground">{t('courses.tryDifferent')}</p>
           </div>
         )}
       </div>
