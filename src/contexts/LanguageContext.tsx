@@ -167,6 +167,21 @@ const translations = {
     'category.chatbot': 'Chatbots',
     'category.marketing': 'Marketing',
     
+    // Announcement
+    'announcement.badge': '🎉 New Launch',
+    'announcement.title': 'Welcome to AI HUB!',
+    'announcement.intro': 'I am pleased to announce the launch of my new platform: <strong>AI HUB</strong> — The AI Training and Consulting Center.',
+    'announcement.story': 'The idea started from a simple discussion with a friend, with the motivation: "Why isn\'t there an Arabic website that organizes AI tools in a structured and easy way?" And from here the spark ignited 💡. A platform designed to be your practical guide to using AI tools in your daily life and work, in a clear and simple manner.',
+    'announcement.feature1': '✅ Explanations of the best AI tools and how to use them',
+    'announcement.feature2': '✅ Updates and news from reliable sources',
+    'announcement.feature3': '✅ Practical applications in marketing, entrepreneurship, and productivity',
+    'announcement.feature4': '✅ My experiences in consulting and projects',
+    'announcement.feature5': '✅ Educational videos and short workshops',
+    'announcement.goal': '💡 Our goal: We help you save time and effort, and get the most out of AI tools.',
+    'announcement.emailButton': 'Contact via Email',
+    'announcement.phoneButton': 'Direct Call',
+    'announcement.imageAlt': 'Nabil Mosali - Founder of AI HUB',
+    
     // Common
     'common.loading': 'Loading...',
     'common.error': 'An error occurred',
@@ -338,6 +353,21 @@ const translations = {
     'category.analysis': 'تحليل البيانات',
     'category.chatbot': 'روبوتات المحادثة',
     'category.marketing': 'التسويق',
+    
+    // Announcement
+    'announcement.badge': '🎉 انطلاقة جديدة',
+    'announcement.title': 'مرحباً بكم في AI HUB!',
+    'announcement.intro': 'يسعدني أن أعلن لكم عن إطلاق منصتي الجديدة: <strong>AI HUB</strong> — مركز الذكاء الاصطناعي للتدريب والاستشارات.',
+    'announcement.story': 'بدأت الفكرة من نقاش بسيط مع أحد الأصدقاء، وكانت الدافع: «ليش ما في موقع عربي يصنّف أدوات الذكاء الاصطناعي بشكل منظم وسهل؟» ومن هنا انطلقت الشرارة 💡. منصة صُمّمت لتكون دليلك العملي لاستخدام أدوات الذكاء الاصطناعي في حياتك اليومية وعملك، بأسلوب واضح وبسيط.',
+    'announcement.feature1': '✅ شروحات لأفضل أدوات الذكاء الاصطناعي وطريقة استخدامها',
+    'announcement.feature2': '✅ تحديثات وأخبار من مصادر موثوقة',
+    'announcement.feature3': '✅ تطبيقات عملية في التسويق، ريادة الأعمال، والإنتاجية',
+    'announcement.feature4': '✅ تجاربي في الاستشارات والمشاريع',
+    'announcement.feature5': '✅ فيديوهات تعليمية وورش قصيرة',
+    'announcement.goal': '💡 هدفنا: نساعدك تختصر الوقت والجهد، وتحقق أقصى استفادة من أدوات الذكاء الاصطناعي.',
+    'announcement.emailButton': 'تواصل عبر البريد',
+    'announcement.phoneButton': 'اتصال مباشر',
+    'announcement.imageAlt': 'نبيل موصلي - مؤسس مركز الذكاء الاصطناعي AI HUB',
     
     // Common
     'common.loading': 'جاري التحميل...',
