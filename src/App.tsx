@@ -31,6 +31,7 @@ import ToolDetails from "./pages/ToolDetails";
 import ArticleDetails from "./pages/ArticleDetails";
 import NewsDetails from "./pages/NewsDetails";
 import Courses from "./pages/Courses";
+import Categories from "./pages/Categories";
 import ChatAssistant from "./components/common/ChatAssistant";
 
 const queryClient = new QueryClient();
@@ -50,6 +51,7 @@ const App = () => (
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/tools" element={<AITools />} />
+                  <Route path="/categories" element={<Categories />} />
                   <Route path="/automation" element={<Automation />} />
                   <Route path="/ai-agents" element={<AIAgents />} />
                   <Route path="/blog" element={<Blog />} />

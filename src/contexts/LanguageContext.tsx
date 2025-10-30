@@ -194,6 +194,17 @@ const translations = {
     'courses.tryDifferent': 'Try changing search terms or filter',
     'courses.allCourses': 'All Courses',
     
+    // Categories Page
+    'categories.title': 'AI Tools Categories',
+    'categories.description': 'Explore AI tools by category to easily find the right tool for your field',
+    'categories.backToTools': 'Back to Tools',
+    'categories.searchPlaceholder': 'Search categories...',
+    'categories.showing': 'Showing',
+    'categories.categoriesCount': 'categories',
+    'categories.noResults': 'No categories found',
+    'categories.tryDifferentSearch': 'Try a different search term',
+    'categories.viewTools': 'View Tools',
+    
     // Contact Page
     'contact.title': 'Contact Us',
     'contact.subtitle': 'We are here to answer all your questions and help you on your AI journey',
@@ -437,6 +448,17 @@ const translations = {
     'courses.noResults': 'لا توجد دورات مطابقة',
     'courses.tryDifferent': 'جرب تغيير كلمات البحث أو الفلتر',
     'courses.allCourses': 'جميع الدورات',
+    
+    // Categories Page
+    'categories.title': 'فئات أدوات الذكاء الاصطناعي',
+    'categories.description': 'استكشف أدوات الذكاء الاصطناعي بحسب الفئة، لتجد بسهولة الأداة المناسبة لمجالك',
+    'categories.backToTools': 'العودة للأدوات',
+    'categories.searchPlaceholder': 'ابحث في الفئات...',
+    'categories.showing': 'عرض',
+    'categories.categoriesCount': 'فئة',
+    'categories.noResults': 'لم يتم العثور على فئات',
+    'categories.tryDifferentSearch': 'جرب كلمة بحث مختلفة',
+    'categories.viewTools': 'عرض الأدوات',
     
     // Contact Page
     'contact.title': 'تواصل معنا',
