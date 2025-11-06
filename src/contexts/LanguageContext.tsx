@@ -34,6 +34,7 @@ const translations = {
     'nav.login': 'Login',
     'nav.logout': 'Logout',
     'nav.dashboard': 'Dashboard',
+    'nav.categories': 'Categories',
     
     // Hero Section
     'hero.welcome': 'Welcome to AI HUB',
@@ -289,6 +290,7 @@ const translations = {
     'nav.login': 'دخول',
     'nav.logout': 'خروج',
     'nav.dashboard': 'لوحة التحكم',
+    'nav.categories': 'الفئات',
     
     // Hero Section
     'hero.welcome': 'مرحباً بكم في AI HUB',

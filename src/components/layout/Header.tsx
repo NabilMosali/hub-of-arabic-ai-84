@@ -24,44 +24,47 @@ const Header = () => {
   const { user, signOut, isAdmin } = useAuth();
   const location = useLocation();
 
-  const navigation = [
+  const navigationItems = [
     { name: t('nav.home'), href: '/' },
     { 
-      name: 'أدوات الذكاء الاصطناعي', 
+      name: t('nav.tools'), 
       href: '/tools',
       subMenu: [
-        { name: 'الفئات', href: '/categories' }
+        { name: t('nav.categories'), href: '/categories' }
       ]
     },
-    { name: 'الدورات التدريبية', href: '/courses' },
-    { name: 'الأتمتة', href: '/automation' },
-    { name: 'وكلاء الذكاء الاصطناعي', href: '/ai-agents' },
+    { name: t('nav.courses'), href: '/courses' },
+    { name: t('nav.automation'), href: '/automation' },
+    { name: t('nav.aiAgents'), href: '/ai-agents' },
     { 
-      name: 'المدونة', 
+      name: t('nav.blog'), 
       href: '/blog',
       subMenu: [
-        { name: 'أخبار الذكاء الاصطناعي', href: '/news' },
-        { name: 'الوكلاء الذكيين', href: '/agents' },
-        { name: 'نماذج الذكاء الاصطناعي', href: '/models' }
+        { name: t('nav.news'), href: '/news' },
+        { name: t('nav.agents'), href: '/agents' },
+        { name: t('nav.models'), href: '/models' }
       ]
     },
     { 
-      name: 'خدماتنا', 
+      name: t('nav.services'), 
       href: '/services',
       subMenu: [
-        { name: 'انضم إلينا', href: '/join' }
+        { name: t('nav.join'), href: '/join' }
       ]
     },
     { 
-      name: 'من نحن', 
+      name: t('nav.about'), 
       href: '/about',
       subMenu: [
-        { name: 'معرض الصور', href: '/gallery' },
-        { name: 'مركز الفيديو', href: '/videos' }
+        { name: t('nav.gallery'), href: '/gallery' },
+        { name: t('nav.videos'), href: '/videos' }
       ]
     },
-    { name: 'اتصل بنا', href: '/contact' },
+    { name: t('nav.contact'), href: '/contact' },
   ];
+
+  // Reverse navigation order for RTL
+  const navigation = isRTL ? navigationItems : navigationItems;
 
   const isActive = (path: string) => location.pathname === path;
 
@@ -83,8 +86,8 @@ const Header = () => {
           </Link>
 
           {/* Desktop Navigation */}
-          <NavigationMenu className="hidden md:flex">
-            <NavigationMenuList className="space-x-2 rtl:space-x-reverse">
+          <NavigationMenu className="hidden md:flex" dir={isRTL ? 'rtl' : 'ltr'}>
+            <NavigationMenuList className={`space-x-2 rtl:space-x-reverse ${isRTL ? 'flex-row-reverse' : ''}`}>
               {navigation.map((item) => (
                 <NavigationMenuItem key={item.href}>
                   {item.subMenu ? (
@@ -205,7 +208,7 @@ const Header = () => {
                 {isAdmin && (
                   <Link to="/admin">
                     <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
-                      لوحة التحكم
+                      {t('nav.dashboard')}
                     </Button>
                   </Link>
                 )}
@@ -216,14 +219,14 @@ const Header = () => {
                   className="flex items-center space-x-1 rtl:space-x-reverse"
                 >
                   <LogOut className="h-4 w-4" />
-                  <span className="hidden sm:inline">خروج</span>
+                  <span className="hidden sm:inline">{t('nav.logout')}</span>
                 </Button>
               </div>
             ) : (
               <div className="flex items-center space-x-2 rtl:space-x-reverse">
                 <Link to="/auth">
                   <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
-                    دخول
+                    {t('nav.login')}
                   </Button>
                 </Link>
                 <Link to="/join">
@@ -294,8 +297,8 @@ const Header = () => {
                     {isAdmin && (
                       <Link to="/admin" onClick={() => setIsMenuOpen(false)}>
                         <Button variant="ghost" className="w-full justify-start">
-                          <User className="h-4 w-4 mr-2" />
-                          لوحة التحكم
+                          <User className={`h-4 w-4 ${isRTL ? 'ml-2' : 'mr-2'}`} />
+                          {t('nav.dashboard')}
                         </Button>
                       </Link>
                     )}
@@ -307,15 +310,15 @@ const Header = () => {
                       }}
                       className="w-full justify-start"
                     >
-                      <LogOut className="h-4 w-4 mr-2" />
-                      خروج
+                      <LogOut className={`h-4 w-4 ${isRTL ? 'ml-2' : 'mr-2'}`} />
+                      {t('nav.logout')}
                     </Button>
                   </>
                 ) : (
                   <>
                     <Link to="/auth" onClick={() => setIsMenuOpen(false)}>
                       <Button variant="ghost" className="w-full">
-                        دخول
+                        {t('nav.login')}
                       </Button>
                     </Link>
                     <Link to="/join" onClick={() => setIsMenuOpen(false)}>
