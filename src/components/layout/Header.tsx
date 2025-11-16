@@ -110,17 +110,19 @@ const Header = () => {
                         <ChevronDown className="h-4 w-4" />
                       </NavigationMenuTrigger>
                       <NavigationMenuContent>
-                        <ul className="grid w-[200px] gap-2 p-3">
+                        <ul className="grid w-[220px] gap-1 p-4 bg-background border border-border/50 shadow-lg rounded-lg">
                           {item.subMenu.map((subItem) => (
                             <li key={subItem.href}>
                               <NavigationMenuLink asChild>
                                 <Link
                                   to={subItem.href}
-                                  className={`block select-none rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground ${
-                                    isActive(subItem.href) ? 'bg-accent text-accent-foreground' : ''
+                                  className={`group block select-none rounded-lg px-4 py-3 leading-none no-underline outline-none transition-all duration-200 hover:bg-primary/5 hover:translate-x-1 hover:shadow-sm ${
+                                    isActive(subItem.href) 
+                                      ? 'bg-primary/10 text-primary border-l-2 border-primary font-medium shadow-sm' 
+                                      : 'text-muted-foreground hover:text-foreground border-l-2 border-transparent'
                                   }`}
                                 >
-                                  <div className="text-sm font-medium">{subItem.name}</div>
+                                  <div className="text-sm font-medium leading-relaxed">{subItem.name}</div>
                                 </Link>
                               </NavigationMenuLink>
                             </li>
