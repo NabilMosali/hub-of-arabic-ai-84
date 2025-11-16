@@ -91,7 +91,7 @@ const Header = () => {
               {navigation.map((item) => (
                 <NavigationMenuItem key={item.href}>
                   {item.subMenu ? (
-                    <div className="flex items-center">
+                    <div className="relative flex items-center group">
                       <NavigationMenuLink asChild>
                         <Link
                           to={item.href}
@@ -109,7 +109,7 @@ const Header = () => {
                       }`}>
                         <ChevronDown className="h-4 w-4" />
                       </NavigationMenuTrigger>
-                      <NavigationMenuContent>
+                      <NavigationMenuContent className="absolute top-full left-0 mt-1">
                         <ul className="grid w-[220px] gap-1 p-4 bg-background border border-border/50 shadow-lg rounded-lg">
                           {item.subMenu.map((subItem) => (
                             <li key={subItem.href}>
