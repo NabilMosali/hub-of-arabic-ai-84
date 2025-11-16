@@ -108,8 +108,8 @@ const About = () => {
       </section>
 
       {/* Quick Links Section */}
-      <section className="py-8 bg-muted/50">
-        <div className="container mx-auto px-4">
+      <section className="py-6 md:py-8 bg-muted/50">
+        <div className="container mx-auto px-3 sm:px-4 md:px-6">
           <QuickLinks
             title="Explore More"
             titleAr="اكتشف المزيد"

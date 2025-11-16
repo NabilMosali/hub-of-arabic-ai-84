@@ -211,8 +211,8 @@ const Services = () => {
       </section>
 
       {/* Quick Links Section */}
-      <section className="py-8 bg-muted/30">
-        <div className="container mx-auto px-4">
+      <section className="py-6 md:py-8 bg-muted/30">
+        <div className="container mx-auto px-3 sm:px-4 md:px-6">
           <QuickLinks
             title="Join Our Team"
             titleAr="انضم إلى فريقنا"
