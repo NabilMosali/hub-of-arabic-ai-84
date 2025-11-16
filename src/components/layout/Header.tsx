@@ -64,7 +64,7 @@ const Header = () => {
   ];
 
   // Reverse navigation order for RTL
-  const navigation = isRTL ? navigationItems : navigationItems;
+  const navigation = isRTL ? [...navigationItems].reverse() : navigationItems;
 
   const isActive = (path: string) => location.pathname === path;
 
