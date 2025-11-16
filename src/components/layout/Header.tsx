@@ -49,22 +49,22 @@ const Header = () => {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container mx-auto px-4">
-        <div className="flex h-16 items-center justify-between">
+      <div className="container mx-auto px-3 md:px-4">
+        <div className="flex h-14 md:h-16 items-center justify-between gap-2">
           {/* Logo */}
-          <Link to="/" className="flex items-center space-x-2 rtl:space-x-reverse">
-            <img src={logo} alt="AI HUB Logo" className="h-12 w-auto" />
+          <Link to="/" className="flex items-center space-x-2 rtl:space-x-reverse flex-shrink-0">
+            <img src={logo} alt="AI HUB Logo" className="h-10 md:h-12 w-auto" />
           </Link>
 
           {/* Desktop Navigation */}
           <NavigationMenu className="hidden md:flex" dir={isRTL ? 'rtl' : 'ltr'}>
-            <NavigationMenuList className={`space-x-2 rtl:space-x-reverse ${isRTL ? 'flex-row-reverse' : ''}`}>
+            <NavigationMenuList className={`space-x-1 lg:space-x-2 rtl:space-x-reverse ${isRTL ? 'flex-row-reverse' : ''}`}>
               {navigation.map((item) => (
                 <NavigationMenuItem key={item.href}>
                   <NavigationMenuLink asChild>
                     <Link
                       to={item.href}
-                      className={`text-sm font-medium transition-colors duration-200 hover:text-primary px-4 py-2 ${
+                      className={`text-xs lg:text-sm font-medium transition-colors duration-200 hover:text-primary px-2 lg:px-4 py-2 whitespace-nowrap ${
                         isActive(item.href)
                           ? 'text-primary'
                           : 'text-muted-foreground'
@@ -79,7 +79,7 @@ const Header = () => {
           </NavigationMenu>
 
           {/* Right Side Actions */}
-          <div className="flex items-center space-x-3 rtl:space-x-reverse">
+          <div className="flex items-center space-x-2 md:space-x-3 rtl:space-x-reverse flex-shrink-0">
             {/* Search */}
             <div className="relative hidden lg:block">
               {isSearchOpen ? (
@@ -114,10 +114,10 @@ const Header = () => {
               variant="ghost"
               size="sm"
               onClick={toggleLanguage}
-              className="flex items-center space-x-1 rtl:space-x-reverse"
+              className="flex items-center space-x-1 rtl:space-x-reverse px-2 md:px-3"
             >
-              <Globe className="h-4 w-4" />
-              <span className="text-xs font-medium">{language.toUpperCase()}</span>
+              <Globe className="h-3.5 w-3.5 md:h-4 md:w-4" />
+              <span className="text-xs font-medium hidden sm:inline">{language.toUpperCase()}</span>
             </Button>
 
             {/* Theme Toggle */}
@@ -125,20 +125,21 @@ const Header = () => {
               variant="ghost"
               size="sm"
               onClick={toggleTheme}
+              className="px-2 md:px-3"
             >
               {theme === 'dark' ? (
-                <Sun className="h-4 w-4" />
+                <Sun className="h-3.5 w-3.5 md:h-4 md:w-4" />
               ) : (
-                <Moon className="h-4 w-4" />
+                <Moon className="h-3.5 w-3.5 md:h-4 md:w-4" />
               )}
             </Button>
 
             {/* Auth Section */}
             {user ? (
-              <div className="flex items-center space-x-2 rtl:space-x-reverse">
+              <div className="flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
                 {isAdmin && (
                   <Link to="/admin">
-                    <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
+                    <Button variant="ghost" size="sm" className="hidden md:inline-flex text-xs md:text-sm px-2 md:px-4">
                       {t('nav.dashboard')}
                     </Button>
                   </Link>
@@ -147,21 +148,21 @@ const Header = () => {
                   variant="ghost"
                   size="sm"
                   onClick={signOut}
-                  className="flex items-center space-x-1 rtl:space-x-reverse"
+                  className="flex items-center space-x-1 rtl:space-x-reverse text-xs md:text-sm px-2 md:px-4"
                 >
-                  <LogOut className="h-4 w-4" />
+                  <LogOut className="h-3.5 w-3.5 md:h-4 md:w-4" />
                   <span className="hidden sm:inline">{t('nav.logout')}</span>
                 </Button>
               </div>
             ) : (
-              <div className="flex items-center space-x-2 rtl:space-x-reverse">
+              <div className="flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
                 <Link to="/auth">
-                  <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
+                  <Button variant="ghost" size="sm" className="hidden md:inline-flex text-xs md:text-sm px-2 md:px-4">
                     {t('nav.login')}
                   </Button>
                 </Link>
                 <Link to="/join">
-                  <Button className="ai-button-primary hidden sm:inline-flex">
+                  <Button className="ai-button-primary hidden sm:inline-flex text-xs md:text-sm px-3 md:px-4 py-1.5 md:py-2">
                     {t('nav.join')}
                   </Button>
                 </Link>
@@ -172,7 +173,7 @@ const Header = () => {
             <Button
               variant="ghost"
               size="sm"
-              className="md:hidden"
+              className="md:hidden px-2"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
               {isMenuOpen ? (
@@ -186,13 +187,13 @@ const Header = () => {
 
         {/* Mobile Navigation */}
         {isMenuOpen && (
-          <div className="md:hidden py-4 border-t border-border animate-fade-in">
+          <div className="md:hidden py-3 border-t border-border animate-fade-in max-h-[calc(100vh-4rem)] overflow-y-auto">
             <nav className="flex flex-col space-y-1">
               {navigation.map((item) => (
                 <Link
                   key={item.href}
                   to={item.href}
-                  className={`px-4 py-2 text-sm font-medium transition-colors duration-200 rounded-lg ${
+                  className={`px-3 py-2.5 text-sm font-medium transition-colors duration-200 rounded-lg ${
                     isActive(item.href)
                       ? 'text-primary bg-primary/10'
                       : 'text-muted-foreground hover:text-primary hover:bg-muted/50'
@@ -202,12 +203,12 @@ const Header = () => {
                   {item.name}
                 </Link>
               ))}
-              <div className="px-4 pt-3 border-t border-border space-y-2">
+              <div className="px-3 pt-2 border-t border-border space-y-1.5">
                 {user ? (
                   <>
                     {isAdmin && (
                       <Link to="/admin" onClick={() => setIsMenuOpen(false)}>
-                        <Button variant="ghost" className="w-full justify-start">
+                        <Button variant="ghost" className="w-full justify-start text-sm h-9">
                           <User className={`h-4 w-4 ${isRTL ? 'ml-2' : 'mr-2'}`} />
                           {t('nav.dashboard')}
                         </Button>
@@ -219,7 +220,7 @@ const Header = () => {
                         signOut();
                         setIsMenuOpen(false);
                       }}
-                      className="w-full justify-start"
+                      className="w-full justify-start text-sm h-9"
                     >
                       <LogOut className={`h-4 w-4 ${isRTL ? 'ml-2' : 'mr-2'}`} />
                       {t('nav.logout')}
@@ -228,12 +229,12 @@ const Header = () => {
                 ) : (
                   <>
                     <Link to="/auth" onClick={() => setIsMenuOpen(false)}>
-                      <Button variant="ghost" className="w-full">
+                      <Button variant="ghost" className="w-full text-sm h-9">
                         {t('nav.login')}
                       </Button>
                     </Link>
                     <Link to="/join" onClick={() => setIsMenuOpen(false)}>
-                      <Button className="ai-button-primary w-full">
+                      <Button className="ai-button-primary w-full text-sm h-9">
                         {t('nav.join')}
                       </Button>
                     </Link>

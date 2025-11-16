@@ -118,19 +118,28 @@
 
   /* Typography hierarchy */
   .heading-xl {
-    @apply text-4xl md:text-6xl font-bold;
+    @apply text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight;
   }
   
   .heading-lg {
-    @apply text-3xl md:text-4xl font-semibold;
+    @apply text-2xl sm:text-3xl md:text-4xl font-semibold leading-tight;
   }
   
   .heading-md {
-    @apply text-xl md:text-2xl font-semibold;
+    @apply text-xl sm:text-2xl md:text-3xl font-semibold leading-snug;
   }
   
   .heading-sm {
-    @apply text-lg font-medium;
+    @apply text-lg sm:text-xl font-medium leading-normal;
+  }
+  
+  /* Responsive spacing utilities */
+  .section-padding {
+    @apply py-8 md:py-12 lg:py-16;
+  }
+  
+  .container-padding {
+    @apply px-3 sm:px-4 md:px-6 lg:px-8;
   }
 }
 
@@ -149,11 +158,11 @@
   }
   
   .ai-card {
-    @apply bg-card border border-border rounded-2xl p-6 transition-all duration-300 hover:shadow-lg hover:scale-[1.02];
+    @apply bg-card border border-border rounded-xl md:rounded-2xl p-4 md:p-6 transition-all duration-300 hover:shadow-lg hover:scale-[1.02];
   }
   
   .ai-button {
-    @apply px-6 py-3 rounded-xl font-medium transition-all duration-300 transform hover:scale-105;
+    @apply px-4 py-2 md:px-6 md:py-3 rounded-lg md:rounded-xl font-medium text-sm md:text-base transition-all duration-300 transform hover:scale-105;
   }
   
   .ai-button-primary {
