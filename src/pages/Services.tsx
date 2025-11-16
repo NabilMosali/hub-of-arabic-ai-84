@@ -1,8 +1,10 @@
 import React from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { ArrowRight, CheckCircle } from 'lucide-react';
+import QuickLinks from '@/components/common/QuickLinks';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
+import { UserPlus } from 'lucide-react';
 
 const Services = () => {
   const { t, isRTL } = useLanguage();
@@ -205,6 +207,27 @@ const Services = () => {
               </Button>
             </Link>
           </div>
+        </div>
+      </section>
+
+      {/* Quick Links Section */}
+      <section className="py-8 bg-muted/30">
+        <div className="container mx-auto px-4">
+          <QuickLinks
+            title="Join Our Team"
+            titleAr="انضم إلى فريقنا"
+            links={[
+              {
+                title: 'Join Us',
+                titleAr: 'انضم إلينا',
+                description: 'Be part of our AI community',
+                descriptionAr: 'كن جزءاً من مجتمع الذكاء الاصطناعي',
+                href: '/join',
+                icon: UserPlus,
+                color: 'bg-gradient-to-br from-indigo-500 to-blue-600'
+              }
+            ]}
+          />
         </div>
       </section>
 

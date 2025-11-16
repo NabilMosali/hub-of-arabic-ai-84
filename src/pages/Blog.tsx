@@ -3,7 +3,8 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Calendar, Clock, User, ArrowRight, Loader2, BookOpen, TrendingUp, ChevronLeft, ChevronRight } from 'lucide-react';
+import QuickLinks from '@/components/common/QuickLinks';
+import { Calendar, Clock, User, ArrowRight, Loader2, BookOpen, TrendingUp, ChevronLeft, ChevronRight, Newspaper, Bot, Cpu } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Link } from 'react-router-dom';
 import blogHero from '@/assets/blog-hero.jpg';
@@ -137,6 +138,45 @@ const Blog = () => {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Quick Links Section */}
+      <section className="py-8 bg-muted/30">
+        <div className="container mx-auto px-4">
+          <QuickLinks
+            title="Explore More"
+            titleAr="اكتشف المزيد"
+            links={[
+              {
+                title: 'News',
+                titleAr: 'الأخبار',
+                description: 'Latest AI news and updates',
+                descriptionAr: 'آخر أخبار وتحديثات الذكاء الاصطناعي',
+                href: '/news',
+                icon: Newspaper,
+                color: 'bg-gradient-to-br from-red-500 to-orange-600'
+              },
+              {
+                title: 'AI Agents',
+                titleAr: 'وكلاء الذكاء الاصطناعي',
+                description: 'Explore autonomous AI agents',
+                descriptionAr: 'استكشف وكلاء الذكاء الاصطناعي المستقلة',
+                href: '/agents',
+                icon: Bot,
+                color: 'bg-gradient-to-br from-green-500 to-teal-600'
+              },
+              {
+                title: 'AI Models',
+                titleAr: 'نماذج الذكاء الاصطناعي',
+                description: 'Discover AI models and architectures',
+                descriptionAr: 'اكتشف نماذج ومعماريات الذكاء الاصطناعي',
+                href: '/models',
+                icon: Cpu,
+                color: 'bg-gradient-to-br from-purple-500 to-pink-600'
+              }
+            ]}
+          />
         </div>
       </section>
 
