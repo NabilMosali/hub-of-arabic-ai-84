@@ -1,7 +1,9 @@
 import React from 'react';
 import { Users, Target, Eye, Heart, Linkedin, Twitter, Mail, Facebook } from 'lucide-react';
+import QuickLinks from '@/components/common/QuickLinks';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { Image, Video } from 'lucide-react';
 
 const About = () => {
   const { t, isRTL } = useLanguage();
@@ -102,6 +104,36 @@ const About = () => {
               : 'A comprehensive AI platform in Arabic, bringing together the best tools, resources, and educational content to make AI technologies accessible to everyone'
             }
           </p>
+        </div>
+      </section>
+
+      {/* Quick Links Section */}
+      <section className="py-8 bg-muted/50">
+        <div className="container mx-auto px-4">
+          <QuickLinks
+            title="Explore More"
+            titleAr="اكتشف المزيد"
+            links={[
+              {
+                title: 'Gallery',
+                titleAr: 'معرض الصور',
+                description: 'View our training and events gallery',
+                descriptionAr: 'شاهد معرض التدريبات والفعاليات',
+                href: '/gallery',
+                icon: Image,
+                color: 'bg-gradient-to-br from-amber-500 to-orange-600'
+              },
+              {
+                title: 'Videos',
+                titleAr: 'الفيديوهات',
+                description: 'Watch educational AI videos',
+                descriptionAr: 'شاهد فيديوهات تعليمية عن الذكاء الاصطناعي',
+                href: '/videos',
+                icon: Video,
+                color: 'bg-gradient-to-br from-rose-500 to-pink-600'
+              }
+            ]}
+          />
         </div>
       </section>
 

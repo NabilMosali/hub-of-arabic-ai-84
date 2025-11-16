@@ -15,9 +15,11 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import AIToolCard from '@/components/common/AIToolCard';
+import QuickLinks from '@/components/common/QuickLinks';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import aiToolsBg from '@/assets/ai-tools-bg.jpg';
+import { Layers } from 'lucide-react';
 
 const AITools = () => {
   const { t, isRTL } = useLanguage();
@@ -337,6 +339,23 @@ const AITools = () => {
       </div>
 
       <div className="container mx-auto px-4 py-8">
+        {/* Quick Links Section */}
+        <QuickLinks
+          title="Quick Access"
+          titleAr="الوصول السريع"
+          links={[
+            {
+              title: 'Categories',
+              titleAr: 'الفئات',
+              description: 'Browse tools by category',
+              descriptionAr: 'تصفح الأدوات حسب الفئة',
+              href: '/categories',
+              icon: Layers,
+              color: 'bg-gradient-to-br from-blue-500 to-purple-600'
+            }
+          ]}
+        />
+        
         {/* Filters and Controls */}
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-8">
           {/* Filter Toggle (Mobile) */}
