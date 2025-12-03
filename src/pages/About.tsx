@@ -172,7 +172,7 @@ const About = () => {
       </section>
 
       {/* Solutions Section */}
-      <section className="py-16 bg-muted/30">
+      <section id="solutions" className="py-16 bg-muted/30 scroll-mt-20">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
             <h2 className="heading-lg mb-4">

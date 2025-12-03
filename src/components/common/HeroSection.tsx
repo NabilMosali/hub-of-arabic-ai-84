@@ -72,6 +72,13 @@ const HeroSection = () => {
                 {t('hero.cta.learn')}
               </Button>
             </Link>
+            
+            <Link to="/about#solutions">
+              <Button variant="secondary" className="text-lg px-8 py-3 group">
+                <Sparkles className="h-5 w-5 mr-2 rtl:ml-2 rtl:mr-0" />
+                {isRTL ? 'حلول الذكاء الاصطناعي' : 'AI Solutions'}
+              </Button>
+            </Link>
           </div>
 
           {/* Stats */}
