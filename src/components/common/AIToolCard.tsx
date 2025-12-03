@@ -1,10 +1,65 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ExternalLink, Star, Users, Globe, Crown } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
 
+// Helper function to get domain from URL
+const getDomain = (url: string) => {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return url;
+  }
+};
+
+// Component to handle tool image with multiple fallbacks
+const ToolImage: React.FC<{ tool: { name: string; website: string; image?: string } }> = ({ tool }) => {
+  const [imageIndex, setImageIndex] = useState(0);
+  const domain = getDomain(tool.website);
+  
+  // Array of image sources to try in order (real logos from official sources)
+  const imageSources = [
+    // 1. First try the stored image if it exists and is a valid URL
+    ...(tool.image && tool.image.startsWith('http') ? [tool.image] : []),
+    // 2. Clearbit - most reliable for company logos
+    `https://logo.clearbit.com/${domain}`,
+    // 3. Google high-res favicon
+    `https://www.google.com/s2/favicons?domain=${domain}&sz=256`,
+    // 4. DuckDuckGo icons
+    `https://icons.duckduckgo.com/ip3/${domain}.ico`,
+    // 5. Favicon Kit
+    `https://api.faviconkit.com/${domain}/256`,
+  ];
+
+  const handleError = () => {
+    if (imageIndex < imageSources.length - 1) {
+      setImageIndex(prev => prev + 1);
+    }
+  };
+
+  // If all sources failed, show letter avatar
+  if (imageIndex >= imageSources.length) {
+    return (
+      <div className="w-full h-48 flex items-center justify-center">
+        <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-primary via-accent to-secondary flex items-center justify-center shadow-xl">
+          <span className="text-white font-bold text-4xl">{tool.name.charAt(0).toUpperCase()}</span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={imageSources[imageIndex]}
+      alt={`${tool.name} logo`}
+      className="w-full h-48 object-contain p-6 group-hover:scale-110 transition-transform duration-300"
+      loading="lazy"
+      onError={handleError}
+    />
+  );
+};
 interface AITool {
   id: string;
   name: string;
@@ -74,37 +129,10 @@ const AIToolCard: React.FC<AIToolCardProps> = ({ tool, featured = false }) => {
         )}
       </div>
 
-      {/* Tool Image - High Quality Display */}
+      {/* Tool Image - Real Logo Display */}
       <div className="relative overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900">
-        <img
-          src={tool.image || `https://img.logo.dev/${new URL(tool.website).hostname}?token=pk_X-3BLLkNS6W6qVVU8-Tr6w&size=800&quality=best&retina=true`}
-          alt={`${tool.name} logo`}
-          className="w-full h-48 object-contain p-6 group-hover:scale-110 transition-transform duration-300"
-          loading="lazy"
-          onError={(e) => {
-            const target = e.currentTarget as HTMLImageElement;
-            if (!target.dataset.fallbackAttempted) {
-              target.dataset.fallbackAttempted = 'true';
-              // Try Clearbit with maximum resolution
-              target.src = `https://logo.clearbit.com/${new URL(tool.website).hostname}?size=800&greyscale=false&format=png`;
-              target.onerror = () => {
-                // Try high-res Favicon service
-                target.src = `https://www.google.com/s2/favicons?domain=${new URL(tool.website).hostname}&sz=512`;
-                target.onerror = () => {
-                  // Final fallback to letter avatar
-                  target.onerror = null;
-                  target.parentElement!.innerHTML = `
-                    <div class="w-full h-48 flex items-center justify-center">
-                      <div class="w-32 h-32 rounded-2xl bg-gradient-to-br from-primary via-accent to-secondary flex items-center justify-center shadow-2xl">
-                        <span class="text-white font-bold text-5xl">${tool.name.charAt(0)}</span>
-                      </div>
-                    </div>
-                  `;
-                };
-              };
-            }
-          }}
-        /></div>
+        <ToolImage tool={tool} />
+      </div>
 
       {/* Content */}
       <div className="p-5">
