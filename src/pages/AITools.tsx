@@ -31,7 +31,7 @@ const AITools = () => {
   const [sortBy, setSortBy] = useState('latest');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [showFilters, setShowFilters] = useState(false);
-  const [allTools, setAllTools] = useState<any[]>([]);
+  const [rawTools, setRawTools] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 24;
@@ -47,20 +47,14 @@ const AITools = () => {
   // جلب البيانات من Supabase
   useEffect(() => {
     const fetchTools = async () => {
+      setLoading(true);
       try {
         console.log('Fetching AI tools from database...');
         
-        // Set timeout for the query
-        const timeoutPromise = new Promise((_, reject) => 
-          setTimeout(() => reject(new Error('Request timeout')), 10000)
-        );
-        
-        const queryPromise = supabase
+        const { data, error } = await supabase
           .from('ai_tools')
           .select('*')
           .order('created_at', { ascending: false });
-
-        const { data, error } = await Promise.race([queryPromise, timeoutPromise]) as any;
 
         if (error) {
           console.error('Supabase error:', error);
@@ -68,157 +62,48 @@ const AITools = () => {
         }
 
         console.log('Fetched data:', data?.length, 'tools');
-
-        // تحويل البيانات إلى الشكل المطلوب
-        const formattedTools = data?.map((tool: any) => {
-          // استخدام شعار حقيقي من Clearbit أو Google Favicons
-          let logo = tool.image;
-          if (!logo || logo === '/placeholder.svg') {
-            try {
-              const domain = new URL(tool.website).hostname;
-              logo = `https://logo.clearbit.com/${domain}`;
-            } catch {
-              logo = undefined;
-            }
-          }
-          
-          return {
-            id: tool.id,
-            name: isRTL ? (tool.name_ar || tool.name) : tool.name,
-            description: isRTL ? (tool.description_ar || tool.description || '') : (tool.description || tool.description_ar || ''),
-            category: tool.category,
-            pricing: tool.pricing?.toLowerCase() || 'free',
-            website: tool.website,
-            logo: logo,
-            rating: tool.rating || 4.5,
-            users: tool.users || '1000+',
-            supportedLanguages: tool.supported_languages || [],
-            features: tool.features || [],
-            country: tool.country || 'Unknown',
-            addedDate: tool.created_at
-          };
-        }) || [];
-
-        console.log('Loaded tools from database:', formattedTools.length);
-        if (formattedTools.length > 0) {
-          setAllTools(formattedTools);
-        }
+        setRawTools(data || []);
       } catch (error) {
         console.error('Error fetching tools:', error);
-        // في حالة الخطأ، لا تفعل شيء - سيستخدم الكود sample data
       } finally {
         setLoading(false);
       }
     };
 
     fetchTools();
-  }, [isRTL]);
+  }, []);
 
-  // البيانات النموذجية كـ fallback
-  const sampleTools = [
-    {
-      id: '1',
-      name: 'ChatGPT',
-      description: isRTL 
-        ? 'نموذج ذكي للمحادثة من OpenAI يساعد في الكتابة والإجابة على الأسئلة والبرمجة والمهام الإبداعية مع دعم ممتاز للغة العربية.'
-        : 'Advanced AI conversational model from OpenAI that helps with writing, answering questions, coding, and creative tasks with excellent Arabic support.',
-      category: 'chatbot',
-      pricing: 'freemium' as const,
-      website: 'https://chat.openai.com',
-      logo: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=64&h=64&fit=crop&crop=center',
-      rating: 4.8,
-      users: '100M',
-      supportedLanguages: ['English', 'Arabic'],
-      features: ['Text Generation', 'Code Writing', 'Analysis', 'Translation'],
-      country: 'US',
-      addedDate: '2024-01-01'
-    },
-    {
-      id: '2',
-      name: 'Midjourney',
-      description: isRTL
-        ? 'أداة توليد الصور بالذكاء الاصطناعي تنتج صوراً فنية عالية الجودة من النصوص مع إمكانيات إبداعية لا محدودة.'
-        : 'AI image generation tool that produces high-quality artistic images from text prompts with unlimited creative possibilities.',
-      category: 'image',
-      pricing: 'paid' as const,
-      website: 'https://midjourney.com',
-      logo: 'https://images.unsplash.com/photo-1633356122102-3fe601e05bd2?w=64&h=64&fit=crop&crop=center',
-      rating: 4.7,
-      users: '20M',
-      supportedLanguages: ['English'],
-      features: ['Image Generation', 'Art Creation', 'Style Transfer', 'High Resolution'],
-      country: 'US',
-      addedDate: '2024-01-02'
-    },
-    {
-      id: '3',
-      name: 'Claude',
-      description: isRTL
-        ? 'مساعد ذكي من Anthropic يتميز بقدرات متقدمة في التحليل والكتابة مع التركيز على الأمان والدقة.'
-        : 'Advanced AI assistant from Anthropic with superior analysis and writing capabilities, focused on safety and accuracy.',
-      category: 'chatbot',
-      pricing: 'freemium' as const,
-      website: 'https://claude.ai',
-      logo: 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=64&h=64&fit=crop&crop=center',
-      rating: 4.6,
-      users: '10M',
-      supportedLanguages: ['English', 'Arabic'],
-      features: ['Analysis', 'Code Review', 'Writing', 'Research'],
-      country: 'US',
-      addedDate: '2024-01-03'
-    },
-    {
-      id: '4',
-      name: 'Writesonic',
-      description: isRTL
-        ? 'منصة توحد أدوات الذكاء الاصطناعي للكتابة التسويقية مع دعم اللغة العربية ومجموعة واسعة من القوالب.'
-        : 'Unified AI writing platform for marketing content with Arabic support and a wide range of templates.',
-      category: 'writing',
-      pricing: 'freemium' as const,
-      website: 'https://writesonic.com',
-      logo: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?w=64&h=64&fit=crop&crop=center',
-      rating: 4.5,
-      users: '5M',
-      supportedLanguages: ['English', 'Arabic'],
-      features: ['Content Creation', 'SEO Writing', 'Translation', 'Templates'],
-      country: 'US',
-      addedDate: '2024-01-04'
-    },
-    {
-      id: '5',
-      name: 'Runway ML',
-      description: isRTL
-        ? 'منصة شاملة لإنتاج وتحرير الفيديو بالذكاء الاصطناعي مع ميزات متقدمة للمبدعين والمحترفين.'
-        : 'Comprehensive AI video generation and editing platform with advanced features for creators and professionals.',
-      category: 'video',
-      pricing: 'freemium' as const,
-      website: 'https://runwayml.com',
-      logo: 'https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=64&h=64&fit=crop&crop=center',
-      rating: 4.6,
-      users: '5M',
-      supportedLanguages: ['English'],
-      features: ['Video Generation', 'Motion Graphics', 'AI Editing', 'Real-time'],
-      country: 'US',
-      addedDate: '2024-01-05'
-    },
-    {
-      id: '6',
-      name: 'GitHub Copilot',
-      description: isRTL
-        ? 'مساعد برمجة ذكي من GitHub يساعد المطورين في كتابة الكود بكفاءة أعلى مع دعم معظم لغات البرمجة.'
-        : 'AI coding assistant from GitHub that helps developers write code more efficiently with support for most programming languages.',
-      category: 'code',
-      pricing: 'paid' as const,
-      website: 'https://github.com/features/copilot',
-      logo: 'https://images.unsplash.com/photo-1618401471353-b98afee0b2eb?w=64&h=64&fit=crop&crop=center',
-      rating: 4.4,
-      users: '1M',
-      supportedLanguages: ['English'],
-      features: ['Code Completion', 'Code Generation', 'Debugging', 'Documentation'],
-      country: 'US',
-      addedDate: '2024-01-06'
-    }
-  ];
+  // تحويل البيانات حسب اللغة
+  const displayTools = useMemo(() => {
+    return rawTools.map((tool: any) => {
+      let logo = tool.image;
+      if (!logo || logo === '/placeholder.svg') {
+        try {
+          const domain = new URL(tool.website).hostname;
+          logo = `https://logo.clearbit.com/${domain}`;
+        } catch {
+          logo = undefined;
+        }
+      }
+      
+      return {
+        id: tool.id,
+        name: isRTL ? (tool.name_ar || tool.name) : tool.name,
+        description: isRTL ? (tool.description_ar || tool.description || '') : (tool.description || tool.description_ar || ''),
+        category: tool.category,
+        pricing: tool.pricing?.toLowerCase() || 'free',
+        website: tool.website,
+        logo: logo,
+        rating: tool.rating || 4.5,
+        users: tool.users || '1000+',
+        supportedLanguages: tool.supported_languages || [],
+        features: tool.features || [],
+        country: tool.country || 'Unknown',
+        addedDate: tool.created_at
+      };
+    });
+  }, [rawTools, isRTL]);
+
 
   const categories = [
     { value: 'all', label: t('tools.filter.all') },
@@ -253,8 +138,9 @@ const AITools = () => {
   ];
 
   const filteredTools = useMemo(() => {
-    const toolsToFilter = allTools.length > 0 ? allTools : sampleTools;
-    let filtered = toolsToFilter.filter(tool => {
+    if (displayTools.length === 0) return [];
+    
+    let filtered = displayTools.filter(tool => {
       const matchesSearch = tool.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                            tool.description.toLowerCase().includes(searchQuery.toLowerCase());
       const matchesCategory = selectedCategory === 'all' || tool.category === selectedCategory;
@@ -283,7 +169,7 @@ const AITools = () => {
     });
 
     return filtered;
-  }, [allTools, sampleTools, searchQuery, selectedCategory, selectedPricing, selectedLanguage, sortBy]);
+  }, [displayTools, searchQuery, selectedCategory, selectedPricing, selectedLanguage, sortBy]);
 
   // حساب الصفحات
   const totalPages = Math.ceil(filteredTools.length / itemsPerPage);
