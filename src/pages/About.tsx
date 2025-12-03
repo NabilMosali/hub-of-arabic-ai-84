@@ -1,5 +1,5 @@
 import React from 'react';
-import { Users, Target, Eye, Heart, Linkedin, Twitter, Mail, Facebook } from 'lucide-react';
+import { Users, Target, Eye, Heart, Linkedin, Twitter, Mail, Facebook, Brain, Cog, MessageSquare, BarChart3 } from 'lucide-react';
 import QuickLinks from '@/components/common/QuickLinks';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -7,6 +7,37 @@ import { Image, Video } from 'lucide-react';
 
 const About = () => {
   const { t, isRTL } = useLanguage();
+
+  const solutions = [
+    {
+      icon: Brain,
+      title: isRTL ? 'تطوير الذكاء الاصطناعي' : 'AI Development',
+      description: isRTL 
+        ? 'إنشاء تطبيقات الذكاء الاصطناعي المصممة لتلبية احتياجاتك. نصمم حلولًا مخصصة تحقق النتائج المطلوبة باستخدام تقنيات تعلم الآلة ومعالجة اللغات الطبيعية.'
+        : 'Creating AI applications designed to meet your needs. We design custom solutions that achieve the desired results using machine learning and natural language processing technologies.'
+    },
+    {
+      icon: Cog,
+      title: isRTL ? 'تكامل الذكاء الاصطناعي' : 'AI Integration',
+      description: isRTL
+        ? 'دمج الذكاء الاصطناعي بسلاسة في أنظمتك الحالية. خدمات التكامل لدينا تضمن التنفيذ السلس والأداء الأمثل لسير أعمالك.'
+        : 'Seamlessly integrating AI into your existing systems. Our integration services ensure smooth implementation and optimal performance for your workflows.'
+    },
+    {
+      icon: MessageSquare,
+      title: isRTL ? 'استشارات الذكاء الاصطناعي' : 'AI Consulting',
+      description: isRTL
+        ? 'تحويل أعمالك باستشارة خبرائنا في الذكاء الاصطناعي. سيساعدك فريقنا في تحديد الفرص، وتطوير الاستراتيجيات، وتنفيذ حلول الذكاء الاصطناعي التي تتماشى مع أهدافك.'
+        : 'Transform your business with our AI expert consultation. Our team will help you identify opportunities, develop strategies, and implement AI solutions aligned with your goals.'
+    },
+    {
+      icon: BarChart3,
+      title: isRTL ? 'تحليلات البيانات' : 'Data Analytics',
+      description: isRTL
+        ? 'اكتشاف قوة بياناتك باستخدام التحليلات المتقدمة. تمنحك الرؤى المبنية بالذكاء الاصطناعي القدرة على اتخاذ قرارات مستنيرة وكشف الاتجاهات المستقبلية.'
+        : 'Discover the power of your data using advanced analytics. AI-powered insights empower you to make informed decisions and uncover future trends.'
+    }
+  ];
 
   const values = [
     {
@@ -95,13 +126,16 @@ const About = () => {
       {/* Hero Section */}
       <section className="py-20 bg-gradient-ai text-white">
         <div className="container mx-auto px-4 text-center">
-          <h1 className="heading-xl mb-6">
-            {isRTL ? 'من نحن' : 'About AI HUB'}
+          <h1 className="heading-xl mb-4">
+            AI HUB
           </h1>
-          <p className="text-xl opacity-90 max-w-3xl mx-auto">
+          <p className="text-2xl font-semibold mb-6 opacity-95">
+            {isRTL ? 'مركز الذكاء الاصطناعي' : 'Artificial Intelligence Center'}
+          </p>
+          <p className="text-lg opacity-90 max-w-4xl mx-auto leading-relaxed">
             {isRTL 
-              ? 'منصة شاملة للذكاء الاصطناعي باللغة العربية، نجمع أفضل الأدوات والموارد والمحتوى التعليمي لنجعل تقنيات الذكاء الاصطناعي في متناول الجميع'
-              : 'A comprehensive AI platform in Arabic, bringing together the best tools, resources, and educational content to make AI technologies accessible to everyone'
+              ? 'متخصص في إنشاء حلول الذكاء الاصطناعي التوكيلي التي تدعم اللغة العربية وتلبي احتياجات مختلف الصناعات، حيث نقدم أنظمة مصممة خصيصًا لتتكامل بسلاسة مع عملياتك الحالية. فريقنا من الخبراء يستفيد من أحدث التطورات في الذكاء الاصطناعي لتقديم نتائج استثنائية تدفع أعمالك نحو المستقبل.'
+              : 'Specialized in creating agentic AI solutions that support the Arabic language and meet the needs of various industries, we provide systems specifically designed to integrate seamlessly with your existing operations. Our team of experts leverages the latest developments in AI to deliver exceptional results that drive your business towards the future.'
             }
           </p>
         </div>
@@ -137,8 +171,45 @@ const About = () => {
         </div>
       </section>
 
-      {/* Stats Section */}
+      {/* Solutions Section */}
       <section className="py-16 bg-muted/30">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="heading-lg mb-4">
+              {isRTL ? 'حلولنا' : 'Our Solutions'}
+            </h2>
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+              {isRTL 
+                ? 'نقدم مجموعة متكاملة من خدمات الذكاء الاصطناعي لتحقيق أهداف أعمالك'
+                : 'We offer a comprehensive suite of AI services to achieve your business goals'
+              }
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {solutions.map((solution, index) => (
+              <div 
+                key={index} 
+                className="ai-card group hover:shadow-xl transition-all duration-300 animate-fade-in"
+                style={{ animationDelay: `${index * 0.15}s` }}
+              >
+                <div className="flex items-start gap-5">
+                  <div className="w-14 h-14 bg-gradient-ai rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300">
+                    <solution.icon className="h-7 w-7 text-white" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="heading-sm mb-3">{solution.title}</h3>
+                    <p className="text-muted-foreground leading-relaxed">{solution.description}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Stats Section */}
+      <section className="py-16">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {stats.map((stat, index) => (
@@ -156,7 +227,7 @@ const About = () => {
       </section>
 
       {/* Values Section */}
-      <section className="py-16">
+      <section className="py-16 bg-muted/30">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
             <h2 className="heading-lg mb-4">
@@ -189,7 +260,7 @@ const About = () => {
       </section>
 
       {/* Team Section */}
-      <section className="py-16 bg-muted/30">
+      <section className="py-16">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
             <h2 className="heading-lg mb-4">
@@ -203,12 +274,12 @@ const About = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 justify-center">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 justify-center">
             {team.map((member, index) => (
               <div 
                 key={index} 
-                className="ai-card text-center max-w-sm mx-auto animate-fade-in"
-                style={{ animationDelay: `${index * 0.2}s` }}
+                className="ai-card text-center animate-fade-in"
+                style={{ animationDelay: `${index * 0.15}s` }}
               >
                 <img
                   src={member.image}
@@ -220,30 +291,36 @@ const About = () => {
                 <p className="text-muted-foreground text-sm mb-6">{member.description}</p>
                 
                 <div className="flex items-center justify-center space-x-3 rtl:space-x-reverse">
-                  <a
-                    href={member.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-100 text-blue-600 hover:bg-blue-600 hover:text-white transition-colors duration-200"
-                  >
-                    <Linkedin className="h-4 w-4" />
-                  </a>
-                  <a
-                    href={member.twitter}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-100 text-blue-400 hover:bg-blue-400 hover:text-white transition-colors duration-200"
-                  >
-                    <Twitter className="h-4 w-4" />
-                  </a>
-                  <a
-                    href={member.facebook}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-100 text-blue-600 hover:bg-blue-600 hover:text-white transition-colors duration-200"
-                  >
-                    <Facebook className="h-4 w-4" />
-                  </a>
+                  {member.linkedin && (
+                    <a
+                      href={member.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-100 text-blue-600 hover:bg-blue-600 hover:text-white transition-colors duration-200"
+                    >
+                      <Linkedin className="h-4 w-4" />
+                    </a>
+                  )}
+                  {member.twitter && (
+                    <a
+                      href={member.twitter}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-100 text-blue-400 hover:bg-blue-400 hover:text-white transition-colors duration-200"
+                    >
+                      <Twitter className="h-4 w-4" />
+                    </a>
+                  )}
+                  {member.facebook && (
+                    <a
+                      href={member.facebook}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-100 text-blue-600 hover:bg-blue-600 hover:text-white transition-colors duration-200"
+                    >
+                      <Facebook className="h-4 w-4" />
+                    </a>
+                  )}
                   <a
                     href={`mailto:${member.email}`}
                     className="flex items-center justify-center w-10 h-10 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-600 hover:text-white transition-colors duration-200"
@@ -258,7 +335,7 @@ const About = () => {
       </section>
 
       {/* Story Section */}
-      <section className="py-16">
+      <section className="py-16 bg-muted/30">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
             <div className="text-center mb-12">
