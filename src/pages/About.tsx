@@ -1,9 +1,11 @@
 import React from 'react';
-import { Users, Target, Eye, Heart, Linkedin, Twitter, Mail, Facebook, Brain, Cog, MessageSquare, BarChart3 } from 'lucide-react';
+import { Users, Target, Eye, Heart, Linkedin, Twitter, Mail, Facebook, Brain, Cog, MessageSquare, BarChart3, Sparkles, Rocket, ArrowRight } from 'lucide-react';
 import QuickLinks from '@/components/common/QuickLinks';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Image, Video } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import aiAgentsHero from '@/assets/ai-agents-hero.jpg';
 
 const About = () => {
   const { t, isRTL } = useLanguage();
@@ -123,12 +125,84 @@ const About = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Hero Section */}
+      {/* Revolutionary Hero Section */}
+      <section className="relative min-h-[85vh] flex items-center overflow-hidden">
+        {/* Background Image */}
+        <div 
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+          style={{ backgroundImage: `url(${aiAgentsHero})` }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-background via-background/95 to-background/70" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
+        
+        {/* Animated Background Elements */}
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute top-20 left-10 w-32 h-32 bg-primary/20 rounded-full blur-3xl animate-pulse" />
+          <div className="absolute top-40 right-20 w-48 h-48 bg-secondary/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
+          <div className="absolute bottom-32 left-1/4 w-24 h-24 bg-accent/20 rounded-full blur-2xl animate-pulse" style={{ animationDelay: '2s' }} />
+        </div>
+
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="max-w-4xl">
+            {/* Badge */}
+            <div className="inline-flex items-center gap-2 bg-primary/10 backdrop-blur-sm border border-primary/20 text-primary px-4 py-2 rounded-full mb-8 animate-fade-in">
+              <Sparkles className="h-4 w-4" />
+              <span className="text-sm font-medium">
+                {isRTL ? 'مركز الذكاء الاصطناعي' : 'AI Center'}
+              </span>
+            </div>
+
+            {/* Main Heading */}
+            <h1 className="text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold mb-6 animate-slide-up leading-tight">
+              <span className="gradient-text">
+                {isRTL ? 'إحداث ثورة مستقبلية' : 'Revolutionizing the Future'}
+              </span>
+              <br />
+              <span className="text-foreground">
+                {isRTL ? 'بالذكاء الاصطناعي' : 'with AI'}
+              </span>
+            </h1>
+
+            {/* Subtitle */}
+            <p className="text-xl md:text-2xl text-muted-foreground mb-8 animate-slide-up leading-relaxed max-w-3xl" style={{ animationDelay: '0.2s' }}>
+              {isRTL 
+                ? 'أطلق العنان لإمكانات غير محدودة لأعمالك من خلال حلول الذكاء الاصطناعي الرائدة'
+                : 'Unleash unlimited potential for your business through leading AI solutions'
+              }
+            </p>
+
+            {/* CTA Buttons */}
+            <div className="flex flex-col sm:flex-row gap-4 animate-slide-up" style={{ animationDelay: '0.4s' }}>
+              <Link to="/agents">
+                <Button className="ai-button-primary text-lg px-8 py-6 group">
+                  <Rocket className="h-5 w-5 mr-2 rtl:ml-2 rtl:mr-0" />
+                  {isRTL ? 'استكشف وكلاء الذكاء الاصطناعي' : 'Explore AI Agents'}
+                  <ArrowRight className="h-5 w-5 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform" />
+                </Button>
+              </Link>
+              <Link to="/contact">
+                <Button variant="outline" className="text-lg px-8 py-6 border-2">
+                  {isRTL ? 'تواصل معنا' : 'Contact Us'}
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Scroll Indicator */}
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+          <div className="w-8 h-12 rounded-full border-2 border-muted-foreground/30 flex items-start justify-center p-2">
+            <div className="w-1.5 h-3 bg-primary rounded-full animate-pulse" />
+          </div>
+        </div>
+      </section>
+
+      {/* Company Description Section */}
       <section className="py-20 bg-gradient-ai text-white">
         <div className="container mx-auto px-4 text-center">
-          <h1 className="heading-xl mb-4">
+          <h2 className="heading-xl mb-4">
             AI HUB
-          </h1>
+          </h2>
           <p className="text-2xl font-semibold mb-6 opacity-95">
             {isRTL ? 'مركز الذكاء الاصطناعي' : 'Artificial Intelligence Center'}
           </p>
