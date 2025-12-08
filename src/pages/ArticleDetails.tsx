@@ -212,26 +212,61 @@ const ArticleDetails: React.FC = () => {
       </section>
 
       {/* Article Content */}
-      <section className="py-12 md:py-16">
+      <section className="py-12 md:py-20">
         <div className="container mx-auto px-4">
-          <article className="prose dark:prose-invert max-w-4xl mx-auto prose-lg
-            prose-headings:font-bold prose-headings:text-foreground prose-headings:mb-4 prose-headings:mt-8
-            prose-h2:text-2xl md:prose-h2:text-3xl prose-h3:text-xl md:prose-h3:text-2xl prose-h4:text-lg md:prose-h4:text-xl
-            prose-p:text-foreground/90 prose-p:leading-relaxed prose-p:mb-6
-            prose-a:text-primary prose-a:no-underline hover:prose-a:underline
-            prose-strong:text-foreground prose-strong:font-semibold
-            prose-ul:my-6 prose-ul:list-disc prose-ul:pl-6
-            prose-ol:my-6 prose-ol:list-decimal prose-ol:pl-6
-            prose-li:text-foreground/90 prose-li:mb-2
-            prose-code:text-primary prose-code:bg-muted prose-code:px-2 prose-code:py-1 prose-code:rounded
-            prose-pre:bg-muted prose-pre:border prose-pre:border-border prose-pre:rounded-lg
-            prose-blockquote:border-l-4 prose-blockquote:border-primary prose-blockquote:bg-muted/50 prose-blockquote:pl-6 prose-blockquote:py-4 prose-blockquote:italic prose-blockquote:rounded-r-lg
-            prose-table:border-collapse prose-table:w-full
-            prose-th:bg-muted prose-th:p-3 prose-th:text-left prose-th:font-semibold prose-th:border prose-th:border-border
-            prose-td:p-3 prose-td:border prose-td:border-border
-            prose-img:rounded-xl prose-img:shadow-lg prose-img:my-8">
-            <div dangerouslySetInnerHTML={{ __html: content || '' }} />
-          </article>
+          <div className="max-w-3xl mx-auto">
+            {/* Featured Image in Content */}
+            <div className="mb-10 rounded-2xl overflow-hidden shadow-2xl">
+              <img 
+                src={articleImage} 
+                alt={title}
+                className="w-full h-auto object-cover"
+              />
+            </div>
+            
+            {/* Article Text Content */}
+            <article 
+              className="article-content"
+              style={{
+                fontSize: '1.125rem',
+                lineHeight: '1.9',
+                color: 'hsl(var(--foreground))'
+              }}
+            >
+              <div 
+                className="space-y-6"
+                style={{
+                  fontFamily: isRTL ? "'Tajawal', 'Cairo', sans-serif" : "'Inter', sans-serif"
+                }}
+                dangerouslySetInnerHTML={{ __html: content || '' }} 
+              />
+            </article>
+            
+            {/* Article Footer */}
+            <div className="mt-12 pt-8 border-t border-border">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
+                    <User className="h-6 w-6 text-primary" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-foreground">{article.author}</p>
+                    <p className="text-sm text-muted-foreground">{isRTL ? 'كاتب المقال' : 'Article Author'}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Button variant="outline" size="sm" className="gap-2">
+                    <Share2 className="h-4 w-4" />
+                    {isRTL ? 'مشاركة' : 'Share'}
+                  </Button>
+                  <Button variant="outline" size="sm" className="gap-2">
+                    <Bookmark className="h-4 w-4" />
+                    {isRTL ? 'حفظ' : 'Save'}
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
