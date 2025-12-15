@@ -3,236 +3,82 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import CourseCard from '@/components/common/CourseCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
-import { Search, Filter, BookOpen, Briefcase, Code, Palette, BarChart3, Users, Zap, Settings, TrendingUp, Brain, GraduationCap, Stethoscope } from 'lucide-react';
+import { Search, Filter, BookOpen, Briefcase, Code, Palette, BarChart3, Users, Zap, Settings, TrendingUp, Brain, GraduationCap, Stethoscope, Loader2 } from 'lucide-react';
+import { useCourses } from '@/hooks/useCourses';
 
 const Courses = () => {
-  const { isRTL, t } = useLanguage();
+  const { isRTL, t, language } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
-
-  const courses = [
-    {
-      id: '1',
-      title: 'التسويق الرقمي باستخدام الذكاء الاصطناعي',
-      description: 'تعلم كيفية استخدام أدوات الذكاء الاصطناعي لتحسين استراتيجيات التسويق الرقمي وزيادة معدل التحويل',
-      duration: 'أسبوع',
-      level: 'متوسط',
-      students: 30,
-      rating: 4.8,
-      category: 'تسويق',
-      instructor: 'نبيل موصلي',
-      image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400&h=250&fit=crop',
-      skills: ['ChatGPT', 'Google Ads AI', 'Facebook AI', 'استراتيجيات التسويق']
-    },
-    {
-      id: '2',
-      title: 'التصميم باستخدام الذكاء الاصطناعي',
-      description: 'اكتشف أدوات التصميم المدعومة بالذكاء الاصطناعي وتعلم إنشاء تصاميم احترافية بسرعة وكفاءة',
-      duration: 'أسبوع',
-      level: 'مبتدئ',
-      students: 30,
-      rating: 4.7,
-      category: 'تصميم',
-      instructor: 'نبيل موصلي',
-      image: 'https://images.unsplash.com/photo-1558655146-364adaf1fcc9?w=400&h=250&fit=crop',
-      skills: ['Midjourney', 'DALL-E', 'Canva AI', 'Figma AI']
-    },
-    {
-      id: '3',
-      title: 'تحليل وتصميم النظم باستخدام الذكاء الاصطناعي',
-      description: 'تطوير مهارات تحليل النظم المعقدة وتصميمها باستخدام تقنيات الذكاء الاصطناعي المتقدمة',
-      duration: 'أسبوع',
-      level: 'متقدم',
-      students: 30,
-      rating: 4.9,
-      category: 'تطوير',
-      instructor: 'نبيل موصلي',
-      image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&h=250&fit=crop',
-      skills: ['UML AI', 'System Design', 'Architecture', 'Database Design']
-    },
-    {
-      id: '4',
-      title: 'توظيف الذكاء الاصطناعي في البرمجة والتطوير',
-      description: 'تعلم كيفية استخدام مساعدات البرمجة الذكية لتسريع عملية التطوير وتحسين جودة الكود',
-      duration: 'أسبوع',
-      level: 'متوسط',
-      students: 30,
-      rating: 4.8,
-      category: 'برمجة',
-      instructor: 'نبيل موصلي',
-      image: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=400&h=250&fit=crop',
-      skills: ['GitHub Copilot', 'ChatGPT للبرمجة', 'Code Review AI', 'Testing AI']
-    },
-    {
-      id: '5',
-      title: 'إدارة المشاريع باستخدام الذكاء الاصطناعي',
-      description: 'اكتسب مهارات إدارة المشاريع الحديثة باستخدام أدوات الذكاء الاصطناعي لتحسين الكفاءة والإنتاجية',
-      duration: 'أسبوع',
-      level: 'متوسط',
-      students: 30,
-      rating: 4.6,
-      category: 'إدارة',
-      instructor: 'نبيل موصلي',
-      image: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=400&h=250&fit=crop',
-      skills: ['Monday.com AI', 'Asana AI', 'Trello AI', 'Project Analytics']
-    },
-    {
-      id: '6',
-      title: 'توظيف الذكاء الاصطناعي في العمل الإداري',
-      description: 'تحسين العمليات الإدارية وزيادة الكفاءة باستخدام حلول الذكاء الاصطناعي المتخصصة',
-      duration: 'أسبوع',
-      level: 'مبتدئ',
-      students: 30,
-      rating: 4.5,
-      category: 'إدارة',
-      instructor: 'نبيل موصلي',
-      image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=250&fit=crop',
-      skills: ['Office 365 AI', 'Document AI', 'Email AI', 'Calendar AI']
-    },
-    {
-      id: '7',
-      title: 'تعزيز الإنتاجية بالذكاء الاصطناعي',
-      description: 'تعلم استراتيجيات وأدوات الذكاء الاصطناعي لتحسين الإنتاجية الشخصية والمهنية',
-      duration: 'أسبوع',
-      level: 'مبتدئ',
-      students: 30,
-      rating: 4.7,
-      category: 'إنتاجية',
-      instructor: 'نبيل موصلي',
-      image: 'https://images.unsplash.com/photo-1486312338219-ce68e2c6b696?w=400&h=250&fit=crop',
-      skills: ['Notion AI', 'Obsidian AI', 'Time Management', 'Task Automation']
-    },
-    {
-      id: '8',
-      title: 'الأتمتة الذكية',
-      description: 'فهم أساسيات الأتمتة وتطبيقها في مختلف المجالات باستخدام تقنيات الذكاء الاصطناعي',
-      duration: 'أسبوع',
-      level: 'متقدم',
-      students: 30,
-      rating: 4.9,
-      category: 'أتمتة',
-      instructor: 'نبيل موصلي',
-      image: 'https://images.unsplash.com/photo-1518186285589-2f7649de83e0?w=400&h=250&fit=crop',
-      skills: ['Zapier', 'Power Automate', 'IFTTT', 'Process Mining']
-    },
-    {
-      id: '9',
-      title: 'وكلاء الذكاء الاصطناعي',
-      description: 'تعلم بناء وتخصيص وكلاء الذكاء الاصطناعي لأتمتة المهام المعقدة وتحسين سير العمل',
-      duration: 'أسبوع',
-      level: 'متقدم',
-      students: 30,
-      rating: 4.8,
-      category: 'وكلاء AI',
-      instructor: 'نبيل موصلي',
-      image: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=400&h=250&fit=crop',
-      skills: ['LangChain', 'AutoGPT', 'Custom Agents', 'API Integration']
-    },
-    {
-      id: '10',
-      title: 'إدارة الأعمال بالذكاء الاصطناعي',
-      description: 'استراتيجيات إدارة الأعمال الحديثة المدعومة بالذكاء الاصطناعي لتحقيق النمو والاستدامة',
-      duration: 'أسبوع',
-      level: 'متقدم',
-      students: 30,
-      rating: 4.6,
-      category: 'إدارة أعمال',
-      instructor: 'نبيل موصلي',
-      image: 'https://images.unsplash.com/photo-1559136555-9303baea8ebd?w=400&h=250&fit=crop',
-      skills: ['Business Intelligence', 'Predictive Analytics', 'Decision Making', 'Strategy']
-    },
-    {
-      id: '11',
-      title: 'التخطيط الاستراتيجي بالذكاء الاصطناعي',
-      description: 'تطوير مهارات التخطيط الاستراتيجي باستخدام أدوات التحليل والتنبؤ المدعومة بالذكاء الاصطناعي',
-      duration: 'أسبوع',
-      level: 'متقدم',
-      students: 30,
-      rating: 4.7,
-      category: 'استراتيجية',
-      instructor: 'نبيل موصلي',
-      image: 'https://images.unsplash.com/photo-1542744094-3a31f272c490?w=400&h=250&fit=crop',
-      skills: ['Strategic Planning', 'Market Analysis', 'SWOT AI', 'Forecasting']
-    },
-    {
-      id: '12',
-      title: 'توظيف الذكاء الاصطناعي في الموارد البشرية',
-      description: 'تحديث ممارسات الموارد البشرية باستخدام حلول الذكاء الاصطناعي للتوظيف والتطوير والأداء',
-      duration: 'أسبوع',
-      level: 'متوسط',
-      students: 30,
-      rating: 4.5,
-      category: 'موارد بشرية',
-      instructor: 'نبيل موصلي',
-      image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&h=250&fit=crop',
-      skills: ['HR Analytics', 'Recruitment AI', 'Performance AI', 'Employee Experience']
-    },
-    {
-      id: '13',
-      title: 'التدريب في عصر الذكاء الاصطناعي',
-      description: 'تصميم وتنفيذ برامج تدريبية فعالة باستخدام تقنيات الذكاء الاصطناعي والتعلم الشخصي',
-      duration: 'أسبوع',
-      level: 'متوسط',
-      students: 30,
-      rating: 4.6,
-      category: 'تدريب',
-      instructor: 'نبيل موصلي',
-      image: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=400&h=250&fit=crop',
-      skills: ['Learning Design', 'Adaptive Learning', 'Assessment AI', 'Content Creation']
-    },
-    {
-      id: '14',
-      title: 'توظيف الذكاء الاصطناعي في التعليم',
-      description: 'تحسين جودة التعليم وتخصيص التجربة التعليمية باستخدام تقنيات الذكاء الاصطناعي المتقدمة',
-      duration: 'أسبوع',
-      level: 'متوسط',
-      students: 30,
-      rating: 4.8,
-      category: 'تعليم',
-      instructor: 'نبيل موصلي',
-      image: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=400&h=250&fit=crop',
-      skills: ['Educational AI', 'Personalized Learning', 'Student Analytics', 'Curriculum AI']
-    },
-    {
-      id: '15',
-      title: 'توظيف الذكاء الاصطناعي في الطب والمجال الصحي',
-      description: 'تطبيقات الذكاء الاصطناعي في التشخيص الطبي وإدارة الرعاية الصحية وتحسين نتائج المرضى',
-      duration: 'أسبوع',
-      level: 'متقدم',
-      students: 30,
-      rating: 4.9,
-      category: 'طب',
-      instructor: 'نبيل موصلي',
-      image: 'https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=400&h=250&fit=crop',
-      skills: ['Medical AI', 'Diagnostic AI', 'Healthcare Analytics', 'Patient Care AI']
-    }
-  ];
+  const { courses, loading, error } = useCourses();
 
   const categories = [
-    { id: 'all', name: 'جميع الدورات', icon: BookOpen },
-    { id: 'تسويق', name: 'التسويق', icon: TrendingUp },
-    { id: 'تصميم', name: 'التصميم', icon: Palette },
-    { id: 'تطوير', name: 'التطوير', icon: Code },
-    { id: 'برمجة', name: 'البرمجة', icon: Code },
-    { id: 'إدارة', name: 'الإدارة', icon: Briefcase },
-    { id: 'إدارة أعمال', name: 'إدارة الأعمال', icon: BarChart3 },
-    { id: 'إنتاجية', name: 'الإنتاجية', icon: Zap },
-    { id: 'أتمتة', name: 'الأتمتة', icon: Settings },
-    { id: 'وكلاء AI', name: 'وكلاء الذكاء الاصطناعي', icon: Brain },
-    { id: 'استراتيجية', name: 'الاستراتيجية', icon: TrendingUp },
-    { id: 'موارد بشرية', name: 'الموارد البشرية', icon: Users },
-    { id: 'تدريب', name: 'التدريب', icon: GraduationCap },
-    { id: 'تعليم', name: 'التعليم', icon: BookOpen },
-    { id: 'طب', name: 'الطب والصحة', icon: Stethoscope }
+    { id: 'all', name: 'جميع الدورات', nameEn: 'All Courses', icon: BookOpen },
+    { id: 'تسويق', name: 'التسويق', nameEn: 'Marketing', icon: TrendingUp },
+    { id: 'تصميم', name: 'التصميم', nameEn: 'Design', icon: Palette },
+    { id: 'تطوير', name: 'التطوير', nameEn: 'Development', icon: Code },
+    { id: 'برمجة', name: 'البرمجة', nameEn: 'Programming', icon: Code },
+    { id: 'إدارة', name: 'الإدارة', nameEn: 'Management', icon: Briefcase },
+    { id: 'إدارة أعمال', name: 'إدارة الأعمال', nameEn: 'Business', icon: BarChart3 },
+    { id: 'إنتاجية', name: 'الإنتاجية', nameEn: 'Productivity', icon: Zap },
+    { id: 'أتمتة', name: 'الأتمتة', nameEn: 'Automation', icon: Settings },
+    { id: 'وكلاء AI', name: 'وكلاء الذكاء الاصطناعي', nameEn: 'AI Agents', icon: Brain },
+    { id: 'استراتيجية', name: 'الاستراتيجية', nameEn: 'Strategy', icon: TrendingUp },
+    { id: 'موارد بشرية', name: 'الموارد البشرية', nameEn: 'HR', icon: Users },
+    { id: 'تدريب', name: 'التدريب', nameEn: 'Training', icon: GraduationCap },
+    { id: 'تعليم', name: 'التعليم', nameEn: 'Education', icon: BookOpen },
+    { id: 'طب', name: 'الطب والصحة', nameEn: 'Healthcare', icon: Stethoscope },
+    { id: 'AI Fundamentals', name: 'أساسيات الذكاء الاصطناعي', nameEn: 'AI Fundamentals', icon: Brain },
+    { id: 'AI Tools', name: 'أدوات الذكاء الاصطناعي', nameEn: 'AI Tools', icon: Settings },
+    { id: 'Chatbots', name: 'الشات بوت', nameEn: 'Chatbots', icon: Brain },
+    { id: 'Business', name: 'الأعمال', nameEn: 'Business', icon: Briefcase },
+    { id: 'Images', name: 'الصور', nameEn: 'Images', icon: Palette },
+    { id: 'Video', name: 'الفيديو', nameEn: 'Video', icon: Zap }
   ];
 
-  const filteredCourses = courses.filter(course => {
+  // Get unique categories from database courses
+  const uniqueCategories = [...new Set(courses.map(c => c.category))];
+  const displayCategories = categories.filter(cat => 
+    cat.id === 'all' || uniqueCategories.includes(cat.id)
+  );
+
+  // Transform courses for CourseCard component
+  const transformedCourses = courses.map(course => ({
+    id: course.id,
+    title: language === 'ar' ? course.title_ar : course.title,
+    description: language === 'ar' ? course.description_ar : course.description,
+    duration: course.duration,
+    level: course.level,
+    students: course.max_students,
+    rating: 4.8,
+    category: course.category,
+    instructor: course.instructor,
+    image: course.image || 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=400',
+    skills: []
+  }));
+
+  const filteredCourses = transformedCourses.filter(course => {
     const matchesSearch = course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          course.description.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = selectedCategory === 'all' || course.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-destructive">{error}</p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen py-12">
@@ -267,7 +113,7 @@ const Courses = () => {
 
           {/* Category Filters */}
           <div className="flex flex-wrap gap-2">
-            {categories.map((category) => {
+            {displayCategories.map((category) => {
               const Icon = category.icon;
               return (
                 <Button
@@ -278,7 +124,7 @@ const Courses = () => {
                   className="flex items-center gap-2"
                 >
                   <Icon className="h-4 w-4" />
-                  {category.name}
+                  {language === 'ar' ? category.name : category.nameEn}
                 </Button>
               );
             })}
@@ -288,7 +134,7 @@ const Courses = () => {
         {/* Results Info */}
         <div className="mb-6">
           <p className="text-muted-foreground">
-            {t('courses.showingResults')} {filteredCourses.length} {t('courses.of')} {courses.length} {t('courses.courses')}
+            {t('courses.showingResults')} {filteredCourses.length} {t('courses.of')} {transformedCourses.length} {t('courses.courses')}
           </p>
         </div>
 
