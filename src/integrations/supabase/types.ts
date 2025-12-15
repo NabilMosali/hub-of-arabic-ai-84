@@ -236,6 +236,69 @@ export type Database = {
         }
         Relationships: []
       }
+      courses: {
+        Row: {
+          category: string
+          created_at: string
+          description: string
+          description_ar: string
+          duration: string
+          featured: boolean
+          id: string
+          image: string | null
+          instructor: string
+          level: string
+          max_students: number
+          price: string | null
+          price_ar: string | null
+          published: boolean
+          syllabus: Json | null
+          title: string
+          title_ar: string
+          updated_at: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          description: string
+          description_ar: string
+          duration?: string
+          featured?: boolean
+          id?: string
+          image?: string | null
+          instructor?: string
+          level?: string
+          max_students?: number
+          price?: string | null
+          price_ar?: string | null
+          published?: boolean
+          syllabus?: Json | null
+          title: string
+          title_ar: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string
+          description_ar?: string
+          duration?: string
+          featured?: boolean
+          id?: string
+          image?: string | null
+          instructor?: string
+          level?: string
+          max_students?: number
+          price?: string | null
+          price_ar?: string | null
+          published?: boolean
+          syllabus?: Json | null
+          title?: string
+          title_ar?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       gallery: {
         Row: {
           category: string
