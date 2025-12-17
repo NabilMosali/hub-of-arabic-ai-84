@@ -35,6 +35,12 @@ verify_jwt = false
 [functions.generate-tool-details]
 verify_jwt = false
 
+[functions.scrape-prompts]
+verify_jwt = false
+
+[functions.send-newsletter]
+verify_jwt = false
+
 [auth]
 enabled = true
 port = 54320
