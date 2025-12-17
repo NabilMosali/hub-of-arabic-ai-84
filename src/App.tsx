@@ -32,6 +32,7 @@ import ArticleDetails from "./pages/ArticleDetails";
 import NewsDetails from "./pages/NewsDetails";
 import Courses from "./pages/Courses";
 import Categories from "./pages/Categories";
+import EngineeringPrompts from "./pages/EngineeringPrompts";
 import ChatAssistant from "./components/common/ChatAssistant";
 
 const queryClient = new QueryClient();
@@ -65,6 +66,7 @@ const App = () => (
                   <Route path="/about" element={<About />} />
                   <Route path="/contact" element={<Contact />} />
                   <Route path="/courses" element={<Courses />} />
+                  <Route path="/prompts" element={<EngineeringPrompts />} />
                   <Route path="/join" element={<Join />} />
                   <Route path="/auth" element={<Auth />} />
                   <Route path="/admin" element={
