@@ -299,6 +299,81 @@ export type Database = {
         }
         Relationships: []
       }
+      engineering_prompts: {
+        Row: {
+          bookmarks: number | null
+          category: string
+          compatible_tools: string[] | null
+          created_at: string
+          expected_outcome: string | null
+          expected_outcome_ar: string | null
+          featured: boolean
+          id: string
+          prompt_example: string
+          prompt_example_ar: string
+          published: boolean
+          purpose: string | null
+          purpose_ar: string | null
+          structure: string | null
+          structure_ar: string | null
+          supported_languages: string[] | null
+          target_audience: string[] | null
+          target_audience_ar: string[] | null
+          title: string
+          title_ar: string
+          updated_at: string
+          views: number | null
+        }
+        Insert: {
+          bookmarks?: number | null
+          category: string
+          compatible_tools?: string[] | null
+          created_at?: string
+          expected_outcome?: string | null
+          expected_outcome_ar?: string | null
+          featured?: boolean
+          id?: string
+          prompt_example: string
+          prompt_example_ar: string
+          published?: boolean
+          purpose?: string | null
+          purpose_ar?: string | null
+          structure?: string | null
+          structure_ar?: string | null
+          supported_languages?: string[] | null
+          target_audience?: string[] | null
+          target_audience_ar?: string[] | null
+          title: string
+          title_ar: string
+          updated_at?: string
+          views?: number | null
+        }
+        Update: {
+          bookmarks?: number | null
+          category?: string
+          compatible_tools?: string[] | null
+          created_at?: string
+          expected_outcome?: string | null
+          expected_outcome_ar?: string | null
+          featured?: boolean
+          id?: string
+          prompt_example?: string
+          prompt_example_ar?: string
+          published?: boolean
+          purpose?: string | null
+          purpose_ar?: string | null
+          structure?: string | null
+          structure_ar?: string | null
+          supported_languages?: string[] | null
+          target_audience?: string[] | null
+          target_audience_ar?: string[] | null
+          title?: string
+          title_ar?: string
+          updated_at?: string
+          views?: number | null
+        }
+        Relationships: []
+      }
       gallery: {
         Row: {
           category: string
