@@ -551,6 +551,51 @@ export type Database = {
         }
         Relationships: []
       }
+      portfolio: {
+        Row: {
+          category: string
+          created_at: string
+          description: string | null
+          description_ar: string | null
+          display_order: number | null
+          featured: boolean | null
+          id: string
+          image_url: string
+          published: boolean | null
+          title: string
+          title_ar: string
+          updated_at: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          description_ar?: string | null
+          display_order?: number | null
+          featured?: boolean | null
+          id?: string
+          image_url: string
+          published?: boolean | null
+          title: string
+          title_ar: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          description_ar?: string | null
+          display_order?: number | null
+          featured?: boolean | null
+          id?: string
+          image_url?: string
+          published?: boolean | null
+          title?: string
+          title_ar?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
