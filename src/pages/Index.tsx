@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import HeroSection from '@/components/common/HeroSection';
 import AIToolCard from '@/components/common/AIToolCard';
 import NewsletterSignup from '@/components/common/NewsletterSignup';
@@ -7,10 +7,38 @@ import PopulateDatabase from '@/components/PopulateDatabase';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, TrendingUp, BookOpen, Video, Zap, Newspaper } from 'lucide-react';
+import { ArrowRight, TrendingUp, BookOpen, Video, Zap, Newspaper, Palette } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+
+interface PortfolioItem {
+  id: string;
+  title: string;
+  title_ar: string;
+  description: string | null;
+  description_ar: string | null;
+  image_url: string;
+}
 
 const Index = () => {
   const { t, isRTL } = useLanguage();
+  const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>([]);
+
+  useEffect(() => {
+    const fetchPortfolio = async () => {
+      const { data } = await supabase
+        .from('portfolio')
+        .select('*')
+        .eq('published', true)
+        .eq('featured', true)
+        .order('display_order', { ascending: true })
+        .limit(4);
+      
+      if (data) {
+        setPortfolioItems(data);
+      }
+    };
+    fetchPortfolio();
+  }, []);
 
   // Sample featured tools
   const featuredTools = [
@@ -388,6 +416,60 @@ const Index = () => {
           </div>
         </div>
       </section>
+
+      {/* Our Works - Portfolio Section */}
+      {portfolioItems.length > 0 && (
+        <section className="py-16">
+          <div className="container mx-auto px-4">
+            <div className="text-center mb-12">
+              <div className="flex items-center justify-center gap-3 mb-4">
+                <Palette className="w-8 h-8 text-primary" />
+                <h2 className="heading-lg">
+                  {isRTL ? 'من أعمالنا' : 'Our Works'}
+                </h2>
+              </div>
+              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+                {isRTL 
+                  ? 'نماذج من تصاميم الإنفوجرافيك الاحترافية التي نفذناها'
+                  : 'Samples of professional infographic designs we have created'
+                }
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+              {portfolioItems.map((item, index) => (
+                <div 
+                  key={item.id}
+                  className="ai-card overflow-hidden group hover:scale-105 transition-all duration-300 animate-fade-in"
+                  style={{ animationDelay: `${index * 0.1}s` }}
+                >
+                  <div className="relative h-48 overflow-hidden">
+                    <img 
+                      src={item.image_url} 
+                      alt={isRTL ? item.title_ar : item.title}
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                    />
+                  </div>
+                  <div className="p-4">
+                    <h3 className="font-semibold text-foreground mb-2 group-hover:text-primary transition-colors text-sm">
+                      {isRTL ? item.title_ar : item.title}
+                    </h3>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="text-center">
+              <Link to="/services">
+                <Button className="ai-button-primary group">
+                  {isRTL ? 'عرض جميع الأعمال' : 'View All Works'}
+                  <ArrowRight className="h-4 w-4 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Consulting Services Section */}
       <section className="py-16">

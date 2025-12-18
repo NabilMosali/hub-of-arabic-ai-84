@@ -1,13 +1,44 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { ArrowRight, CheckCircle } from 'lucide-react';
+import { ArrowRight, CheckCircle, Palette } from 'lucide-react';
 import QuickLinks from '@/components/common/QuickLinks';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import { UserPlus } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+
+interface PortfolioItem {
+  id: string;
+  title: string;
+  title_ar: string;
+  description: string | null;
+  description_ar: string | null;
+  category: string;
+  image_url: string;
+  display_order: number;
+  featured: boolean;
+}
 
 const Services = () => {
   const { t, isRTL } = useLanguage();
+  const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>([]);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchPortfolio = async () => {
+      const { data } = await supabase
+        .from('portfolio')
+        .select('*')
+        .eq('published', true)
+        .eq('category', 'infographic')
+        .order('display_order', { ascending: true });
+      
+      if (data) {
+        setPortfolioItems(data);
+      }
+    };
+    fetchPortfolio();
+  }, []);
 
   const services = [
     {
@@ -283,7 +314,82 @@ const Services = () => {
         </div>
       </section>
 
-      {/* CTA Section */}
+      {/* Portfolio Section - Infographic Design */}
+      <section className="py-16 bg-muted/30">
+        <div className="container mx-auto px-4">
+          <div className="max-w-6xl mx-auto">
+            <div className="flex items-center gap-4 mb-8 justify-center">
+              <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center">
+                <Palette className="w-8 h-8 text-primary" />
+              </div>
+              <div>
+                <h2 className="heading-lg text-primary">
+                  {isRTL ? 'أعمالنا - تصميم إنفوجرافيك' : 'Our Works - Infographic Design'}
+                </h2>
+                <p className="text-muted-foreground">
+                  {isRTL ? 'نماذج من تصاميمنا الاحترافية' : 'Samples of our professional designs'}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {portfolioItems.map((item, index) => (
+                <div 
+                  key={item.id}
+                  className="ai-card overflow-hidden group hover:scale-[1.02] transition-all duration-300 cursor-pointer"
+                  onClick={() => setSelectedImage(item.image_url)}
+                >
+                  <div className="relative h-64 overflow-hidden">
+                    <img 
+                      src={item.image_url} 
+                      alt={isRTL ? item.title_ar : item.title}
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                      <span className="text-white font-medium">
+                        {isRTL ? 'اضغط للتكبير' : 'Click to enlarge'}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="p-4">
+                    <h3 className="font-semibold text-foreground mb-2 group-hover:text-primary transition-colors">
+                      {isRTL ? item.title_ar : item.title}
+                    </h3>
+                    <p className="text-muted-foreground text-sm">
+                      {isRTL ? item.description_ar : item.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Image Modal */}
+      {selectedImage && (
+        <div 
+          className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4"
+          onClick={() => setSelectedImage(null)}
+        >
+          <div className="relative max-w-5xl max-h-[90vh] overflow-auto">
+            <img 
+              src={selectedImage} 
+              alt="Portfolio item"
+              className="max-w-full max-h-[90vh] object-contain rounded-lg"
+            />
+            <button 
+              className="absolute top-4 right-4 bg-white/20 hover:bg-white/30 text-white rounded-full p-2 transition-colors"
+              onClick={() => setSelectedImage(null)}
+            >
+              <span className="sr-only">Close</span>
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
+
+
       <section className="py-16 bg-primary/5">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto text-center">
