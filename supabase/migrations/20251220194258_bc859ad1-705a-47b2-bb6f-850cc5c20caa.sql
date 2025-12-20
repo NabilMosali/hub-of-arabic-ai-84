@@ -1,0 +1,6 @@
+-- Insert new infographic portfolio items
+INSERT INTO public.portfolio (title, title_ar, description, description_ar, category, image_url, display_order, featured, published)
+VALUES 
+  ('Western Union Transfer Process', 'عملية تحويل واستلام الحوالات النقدية عبر ويسترن يونيون', 'Infographic explaining the money transfer and receiving process via Western Union', 'إنفوجرافيك يشرح عملية تحويل واستلام الحوالات النقدية عبر ويسترن يونيون', 'infographic', '/portfolio/infographic-western-union.png', 5, false, true),
+  ('Fraud Awareness in Money Transfers', 'احذر الاحتيال في الحوالات', 'Awareness infographic about fraud risks and safety tips in money transfers', 'إنفوجرافيك توعوي حول مخاطر الاحتيال ونصائح أمنية في الحوالات النقدية', 'infographic', '/portfolio/infographic-fraud-awareness.png', 6, false, true),
+  ('Comprehensive Marketing Plan', 'خطة تسويقية شاملة لمشروع حوالات نقدية', 'Strategic marketing plan infographic for a money transfer project', 'إنفوجرافيك خطة تسويقية استراتيجية شاملة لمشروع حوالات نقدية', 'infographic', '/portfolio/infographic-marketing-plan.png', 7, false, true);
