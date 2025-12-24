@@ -75,6 +75,9 @@ const App = () => (
                   <Route path="/prompts" element={<EngineeringPrompts />} />
                   <Route path="/prompt-services" element={<PromptServices />} />
                   <Route path="/image-tools" element={<ImageTools />} />
+                  <Route path="/text-tools" element={<TextTools />} />
+                  <Route path="/video-tools" element={<VideoTools />} />
+                  <Route path="/product-tools" element={<ProductTools />} />
                   <Route path="/solutions" element={<BusinessSolutions />} />
                   <Route path="/join" element={<Join />} />
                   <Route path="/auth" element={<Auth />} />
