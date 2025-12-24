@@ -7,7 +7,7 @@ import PopulateDatabase from '@/components/PopulateDatabase';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, TrendingUp, BookOpen, Video, Zap, Newspaper, Palette, Calendar } from 'lucide-react';
+import { ArrowRight, TrendingUp, BookOpen, Video, Zap, Newspaper, Palette, Calendar, Sparkles, Star } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -220,9 +220,18 @@ const Index = () => {
       <Announcement />
 
       {/* Featured Tools Section */}
-      <section className="py-16 bg-muted/30">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
+      <section className="py-20 relative overflow-hidden">
+        {/* Background decoration */}
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-primary/5 to-transparent pointer-events-none" />
+        
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="text-center mb-14">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6">
+              <Sparkles className="h-4 w-4 text-primary" />
+              <span className="text-sm font-medium text-primary">
+                {isRTL ? 'أدوات مختارة' : 'Curated Selection'}
+              </span>
+            </div>
             <h2 className="heading-lg mb-4">
               {isRTL ? 'الأدوات المميزة' : 'Featured AI Tools'}
             </h2>
@@ -234,36 +243,72 @@ const Index = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-12">
-            {featuredTools.map((tool, index) => (
-              <Link 
-                key={tool.id} 
-                to={`/tools/${tool.id}`}
-                className="group bg-card border border-border rounded-xl p-4 hover:shadow-lg hover:border-primary/30 transition-all duration-300 animate-fade-in text-center"
-                style={{ animationDelay: `${index * 0.05}s` }}
-              >
-                <div className="w-12 h-12 mx-auto mb-3 rounded-xl bg-gradient-to-br from-primary/10 to-secondary/10 flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <span className="text-2xl font-bold gradient-text">{tool.name.charAt(0)}</span>
-                </div>
-                <h3 className="font-semibold text-sm mb-1 group-hover:text-primary transition-colors">
-                  {tool.name}
-                </h3>
-                <p className="text-xs text-muted-foreground line-clamp-2">
-                  {tool.description}
-                </p>
-                <div className="flex items-center justify-center gap-1 mt-2">
-                  <span className="text-xs text-yellow-500">★</span>
-                  <span className="text-xs text-muted-foreground">{tool.rating}</span>
-                </div>
-              </Link>
-            ))}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 md:gap-4 mb-12">
+            {featuredTools.map((tool, index) => {
+              // Tool category icons
+              const getCategoryIcon = (category: string) => {
+                switch (category) {
+                  case 'chatbot': return '💬';
+                  case 'image': return '🎨';
+                  case 'video': return '🎬';
+                  default: return '🤖';
+                }
+              };
+              
+              return (
+                <Link 
+                  key={tool.id} 
+                  to={`/tools/${tool.id}`}
+                  className="group relative bg-card/80 backdrop-blur-sm border border-border/50 rounded-2xl p-4 hover:shadow-xl hover:shadow-primary/10 hover:border-primary/40 hover:-translate-y-1 transition-all duration-300 animate-fade-in"
+                  style={{ animationDelay: `${index * 0.08}s` }}
+                >
+                  {/* Glow effect on hover */}
+                  <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/0 to-secondary/0 group-hover:from-primary/5 group-hover:to-secondary/5 transition-all duration-300" />
+                  
+                  <div className="relative z-10">
+                    {/* Icon with gradient background */}
+                    <div className="w-14 h-14 mx-auto mb-3 rounded-xl bg-gradient-to-br from-primary/20 via-accent/15 to-secondary/20 flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 shadow-sm">
+                      <span className="text-2xl">{getCategoryIcon(tool.category)}</span>
+                    </div>
+                    
+                    {/* Tool name */}
+                    <h3 className="font-bold text-sm mb-1.5 text-center group-hover:text-primary transition-colors line-clamp-1">
+                      {tool.name}
+                    </h3>
+                    
+                    {/* Short description */}
+                    <p className="text-xs text-muted-foreground text-center line-clamp-2 mb-3 min-h-[32px]">
+                      {tool.description}
+                    </p>
+                    
+                    {/* Rating and pricing */}
+                    <div className="flex items-center justify-between text-xs">
+                      <div className="flex items-center gap-1 px-2 py-1 rounded-full bg-yellow-500/10">
+                        <Star className="h-3 w-3 fill-yellow-500 text-yellow-500" />
+                        <span className="font-medium text-yellow-600 dark:text-yellow-400">{tool.rating}</span>
+                      </div>
+                      <span className={`px-2 py-1 rounded-full text-[10px] font-medium ${
+                        tool.pricing === 'freemium'
+                          ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
+                          : 'bg-orange-500/10 text-orange-600 dark:text-orange-400'
+                      }`}>
+                        {isRTL 
+                          ? tool.pricing === 'freemium' ? 'فريميوم' : 'مدفوع'
+                          : tool.pricing
+                        }
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
 
           <div className="text-center">
             <Link to="/tools">
-              <Button className="ai-button-primary group">
+              <Button className="ai-button-primary group px-8 py-6 text-base">
                 {isRTL ? 'عرض جميع الأدوات' : 'View All Tools'}
-                <ArrowRight className="h-4 w-4 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
+                <ArrowRight className="h-5 w-5 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
               </Button>
             </Link>
           </div>
