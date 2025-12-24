@@ -16,7 +16,6 @@ const NewsletterSignup = ({ variant = 'full', className = '' }: NewsletterSignup
   const { toast } = useToast();
   const { language, isRTL } = useLanguage();
   const [email, setEmail] = useState('');
-  const [name, setName] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubscribed, setIsSubscribed] = useState(false);
 
@@ -45,7 +44,6 @@ const NewsletterSignup = ({ variant = 'full', className = '' }: NewsletterSignup
           },
           body: JSON.stringify({
             email: email.toLowerCase().trim(),
-            name: name.trim() || undefined,
             language: language
           }),
         }
@@ -69,7 +67,6 @@ const NewsletterSignup = ({ variant = 'full', className = '' }: NewsletterSignup
         });
         setIsSubscribed(true);
         setEmail('');
-        setName('');
       }
     } catch (error: any) {
       console.error('Error subscribing to newsletter:', error);
@@ -108,37 +105,24 @@ const NewsletterSignup = ({ variant = 'full', className = '' }: NewsletterSignup
             </span>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-3">
-            <Input
-              type="text"
-              placeholder={isRTL ? 'الاسم (اختياري)' : 'Name (optional)'}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="bg-background"
-            />
+          <form onSubmit={handleSubmit} className="flex gap-2">
             <Input
               type="email"
               placeholder={isRTL ? 'البريد الإلكتروني' : 'Email address'}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="bg-background"
+              className="bg-background flex-1"
             />
             <Button 
               type="submit" 
-              className="w-full ai-button-primary" 
+              className="ai-button-primary px-6" 
               disabled={isSubmitting}
             >
               {isSubmitting ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  {isRTL ? 'جاري الإرسال...' : 'Sending...'}
-                </>
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <>
-                  <Mail className="h-4 w-4 mr-2" />
-                  {isRTL ? 'اشترك الآن' : 'Subscribe Now'}
-                </>
+                <Mail className="h-4 w-4" />
               )}
             </Button>
           </form>
@@ -181,13 +165,7 @@ const NewsletterSignup = ({ variant = 'full', className = '' }: NewsletterSignup
                   </p>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <Input
-                    type="text"
-                    placeholder={isRTL ? 'الاسم (اختياري)' : 'Name (optional)'}
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                  />
+              <form onSubmit={handleSubmit} className="space-y-4">
                   <Input
                     type="email"
                     placeholder={isRTL ? 'البريد الإلكتروني' : 'Email address'}
@@ -196,7 +174,7 @@ const NewsletterSignup = ({ variant = 'full', className = '' }: NewsletterSignup
                     required
                   />
                   
-                  <Button 
+                  <Button
                     type="submit" 
                     className="w-full ai-button-primary" 
                     disabled={isSubmitting}
