@@ -82,41 +82,30 @@ const NewsletterSignup = ({ variant = 'full', className = '' }: NewsletterSignup
 
   if (variant === 'inline') {
     return (
-      <div className={`bg-gradient-to-r from-primary/10 to-primary/5 rounded-lg p-6 ${className}`}>
-        <div className="flex items-center gap-4 mb-4">
-          <div className="bg-primary/20 rounded-full p-3">
-            <Mail className="h-6 w-6 text-primary" />
-          </div>
-          <div>
-            <h3 className="text-lg font-semibold">
-              {isRTL ? 'اشترك في القائمة البريدية' : 'Subscribe to Newsletter'}
-            </h3>
-            <p className="text-sm text-muted-foreground">
-              {isRTL ? 'احصل على أحدث أخبار ومقالات الذكاء الاصطناعي' : 'Get the latest AI news and articles'}
-            </p>
-          </div>
-        </div>
+      <div className={className}>
+        <h4 className="text-sm font-medium mb-2">
+          {isRTL ? 'اشترك في القائمة البريدية' : 'Newsletter'}
+        </h4>
         
         {isSubscribed ? (
-          <div className="flex items-center gap-2 text-green-600 bg-green-100 dark:bg-green-900/20 p-4 rounded-lg">
-            <Send className="h-5 w-5" />
-            <span className="text-sm font-medium">
-              {isRTL ? 'تم إرسال رابط التأكيد! تحقق من بريدك الإلكتروني.' : 'Confirmation link sent! Check your email.'}
-            </span>
+          <div className="flex items-center gap-2 text-green-600 text-sm">
+            <CheckCircle className="h-4 w-4" />
+            <span>{isRTL ? 'تم إرسال رابط التأكيد!' : 'Confirmation sent!'}</span>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="flex gap-2">
             <Input
               type="email"
-              placeholder={isRTL ? 'البريد الإلكتروني' : 'Email address'}
+              placeholder={isRTL ? 'البريد الإلكتروني' : 'Email'}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="bg-background flex-1"
+              className="bg-background h-9 text-sm"
             />
             <Button 
               type="submit" 
-              className="ai-button-primary px-6" 
+              size="sm"
+              className="ai-button-primary px-3" 
               disabled={isSubmitting}
             >
               {isSubmitting ? (
