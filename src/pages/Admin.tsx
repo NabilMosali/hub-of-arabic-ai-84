@@ -12,12 +12,15 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { JoinApplication, NewsletterSubscription } from '@/hooks/useSupabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import { Eye, FileText, Video, Mail, Users, Trash2, Shield, UserCheck, Plus, Edit, Newspaper, Bot, Check, X, Send, Loader2, Sparkles } from 'lucide-react';
+import { Eye, FileText, Video, Mail, Users, Trash2, Shield, UserCheck, Plus, Edit, Newspaper, Bot, Check, X, Send, Loader2, Sparkles, BookOpen } from 'lucide-react';
 import UpdateToolImages from '@/components/admin/UpdateToolImages';
 import GenerateToolDetails from '@/components/admin/GenerateToolDetails';
 import NewsManager from '@/components/admin/NewsManager';
 import PromptsManager from '@/components/admin/PromptsManager';
 import NewsletterManager from '@/components/admin/NewsletterManager';
+import VideosManager from '@/components/admin/VideosManager';
+import CoursesManager from '@/components/admin/CoursesManager';
+import ToolsManager from '@/components/admin/ToolsManager';
 import { useToast } from '@/hooks/use-toast';
 
 type UserProfile = {
@@ -291,42 +294,46 @@ const Admin = () => {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-9 mb-8">
-            <TabsTrigger value="overview" className="flex items-center gap-2">
+          <TabsList className="grid w-full grid-cols-5 lg:grid-cols-10 mb-8 h-auto gap-1">
+            <TabsTrigger value="overview" className="flex items-center gap-1 text-xs lg:text-sm py-2">
               <Eye className="h-4 w-4" />
-              نظرة عامة
+              <span className="hidden lg:inline">نظرة عامة</span>
             </TabsTrigger>
-            <TabsTrigger value="users" className="flex items-center gap-2">
+            <TabsTrigger value="users" className="flex items-center gap-1 text-xs lg:text-sm py-2">
               <Users className="h-4 w-4" />
-              المستخدمين
+              <span className="hidden lg:inline">المستخدمين</span>
             </TabsTrigger>
-            <TabsTrigger value="articles" className="flex items-center gap-2">
-              <FileText className="h-4 w-4" />
-              المقالات
-            </TabsTrigger>
-            <TabsTrigger value="ai-tools" className="flex items-center gap-2">
+            <TabsTrigger value="ai-tools" className="flex items-center gap-1 text-xs lg:text-sm py-2">
               <Bot className="h-4 w-4" />
-              أدوات الذكاء
+              <span className="hidden lg:inline">الأدوات</span>
             </TabsTrigger>
-            <TabsTrigger value="videos" className="flex items-center gap-2">
+            <TabsTrigger value="courses" className="flex items-center gap-1 text-xs lg:text-sm py-2">
+              <BookOpen className="h-4 w-4" />
+              <span className="hidden lg:inline">الدورات</span>
+            </TabsTrigger>
+            <TabsTrigger value="videos" className="flex items-center gap-1 text-xs lg:text-sm py-2">
               <Video className="h-4 w-4" />
-              الفيديوهات
+              <span className="hidden lg:inline">الفيديوهات</span>
             </TabsTrigger>
-            <TabsTrigger value="news" className="flex items-center gap-2">
+            <TabsTrigger value="articles" className="flex items-center gap-1 text-xs lg:text-sm py-2">
+              <FileText className="h-4 w-4" />
+              <span className="hidden lg:inline">المقالات</span>
+            </TabsTrigger>
+            <TabsTrigger value="news" className="flex items-center gap-1 text-xs lg:text-sm py-2">
               <Newspaper className="h-4 w-4" />
-              الأخبار
+              <span className="hidden lg:inline">الأخبار</span>
             </TabsTrigger>
-            <TabsTrigger value="prompts" className="flex items-center gap-2">
+            <TabsTrigger value="prompts" className="flex items-center gap-1 text-xs lg:text-sm py-2">
               <Sparkles className="h-4 w-4" />
-              الأوامر
+              <span className="hidden lg:inline">الأوامر</span>
             </TabsTrigger>
-            <TabsTrigger value="applications" className="flex items-center gap-2">
+            <TabsTrigger value="applications" className="flex items-center gap-1 text-xs lg:text-sm py-2">
               <UserCheck className="h-4 w-4" />
-              الطلبات
+              <span className="hidden lg:inline">الطلبات</span>
             </TabsTrigger>
-            <TabsTrigger value="newsletter" className="flex items-center gap-2">
+            <TabsTrigger value="newsletter" className="flex items-center gap-1 text-xs lg:text-sm py-2">
               <Mail className="h-4 w-4" />
-              النشرة
+              <span className="hidden lg:inline">النشرة</span>
             </TabsTrigger>
           </TabsList>
 
@@ -628,70 +635,7 @@ const Admin = () => {
           </TabsContent>
 
           <TabsContent value="ai-tools">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 justify-between">
-                  <div className="flex items-center gap-2">
-                    <Bot className="h-5 w-5" />
-                    إدارة أدوات الذكاء الاصطناعي
-                  </div>
-                  <Button onClick={() => openCreateDialog('ai_tools')}>
-                    <Plus className="h-4 w-4 ml-2" />
-                    إضافة أداة
-                  </Button>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>الاسم</TableHead>
-                        <TableHead>القسم</TableHead>
-                        <TableHead>السعر</TableHead>
-                        <TableHead>التقييم</TableHead>
-                        <TableHead>مميز</TableHead>
-                        <TableHead>إجراءات</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {aiTools.map((tool) => (
-                        <TableRow key={tool.id}>
-                          <TableCell className="font-medium">{tool.name}</TableCell>
-                          <TableCell>{tool.category}</TableCell>
-                          <TableCell>{tool.pricing}</TableCell>
-                          <TableCell>{tool.rating || 'غير مقيم'}</TableCell>
-                          <TableCell>
-                            <Badge variant={tool.featured ? 'default' : 'secondary'}>
-                              {tool.featured ? 'مميز' : 'عادي'}
-                            </Badge>
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex gap-2">
-                              <Button 
-                                variant="outline" 
-                                size="sm"
-                                onClick={() => openEditDialog('ai_tools', tool)}
-                              >
-                                <Edit className="h-4 w-4" />
-                              </Button>
-                              <Button 
-                                variant="destructive" 
-                                size="sm"
-                                onClick={() => handleDelete('ai_tools', tool.id)}
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-              </CardContent>
-            </Card>
-            
+            <ToolsManager />
             <div className="mt-6 space-y-4">
               <UpdateToolImages />
               <GenerateToolDetails />
@@ -699,69 +643,11 @@ const Admin = () => {
           </TabsContent>
 
           <TabsContent value="videos">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 justify-between">
-                  <div className="flex items-center gap-2">
-                    <Video className="h-5 w-5" />
-                    إدارة الفيديوهات
-                  </div>
-                  <Button onClick={() => openCreateDialog('videos')}>
-                    <Plus className="h-4 w-4 ml-2" />
-                    إضافة فيديو
-                  </Button>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>العنوان</TableHead>
-                        <TableHead>المدة</TableHead>
-                        <TableHead>القسم</TableHead>
-                        <TableHead>الحالة</TableHead>
-                        <TableHead>المشاهدات</TableHead>
-                        <TableHead>إجراءات</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {videos.map((video) => (
-                        <TableRow key={video.id}>
-                          <TableCell className="font-medium">{video.title}</TableCell>
-                          <TableCell>{video.duration}</TableCell>
-                          <TableCell>{video.category}</TableCell>
-                          <TableCell>
-                            <Badge variant={video.published ? 'default' : 'secondary'}>
-                              {video.published ? 'منشور' : 'مسودة'}
-                            </Badge>
-                          </TableCell>
-                          <TableCell>{video.views || '0'}</TableCell>
-                          <TableCell>
-                            <div className="flex gap-2">
-                              <Button 
-                                variant="outline" 
-                                size="sm"
-                                onClick={() => openEditDialog('videos', video)}
-                              >
-                                <Edit className="h-4 w-4" />
-                              </Button>
-                              <Button 
-                                variant="destructive" 
-                                size="sm"
-                                onClick={() => handleDelete('videos', video.id)}
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-              </CardContent>
-            </Card>
+            <VideosManager />
+          </TabsContent>
+
+          <TabsContent value="courses">
+            <CoursesManager />
           </TabsContent>
 
           <TabsContent value="news">
