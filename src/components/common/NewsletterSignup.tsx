@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Mail, CheckCircle, Loader2 } from 'lucide-react';
+import { Mail, CheckCircle, Loader2, Send } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface NewsletterSignupProps {
   variant?: 'full' | 'inline';
@@ -13,7 +14,9 @@ interface NewsletterSignupProps {
 
 const NewsletterSignup = ({ variant = 'full', className = '' }: NewsletterSignupProps) => {
   const { toast } = useToast();
+  const { language, isRTL } = useLanguage();
   const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubscribed, setIsSubscribed] = useState(false);
 
@@ -22,8 +25,8 @@ const NewsletterSignup = ({ variant = 'full', className = '' }: NewsletterSignup
     
     if (!email) {
       toast({
-        title: "خطأ",
-        description: "يرجى إدخال البريد الإلكتروني",
+        title: isRTL ? "خطأ" : "Error",
+        description: isRTL ? "يرجى إدخال البريد الإلكتروني" : "Please enter your email",
         variant: "destructive",
       });
       return;
@@ -32,37 +35,47 @@ const NewsletterSignup = ({ variant = 'full', className = '' }: NewsletterSignup
     setIsSubmitting(true);
 
     try {
-      const { error } = await supabase
-        .from('newsletter_subscriptions')
-        .insert([
-          {
+      // Use the new double opt-in edge function
+      const response = await fetch(
+        'https://ytipvfrlsmazamdyfidk.supabase.co/functions/v1/newsletter-subscribe',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
             email: email.toLowerCase().trim(),
-          }
-        ]);
-
-      if (error) {
-        if (error.code === '23505') { // Unique constraint violation
-          toast({
-            title: "مشترك بالفعل",
-            description: "هذا البريد الإلكتروني مشترك بالفعل في القائمة البريدية.",
-            variant: "destructive",
-          });
-        } else {
-          throw error;
+            name: name.trim() || undefined,
+            language: language
+          }),
         }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Subscription failed');
+      }
+
+      if (data.alreadySubscribed) {
+        toast({
+          title: isRTL ? "مشترك بالفعل" : "Already Subscribed",
+          description: data.message,
+        });
       } else {
         toast({
-          title: "تم الاشتراك بنجاح!",
-          description: "شكراً لاشتراكك في القائمة البريدية. ستصلك أحدث الأخبار والمقالات.",
+          title: isRTL ? "تحقق من بريدك الإلكتروني" : "Check Your Email",
+          description: data.message,
         });
         setIsSubscribed(true);
         setEmail('');
+        setName('');
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error subscribing to newsletter:', error);
       toast({
-        title: "خطأ في الاشتراك",
-        description: "حدث خطأ أثناء الاشتراك. يرجى المحاولة مرة أخرى.",
+        title: isRTL ? "خطأ في الاشتراك" : "Subscription Error",
+        description: isRTL ? "حدث خطأ أثناء الاشتراك. يرجى المحاولة مرة أخرى." : "An error occurred. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -78,23 +91,34 @@ const NewsletterSignup = ({ variant = 'full', className = '' }: NewsletterSignup
             <Mail className="h-6 w-6 text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold">اشترك في القائمة البريدية</h3>
+            <h3 className="text-lg font-semibold">
+              {isRTL ? 'اشترك في القائمة البريدية' : 'Subscribe to Newsletter'}
+            </h3>
             <p className="text-sm text-muted-foreground">
-              احصل على أحدث أخبار ومقالات الذكاء الاصطناعي
+              {isRTL ? 'احصل على أحدث أخبار ومقالات الذكاء الاصطناعي' : 'Get the latest AI news and articles'}
             </p>
           </div>
         </div>
         
         {isSubscribed ? (
-          <div className="flex items-center gap-2 text-green-600">
-            <CheckCircle className="h-5 w-5" />
-            <span className="text-sm font-medium">تم الاشتراك بنجاح!</span>
+          <div className="flex items-center gap-2 text-green-600 bg-green-100 dark:bg-green-900/20 p-4 rounded-lg">
+            <Send className="h-5 w-5" />
+            <span className="text-sm font-medium">
+              {isRTL ? 'تم إرسال رابط التأكيد! تحقق من بريدك الإلكتروني.' : 'Confirmation link sent! Check your email.'}
+            </span>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-3">
             <Input
+              type="text"
+              placeholder={isRTL ? 'الاسم (اختياري)' : 'Name (optional)'}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="bg-background"
+            />
+            <Input
               type="email"
-              placeholder="البريد الإلكتروني"
+              placeholder={isRTL ? 'البريد الإلكتروني' : 'Email address'}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -108,12 +132,12 @@ const NewsletterSignup = ({ variant = 'full', className = '' }: NewsletterSignup
               {isSubmitting ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  جاري الاشتراك...
+                  {isRTL ? 'جاري الإرسال...' : 'Sending...'}
                 </>
               ) : (
                 <>
                   <Mail className="h-4 w-4 mr-2" />
-                  اشترك الآن
+                  {isRTL ? 'اشترك الآن' : 'Subscribe Now'}
                 </>
               )}
             </Button>
@@ -132,29 +156,41 @@ const NewsletterSignup = ({ variant = 'full', className = '' }: NewsletterSignup
               <div className="bg-primary/20 rounded-full p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
                 <Mail className="h-8 w-8 text-primary" />
               </div>
-              <CardTitle className="text-2xl">اشترك في القائمة البريدية</CardTitle>
+              <CardTitle className="text-2xl">
+                {isRTL ? 'اشترك في القائمة البريدية' : 'Subscribe to Newsletter'}
+              </CardTitle>
               <CardDescription className="text-base">
-                كن أول من يعلم بأحدث أخبار ومقالات الذكاء الاصطناعي باللغة العربية
+                {isRTL 
+                  ? 'كن أول من يعلم بأحدث أخبار ومقالات الذكاء الاصطناعي باللغة العربية'
+                  : 'Be the first to know about the latest AI news and articles'}
               </CardDescription>
             </CardHeader>
             <CardContent>
               {isSubscribed ? (
                 <div className="text-center">
-                  <div className="bg-green-100 dark:bg-green-900/20 rounded-full p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
-                    <CheckCircle className="h-8 w-8 text-green-600" />
+                  <div className="bg-blue-100 dark:bg-blue-900/20 rounded-full p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+                    <Send className="h-8 w-8 text-blue-600" />
                   </div>
-                  <h3 className="text-lg font-semibold text-green-600 mb-2">
-                    تم الاشتراك بنجاح!
+                  <h3 className="text-lg font-semibold text-blue-600 mb-2">
+                    {isRTL ? 'تحقق من بريدك الإلكتروني!' : 'Check Your Email!'}
                   </h3>
                   <p className="text-muted-foreground">
-                    شكراً لاشتراكك في القائمة البريدية. ستصلك أحدث الأخبار والمقالات على بريدك الإلكتروني.
+                    {isRTL 
+                      ? 'تم إرسال رابط التأكيد إلى بريدك الإلكتروني. يرجى الضغط على الرابط لتأكيد اشتراكك.'
+                      : 'A confirmation link has been sent to your email. Please click the link to confirm your subscription.'}
                   </p>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <Input
+                    type="text"
+                    placeholder={isRTL ? 'الاسم (اختياري)' : 'Name (optional)'}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                  />
+                  <Input
                     type="email"
-                    placeholder="البريد الإلكتروني"
+                    placeholder={isRTL ? 'البريد الإلكتروني' : 'Email address'}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
@@ -168,18 +204,20 @@ const NewsletterSignup = ({ variant = 'full', className = '' }: NewsletterSignup
                     {isSubmitting ? (
                       <>
                         <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                        جاري الاشتراك...
+                        {isRTL ? 'جاري الإرسال...' : 'Sending...'}
                       </>
                     ) : (
                       <>
                         <Mail className="h-4 w-4 mr-2" />
-                        اشترك في القائمة البريدية
+                        {isRTL ? 'اشترك في القائمة البريدية' : 'Subscribe to Newsletter'}
                       </>
                     )}
                   </Button>
                   
                   <p className="text-xs text-muted-foreground text-center">
-                    بالاشتراك، أنت توافق على تلقي رسائل بريد إلكتروني منا. يمكنك إلغاء الاشتراك في أي وقت.
+                    {isRTL 
+                      ? 'ستصلك رسالة تأكيد على بريدك الإلكتروني. يجب تأكيد الاشتراك لاستلام النشرات البريدية.'
+                      : "You'll receive a confirmation email. You must confirm to receive newsletters."}
                   </p>
                 </form>
               )}

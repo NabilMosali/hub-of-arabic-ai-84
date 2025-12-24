@@ -523,6 +523,9 @@ export type Database = {
       }
       newsletter_subscriptions: {
         Row: {
+          confirmation_token: string | null
+          confirmed: boolean | null
+          confirmed_at: string | null
           email: string
           id: string
           is_active: boolean
@@ -532,6 +535,9 @@ export type Database = {
           unsubscribed_at: string | null
         }
         Insert: {
+          confirmation_token?: string | null
+          confirmed?: boolean | null
+          confirmed_at?: string | null
           email: string
           id?: string
           is_active?: boolean
@@ -541,6 +547,9 @@ export type Database = {
           unsubscribed_at?: string | null
         }
         Update: {
+          confirmation_token?: string | null
+          confirmed?: boolean | null
+          confirmed_at?: string | null
           email?: string
           id?: string
           is_active?: boolean
