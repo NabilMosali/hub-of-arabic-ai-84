@@ -1131,6 +1131,16 @@ const Admin = () => {
             <PromptsManager />
           </TabsContent>
 
+          {/* News Tab - using enhanced component */}
+          <TabsContent value="news">
+            <NewsManager />
+          </TabsContent>
+
+          {/* Newsletter Tab */}
+          <TabsContent value="newsletter">
+            <NewsletterManager />
+          </TabsContent>
+
         </Tabs>
         {/* Edit/Create Dialog */}
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
