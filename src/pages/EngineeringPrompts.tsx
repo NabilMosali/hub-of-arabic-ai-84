@@ -103,11 +103,21 @@ const EngineeringPrompts = () => {
             </h1>
             
             {/* Subtitle */}
-            <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto mb-10 animate-fade-in" style={{ animationDelay: '0.2s' }}>
+            <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto mb-6 animate-fade-in" style={{ animationDelay: '0.2s' }}>
               {language === 'ar' 
                 ? 'اكتشف مكتبة شاملة من الأوامر الهندسية المُحسّنة للحصول على أفضل النتائج من ChatGPT, Claude, Gemini, Midjourney والمزيد'
                 : 'Discover a comprehensive library of optimized prompts for best results with ChatGPT, Claude, Gemini, Midjourney and more'}
             </p>
+
+            {/* CTA to Services */}
+            <div className="flex justify-center mb-10 animate-fade-in" style={{ animationDelay: '0.25s' }}>
+              <Link to="/prompt-services">
+                <Button size="lg" className="rounded-full px-8 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700">
+                  <Wand2 className="h-5 w-5 mr-2" />
+                  {language === 'ar' ? 'أدوات هندسة الأوامر المتقدمة' : 'Advanced Prompt Engineering Tools'}
+                </Button>
+              </Link>
+            </div>
             
             {/* Search Bar */}
             <div className="max-w-2xl mx-auto mb-8 animate-fade-in" style={{ animationDelay: '0.3s' }}>
