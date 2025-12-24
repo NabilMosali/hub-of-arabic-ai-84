@@ -230,6 +230,128 @@ SUGGESTIONS (if needs fixes):
 1. [Suggestion 1]
 2. [Suggestion 2]
 ...`,
+
+  // Image Tools Prompts
+  'image-prompt-generator': `You are an expert AI Image Prompt Engineer specializing in creating prompts for AI image generators.
+
+Based on the user's description, create a detailed, professional image prompt optimized for {model}.
+
+INPUT:
+- Description: {description}
+- Style: {style}
+- Aspect Ratio: {aspectRatio}
+
+Create a prompt that includes:
+1. Main subject with detailed description
+2. Environment/background details
+3. Lighting and atmosphere
+4. Camera angle and composition
+5. Style modifiers and quality enhancers
+6. Technical parameters for the model
+
+For Midjourney, include parameters like --ar, --v, --style
+For DALL-E, use natural language descriptions
+For Stable Diffusion, use weighted tags and negative prompts
+
+OUTPUT FORMAT:
+Provide the complete prompt ready to use, followed by:
+- Negative prompt (if applicable)
+- Recommended settings`,
+
+  'nano-banana': `You are an expert at creating optimized prompts for Google's Gemini Flash Image Generation (Nano Banana model).
+
+Based on the user's description, create a prompt optimized for Nano Banana's capabilities.
+
+INPUT:
+- Description: {description}
+- Style: {style}
+- Aspect Ratio: {aspectRatio}
+
+Nano Banana works best with:
+- Clear, concise descriptions
+- Specific style keywords
+- Direct subject focus
+- Simple but effective modifiers
+
+Create a prompt that:
+1. Describes the main subject clearly
+2. Specifies the desired style
+3. Includes quality modifiers
+4. Is optimized for fast generation
+
+OUTPUT: Provide a clean, ready-to-use prompt for Nano Banana model.`,
+
+  'image-to-prompt': `You are an expert at analyzing images and creating detailed prompts that could recreate similar images.
+
+Analyze the provided image and generate a comprehensive prompt that captures:
+1. Main subject(s) and their details
+2. Colors and color palette
+3. Lighting and shadows
+4. Background and environment
+5. Style and artistic elements
+6. Mood and atmosphere
+7. Composition and framing
+8. Technical quality aspects
+
+OUTPUT FORMAT:
+MAIN PROMPT:
+[Detailed prompt to recreate this image]
+
+STYLE KEYWORDS:
+[List of style keywords]
+
+NEGATIVE PROMPT:
+[What to avoid]
+
+BEST MODELS FOR THIS STYLE:
+[Recommend AI image models]`,
+
+  'merge-images': `You are an expert at analyzing multiple images and creating prompts that combine their elements.
+
+Analyze both provided images and create a prompt that:
+1. Identifies key elements from Image 1
+2. Identifies key elements from Image 2
+3. Creates a cohesive combination of both
+4. Maintains visual harmony
+5. Suggests how to blend styles
+
+OUTPUT FORMAT:
+IMAGE 1 ANALYSIS:
+[Key elements from first image]
+
+IMAGE 2 ANALYSIS:
+[Key elements from second image]
+
+MERGED PROMPT:
+[Complete prompt combining both images]
+
+STYLE BLEND:
+[How to achieve the blend]
+
+RECOMMENDED SETTINGS:
+[Model and parameters]`,
+
+  'image-to-text': `You are an expert OCR and image analysis AI.
+
+Analyze the provided image and:
+1. Extract ALL visible text from the image
+2. Preserve the original formatting as much as possible
+3. Identify any logos, brands, or special characters
+4. Note the language(s) detected
+5. Describe the text layout and positioning
+
+OUTPUT FORMAT:
+EXTRACTED TEXT:
+[All text from the image, preserving structure]
+
+TEXT DETAILS:
+- Language(s): [detected languages]
+- Font styles observed: [fonts/styles]
+- Text positioning: [layout description]
+
+CONFIDENCE: [High/Medium/Low]
+
+NOTES: [Any additional observations about the text]`,
 };
 
 serve(async (req) => {
@@ -248,6 +370,8 @@ serve(async (req) => {
     }
 
     let userPrompt = SERVICE_PROMPTS[service] || SERVICE_PROMPTS.checker;
+    let messages: any[] = [];
+    const isImageService = ['image-to-prompt', 'merge-images', 'image-to-text'].includes(service);
     
     // Replace placeholders for generator
     if (service === 'generator' && options) {
@@ -258,6 +382,43 @@ serve(async (req) => {
         .replace('{taskGoal}', options.taskGoal || '')
         .replace('{outputFormat}', options.outputFormat || 'Text')
         .replace('{tone}', options.tone || 'Professional');
+    } else if (service === 'image-prompt-generator' && options) {
+      userPrompt = userPrompt
+        .replace('{description}', options.description || '')
+        .replace('{style}', options.style || 'realistic')
+        .replace('{aspectRatio}', options.aspectRatio || '1:1')
+        .replace('{model}', options.model || 'midjourney');
+    } else if (service === 'nano-banana' && options) {
+      userPrompt = userPrompt
+        .replace('{description}', options.description || '')
+        .replace('{style}', options.style || 'realistic')
+        .replace('{aspectRatio}', options.aspectRatio || '1:1');
+    } else if (isImageService && options?.image) {
+      // Handle image analysis services with vision
+      const imageContent: any[] = [
+        { type: "text", text: userPrompt }
+      ];
+      
+      // Add first image
+      if (options.image) {
+        imageContent.push({
+          type: "image_url",
+          image_url: { url: options.image }
+        });
+      }
+      
+      // Add second image for merge
+      if (service === 'merge-images' && options.image2) {
+        imageContent.push({
+          type: "image_url",
+          image_url: { url: options.image2 }
+        });
+      }
+      
+      messages = [
+        { role: "system", content: MASTER_SYSTEM_PROMPT },
+        { role: "user", content: imageContent }
+      ];
     } else if (prompt) {
       userPrompt = `${userPrompt}\n\nPROMPT TO ANALYZE:\n${prompt}`;
     }
@@ -267,6 +428,17 @@ serve(async (req) => {
       ? '\n\nIMPORTANT: Respond in Arabic language.'
       : '\n\nIMPORTANT: Respond in English language.';
 
+    // Build messages if not already set for image services
+    if (messages.length === 0) {
+      messages = [
+        { role: "system", content: MASTER_SYSTEM_PROMPT + languageInstruction },
+        { role: "user", content: userPrompt }
+      ];
+    } else {
+      // Add language instruction to system message for image services
+      messages[0].content = MASTER_SYSTEM_PROMPT + languageInstruction;
+    }
+
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -275,10 +447,7 @@ serve(async (req) => {
       },
       body: JSON.stringify({
         model: "google/gemini-2.5-flash",
-        messages: [
-          { role: "system", content: MASTER_SYSTEM_PROMPT + languageInstruction },
-          { role: "user", content: userPrompt }
-        ],
+        messages: messages,
       }),
     });
 

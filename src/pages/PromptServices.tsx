@@ -413,6 +413,12 @@ const PromptServices = () => {
                   {isRTL ? 'مكتبة الأوامر' : 'Prompt Library'}
                 </Button>
               </Link>
+              <Link to="/image-tools">
+                <Button variant="outline" size="lg" className="rounded-full">
+                  <Sparkles className="h-5 w-5 mr-2" />
+                  {isRTL ? 'أدوات الصور' : 'Image Tools'}
+                </Button>
+              </Link>
             </div>
           </div>
         </div>
