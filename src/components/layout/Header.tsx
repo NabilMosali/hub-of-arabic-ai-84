@@ -26,7 +26,6 @@ const Header = () => {
     { name: t('nav.home'), href: '/' },
     { name: t('nav.tools'), href: '/tools' },
     { name: t('nav.prompts'), href: '/prompts' },
-    { name: isRTL ? 'الفيديوهات' : 'Videos', href: '/videos' },
     { name: t('nav.courses'), href: '/courses' },
     { name: isRTL ? 'حلول الأعمال' : 'Solutions', href: '/solutions' },
     { name: t('nav.blog'), href: '/blog' },

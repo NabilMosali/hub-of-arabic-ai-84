@@ -1,14 +1,54 @@
-import React from 'react';
-import { Users, Target, Eye, Heart, Linkedin, Twitter, Mail, Facebook, Brain, Cog, MessageSquare, BarChart3, Sparkles, Rocket, ArrowRight } from 'lucide-react';
+import React, { useState } from 'react';
+import { Users, Target, Eye, Heart, Linkedin, Twitter, Mail, Facebook, Brain, Cog, MessageSquare, BarChart3, Sparkles, Rocket, ArrowRight, Play, X } from 'lucide-react';
 import QuickLinks from '@/components/common/QuickLinks';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Image, Video } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import aiAgentsHero from '@/assets/ai-agents-hero.jpg';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 
 const About = () => {
   const { t, isRTL } = useLanguage();
+  const [selectedVideo, setSelectedVideo] = useState<string | null>(null);
+
+  const videos = [
+    {
+      id: 'Pru1oVEhkF8',
+      title: isRTL ? 'مقدمة في الذكاء الاصطناعي' : 'Introduction to AI',
+      thumbnail: `https://img.youtube.com/vi/Pru1oVEhkF8/maxresdefault.jpg`
+    },
+    {
+      id: 'uta55awUxs4',
+      title: isRTL ? 'تطبيقات الذكاء الاصطناعي' : 'AI Applications',
+      thumbnail: `https://img.youtube.com/vi/uta55awUxs4/maxresdefault.jpg`
+    },
+    {
+      id: 'IU3bt9y2n3U',
+      title: isRTL ? 'مستقبل الذكاء الاصطناعي' : 'Future of AI',
+      thumbnail: `https://img.youtube.com/vi/IU3bt9y2n3U/maxresdefault.jpg`
+    },
+    {
+      id: 'vtpe2PRzt2U',
+      title: isRTL ? 'الذكاء الاصطناعي في الأعمال' : 'AI in Business',
+      thumbnail: `https://img.youtube.com/vi/vtpe2PRzt2U/maxresdefault.jpg`
+    },
+    {
+      id: 'hDnhf9Kxt8k',
+      title: isRTL ? 'تعلم الآلة' : 'Machine Learning',
+      thumbnail: `https://img.youtube.com/vi/hDnhf9Kxt8k/maxresdefault.jpg`
+    },
+    {
+      id: 'j02OZRjf2d8',
+      title: isRTL ? 'الذكاء الاصطناعي التوليدي' : 'Generative AI',
+      thumbnail: `https://img.youtube.com/vi/j02OZRjf2d8/maxresdefault.jpg`
+    },
+    {
+      id: 'ZtFsyo2hfO8',
+      title: isRTL ? 'أدوات الذكاء الاصطناعي' : 'AI Tools',
+      thumbnail: `https://img.youtube.com/vi/ZtFsyo2hfO8/maxresdefault.jpg`
+    }
+  ];
 
   const solutions = [
     {
@@ -256,6 +296,76 @@ const About = () => {
           />
         </div>
       </section>
+
+      {/* Videos Section */}
+      <section className="py-16 bg-background">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="heading-lg mb-4">
+              {isRTL ? 'فيديوهات تعليمية' : 'Educational Videos'}
+            </h2>
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+              {isRTL 
+                ? 'شاهد فيديوهات تعليمية عن الذكاء الاصطناعي وتطبيقاته'
+                : 'Watch educational videos about AI and its applications'
+              }
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {videos.map((video, index) => (
+              <div
+                key={video.id}
+                className="group cursor-pointer animate-fade-in"
+                style={{ animationDelay: `${index * 0.1}s` }}
+                onClick={() => setSelectedVideo(video.id)}
+              >
+                <div className="relative aspect-video rounded-xl overflow-hidden bg-muted">
+                  <img
+                    src={video.thumbnail}
+                    alt={video.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = `https://img.youtube.com/vi/${video.id}/hqdefault.jpg`;
+                    }}
+                  />
+                  <div className="absolute inset-0 bg-black/40 group-hover:bg-black/50 transition-colors flex items-center justify-center">
+                    <div className="w-16 h-16 bg-primary/90 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                      <Play className="h-8 w-8 text-primary-foreground ml-1" />
+                    </div>
+                  </div>
+                </div>
+                <h3 className="mt-3 font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-2">
+                  {video.title}
+                </h3>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Video Dialog */}
+      <Dialog open={!!selectedVideo} onOpenChange={() => setSelectedVideo(null)}>
+        <DialogContent className="max-w-4xl p-0 bg-black border-none">
+          <button
+            onClick={() => setSelectedVideo(null)}
+            className="absolute top-4 right-4 z-10 w-10 h-10 bg-black/50 hover:bg-black/70 rounded-full flex items-center justify-center transition-colors"
+          >
+            <X className="h-5 w-5 text-white" />
+          </button>
+          {selectedVideo && (
+            <div className="aspect-video">
+              <iframe
+                src={`https://www.youtube.com/embed/${selectedVideo}?autoplay=1`}
+                title="YouTube video player"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="w-full h-full"
+              />
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Solutions Section */}
       <section id="solutions" className="py-16 bg-muted/30 scroll-mt-20">
