@@ -8,31 +8,31 @@
 
 @layer base {
   :root {
-    /* AI-themed color palette - Light mode */
+    /* AI HUB color palette - Light mode */
     --background: 220 20% 97%;
     --foreground: 220 13% 15%;
 
-    /* Light mode: Subtle dark cards with transparency */
+    /* Light mode: Subtle cards */
     --card: 220 25% 96%;
     --card-foreground: 220 13% 15%;
 
     --popover: 0 0% 100%;
     --popover-foreground: 220 13% 9%;
 
-    /* Teal/Cyan primary colors - matching logo */
-    --primary: 174 72% 45%;
+    /* Deep Blue/Purple primary - matching AI HUB logo */
+    --primary: 250 60% 45%;
     --primary-foreground: 0 0% 100%;
-    --primary-hover: 174 72% 40%;
+    --primary-hover: 250 60% 40%;
 
-    /* Blue secondary */
-    --secondary: 210 90% 55%;
+    /* Purple secondary - logo gradient */
+    --secondary: 280 55% 50%;
     --secondary-foreground: 0 0% 100%;
 
     /* Neutral grays */
     --muted: 220 14% 92%;
     --muted-foreground: 220 8% 40%;
 
-    --accent: 174 72% 45%;
+    --accent: 250 60% 45%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84% 60%;
@@ -40,18 +40,18 @@
 
     --border: 220 20% 88%;
     --input: 220 20% 92%;
-    --ring: 174 72% 45%;
+    --ring: 250 60% 45%;
 
     --radius: 0.75rem;
 
-    /* AI-themed gradients - teal to blue */
-    --gradient-primary: linear-gradient(135deg, hsl(174 72% 45%), hsl(210 90% 55%));
-    --gradient-secondary: linear-gradient(135deg, hsl(174 72% 45%), hsl(174 72% 55%));
-    --gradient-hero: linear-gradient(135deg, hsl(174 72% 45%) 0%, hsl(195 85% 50%) 50%, hsl(210 90% 55%) 100%);
+    /* AI HUB gradients - deep blue to purple */
+    --gradient-primary: linear-gradient(135deg, hsl(235 65% 40%), hsl(280 55% 50%));
+    --gradient-secondary: linear-gradient(135deg, hsl(250 60% 45%), hsl(250 60% 55%));
+    --gradient-hero: linear-gradient(135deg, hsl(235 65% 40%) 0%, hsl(260 60% 48%) 50%, hsl(285 55% 52%) 100%);
     
     /* AI glow effects */
-    --shadow-ai: 0 10px 40px hsl(174 72% 45% / 0.12);
-    --shadow-glow: 0 0 30px hsl(174 72% 45% / 0.2);
+    --shadow-ai: 0 10px 40px hsl(250 60% 45% / 0.12);
+    --shadow-glow: 0 0 30px hsl(250 60% 45% / 0.2);
     
     /* Smooth transitions */
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -62,25 +62,25 @@
     --background: 224 71% 4%;
     --foreground: 213 31% 91%;
 
-    /* Dark mode: Slightly lighter cards with blue tint */
+    /* Dark mode cards */
     --card: 222 47% 11%;
     --card-foreground: 213 31% 91%;
 
     --popover: 224 71% 6%;
     --popover-foreground: 213 31% 91%;
 
-    /* Teal/Cyan primary - matching logo */
-    --primary: 174 72% 50%;
+    /* Deep Blue/Purple primary - matching AI HUB logo */
+    --primary: 250 65% 60%;
     --primary-foreground: 0 0% 100%;
-    --primary-hover: 174 72% 55%;
+    --primary-hover: 250 65% 65%;
 
-    --secondary: 210 90% 60%;
+    --secondary: 280 55% 55%;
     --secondary-foreground: 0 0% 100%;
 
     --muted: 223 47% 11%;
     --muted-foreground: 215 20% 65%;
 
-    --accent: 174 72% 50%;
+    --accent: 250 65% 60%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 63% 31%;
@@ -88,15 +88,15 @@
 
     --border: 223 47% 18%;
     --input: 223 47% 14%;
-    --ring: 174 72% 50%;
+    --ring: 250 65% 60%;
 
-    /* Enhanced dark gradients - teal to blue */
-    --gradient-primary: linear-gradient(135deg, hsl(174 72% 50%), hsl(210 90% 60%));
-    --gradient-secondary: linear-gradient(135deg, hsl(174 72% 45%), hsl(174 72% 55%));
-    --gradient-hero: linear-gradient(135deg, hsl(174 72% 45%) 0%, hsl(195 85% 50%) 50%, hsl(210 90% 60%) 100%);
+    /* Enhanced dark gradients - deep blue to purple */
+    --gradient-primary: linear-gradient(135deg, hsl(235 65% 50%), hsl(280 55% 55%));
+    --gradient-secondary: linear-gradient(135deg, hsl(250 60% 50%), hsl(250 60% 60%));
+    --gradient-hero: linear-gradient(135deg, hsl(235 65% 45%) 0%, hsl(260 60% 52%) 50%, hsl(285 55% 55%) 100%);
     
-    --shadow-ai: 0 10px 40px hsl(174 72% 50% / 0.2);
-    --shadow-glow: 0 0 40px hsl(174 72% 50% / 0.4);
+    --shadow-ai: 0 10px 40px hsl(250 65% 60% / 0.2);
+    --shadow-glow: 0 0 40px hsl(250 65% 60% / 0.4);
   }
 }
 
