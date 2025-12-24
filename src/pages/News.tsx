@@ -3,37 +3,57 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Calendar, ExternalLink, TrendingUp, Zap } from 'lucide-react';
+import { Calendar, ExternalLink, TrendingUp, Zap, RefreshCw } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Link } from 'react-router-dom';
+import { toast } from 'sonner';
 
 const News = () => {
   const { t, isRTL } = useLanguage();
   const [newsItems, setNewsItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const fetchNews = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('news')
+        .select('*')
+        .eq('published', true)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      setNewsItems(data || []);
+    } catch (error) {
+      console.error('Error fetching news:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // جلب الأخبار من Supabase
   useEffect(() => {
-    const fetchNews = async () => {
-      try {
-        const { data, error } = await supabase
-          .from('news')
-          .select('*')
-          .eq('published', true)
-          .order('created_at', { ascending: false });
-
-        if (error) throw error;
-
-        setNewsItems(data || []);
-      } catch (error) {
-        console.error('Error fetching news:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchNews();
   }, []);
+
+  // جلب أخبار جديدة من المصادر
+  const handleRefreshNews = async () => {
+    setRefreshing(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('fetch-ai-news');
+      
+      if (error) throw error;
+      
+      toast.success(isRTL ? `تم جلب ${data.newsCount} خبر جديد` : `Fetched ${data.newsCount} new articles`);
+      await fetchNews(); // إعادة تحميل الأخبار
+    } catch (error) {
+      console.error('Error refreshing news:', error);
+      toast.error(isRTL ? 'حدث خطأ أثناء تحديث الأخبار' : 'Error refreshing news');
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   // البيانات النموذجية كـ fallback
   const sampleNews = [
@@ -150,11 +170,25 @@ const News = () => {
         <div className="container mx-auto px-4">
           <div className="text-center max-w-4xl mx-auto">
             <h1 className="text-4xl md:text-6xl font-bold gradient-text mb-6">
-              أخبار الذكاء الاصطناعي
+              {isRTL ? 'أخبار الذكاء الاصطناعي' : 'AI News'}
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground mb-8">
-              آخر التطورات والأخبار في عالم الذكاء الاصطناعي من جميع أنحاء العالم
+              {isRTL 
+                ? 'آخر التطورات والأخبار في عالم الذكاء الاصطناعي من جميع أنحاء العالم'
+                : 'Latest developments and news in the world of AI from around the world'
+              }
             </p>
+            <Button 
+              onClick={handleRefreshNews} 
+              disabled={refreshing}
+              className="ai-button-primary"
+            >
+              <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
+              {refreshing 
+                ? (isRTL ? 'جاري التحديث...' : 'Refreshing...') 
+                : (isRTL ? 'تحديث الأخبار' : 'Refresh News')
+              }
+            </Button>
           </div>
         </div>
       </section>
@@ -169,7 +203,7 @@ const News = () => {
                 variant={index === 0 ? "default" : "outline"}
                 className="ai-button-secondary"
               >
-                {category.ar}
+                {isRTL ? category.ar : category.en}
               </Button>
             ))}
           </div>

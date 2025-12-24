@@ -7,8 +7,10 @@ import PopulateDatabase from '@/components/PopulateDatabase';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, TrendingUp, BookOpen, Video, Zap, Newspaper, Palette } from 'lucide-react';
+import { ArrowRight, TrendingUp, BookOpen, Video, Zap, Newspaper, Palette, Calendar } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 
 interface PortfolioItem {
   id: string;
@@ -19,9 +21,23 @@ interface PortfolioItem {
   image_url: string;
 }
 
+interface NewsItem {
+  id: string;
+  title: string;
+  title_ar: string;
+  summary: string | null;
+  summary_ar: string | null;
+  source: string;
+  image: string | null;
+  created_at: string;
+  trending: boolean;
+  urgent: boolean;
+}
+
 const Index = () => {
   const { t, isRTL } = useLanguage();
   const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>([]);
+  const [newsItems, setNewsItems] = useState<NewsItem[]>([]);
 
   useEffect(() => {
     const fetchPortfolio = async () => {
@@ -37,7 +53,22 @@ const Index = () => {
         setPortfolioItems(data);
       }
     };
+
+    const fetchNews = async () => {
+      const { data } = await supabase
+        .from('news')
+        .select('*')
+        .eq('published', true)
+        .order('created_at', { ascending: false })
+        .limit(4);
+      
+      if (data) {
+        setNewsItems(data);
+      }
+    };
+
     fetchPortfolio();
+    fetchNews();
   }, []);
 
   // Sample featured tools
@@ -212,6 +243,87 @@ const Index = () => {
           </div>
         </div>
       </section>
+
+      {/* AI News Section */}
+      {newsItems.length > 0 && (
+        <section className="py-16 bg-muted/30">
+          <div className="container mx-auto px-4">
+            <div className="text-center mb-12">
+              <div className="flex items-center justify-center gap-3 mb-4">
+                <Newspaper className="w-8 h-8 text-primary" />
+                <h2 className="heading-lg">
+                  {isRTL ? 'أخبار الذكاء الاصطناعي' : 'AI News'}
+                </h2>
+              </div>
+              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+                {isRTL 
+                  ? 'آخر الأخبار والتطورات في عالم الذكاء الاصطناعي'
+                  : 'Latest news and developments in the world of AI'
+                }
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+              {newsItems.map((news, index) => (
+                <Card 
+                  key={news.id}
+                  className="ai-card overflow-hidden group hover:scale-105 transition-all duration-300 animate-fade-in"
+                  style={{ animationDelay: `${index * 0.1}s` }}
+                >
+                  {news.image && (
+                    <div className="relative h-40 overflow-hidden">
+                      <img 
+                        src={news.image} 
+                        alt={isRTL ? news.title_ar : news.title}
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                      />
+                      <div className="absolute top-2 right-2 flex gap-1">
+                        {news.urgent && (
+                          <Badge variant="destructive" className="text-xs">
+                            {isRTL ? 'عاجل' : 'Urgent'}
+                          </Badge>
+                        )}
+                        {news.trending && (
+                          <Badge variant="default" className="text-xs">
+                            <TrendingUp className="h-3 w-3 mr-1" />
+                            {isRTL ? 'رائج' : 'Trending'}
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                  <CardHeader className="p-4 pb-2">
+                    <CardTitle className="text-sm font-semibold line-clamp-2 group-hover:text-primary transition-colors">
+                      {isRTL ? news.title_ar : news.title}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-4 pt-0">
+                    <p className="text-xs text-muted-foreground line-clamp-2 mb-3">
+                      {isRTL ? news.summary_ar : news.summary}
+                    </p>
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
+                      <span>{news.source}</span>
+                      <div className="flex items-center gap-1">
+                        <Calendar className="h-3 w-3" />
+                        <span>{new Date(news.created_at).toLocaleDateString(isRTL ? 'ar-SA' : 'en-US')}</span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
+            <div className="text-center">
+              <Link to="/news">
+                <Button className="ai-button-primary group">
+                  {isRTL ? 'عرض جميع الأخبار' : 'View All News'}
+                  <ArrowRight className="h-4 w-4 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
 
 
       {/* Vision & Mission Section */}
