@@ -1,9 +1,12 @@
+import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
+
+const openAIApiKey = Deno.env.get('OPENAI_API_KEY')
 
 // RSS feeds for AI news
 const RSS_FEEDS = [
@@ -98,34 +101,88 @@ async function fetchRSSFeed(feedUrl: string): Promise<string | null> {
   }
 }
 
-// Simple translation using pattern-based approach for Arabic
-function translateToArabic(text: string): string {
-  // This is a simplified approach - in production, you'd use a translation API
-  // For now, we'll return a prefix indicating it needs translation
+// AI Translation using OpenAI
+async function translateToArabic(title: string, summary: string): Promise<{ title_ar: string; summary_ar: string }> {
+  if (!openAIApiKey) {
+    console.log('OpenAI API key not found, using basic translation')
+    return {
+      title_ar: basicTranslate(title),
+      summary_ar: basicTranslate(summary)
+    }
+  }
+
+  try {
+    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${openAIApiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'gpt-4o-mini',
+        messages: [
+          {
+            role: 'system',
+            content: `You are a professional Arabic translator specializing in technology and AI news. 
+Translate the following news title and summary to Modern Standard Arabic.
+Keep technical terms like "AI", "ChatGPT", "OpenAI", etc. in English within the Arabic text.
+Return ONLY a JSON object with "title_ar" and "summary_ar" fields, nothing else.`
+          },
+          {
+            role: 'user',
+            content: JSON.stringify({ title, summary })
+          }
+        ],
+        max_tokens: 500,
+        temperature: 0.3
+      }),
+    })
+
+    if (!response.ok) {
+      console.error('OpenAI API error:', response.status)
+      return {
+        title_ar: basicTranslate(title),
+        summary_ar: basicTranslate(summary)
+      }
+    }
+
+    const data = await response.json()
+    const content = data.choices[0]?.message?.content
+
+    try {
+      // Try to parse the JSON response
+      const parsed = JSON.parse(content)
+      return {
+        title_ar: parsed.title_ar || basicTranslate(title),
+        summary_ar: parsed.summary_ar || basicTranslate(summary)
+      }
+    } catch {
+      console.error('Failed to parse OpenAI response:', content)
+      return {
+        title_ar: basicTranslate(title),
+        summary_ar: basicTranslate(summary)
+      }
+    }
+  } catch (error) {
+    console.error('Translation error:', error)
+    return {
+      title_ar: basicTranslate(title),
+      summary_ar: basicTranslate(summary)
+    }
+  }
+}
+
+// Basic translation fallback with common terms
+function basicTranslate(text: string): string {
   if (!text) return ''
   
-  // Common AI-related terms translation
   const translations: Record<string, string> = {
     'Artificial Intelligence': 'الذكاء الاصطناعي',
-    'AI': 'الذكاء الاصطناعي',
     'Machine Learning': 'التعلم الآلي',
     'Deep Learning': 'التعلم العميق',
     'Neural Network': 'الشبكة العصبية',
-    'ChatGPT': 'شات جي بي تي',
-    'OpenAI': 'أوبن إيه آي',
-    'Google': 'جوجل',
-    'Microsoft': 'مايكروسوفت',
-    'Apple': 'آبل',
-    'Amazon': 'أمازون',
-    'Meta': 'ميتا',
-    'Gemini': 'جيميني',
-    'Claude': 'كلود',
-    'GPT': 'جي بي تي',
-    'LLM': 'نموذج لغوي كبير',
     'Robot': 'روبوت',
     'Automation': 'الأتمتة',
-    'Data': 'البيانات',
-    'Algorithm': 'خوارزمية',
     'Technology': 'التكنولوجيا',
     'Innovation': 'الابتكار',
     'Future': 'المستقبل',
@@ -133,8 +190,12 @@ function translateToArabic(text: string): string {
     'Development': 'التطوير',
     'Model': 'نموذج',
     'Training': 'التدريب',
-    'Prediction': 'التنبؤ',
-    'Analysis': 'التحليل',
+    'launches': 'تُطلق',
+    'announces': 'تُعلن عن',
+    'introduces': 'تُقدّم',
+    'unveils': 'تكشف عن',
+    'new': 'جديد',
+    'update': 'تحديث',
   }
   
   let arabicText = text
@@ -151,7 +212,7 @@ Deno.serve(async (req) => {
   }
 
   try {
-    console.log('Starting AI news fetch...')
+    console.log('Starting AI news fetch with translation...')
     
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
@@ -181,23 +242,27 @@ Deno.serve(async (req) => {
           .maybeSingle()
 
         if (existing) {
-          console.log(`News already exists: ${parsed.title}`)
+          console.log(`News already exists: ${parsed.title.substring(0, 50)}...`)
           continue
         }
 
+        // Translate using OpenAI
+        console.log(`Translating: ${parsed.title.substring(0, 50)}...`)
+        const translated = await translateToArabic(parsed.title, parsed.description)
+
         const newsItem: NewsItem = {
           title: parsed.title,
-          title_ar: translateToArabic(parsed.title),
+          title_ar: translated.title_ar,
           summary: parsed.description,
-          summary_ar: translateToArabic(parsed.description),
+          summary_ar: translated.summary_ar,
           content: null,
           content_ar: null,
           source: feed.source,
           category: feed.category,
           image: parsed.image,
           url: parsed.link,
-          trending: Math.random() > 0.7, // Random trending for demo
-          urgent: Math.random() > 0.9,   // Random urgent for demo
+          trending: Math.random() > 0.7,
+          urgent: Math.random() > 0.9,
           published: true
         }
 
@@ -224,8 +289,9 @@ Deno.serve(async (req) => {
     return new Response(
       JSON.stringify({ 
         success: true, 
-        message: `Fetched and saved ${allNews.length} new AI news articles`,
-        newsCount: allNews.length 
+        message: `Fetched and saved ${allNews.length} new AI news articles with Arabic translation`,
+        newsCount: allNews.length,
+        translationMethod: openAIApiKey ? 'AI (OpenAI)' : 'Basic'
       }),
       { 
         headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
