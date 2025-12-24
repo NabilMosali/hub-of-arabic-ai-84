@@ -8,7 +8,7 @@ import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Plus, Edit, Trash2, Sparkles, Eye, Bookmark } from 'lucide-react';
+import { Plus, Edit, Trash2, Sparkles, Eye, Bookmark, Download, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
@@ -41,6 +41,7 @@ const PromptsManager = () => {
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingPrompt, setEditingPrompt] = useState<Prompt | null>(null);
+  const [isScraping, setIsScraping] = useState(false);
 
   const fetchPrompts = async () => {
     try {
@@ -134,6 +135,27 @@ const PromptsManager = () => {
     'أخرى'
   ];
 
+  const handleScrapePrompts = async () => {
+    setIsScraping(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('scrape-prompts');
+      
+      if (error) throw error;
+      
+      if (data?.success) {
+        toast.success(`تم جلب ${data.count} أمر من youmind.com`);
+        fetchPrompts();
+      } else {
+        throw new Error(data?.error || 'فشل في جلب الأوامر');
+      }
+    } catch (error: any) {
+      console.error('Error scraping prompts:', error);
+      toast.error(error.message || 'حدث خطأ أثناء جلب الأوامر');
+    } finally {
+      setIsScraping(false);
+    }
+  };
+
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
@@ -141,12 +163,25 @@ const PromptsManager = () => {
           <Sparkles className="h-5 w-5" />
           إدارة الأوامر (Prompts)
         </CardTitle>
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button onClick={() => setEditingPrompt(null)}>
-              <Plus className="h-4 w-4 ml-2" />
-              إضافة أمر
-            </Button>
+        <div className="flex gap-2">
+          <Button 
+            variant="outline" 
+            onClick={handleScrapePrompts}
+            disabled={isScraping}
+          >
+            {isScraping ? (
+              <Loader2 className="h-4 w-4 ml-2 animate-spin" />
+            ) : (
+              <Download className="h-4 w-4 ml-2" />
+            )}
+            {isScraping ? 'جاري الجلب...' : 'جلب من youmind.com'}
+          </Button>
+          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <DialogTrigger asChild>
+              <Button onClick={() => setEditingPrompt(null)}>
+                <Plus className="h-4 w-4 ml-2" />
+                إضافة أمر
+              </Button>
           </DialogTrigger>
           <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
@@ -332,6 +367,7 @@ const PromptsManager = () => {
             </form>
           </DialogContent>
         </Dialog>
+        </div>
       </CardHeader>
       <CardContent>
         {loading ? (

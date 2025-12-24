@@ -23,68 +23,86 @@ Deno.serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    console.log('Starting to scrape prompts from ai.belarabi.me...');
+    console.log('Starting to scrape prompts from youmind.com...');
 
-    // Scrape the main listing page
-    const listResponse = await fetch('https://api.firecrawl.dev/v1/scrape', {
+    // Use Firecrawl's crawl endpoint to get all prompt pages
+    const crawlResponse = await fetch('https://api.firecrawl.dev/v1/crawl', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        url: 'https://ai.belarabi.me/explore/?type=prompt',
-        formats: ['markdown', 'links'],
-        onlyMainContent: true,
-        waitFor: 3000,
+        url: 'https://youmind.com',
+        limit: 100,
+        scrapeOptions: {
+          formats: ['markdown'],
+          onlyMainContent: true,
+        },
+        includePaths: ['/*-prompts*'],
+        excludePaths: ['/blog/*', '/pricing/*', '/about/*', '/contact/*'],
       }),
     });
 
-    const listData = await listResponse.json();
-    console.log('Scraped listing page');
+    const crawlData = await crawlResponse.json();
+    console.log('Crawl initiated:', crawlData);
 
-    // Extract prompt links
-    const links = listData.data?.links || [];
-    const promptLinks = links.filter((link: string) => link.includes('/prompt/'));
-    
-    console.log(`Found ${promptLinks.length} prompt links`);
+    if (!crawlData.success && !crawlData.id) {
+      throw new Error('Failed to start crawl: ' + JSON.stringify(crawlData));
+    }
+
+    // Poll for crawl completion
+    const crawlId = crawlData.id;
+    let crawlResult = null;
+    let attempts = 0;
+    const maxAttempts = 30;
+
+    while (attempts < maxAttempts) {
+      console.log(`Polling crawl status (attempt ${attempts + 1})...`);
+      
+      const statusResponse = await fetch(`https://api.firecrawl.dev/v1/crawl/${crawlId}`, {
+        headers: {
+          'Authorization': `Bearer ${apiKey}`,
+        },
+      });
+      
+      const statusData = await statusResponse.json();
+      console.log('Crawl status:', statusData.status);
+      
+      if (statusData.status === 'completed') {
+        crawlResult = statusData;
+        break;
+      } else if (statusData.status === 'failed') {
+        throw new Error('Crawl failed: ' + statusData.error);
+      }
+      
+      attempts++;
+      await new Promise(resolve => setTimeout(resolve, 5000));
+    }
+
+    if (!crawlResult) {
+      throw new Error('Crawl timed out');
+    }
+
+    console.log(`Crawl completed. Found ${crawlResult.data?.length || 0} pages`);
 
     const prompts: any[] = [];
-    
-    // Scrape individual prompt pages (limit to avoid rate limits)
-    const linksToScrape = promptLinks.slice(0, 50);
-    
-    for (const link of linksToScrape) {
-      try {
-        console.log(`Scraping: ${link}`);
-        
-        const promptResponse = await fetch('https://api.firecrawl.dev/v1/scrape', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${apiKey}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            url: link,
-            formats: ['markdown'],
-            onlyMainContent: true,
-            waitFor: 2000,
-          }),
-        });
+    const pages = crawlResult.data || [];
 
-        const promptData = await promptResponse.json();
-        const content = promptData.data?.markdown || '';
-        
-        // Parse the content to extract structured data
-        const parsed = parsePromptContent(content, link);
-        if (parsed) {
-          prompts.push(parsed);
-        }
-        
-        // Small delay to avoid rate limiting
-        await new Promise(resolve => setTimeout(resolve, 500));
-      } catch (err) {
-        console.error(`Error scraping ${link}:`, err);
+    for (const page of pages) {
+      const url = page.metadata?.sourceURL || '';
+      const content = page.markdown || '';
+      
+      // Skip non-prompt pages
+      if (!url.includes('prompts') || content.length < 100) {
+        continue;
+      }
+
+      console.log(`Processing: ${url}`);
+      
+      const parsed = parseYouMindPrompt(content, url);
+      if (parsed) {
+        prompts.push(parsed);
       }
     }
 
@@ -94,7 +112,7 @@ Deno.serve(async (req) => {
     if (prompts.length > 0) {
       const { error: insertError } = await supabase
         .from('engineering_prompts')
-        .upsert(prompts, { onConflict: 'title_ar' });
+        .upsert(prompts, { onConflict: 'title' });
 
       if (insertError) {
         console.error('Insert error:', insertError);
@@ -105,7 +123,7 @@ Deno.serve(async (req) => {
     return new Response(
       JSON.stringify({ 
         success: true, 
-        message: `Scraped and saved ${prompts.length} prompts`,
+        message: `Scraped and saved ${prompts.length} prompts from youmind.com`,
         count: prompts.length 
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -120,57 +138,65 @@ Deno.serve(async (req) => {
   }
 });
 
-function parsePromptContent(content: string, url: string): any | null {
+function parseYouMindPrompt(content: string, url: string): any | null {
   try {
-    // Extract title
-    const titleMatch = content.match(/امر هندسي[:\s]*(.+?)[\n\r]/i) || 
-                       content.match(/^#\s*(.+?)[\n\r]/m);
-    const title_ar = titleMatch ? titleMatch[1].trim() : 'أمر هندسي';
+    // Extract title from URL or content
+    const urlSlug = url.split('/').pop()?.replace(/-prompts?$/i, '').replace(/-/g, ' ') || '';
+    const titleFromUrl = urlSlug.split(' ').map(word => 
+      word.charAt(0).toUpperCase() + word.slice(1)
+    ).join(' ');
     
-    // Extract purpose
-    const purposeMatch = content.match(/الغرض[:\s]*\n*(.+?)(?=\n\n|مثال|تركيبة)/is);
-    const purpose_ar = purposeMatch ? purposeMatch[1].trim() : '';
+    // Try to get title from content
+    const titleMatch = content.match(/^#\s*(.+?)[\n\r]/m) ||
+                       content.match(/##\s*(.+?)[\n\r]/m);
+    const title = titleMatch ? titleMatch[1].trim() : titleFromUrl || 'AI Prompt';
     
-    // Extract prompt example
-    const promptMatch = content.match(/مثال للأمر[:\s]*\n*```?([\s\S]+?)```?(?=\n\n|تركيبة|النتيجة)/i) ||
-                       content.match(/الأمر[:\s]*\n*(.+?)(?=\n\n|تركيبة|النتيجة)/is);
-    const prompt_example_ar = promptMatch ? promptMatch[1].trim() : content.substring(0, 500);
+    // Extract prompts from the content
+    const promptBlocks: string[] = [];
     
-    // Extract structure
-    const structureMatch = content.match(/تركيبة الأمر[:\s]*\n*([\s\S]+?)(?=\n\n|النتيجة|$)/i);
-    const structure_ar = structureMatch ? structureMatch[1].trim() : '';
+    // Look for numbered prompts
+    const numberedPrompts = content.match(/\d+\.\s*\*\*([^*]+)\*\*[:\s]*([^\n]+)/g);
+    if (numberedPrompts) {
+      promptBlocks.push(...numberedPrompts.map(p => p.replace(/\d+\.\s*\*\*|\*\*/g, '').trim()));
+    }
     
-    // Extract expected outcome
-    const outcomeMatch = content.match(/النتيجة المتوقعة[:\s]*\n*([\s\S]+?)(?=\n\n|$)/i);
-    const expected_outcome_ar = outcomeMatch ? outcomeMatch[1].trim() : '';
-    
-    // Extract category from URL or content
-    const categoryMatch = url.match(/category[=\/]([^&\/]+)/i);
-    const category = categoryMatch ? decodeURIComponent(categoryMatch[1]) : 'تسويق';
-    
-    // Extract target audience
-    const audienceMatches = content.match(/المستفيدون[:\s]*([^\n]+)/i) ||
-                           content.match(/مفيد لـ[:\s]*([^\n]+)/i);
-    const target_audience_ar = audienceMatches 
-      ? audienceMatches[1].split(/[،,]/).map((s: string) => s.trim()).filter(Boolean)
-      : ['المسوقون', 'صناع المحتوى'];
+    // Look for bullet point prompts
+    const bulletPrompts = content.match(/[-•]\s*([^\n]+)/g);
+    if (bulletPrompts && bulletPrompts.length > 0) {
+      promptBlocks.push(...bulletPrompts.slice(0, 5).map(p => p.replace(/^[-•]\s*/, '').trim()));
+    }
 
+    // Get prompt example from content blocks
+    const promptExample = promptBlocks.slice(0, 3).join('\n\n') || 
+                          content.substring(0, 500).replace(/[#*]/g, '').trim();
+
+    // Determine category from URL or content
+    const category = detectCategory(url, content);
+    
+    // Create Arabic translations
+    const title_ar = translateToArabic(title);
+    const prompt_example_ar = translateToArabic(promptExample);
+    
+    // Extract description/purpose
+    const purposeMatch = content.match(/(?:^|\n)([^#\n*-][^\n]{50,200})/m);
+    const purpose = purposeMatch ? purposeMatch[1].trim() : `AI prompts for ${title.toLowerCase()}`;
+    
     return {
-      title: title_ar,
+      title,
       title_ar,
-      purpose: purpose_ar,
-      purpose_ar,
-      prompt_example: prompt_example_ar,
+      purpose,
+      purpose_ar: translateToArabic(purpose),
+      prompt_example: promptExample,
       prompt_example_ar,
-      structure: structure_ar,
-      structure_ar,
-      expected_outcome: expected_outcome_ar,
-      expected_outcome_ar,
+      structure: 'Use these prompts directly or customize for your specific needs',
+      structure_ar: 'استخدم هذه الأوامر مباشرة أو خصصها لاحتياجاتك',
+      expected_outcome: 'High-quality AI-generated content tailored to your requirements',
+      expected_outcome_ar: 'محتوى عالي الجودة من الذكاء الاصطناعي مصمم لمتطلباتك',
       category,
-      target_audience: target_audience_ar.map((t: string) => translateAudience(t)),
-      target_audience_ar,
-      supported_languages: ['العربية', 'الإنجليزية'],
-      compatible_tools: ['ChatGPT', 'Claude', 'Gemini'],
+      target_audience: ['Content Creators', 'Marketers', 'Professionals'],
+      target_audience_ar: ['صناع المحتوى', 'المسوقون', 'المحترفون'],
+      supported_languages: ['English', 'العربية'],
+      compatible_tools: ['ChatGPT', 'Claude', 'Gemini', 'Copilot'],
       featured: false,
       published: true,
     };
@@ -180,17 +206,50 @@ function parsePromptContent(content: string, url: string): any | null {
   }
 }
 
-function translateAudience(ar: string): string {
-  const map: Record<string, string> = {
-    'المسوقون': 'Marketers',
-    'صناع المحتوى': 'Content Creators',
-    'رواد الأعمال': 'Entrepreneurs',
-    'الباحثون': 'Researchers',
-    'الطلاب': 'Students',
-    'المطورون': 'Developers',
-    'المصممون': 'Designers',
-    'المعلمون': 'Teachers',
-    'الكتاب': 'Writers',
+function detectCategory(url: string, content: string): string {
+  const urlLower = url.toLowerCase();
+  const contentLower = content.toLowerCase();
+  
+  const categoryMap: Record<string, string[]> = {
+    'تسويق': ['marketing', 'advertising', 'brand', 'campaign', 'social media'],
+    'كتابة': ['writing', 'copywriting', 'blog', 'article', 'story', 'content'],
+    'برمجة': ['coding', 'programming', 'developer', 'code', 'software'],
+    'تعليم': ['education', 'learning', 'teaching', 'student', 'course'],
+    'أعمال': ['business', 'entrepreneur', 'startup', 'company', 'sales'],
+    'تصميم': ['design', 'creative', 'art', 'visual', 'graphic'],
+    'إنتاجية': ['productivity', 'efficiency', 'workflow', 'automation'],
+    'صحة': ['health', 'wellness', 'fitness', 'mental', 'medical'],
   };
-  return map[ar] || ar;
+  
+  for (const [category, keywords] of Object.entries(categoryMap)) {
+    for (const keyword of keywords) {
+      if (urlLower.includes(keyword) || contentLower.includes(keyword)) {
+        return category;
+      }
+    }
+  }
+  
+  return 'عام';
+}
+
+function translateToArabic(text: string): string {
+  // Simple placeholder - in production, use a translation API
+  const commonTranslations: Record<string, string> = {
+    'prompts': 'أوامر',
+    'ai': 'الذكاء الاصطناعي',
+    'marketing': 'التسويق',
+    'writing': 'الكتابة',
+    'business': 'الأعمال',
+    'education': 'التعليم',
+    'productivity': 'الإنتاجية',
+    'creative': 'الإبداعي',
+    'professional': 'المحترف',
+  };
+  
+  let result = text;
+  for (const [en, ar] of Object.entries(commonTranslations)) {
+    result = result.replace(new RegExp(en, 'gi'), ar);
+  }
+  
+  return result;
 }
