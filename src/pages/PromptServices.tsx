@@ -11,7 +11,7 @@ import { Label } from '@/components/ui/label';
 import { 
   Wand2, CheckCircle, Sparkles, Zap, FileText, BarChart3, 
   Layers, Shield, Copy, Check, Loader2, ArrowRight, Bot,
-  Target, Lightbulb, Settings, BookOpen, RefreshCw
+  Target, Lightbulb, Settings, BookOpen, RefreshCw, Brain
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
@@ -407,6 +407,12 @@ const PromptServices = () => {
             </p>
 
             <div className="flex flex-wrap justify-center gap-3">
+              <Link to="/prompt-maker">
+                <Button size="lg" className="rounded-full bg-gradient-to-r from-primary via-purple-500 to-pink-500 hover:opacity-90">
+                  <Brain className="h-5 w-5 mr-2" />
+                  {isRTL ? '🧠 مولّد الأوامر الذكي' : '🧠 Smart Prompt Maker'}
+                </Button>
+              </Link>
               <Link to="/prompts">
                 <Button variant="outline" size="lg" className="rounded-full">
                   <BookOpen className="h-5 w-5 mr-2" />

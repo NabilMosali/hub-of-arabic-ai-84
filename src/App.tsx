@@ -39,6 +39,7 @@ import ImageTools from "./pages/ImageTools";
 import TextTools from "./pages/TextTools";
 import VideoTools from "./pages/VideoTools";
 import ProductTools from "./pages/ProductTools";
+import PromptMaker from "./pages/PromptMaker";
 import ChatAssistant from "./components/common/ChatAssistant";
 
 const queryClient = new QueryClient();
@@ -78,6 +79,7 @@ const App = () => (
                   <Route path="/text-tools" element={<TextTools />} />
                   <Route path="/video-tools" element={<VideoTools />} />
                   <Route path="/product-tools" element={<ProductTools />} />
+                  <Route path="/prompt-maker" element={<PromptMaker />} />
                   <Route path="/solutions" element={<BusinessSolutions />} />
                   <Route path="/join" element={<Join />} />
                   <Route path="/auth" element={<Auth />} />
