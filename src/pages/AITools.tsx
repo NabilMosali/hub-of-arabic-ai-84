@@ -34,6 +34,7 @@ const AITools = () => {
   const [rawTools, setRawTools] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
   const itemsPerPage = 24;
 
   // Handle category from URL params
@@ -44,17 +45,33 @@ const AITools = () => {
     }
   }, [searchParams]);
 
-  // جلب البيانات من Supabase
+  // جلب البيانات من Supabase مع pagination
   useEffect(() => {
     const fetchTools = async () => {
       setLoading(true);
       try {
         console.log('Fetching AI tools from database...');
         
+        // Get total count first
+        const { count, error: countError } = await supabase
+          .from('ai_tools')
+          .select('*', { count: 'exact', head: true });
+        
+        if (countError) {
+          console.error('Count error:', countError);
+        } else {
+          setTotalCount(count || 0);
+        }
+        
+        // Fetch paginated data with limited columns for performance
+        const from = (currentPage - 1) * itemsPerPage;
+        const to = from + itemsPerPage - 1;
+        
         const { data, error } = await supabase
           .from('ai_tools')
-          .select('*')
-          .order('created_at', { ascending: false });
+          .select('id, name, name_ar, description, description_ar, category, pricing, website, image, rating, users, supported_languages, features, country, created_at')
+          .order('created_at', { ascending: false })
+          .range(from, to);
 
         if (error) {
           console.error('Supabase error:', error);
@@ -71,7 +88,7 @@ const AITools = () => {
     };
 
     fetchTools();
-  }, []);
+  }, [currentPage]);
 
   // تحويل البيانات حسب اللغة
   const displayTools = useMemo(() => {
@@ -171,13 +188,11 @@ const AITools = () => {
     return filtered;
   }, [displayTools, searchQuery, selectedCategory, selectedPricing, selectedLanguage, sortBy]);
 
-  // حساب الصفحات
-  const totalPages = Math.ceil(filteredTools.length / itemsPerPage);
-  const paginatedTools = useMemo(() => {
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const endIndex = startIndex + itemsPerPage;
-    return filteredTools.slice(startIndex, endIndex);
-  }, [filteredTools, currentPage, itemsPerPage]);
+  // حساب الصفحات - استخدام totalCount من قاعدة البيانات
+  const totalPages = Math.ceil(totalCount / itemsPerPage);
+  
+  // استخدام filteredTools مباشرة لأن البيانات مجلوبة paginated
+  const paginatedTools = filteredTools;
 
   // إعادة تعيين الصفحة عند تغيير الفلاتر
   useEffect(() => {
