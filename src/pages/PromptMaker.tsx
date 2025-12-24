@@ -1,22 +1,39 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { 
   Wand2, Copy, Check, Loader2, Sparkles, Brain, 
   FileText, Image, Video, Package, Zap, ArrowRight,
-  Target, Lightbulb, Settings, ChevronRight
+  Target, Lightbulb, Settings, ChevronRight, Save, Heart,
+  Bookmark, Trash2, Clock
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { Link } from 'react-router-dom';
 
+interface SavedPrompt {
+  id: string;
+  title: string;
+  prompt_content: string;
+  tool_type: string;
+  platform: string | null;
+  output_style: string | null;
+  original_idea: string | null;
+  is_favorite: boolean;
+  created_at: string;
+}
+
 const PromptMaker = () => {
   const { language } = useLanguage();
+  const { user } = useAuth();
   const isRTL = language === 'ar';
   
   const [idea, setIdea] = useState('');
@@ -28,6 +45,120 @@ const PromptMaker = () => {
   const [result, setResult] = useState('');
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
+  
+  // Save dialog state
+  const [saveDialogOpen, setSaveDialogOpen] = useState(false);
+  const [promptTitle, setPromptTitle] = useState('');
+  const [saving, setSaving] = useState(false);
+  
+  // Saved prompts state
+  const [savedPrompts, setSavedPrompts] = useState<SavedPrompt[]>([]);
+  const [showSavedPrompts, setShowSavedPrompts] = useState(false);
+  const [loadingPrompts, setLoadingPrompts] = useState(false);
+
+  // Fetch saved prompts when user is logged in
+  useEffect(() => {
+    if (user) {
+      fetchSavedPrompts();
+    }
+  }, [user]);
+
+  const fetchSavedPrompts = async () => {
+    if (!user) return;
+    
+    setLoadingPrompts(true);
+    try {
+      const { data, error } = await supabase
+        .from('saved_prompts')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(20);
+      
+      if (error) throw error;
+      setSavedPrompts(data || []);
+    } catch (error) {
+      console.error('Error fetching saved prompts:', error);
+    } finally {
+      setLoadingPrompts(false);
+    }
+  };
+
+  const handleSavePrompt = async () => {
+    if (!user) {
+      toast.error(isRTL ? 'يجب تسجيل الدخول لحفظ الأوامر' : 'Please login to save prompts');
+      return;
+    }
+
+    if (!promptTitle.trim()) {
+      toast.error(isRTL ? 'يرجى إدخال عنوان للأمر' : 'Please enter a title for the prompt');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const { error } = await supabase.from('saved_prompts').insert({
+        user_id: user.id,
+        title: promptTitle,
+        prompt_content: result,
+        tool_type: toolType,
+        platform: platform,
+        output_style: outputStyle,
+        original_idea: idea,
+      });
+
+      if (error) throw error;
+
+      toast.success(isRTL ? 'تم حفظ الأمر بنجاح!' : 'Prompt saved successfully!');
+      setSaveDialogOpen(false);
+      setPromptTitle('');
+      fetchSavedPrompts();
+    } catch (error) {
+      console.error('Error saving prompt:', error);
+      toast.error(isRTL ? 'حدث خطأ أثناء الحفظ' : 'Error saving prompt');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeletePrompt = async (id: string) => {
+    try {
+      const { error } = await supabase.from('saved_prompts').delete().eq('id', id);
+      if (error) throw error;
+      
+      toast.success(isRTL ? 'تم الحذف بنجاح' : 'Deleted successfully');
+      setSavedPrompts(prev => prev.filter(p => p.id !== id));
+    } catch (error) {
+      console.error('Error deleting prompt:', error);
+      toast.error(isRTL ? 'حدث خطأ أثناء الحذف' : 'Error deleting prompt');
+    }
+  };
+
+  const handleToggleFavorite = async (id: string, currentStatus: boolean) => {
+    try {
+      const { error } = await supabase
+        .from('saved_prompts')
+        .update({ is_favorite: !currentStatus })
+        .eq('id', id);
+      
+      if (error) throw error;
+      
+      setSavedPrompts(prev => 
+        prev.map(p => p.id === id ? { ...p, is_favorite: !currentStatus } : p)
+      );
+    } catch (error) {
+      console.error('Error updating favorite:', error);
+    }
+  };
+
+  const handleLoadPrompt = (prompt: SavedPrompt) => {
+    setResult(prompt.prompt_content);
+    setToolType(prompt.tool_type);
+    if (prompt.platform) setPlatform(prompt.platform);
+    if (prompt.output_style) setOutputStyle(prompt.output_style);
+    if (prompt.original_idea) setIdea(prompt.original_idea);
+    setShowSavedPrompts(false);
+    toast.success(isRTL ? 'تم تحميل الأمر' : 'Prompt loaded');
+  };
 
   const toolTypes = [
     { 
@@ -342,7 +473,7 @@ const PromptMaker = () => {
             {result && (
               <Card className="mt-8 border-2 border-emerald-500/30 shadow-xl animate-in fade-in-50 slide-in-from-bottom-4">
                 <CardHeader className="border-b border-border/50">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between flex-wrap gap-3">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center">
                         <Zap className="h-5 w-5 text-white" />
@@ -356,11 +487,66 @@ const PromptMaker = () => {
                         </CardDescription>
                       </div>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex gap-2 flex-wrap">
                       <Button variant="outline" size="sm" onClick={handleCopy}>
                         {copied ? <Check className="h-4 w-4 mr-2" /> : <Copy className="h-4 w-4 mr-2" />}
                         {copied ? (isRTL ? 'تم!' : 'Copied!') : (isRTL ? 'نسخ' : 'Copy')}
                       </Button>
+                      
+                      {/* Save Button */}
+                      {user ? (
+                        <Dialog open={saveDialogOpen} onOpenChange={setSaveDialogOpen}>
+                          <DialogTrigger asChild>
+                            <Button variant="outline" size="sm" className="bg-primary/10 hover:bg-primary/20">
+                              <Save className="h-4 w-4 mr-2" />
+                              {isRTL ? 'حفظ' : 'Save'}
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent>
+                            <DialogHeader>
+                              <DialogTitle>{isRTL ? 'حفظ الأمر' : 'Save Prompt'}</DialogTitle>
+                              <DialogDescription>
+                                {isRTL ? 'أدخل عنواناً لحفظ هذا الأمر' : 'Enter a title to save this prompt'}
+                              </DialogDescription>
+                            </DialogHeader>
+                            <div className="space-y-4 py-4">
+                              <div className="space-y-2">
+                                <Label>{isRTL ? 'عنوان الأمر' : 'Prompt Title'}</Label>
+                                <Input
+                                  placeholder={isRTL ? 'مثال: أمر توليد صورة منظر طبيعي' : 'e.g., Landscape image prompt'}
+                                  value={promptTitle}
+                                  onChange={(e) => setPromptTitle(e.target.value)}
+                                />
+                              </div>
+                              <div className="flex gap-2 flex-wrap">
+                                <Badge variant="secondary">{currentToolType?.label}</Badge>
+                                <Badge variant="outline">{platform}</Badge>
+                                <Badge variant="outline">{outputStyle}</Badge>
+                              </div>
+                            </div>
+                            <DialogFooter>
+                              <Button variant="ghost" onClick={() => setSaveDialogOpen(false)}>
+                                {isRTL ? 'إلغاء' : 'Cancel'}
+                              </Button>
+                              <Button onClick={handleSavePrompt} disabled={saving}>
+                                {saving ? (
+                                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                                ) : (
+                                  <Save className="h-4 w-4 mr-2" />
+                                )}
+                                {isRTL ? 'حفظ' : 'Save'}
+                              </Button>
+                            </DialogFooter>
+                          </DialogContent>
+                        </Dialog>
+                      ) : (
+                        <Link to="/auth">
+                          <Button variant="outline" size="sm">
+                            <Save className="h-4 w-4 mr-2" />
+                            {isRTL ? 'سجّل لتحفظ' : 'Login to Save'}
+                          </Button>
+                        </Link>
+                      )}
                     </div>
                   </div>
                 </CardHeader>
@@ -382,6 +568,99 @@ const PromptMaker = () => {
                     </Button>
                   </div>
                 </CardContent>
+              </Card>
+            )}
+
+            {/* Saved Prompts Section */}
+            {user && (
+              <Card className="mt-8 border border-border/50">
+                <CardHeader 
+                  className="cursor-pointer hover:bg-muted/30 transition-colors"
+                  onClick={() => setShowSavedPrompts(!showSavedPrompts)}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <Bookmark className="h-5 w-5 text-primary" />
+                      <CardTitle className="text-lg">
+                        {isRTL ? 'الأوامر المحفوظة' : 'Saved Prompts'}
+                      </CardTitle>
+                      <Badge variant="secondary">{savedPrompts.length}</Badge>
+                    </div>
+                    <ChevronRight className={`h-5 w-5 transition-transform ${showSavedPrompts ? 'rotate-90' : ''}`} />
+                  </div>
+                </CardHeader>
+                
+                {showSavedPrompts && (
+                  <CardContent className="border-t border-border/50">
+                    {loadingPrompts ? (
+                      <div className="flex justify-center py-8">
+                        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                      </div>
+                    ) : savedPrompts.length === 0 ? (
+                      <div className="text-center py-8 text-muted-foreground">
+                        <Bookmark className="h-12 w-12 mx-auto mb-3 opacity-30" />
+                        <p>{isRTL ? 'لا توجد أوامر محفوظة بعد' : 'No saved prompts yet'}</p>
+                      </div>
+                    ) : (
+                      <div className="space-y-3 max-h-96 overflow-y-auto">
+                        {savedPrompts.map((prompt) => (
+                          <div
+                            key={prompt.id}
+                            className="p-4 rounded-lg border border-border/50 hover:border-primary/30 transition-colors"
+                          >
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-2 mb-2">
+                                  <h4 className="font-semibold truncate">{prompt.title}</h4>
+                                  {prompt.is_favorite && (
+                                    <Heart className="h-4 w-4 text-red-500 fill-red-500" />
+                                  )}
+                                </div>
+                                <div className="flex gap-2 flex-wrap mb-2">
+                                  <Badge variant="secondary" className="text-xs">{prompt.tool_type}</Badge>
+                                  {prompt.platform && <Badge variant="outline" className="text-xs">{prompt.platform}</Badge>}
+                                </div>
+                                <p className="text-sm text-muted-foreground line-clamp-2">
+                                  {prompt.prompt_content.substring(0, 150)}...
+                                </p>
+                                <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
+                                  <Clock className="h-3 w-3" />
+                                  {new Date(prompt.created_at).toLocaleDateString(isRTL ? 'ar' : 'en')}
+                                </div>
+                              </div>
+                              <div className="flex flex-col gap-1">
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-8 w-8"
+                                  onClick={() => handleToggleFavorite(prompt.id, prompt.is_favorite)}
+                                >
+                                  <Heart className={`h-4 w-4 ${prompt.is_favorite ? 'text-red-500 fill-red-500' : ''}`} />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-8 w-8"
+                                  onClick={() => handleLoadPrompt(prompt)}
+                                >
+                                  <ArrowRight className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-8 w-8 text-destructive hover:text-destructive"
+                                  onClick={() => handleDeletePrompt(prompt.id)}
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </CardContent>
+                )}
               </Card>
             )}
           </div>
