@@ -1125,8 +1125,13 @@ const Admin = () => {
               </Card>
             </div>
           </TabsContent>
-        </Tabs>
 
+          {/* Prompts Tab */}
+          <TabsContent value="prompts">
+            <PromptsManager />
+          </TabsContent>
+
+        </Tabs>
         {/* Edit/Create Dialog */}
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
@@ -1431,16 +1436,6 @@ const Admin = () => {
             )}
           </DialogContent>
         </Dialog>
-
-          {/* Prompts Tab */}
-          <TabsContent value="prompts">
-            <PromptsManager />
-          </TabsContent>
-
-          {/* Newsletter Tab - using new component */}
-          <TabsContent value="newsletter">
-            <NewsletterManager />
-          </TabsContent>
       </div>
     </div>
   );
