@@ -109,12 +109,18 @@ const EngineeringPrompts = () => {
                 : 'Discover a comprehensive library of optimized prompts for best results with ChatGPT, Claude, Gemini, Midjourney and more'}
             </p>
 
-            {/* CTA to Services */}
-            <div className="flex justify-center mb-10 animate-fade-in" style={{ animationDelay: '0.25s' }}>
-              <Link to="/prompt-services">
+            {/* CTA to Tools */}
+            <div className="flex flex-wrap justify-center gap-4 mb-10 animate-fade-in" style={{ animationDelay: '0.25s' }}>
+              <Link to="/prompt-maker">
                 <Button size="lg" className="rounded-full px-8 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700">
-                  <Wand2 className="h-5 w-5 mr-2" />
-                  {language === 'ar' ? 'أدوات هندسة الأوامر المتقدمة' : 'Advanced Prompt Engineering Tools'}
+                  <Wand2 className="h-5 w-5 mr-2 rtl:ml-2 rtl:mr-0" />
+                  {language === 'ar' ? 'مولّد الأوامر' : 'Prompt Maker'}
+                </Button>
+              </Link>
+              <Link to="/prompt-services">
+                <Button size="lg" variant="outline" className="rounded-full px-8 border-2 border-primary/50 hover:bg-primary/10">
+                  <Sparkles className="h-5 w-5 mr-2 rtl:ml-2 rtl:mr-0" />
+                  {language === 'ar' ? 'أدوات متقدمة' : 'Advanced Tools'}
                 </Button>
               </Link>
             </div>
