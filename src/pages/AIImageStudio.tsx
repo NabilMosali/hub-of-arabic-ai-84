@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   Image as ImageIcon, Wand2, Sparkles, Download, RefreshCw, 
   Loader2, Zap, Palette, Camera, Box, User, Film,
-  Settings2, ArrowRight, Trophy, Star, Lightbulb
+  Settings2, ArrowRight, Trophy, Star, Lightbulb, Upload, Copy, Check, FileImage
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -32,6 +32,13 @@ const AIImageStudio = () => {
   const [isArenaGenerating, setIsArenaGenerating] = useState(false);
   const [arenaImages, setArenaImages] = useState<Array<{imageUrl: string; prompt: string; variation: number}>>([]);
   const [selectedWinner, setSelectedWinner] = useState<number | null>(null);
+  
+  // Image to Prompt state
+  const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+  const [extractedPrompt, setExtractedPrompt] = useState<string | null>(null);
+  const [isExtracting, setIsExtracting] = useState(false);
+  const [promptDetailLevel, setPromptDetailLevel] = useState<'simple' | 'detailed'>('detailed');
+  const [promptCopied, setPromptCopied] = useState(false);
 
   const imageTypes = [
     { id: 'realistic', name: 'واقعية', nameEn: 'Realistic', icon: Camera },
@@ -157,6 +164,73 @@ const AIImageStudio = () => {
     toast.success(language === 'ar' ? `تم اختيار النسخة ${variation} كأفضل صورة!` : `Variation ${variation} selected as winner!`);
   };
 
+  // Image to Prompt handlers
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      toast.error(language === 'ar' ? 'الرجاء اختيار ملف صورة' : 'Please select an image file');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      setUploadedImage(event.target?.result as string);
+      setExtractedPrompt(null);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleExtractPrompt = async () => {
+    if (!uploadedImage) {
+      toast.error(language === 'ar' ? 'الرجاء رفع صورة أولاً' : 'Please upload an image first');
+      return;
+    }
+
+    setIsExtracting(true);
+    setExtractedPrompt(null);
+
+    try {
+      const { data, error } = await supabase.functions.invoke('image-to-prompt', {
+        body: { imageUrl: uploadedImage, detailLevel: promptDetailLevel }
+      });
+
+      if (error) throw error;
+
+      if (data.error) {
+        if (data.code === 'RATE_LIMIT') {
+          toast.error(language === 'ar' ? 'تم تجاوز الحد المسموح. حاول لاحقاً.' : 'Rate limit exceeded. Try again later.');
+          return;
+        }
+        throw new Error(data.error);
+      }
+
+      setExtractedPrompt(data.prompt);
+      toast.success(language === 'ar' ? 'تم استخراج الأمر بنجاح!' : 'Prompt extracted successfully!');
+    } catch (error) {
+      console.error('Error extracting prompt:', error);
+      toast.error(language === 'ar' ? 'حدث خطأ أثناء تحليل الصورة' : 'Error analyzing image');
+    } finally {
+      setIsExtracting(false);
+    }
+  };
+
+  const handleCopyPrompt = async () => {
+    if (!extractedPrompt) return;
+    await navigator.clipboard.writeText(extractedPrompt);
+    setPromptCopied(true);
+    toast.success(language === 'ar' ? 'تم نسخ الأمر!' : 'Prompt copied!');
+    setTimeout(() => setPromptCopied(false), 2000);
+  };
+
+  const handleUsePromptForGeneration = () => {
+    if (!extractedPrompt) return;
+    setPrompt(extractedPrompt);
+    setActiveTab('generate');
+    toast.success(language === 'ar' ? 'تم نقل الأمر لتوليد صورة جديدة' : 'Prompt transferred for new image generation');
+  };
+
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
@@ -207,14 +281,18 @@ const AIImageStudio = () => {
       {/* Main Content */}
       <section className="py-12 container mx-auto px-4">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-8">
+          <TabsList className="grid w-full max-w-xl mx-auto grid-cols-3 mb-8">
             <TabsTrigger value="generate" className="flex items-center gap-2">
               <ImageIcon className="h-4 w-4" />
               {language === 'ar' ? 'توليد صورة' : 'Generate'}
             </TabsTrigger>
+            <TabsTrigger value="image-to-prompt" className="flex items-center gap-2">
+              <FileImage className="h-4 w-4" />
+              {language === 'ar' ? 'صورة → أمر' : 'Image → Prompt'}
+            </TabsTrigger>
             <TabsTrigger value="arena" className="flex items-center gap-2">
               <Trophy className="h-4 w-4" />
-              {language === 'ar' ? 'وضع المقارنة' : 'Arena Mode'}
+              {language === 'ar' ? 'مقارنة' : 'Arena'}
             </TabsTrigger>
           </TabsList>
 
@@ -430,6 +508,180 @@ const AIImageStudio = () => {
                       </div>
                     </div>
                   )}
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* Image to Prompt Tab */}
+          <TabsContent value="image-to-prompt">
+            <div className="max-w-4xl mx-auto">
+              <Card className="border-2 border-emerald-500/30 bg-gradient-to-br from-emerald-500/5 to-teal-500/5">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-emerald-500">
+                    <FileImage className="h-5 w-5" />
+                    {language === 'ar' ? 'تحويل الصورة إلى أمر (Image → Prompt)' : 'Image to Prompt'}
+                  </CardTitle>
+                  <p className="text-muted-foreground">
+                    {language === 'ar' 
+                      ? 'ارفع صورة واحصل على أمر نصي يمكنك استخدامه لإعادة إنشائها أو إنشاء صور مشابهة'
+                      : 'Upload an image and get a text prompt you can use to recreate it or generate similar images'}
+                  </p>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Upload Section */}
+                    <div className="space-y-4">
+                      <label className="text-sm font-medium">
+                        {language === 'ar' ? 'رفع الصورة' : 'Upload Image'}
+                      </label>
+                      
+                      <div className="relative">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleImageUpload}
+                          className="hidden"
+                          id="image-upload"
+                        />
+                        <label
+                          htmlFor="image-upload"
+                          className={`flex flex-col items-center justify-center w-full aspect-square border-2 border-dashed rounded-xl cursor-pointer transition-all ${
+                            uploadedImage 
+                              ? 'border-emerald-500/50 bg-emerald-500/5' 
+                              : 'border-muted-foreground/30 hover:border-emerald-500/50 hover:bg-emerald-500/5'
+                          }`}
+                        >
+                          {uploadedImage ? (
+                            <img 
+                              src={uploadedImage} 
+                              alt="Uploaded" 
+                              className="w-full h-full object-cover rounded-xl"
+                            />
+                          ) : (
+                            <div className="text-center p-8">
+                              <Upload className="h-12 w-12 text-muted-foreground/50 mx-auto mb-4" />
+                              <p className="text-muted-foreground font-medium">
+                                {language === 'ar' ? 'اضغط لرفع صورة' : 'Click to upload image'}
+                              </p>
+                              <p className="text-sm text-muted-foreground/70 mt-2">
+                                {language === 'ar' ? 'PNG, JPG, WEBP' : 'PNG, JPG, WEBP'}
+                              </p>
+                            </div>
+                          )}
+                        </label>
+                      </div>
+
+                      {/* Detail Level Selection */}
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium">
+                          {language === 'ar' ? 'مستوى التفاصيل' : 'Detail Level'}
+                        </label>
+                        <div className="flex gap-2">
+                          <Button
+                            variant={promptDetailLevel === 'simple' ? 'default' : 'outline'}
+                            size="sm"
+                            onClick={() => setPromptDetailLevel('simple')}
+                            className="flex-1"
+                          >
+                            {language === 'ar' ? 'بسيط' : 'Simple'}
+                          </Button>
+                          <Button
+                            variant={promptDetailLevel === 'detailed' ? 'default' : 'outline'}
+                            size="sm"
+                            onClick={() => setPromptDetailLevel('detailed')}
+                            className="flex-1"
+                          >
+                            {language === 'ar' ? 'تفصيلي' : 'Detailed'}
+                          </Button>
+                        </div>
+                      </div>
+
+                      <Button 
+                        className="w-full h-12 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white"
+                        onClick={handleExtractPrompt}
+                        disabled={isExtracting || !uploadedImage}
+                      >
+                        {isExtracting ? (
+                          <>
+                            <Loader2 className="h-5 w-5 mr-2 rtl:ml-2 rtl:mr-0 animate-spin" />
+                            {language === 'ar' ? 'جاري التحليل...' : 'Analyzing...'}
+                          </>
+                        ) : (
+                          <>
+                            <Wand2 className="h-5 w-5 mr-2 rtl:ml-2 rtl:mr-0" />
+                            {language === 'ar' ? 'استخراج الأمر' : 'Extract Prompt'}
+                          </>
+                        )}
+                      </Button>
+                    </div>
+
+                    {/* Result Section */}
+                    <div className="space-y-4">
+                      <label className="text-sm font-medium">
+                        {language === 'ar' ? 'الأمر المستخرج' : 'Extracted Prompt'}
+                      </label>
+                      
+                      <div className={`min-h-[300px] p-4 rounded-xl border-2 ${
+                        extractedPrompt 
+                          ? 'border-emerald-500/30 bg-emerald-500/5' 
+                          : 'border-muted-foreground/20 bg-muted/30'
+                      }`}>
+                        {isExtracting ? (
+                          <div className="h-full flex items-center justify-center">
+                            <div className="text-center">
+                              <Loader2 className="h-10 w-10 animate-spin text-emerald-500 mx-auto mb-4" />
+                              <p className="text-muted-foreground">
+                                {language === 'ar' ? 'جاري تحليل الصورة...' : 'Analyzing image...'}
+                              </p>
+                            </div>
+                          </div>
+                        ) : extractedPrompt ? (
+                          <div className="space-y-4">
+                            <p className="text-foreground leading-relaxed" dir="ltr">
+                              {extractedPrompt}
+                            </p>
+                            
+                            <div className="flex flex-wrap gap-2 pt-4 border-t border-border/50">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={handleCopyPrompt}
+                                className="flex-1"
+                              >
+                                {promptCopied ? (
+                                  <>
+                                    <Check className="h-4 w-4 mr-2" />
+                                    {language === 'ar' ? 'تم النسخ!' : 'Copied!'}
+                                  </>
+                                ) : (
+                                  <>
+                                    <Copy className="h-4 w-4 mr-2" />
+                                    {language === 'ar' ? 'نسخ' : 'Copy'}
+                                  </>
+                                )}
+                              </Button>
+                              <Button
+                                size="sm"
+                                onClick={handleUsePromptForGeneration}
+                                className="flex-1 bg-gradient-to-r from-violet-600 to-purple-600"
+                              >
+                                <Sparkles className="h-4 w-4 mr-2" />
+                                {language === 'ar' ? 'استخدم للتوليد' : 'Use for Generation'}
+                              </Button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="h-full flex items-center justify-center">
+                            <div className="text-center text-muted-foreground/70">
+                              <FileImage className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                              <p>{language === 'ar' ? 'الأمر المستخرج سيظهر هنا' : 'Extracted prompt will appear here'}</p>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
             </div>
