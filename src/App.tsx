@@ -35,6 +35,7 @@ import Categories from "./pages/Categories";
 import EngineeringPrompts from "./pages/EngineeringPrompts";
 import BusinessSolutions from "./pages/BusinessSolutions";
 import PromptServices from "./pages/PromptServices";
+import ImageTools from "./pages/ImageTools";
 import ChatAssistant from "./components/common/ChatAssistant";
 
 const queryClient = new QueryClient();
@@ -70,6 +71,7 @@ const App = () => (
                   <Route path="/courses" element={<Courses />} />
                   <Route path="/prompts" element={<EngineeringPrompts />} />
                   <Route path="/prompt-services" element={<PromptServices />} />
+                  <Route path="/image-tools" element={<ImageTools />} />
                   <Route path="/solutions" element={<BusinessSolutions />} />
                   <Route path="/join" element={<Join />} />
                   <Route path="/auth" element={<Auth />} />
