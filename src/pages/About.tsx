@@ -78,13 +78,25 @@ const About = () => {
       facebook: 'https://www.facebook.com/nabilmosali',
       email: 'nabil@aihub.com'
     },
-      {
+    {
+      name: 'Omar Al-Ayoubi',
+      title: isRTL ? 'استشاري تقني' : 'Technical Consultant',
+      description: isRTL
+        ? 'استشاري تقني متخصص في تقديم الحلول التقنية المبتكرة والاستشارات المتقدمة في مجال الذكاء الاصطناعي والتحول الرقمي.'
+        : 'Technical consultant specializing in providing innovative technical solutions and advanced consultations in AI and digital transformation.',
+      image: '/omar-alayoubi.jpg',
+      linkedin: '',
+      twitter: '',
+      facebook: '',
+      email: 'omar@aihub.com'
+    },
+    {
       name: 'Karam qutran',
       title: isRTL ? 'مطور برمجيات' : 'Software Engineer',
       description: isRTL
         ? 'مهندسة برمجيات متخصصة في تطوير الأنظمة والتطبيقات، تمتلك خبرة في بناء حلول تقنية مبتكرة تعزز الكفاءة والأداء.'
         : 'Software engineer specializing in developing systems and applications, with experience in building innovative solutions that enhance efficiency and performance.',
-          image: '/karam-qatran.jpg',
+      image: '/karam-qatran.jpg',
       linkedin: '',
       twitter: '',
       facebook: '',
