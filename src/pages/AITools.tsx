@@ -45,41 +45,68 @@ const AITools = () => {
     }
   }, [searchParams]);
 
-  // جلب البيانات من Supabase مع pagination
+  // جلب البيانات من Supabase مع pagination و filtering على السيرفر
   useEffect(() => {
     const fetchTools = async () => {
       setLoading(true);
       try {
         console.log('Fetching AI tools from database...');
         
-        // Get total count first
-        const { count, error: countError } = await supabase
+        // Build query with filters
+        let query = supabase
           .from('ai_tools')
-          .select('*', { count: 'exact', head: true });
+          .select('id, name, name_ar, description, description_ar, category, pricing, website, image, rating, users, supported_languages, features, country, created_at', { count: 'exact' });
         
-        if (countError) {
-          console.error('Count error:', countError);
-        } else {
-          setTotalCount(count || 0);
+        // Apply category filter
+        if (selectedCategory !== 'all') {
+          query = query.eq('category', selectedCategory);
         }
         
-        // Fetch paginated data with limited columns for performance
+        // Apply pricing filter
+        if (selectedPricing !== 'all') {
+          query = query.ilike('pricing', selectedPricing);
+        }
+        
+        // Apply language filter
+        if (selectedLanguage === 'arabic') {
+          query = query.eq('arabic_support', true);
+        }
+        
+        // Apply search filter
+        if (searchQuery.trim()) {
+          query = query.or(`name.ilike.%${searchQuery}%,name_ar.ilike.%${searchQuery}%,description.ilike.%${searchQuery}%,description_ar.ilike.%${searchQuery}%`);
+        }
+        
+        // Apply sorting
+        switch (sortBy) {
+          case 'popular':
+            query = query.order('users', { ascending: false });
+            break;
+          case 'rating':
+            query = query.order('rating', { ascending: false, nullsFirst: false });
+            break;
+          case 'name':
+            query = query.order('name', { ascending: true });
+            break;
+          default:
+            query = query.order('created_at', { ascending: false });
+        }
+        
+        // Apply pagination
         const from = (currentPage - 1) * itemsPerPage;
         const to = from + itemsPerPage - 1;
+        query = query.range(from, to);
         
-        const { data, error } = await supabase
-          .from('ai_tools')
-          .select('id, name, name_ar, description, description_ar, category, pricing, website, image, rating, users, supported_languages, features, country, created_at')
-          .order('created_at', { ascending: false })
-          .range(from, to);
+        const { data, error, count } = await query;
 
         if (error) {
           console.error('Supabase error:', error);
           throw error;
         }
 
-        console.log('Fetched data:', data?.length, 'tools');
+        console.log('Fetched data:', data?.length, 'tools, total:', count);
         setRawTools(data || []);
+        setTotalCount(count || 0);
       } catch (error) {
         console.error('Error fetching tools:', error);
       } finally {
@@ -88,7 +115,7 @@ const AITools = () => {
     };
 
     fetchTools();
-  }, [currentPage]);
+  }, [currentPage, selectedCategory, selectedPricing, selectedLanguage, searchQuery, sortBy]);
 
   // تحويل البيانات حسب اللغة
   const displayTools = useMemo(() => {
@@ -154,45 +181,11 @@ const AITools = () => {
     { value: 'name', label: isRTL ? 'الاسم (أ-ي)' : 'Name (A-Z)' },
   ];
 
-  const filteredTools = useMemo(() => {
-    if (displayTools.length === 0) return [];
-    
-    let filtered = displayTools.filter(tool => {
-      const matchesSearch = tool.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                           tool.description.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesCategory = selectedCategory === 'all' || tool.category === selectedCategory;
-      const matchesPricing = selectedPricing === 'all' || tool.pricing === selectedPricing;
-      const matchesLanguage = selectedLanguage === 'all' || 
-                             (selectedLanguage === 'arabic' && tool.supportedLanguages.includes('Arabic')) ||
-                             (selectedLanguage === 'english' && !tool.supportedLanguages.includes('Arabic'));
-
-      return matchesSearch && matchesCategory && matchesPricing && matchesLanguage;
-    });
-
-    // Sort
-    filtered.sort((a, b) => {
-      switch (sortBy) {
-        case 'latest':
-          return new Date(b.addedDate).getTime() - new Date(a.addedDate).getTime();
-        case 'popular':
-          return parseInt(b.users.replace(/\D/g, '')) - parseInt(a.users.replace(/\D/g, ''));
-        case 'rating':
-          return (b.rating || 0) - (a.rating || 0);
-        case 'name':
-          return a.name.localeCompare(b.name);
-        default:
-          return 0;
-      }
-    });
-
-    return filtered;
-  }, [displayTools, searchQuery, selectedCategory, selectedPricing, selectedLanguage, sortBy]);
+  // البيانات مفلترة من السيرفر - نستخدم displayTools مباشرة
+  const paginatedTools = displayTools;
 
   // حساب الصفحات - استخدام totalCount من قاعدة البيانات
   const totalPages = Math.ceil(totalCount / itemsPerPage);
-  
-  // استخدام filteredTools مباشرة لأن البيانات مجلوبة paginated
-  const paginatedTools = filteredTools;
 
   // إعادة تعيين الصفحة عند تغيير الفلاتر
   useEffect(() => {
@@ -262,7 +255,7 @@ const AITools = () => {
           {/* Filter Toggle (Mobile) */}
           <div className="flex items-center justify-between lg:hidden">
             <h2 className="text-lg font-semibold">
-              {filteredTools.length} {isRTL ? 'أداة' : 'tools'}
+              {totalCount} {isRTL ? 'أداة' : 'tools'}
             </h2>
             <Button
               variant="outline"
@@ -323,7 +316,7 @@ const AITools = () => {
           {/* Right Controls */}
           <div className="flex items-center gap-4">
             <div className="hidden lg:block text-sm text-muted-foreground">
-              {filteredTools.length} {isRTL ? 'أداة' : 'tools'}
+              {totalCount} {isRTL ? 'أداة' : 'tools'}
             </div>
 
             <Select value={sortBy} onValueChange={setSortBy}>
@@ -450,7 +443,7 @@ const AITools = () => {
               </div>
             ))}
           </div>
-        ) : filteredTools.length > 0 ? (
+        ) : paginatedTools.length > 0 ? (
           <>
             {/* Results Summary */}
             <div className="flex items-center justify-between mb-8 pb-4 border-b border-border/50">
@@ -459,7 +452,7 @@ const AITools = () => {
                   {isRTL ? 'النتائج' : 'Results'}
                 </h2>
                 <span className="text-sm text-muted-foreground bg-primary/10 text-primary px-4 py-2 rounded-full font-medium">
-                  {filteredTools.length} {isRTL ? 'أداة' : 'tools'}
+                  {totalCount} {isRTL ? 'أداة' : 'tools'}
                 </span>
               </div>
               <div className="text-sm text-muted-foreground hidden md:block">
@@ -562,8 +555,8 @@ const AITools = () => {
                <div className="bg-muted/30 rounded-xl p-6 max-w-md mx-auto">
                  <p className="text-muted-foreground mb-4 text-sm">
                    {isRTL 
-                     ? `عرض ${(currentPage - 1) * itemsPerPage + 1} - ${Math.min(currentPage * itemsPerPage, filteredTools.length)} من ${filteredTools.length} أداة`
-                     : `Showing ${(currentPage - 1) * itemsPerPage + 1} - ${Math.min(currentPage * itemsPerPage, filteredTools.length)} of ${filteredTools.length} tools`
+                     ? `عرض ${(currentPage - 1) * itemsPerPage + 1} - ${Math.min(currentPage * itemsPerPage, totalCount)} من ${totalCount} أداة`
+                     : `Showing ${(currentPage - 1) * itemsPerPage + 1} - ${Math.min(currentPage * itemsPerPage, totalCount)} of ${totalCount} tools`
                    }
                  </p>
                  <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground">
