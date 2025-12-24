@@ -12,9 +12,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { JoinApplication, NewsletterSubscription } from '@/hooks/useSupabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import { Eye, FileText, Video, Mail, Users, Trash2, Shield, UserCheck, Plus, Edit, Newspaper, Bot, Check, X, Send, Loader2 } from 'lucide-react';
+import { Eye, FileText, Video, Mail, Users, Trash2, Shield, UserCheck, Plus, Edit, Newspaper, Bot, Check, X, Send, Loader2, Sparkles } from 'lucide-react';
 import UpdateToolImages from '@/components/admin/UpdateToolImages';
 import GenerateToolDetails from '@/components/admin/GenerateToolDetails';
+import NewsManager from '@/components/admin/NewsManager';
+import PromptsManager from '@/components/admin/PromptsManager';
+import NewsletterManager from '@/components/admin/NewsletterManager';
 import { useToast } from '@/hooks/use-toast';
 
 type UserProfile = {
@@ -288,7 +291,7 @@ const Admin = () => {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-8 mb-8">
+          <TabsList className="grid w-full grid-cols-9 mb-8">
             <TabsTrigger value="overview" className="flex items-center gap-2">
               <Eye className="h-4 w-4" />
               نظرة عامة
@@ -313,13 +316,17 @@ const Admin = () => {
               <Newspaper className="h-4 w-4" />
               الأخبار
             </TabsTrigger>
+            <TabsTrigger value="prompts" className="flex items-center gap-2">
+              <Sparkles className="h-4 w-4" />
+              الأوامر
+            </TabsTrigger>
             <TabsTrigger value="applications" className="flex items-center gap-2">
               <UserCheck className="h-4 w-4" />
-              طلبات الانضمام
+              الطلبات
             </TabsTrigger>
             <TabsTrigger value="newsletter" className="flex items-center gap-2">
               <Mail className="h-4 w-4" />
-              القائمة البريدية
+              النشرة
             </TabsTrigger>
           </TabsList>
 
@@ -1424,6 +1431,16 @@ const Admin = () => {
             )}
           </DialogContent>
         </Dialog>
+
+          {/* Prompts Tab */}
+          <TabsContent value="prompts">
+            <PromptsManager />
+          </TabsContent>
+
+          {/* Newsletter Tab - using new component */}
+          <TabsContent value="newsletter">
+            <NewsletterManager />
+          </TabsContent>
       </div>
     </div>
   );
