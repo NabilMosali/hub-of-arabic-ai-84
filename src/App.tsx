@@ -41,6 +41,7 @@ import VideoTools from "./pages/VideoTools";
 import ProductTools from "./pages/ProductTools";
 import PromptMaker from "./pages/PromptMaker";
 import SharedPrompt from "./pages/SharedPrompt";
+import AIImageStudio from "./pages/AIImageStudio";
 import ChatAssistant from "./components/common/ChatAssistant";
 
 const queryClient = new QueryClient();
@@ -82,6 +83,7 @@ const App = () => (
                   <Route path="/product-tools" element={<ProductTools />} />
                   <Route path="/prompt-maker" element={<PromptMaker />} />
                   <Route path="/shared/:shareId" element={<SharedPrompt />} />
+                  <Route path="/image-studio" element={<AIImageStudio />} />
                   <Route path="/solutions" element={<BusinessSolutions />} />
                   <Route path="/join" element={<Join />} />
                   <Route path="/auth" element={<Auth />} />
