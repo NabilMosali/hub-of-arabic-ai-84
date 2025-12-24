@@ -44,6 +44,9 @@ verify_jwt = false
 [functions.fetch-ai-news]
 verify_jwt = false
 
+[functions.newsletter-subscribe]
+verify_jwt = false
+
 [auth]
 enabled = true
 port = 54320
