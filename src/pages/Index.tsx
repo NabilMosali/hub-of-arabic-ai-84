@@ -338,13 +338,13 @@ const Index = () => {
                 className="ai-card group hover:scale-105 transition-all duration-300 animate-fade-in"
                 style={{ animationDelay: `${index * 0.1}s` }}
               >
-                <div className={`w-12 h-12 rounded-xl ${link.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-200`}>
+                <div className={`w-12 h-12 rounded-xl ${link.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-200 mx-auto`}>
                   <link.icon className="h-6 w-6 text-white" />
                 </div>
-                <h3 className="font-semibold text-foreground mb-2 group-hover:text-primary transition-colors duration-200">
+                <h3 className="font-semibold text-foreground mb-2 group-hover:text-primary transition-colors duration-200 text-center">
                   {link.title}
                 </h3>
-                <p className="text-muted-foreground text-sm">
+                <p className="text-muted-foreground text-sm text-center">
                   {link.description}
                 </p>
               </Link>
@@ -543,14 +543,14 @@ const Index = () => {
               }
             ].map((course, index) => (
               <div key={index} className="ai-card group hover:scale-105 transition-all duration-300">
-                <div className="text-4xl mb-4">{course.icon}</div>
-                <h3 className="font-semibold text-foreground mb-2 group-hover:text-primary transition-colors">
+                <div className="text-4xl mb-4 text-center">{course.icon}</div>
+                <h3 className="font-semibold text-foreground mb-2 group-hover:text-primary transition-colors text-center">
                   {course.title}
                 </h3>
-                <p className="text-muted-foreground text-sm mb-3">
+                <p className="text-muted-foreground text-sm mb-3 text-center">
                   {course.description}
                 </p>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-center gap-4">
                   <span className="text-xs text-primary font-medium">{course.duration}</span>
                   <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded">متاح</span>
                 </div>
@@ -740,7 +740,7 @@ const Index = () => {
                 icon: '💬'
               }
             ].map((service, index) => (
-              <div key={index} className="ai-card group hover:scale-105 transition-all duration-300">
+              <div key={index} className="ai-card group hover:scale-105 transition-all duration-300 text-center">
                 <div className="text-4xl mb-4">{service.icon}</div>
                 <h3 className="font-semibold text-foreground mb-2 group-hover:text-primary transition-colors">
                   {service.title}
