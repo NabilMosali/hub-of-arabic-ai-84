@@ -637,10 +637,12 @@ export type Database = {
           created_at: string
           id: string
           is_favorite: boolean | null
+          is_public: boolean | null
           original_idea: string | null
           output_style: string | null
           platform: string | null
           prompt_content: string
+          share_id: string | null
           title: string
           tool_type: string
           updated_at: string
@@ -650,10 +652,12 @@ export type Database = {
           created_at?: string
           id?: string
           is_favorite?: boolean | null
+          is_public?: boolean | null
           original_idea?: string | null
           output_style?: string | null
           platform?: string | null
           prompt_content: string
+          share_id?: string | null
           title: string
           tool_type?: string
           updated_at?: string
@@ -663,10 +667,12 @@ export type Database = {
           created_at?: string
           id?: string
           is_favorite?: boolean | null
+          is_public?: boolean | null
           original_idea?: string | null
           output_style?: string | null
           platform?: string | null
           prompt_content?: string
+          share_id?: string | null
           title?: string
           tool_type?: string
           updated_at?: string

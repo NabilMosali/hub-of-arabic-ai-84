@@ -13,7 +13,7 @@ import {
   Wand2, Copy, Check, Loader2, Sparkles, Brain, 
   FileText, Image, Video, Package, Zap, ArrowRight,
   Target, Lightbulb, Settings, ChevronRight, Save, Heart,
-  Bookmark, Trash2, Clock
+  Bookmark, Trash2, Clock, Share2, Link as LinkIcon
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
@@ -28,6 +28,8 @@ interface SavedPrompt {
   output_style: string | null;
   original_idea: string | null;
   is_favorite: boolean;
+  is_public?: boolean;
+  share_id?: string | null;
   created_at: string;
 }
 
@@ -147,6 +149,78 @@ const PromptMaker = () => {
       );
     } catch (error) {
       console.error('Error updating favorite:', error);
+    }
+  };
+
+  const generateShareId = () => {
+    return Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
+  };
+
+  const handleSharePrompt = async (prompt: SavedPrompt) => {
+    try {
+      let shareId = prompt.share_id;
+      
+      // If not already shared, generate share_id and make public
+      if (!shareId) {
+        shareId = generateShareId();
+        const { error } = await supabase
+          .from('saved_prompts')
+          .update({ is_public: true, share_id: shareId })
+          .eq('id', prompt.id);
+        
+        if (error) throw error;
+        
+        setSavedPrompts(prev => 
+          prev.map(p => p.id === prompt.id ? { ...p, is_public: true, share_id: shareId } : p)
+        );
+      }
+      
+      const shareUrl = `${window.location.origin}/shared/${shareId}`;
+      
+      if (navigator.share) {
+        await navigator.share({
+          title: prompt.title,
+          text: isRTL ? 'شاهد هذا الأمر الاحترافي' : 'Check out this AI prompt',
+          url: shareUrl,
+        });
+      } else {
+        await navigator.clipboard.writeText(shareUrl);
+        toast.success(isRTL ? 'تم نسخ رابط المشاركة!' : 'Share link copied!');
+      }
+    } catch (error) {
+      console.error('Error sharing prompt:', error);
+      toast.error(isRTL ? 'حدث خطأ أثناء المشاركة' : 'Error sharing prompt');
+    }
+  };
+
+  const handleTogglePublic = async (id: string, currentStatus: boolean) => {
+    try {
+      const updates: { is_public: boolean; share_id?: string | null } = { 
+        is_public: !currentStatus 
+      };
+      
+      // If making public and no share_id, generate one
+      if (!currentStatus) {
+        updates.share_id = generateShareId();
+      }
+      
+      const { error } = await supabase
+        .from('saved_prompts')
+        .update(updates)
+        .eq('id', id);
+      
+      if (error) throw error;
+      
+      setSavedPrompts(prev => 
+        prev.map(p => p.id === id ? { ...p, ...updates } : p)
+      );
+      
+      toast.success(!currentStatus 
+        ? (isRTL ? 'تم تفعيل المشاركة' : 'Sharing enabled')
+        : (isRTL ? 'تم إيقاف المشاركة' : 'Sharing disabled')
+      );
+    } catch (error) {
+      console.error('Error updating public status:', error);
     }
   };
 
@@ -615,6 +689,12 @@ const PromptMaker = () => {
                                   {prompt.is_favorite && (
                                     <Heart className="h-4 w-4 text-red-500 fill-red-500" />
                                   )}
+                                  {prompt.is_public && (
+                                    <Badge variant="outline" className="text-xs text-emerald-500 border-emerald-500/50">
+                                      <Share2 className="h-3 w-3 mr-1" />
+                                      {isRTL ? 'مشارك' : 'Shared'}
+                                    </Badge>
+                                  )}
                                 </div>
                                 <div className="flex gap-2 flex-wrap mb-2">
                                   <Badge variant="secondary" className="text-xs">{prompt.tool_type}</Badge>
@@ -634,14 +714,25 @@ const PromptMaker = () => {
                                   size="icon"
                                   className="h-8 w-8"
                                   onClick={() => handleToggleFavorite(prompt.id, prompt.is_favorite)}
+                                  title={isRTL ? 'المفضلة' : 'Favorite'}
                                 >
                                   <Heart className={`h-4 w-4 ${prompt.is_favorite ? 'text-red-500 fill-red-500' : ''}`} />
                                 </Button>
                                 <Button
                                   variant="ghost"
                                   size="icon"
+                                  className={`h-8 w-8 ${prompt.is_public ? 'text-emerald-500' : ''}`}
+                                  onClick={() => handleSharePrompt(prompt)}
+                                  title={isRTL ? 'مشاركة' : 'Share'}
+                                >
+                                  <Share2 className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
                                   className="h-8 w-8"
                                   onClick={() => handleLoadPrompt(prompt)}
+                                  title={isRTL ? 'تحميل' : 'Load'}
                                 >
                                   <ArrowRight className="h-4 w-4" />
                                 </Button>
@@ -650,6 +741,7 @@ const PromptMaker = () => {
                                   size="icon"
                                   className="h-8 w-8 text-destructive hover:text-destructive"
                                   onClick={() => handleDeletePrompt(prompt.id)}
+                                  title={isRTL ? 'حذف' : 'Delete'}
                                 >
                                   <Trash2 className="h-4 w-4" />
                                 </Button>
