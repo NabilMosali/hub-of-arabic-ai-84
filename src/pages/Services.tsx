@@ -220,21 +220,21 @@ const Services = () => {
   ];
 
   return (
-    <div className="min-h-screen pt-20">
+    <div className="min-h-screen pt-16 md:pt-20 overflow-x-hidden">
       {/* Hero Section */}
-      <section className="py-16 bg-gradient-to-br from-primary/5 to-secondary/5">
-        <div className="container mx-auto px-4">
+      <section className="py-10 sm:py-12 md:py-16 bg-gradient-to-br from-primary/5 to-secondary/5">
+        <div className="container mx-auto px-4 sm:px-5 md:px-6">
           <div className="max-w-4xl mx-auto text-center">
-            <h1 className="heading-xl mb-6">
+            <h1 className="heading-xl mb-4 sm:mb-6">
               {t('services.title')}
             </h1>
-            <p className="text-muted-foreground text-lg leading-relaxed mb-8">
+            <p className="text-muted-foreground text-base sm:text-lg leading-relaxed mb-6 sm:mb-8 px-2">
               {t('services.subtitle')}
             </p>
             <Link to="/contact">
-              <Button className="ai-button-primary text-lg px-8 py-4 group">
+              <Button className="ai-button-primary text-sm sm:text-base md:text-lg px-5 sm:px-6 md:px-8 py-3 md:py-4 group">
                 {t('services.getConsultation')}
-                <ArrowRight className="w-5 h-5 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
+                <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
               </Button>
             </Link>
           </div>
@@ -242,8 +242,8 @@ const Services = () => {
       </section>
 
       {/* Quick Links Section */}
-      <section className="py-6 md:py-8 bg-muted/30">
-        <div className="container mx-auto px-3 sm:px-4 md:px-6">
+      <section className="py-4 sm:py-6 md:py-8 bg-muted/30">
+        <div className="container mx-auto px-4 sm:px-5 md:px-6">
           <QuickLinks
             title="Join Our Team"
             titleAr="انضم إلى فريقنا"
@@ -263,45 +263,45 @@ const Services = () => {
       </section>
 
       {/* Services Section */}
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <div className="space-y-16">
+      <section className="py-10 sm:py-12 md:py-16">
+        <div className="container mx-auto px-4 sm:px-5 md:px-6">
+          <div className="space-y-10 sm:space-y-12 md:space-y-16">
             {services.map((service, index) => (
               <div 
                 key={service.id}
-                className={`max-w-6xl mx-auto ${index % 2 === 0 ? '' : 'bg-muted/30 rounded-3xl p-8'}`}
+                className={`max-w-6xl mx-auto ${index % 2 === 0 ? '' : 'bg-muted/30 rounded-xl sm:rounded-2xl md:rounded-3xl p-4 sm:p-6 md:p-8'}`}
               >
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 md:gap-12 items-center">
                   <div className={`${index % 2 === 1 ? 'lg:order-2' : ''}`}>
-                    <div className="flex items-center gap-4 mb-6">
-                      <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center text-3xl">
+                    <div className="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
+                      <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 bg-primary/10 rounded-xl sm:rounded-2xl flex items-center justify-center text-2xl sm:text-3xl flex-shrink-0">
                         {service.icon}
                       </div>
-                      <h2 className="heading-lg text-primary">
+                      <h2 className="heading-sm sm:heading-md text-primary">
                         {isRTL ? service.titleAr : service.titleEn}
                       </h2>
                     </div>
-                    <p className="text-muted-foreground leading-relaxed mb-6">
+                    <p className="text-muted-foreground text-sm sm:text-base leading-relaxed mb-4 sm:mb-6">
                       {isRTL ? service.descriptionAr : service.descriptionEn}
                     </p>
                     <Link to="/contact">
-                      <Button variant="outline" className="group">
+                      <Button variant="outline" className="group text-sm sm:text-base">
                         {t('services.requestService')}
-                        <ArrowRight className="w-4 h-4 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
+                        <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
                       </Button>
                     </Link>
                   </div>
                   
                   <div className={`${index % 2 === 1 ? 'lg:order-1' : ''}`}>
-                    <div className="ai-card p-6">
-                      <h3 className="font-semibold text-foreground mb-4">
+                    <div className="ai-card p-4 sm:p-5 md:p-6">
+                      <h3 className="font-semibold text-foreground mb-3 sm:mb-4 text-sm sm:text-base">
                         {t('services.whatWeOffer')}
                       </h3>
-                      <ul className="space-y-3">
+                      <ul className="space-y-2 sm:space-y-3">
                         {(isRTL ? service.featuresAr : service.featuresEn).map((feature, featureIndex) => (
-                          <li key={featureIndex} className="flex items-start gap-3">
-                            <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                            <span className="text-muted-foreground">{feature}</span>
+                          <li key={featureIndex} className="flex items-start gap-2 sm:gap-3">
+                            <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-primary mt-0.5 flex-shrink-0" />
+                            <span className="text-muted-foreground text-sm sm:text-base">{feature}</span>
                           </li>
                         ))}
                       </ul>
@@ -315,47 +315,48 @@ const Services = () => {
       </section>
 
       {/* Portfolio Section - Infographic Design */}
-      <section className="py-16 bg-muted/30">
-        <div className="container mx-auto px-4">
+      <section className="py-10 sm:py-12 md:py-16 bg-muted/30">
+        <div className="container mx-auto px-4 sm:px-5 md:px-6">
           <div className="max-w-6xl mx-auto">
-            <div className="flex items-center gap-4 mb-8 justify-center">
-              <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center">
-                <Palette className="w-8 h-8 text-primary" />
+            <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 mb-6 sm:mb-8 justify-center text-center sm:text-start">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 bg-primary/10 rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0">
+                <Palette className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 text-primary" />
               </div>
               <div>
-                <h2 className="heading-lg text-primary">
+                <h2 className="heading-md text-primary">
                   {isRTL ? 'أعمالنا - تصميم إنفوجرافيك' : 'Our Works - Infographic Design'}
                 </h2>
-                <p className="text-muted-foreground">
+                <p className="text-muted-foreground text-sm sm:text-base">
                   {isRTL ? 'نماذج من تصاميمنا الاحترافية' : 'Samples of our professional designs'}
                 </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 md:gap-6">
               {portfolioItems.map((item, index) => (
                 <div 
                   key={item.id}
                   className="ai-card overflow-hidden group hover:scale-[1.02] transition-all duration-300 cursor-pointer"
                   onClick={() => setSelectedImage(item.image_url)}
                 >
-                  <div className="relative h-64 overflow-hidden">
+                  <div className="relative h-48 sm:h-56 md:h-64 overflow-hidden">
                     <img 
                       src={item.image_url} 
                       alt={isRTL ? item.title_ar : item.title}
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                      loading="lazy"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
-                      <span className="text-white font-medium">
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-3 sm:p-4">
+                      <span className="text-white font-medium text-sm sm:text-base">
                         {isRTL ? 'اضغط للتكبير' : 'Click to enlarge'}
                       </span>
                     </div>
                   </div>
-                  <div className="p-4">
-                    <h3 className="font-semibold text-foreground mb-2 group-hover:text-primary transition-colors">
+                  <div className="p-3 sm:p-4">
+                    <h3 className="font-semibold text-foreground mb-1 sm:mb-2 group-hover:text-primary transition-colors text-sm sm:text-base">
                       {isRTL ? item.title_ar : item.title}
                     </h3>
-                    <p className="text-muted-foreground text-sm">
+                    <p className="text-muted-foreground text-xs sm:text-sm line-clamp-2">
                       {isRTL ? item.description_ar : item.description}
                     </p>
                   </div>
@@ -369,17 +370,17 @@ const Services = () => {
       {/* Image Modal */}
       {selectedImage && (
         <div 
-          className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-2 sm:p-4"
           onClick={() => setSelectedImage(null)}
         >
-          <div className="relative max-w-5xl max-h-[90vh] overflow-auto">
+          <div className="relative max-w-5xl max-h-[90vh] overflow-auto w-full">
             <img 
               src={selectedImage} 
               alt="Portfolio item"
-              className="max-w-full max-h-[90vh] object-contain rounded-lg"
+              className="w-full max-h-[85vh] object-contain rounded-lg mx-auto"
             />
             <button 
-              className="absolute top-4 right-4 bg-white/20 hover:bg-white/30 text-white rounded-full p-2 transition-colors"
+              className="absolute top-2 right-2 sm:top-4 sm:right-4 bg-white/20 hover:bg-white/30 text-white rounded-full p-1.5 sm:p-2 transition-colors"
               onClick={() => setSelectedImage(null)}
             >
               <span className="sr-only">Close</span>
@@ -389,27 +390,26 @@ const Services = () => {
         </div>
       )}
 
-
-      <section className="py-16 bg-primary/5">
-        <div className="container mx-auto px-4">
+      <section className="py-10 sm:py-12 md:py-16 bg-primary/5">
+        <div className="container mx-auto px-4 sm:px-5 md:px-6">
           <div className="max-w-4xl mx-auto text-center">
-            <h2 className="heading-lg mb-6">
+            <h2 className="heading-md sm:heading-lg mb-4 sm:mb-6">
               {t('services.readyToTransform')}
             </h2>
-            <p className="text-muted-foreground text-lg mb-8">
+            <p className="text-muted-foreground text-sm sm:text-base md:text-lg mb-6 sm:mb-8 px-2">
               {t('services.readyDesc')}
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
               <Link to="/contact">
-                <Button className="ai-button-primary text-lg px-8 py-4 group">
+                <Button className="ai-button-primary text-sm sm:text-base md:text-lg px-5 sm:px-6 md:px-8 py-3 md:py-4 group w-full sm:w-auto">
                   {t('services.contactToday')}
-                  <ArrowRight className="w-5 h-5 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
+                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
                 </Button>
               </Link>
               <Link to="/about">
-                <Button variant="outline" className="text-lg px-8 py-4 group">
+                <Button variant="outline" className="text-sm sm:text-base md:text-lg px-5 sm:px-6 md:px-8 py-3 md:py-4 group w-full sm:w-auto">
                   {t('services.learnMore')}
-                  <ArrowRight className="w-5 h-5 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
+                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
                 </Button>
               </Link>
             </div>
