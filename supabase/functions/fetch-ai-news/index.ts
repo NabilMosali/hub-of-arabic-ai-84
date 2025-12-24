@@ -172,38 +172,11 @@ Return ONLY a JSON object with "title_ar" and "summary_ar" fields, nothing else.
   }
 }
 
-// Basic translation fallback with common terms
+// Basic translation fallback - returns original text since partial translation causes issues
 function basicTranslate(text: string): string {
-  if (!text) return ''
-  
-  const translations: Record<string, string> = {
-    'Artificial Intelligence': 'الذكاء الاصطناعي',
-    'Machine Learning': 'التعلم الآلي',
-    'Deep Learning': 'التعلم العميق',
-    'Neural Network': 'الشبكة العصبية',
-    'Robot': 'روبوت',
-    'Automation': 'الأتمتة',
-    'Technology': 'التكنولوجيا',
-    'Innovation': 'الابتكار',
-    'Future': 'المستقبل',
-    'Research': 'البحث',
-    'Development': 'التطوير',
-    'Model': 'نموذج',
-    'Training': 'التدريب',
-    'launches': 'تُطلق',
-    'announces': 'تُعلن عن',
-    'introduces': 'تُقدّم',
-    'unveils': 'تكشف عن',
-    'new': 'جديد',
-    'update': 'تحديث',
-  }
-  
-  let arabicText = text
-  for (const [en, ar] of Object.entries(translations)) {
-    arabicText = arabicText.replace(new RegExp(en, 'gi'), ar)
-  }
-  
-  return arabicText
+  // Return original text - partial word replacement causes broken mixed text
+  // Better to show English than corrupted text
+  return text || ''
 }
 
 Deno.serve(async (req) => {

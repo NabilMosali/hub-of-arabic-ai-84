@@ -8,7 +8,7 @@ import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Plus, Edit, Trash2, Newspaper, TrendingUp, Zap, RefreshCw } from 'lucide-react';
+import { Plus, Edit, Trash2, Newspaper, TrendingUp, Zap, RefreshCw, Languages } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
@@ -36,6 +36,7 @@ const NewsManager = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingNews, setEditingNews] = useState<NewsItem | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [translating, setTranslating] = useState(false);
 
   const fetchNews = async () => {
     try {
@@ -69,6 +70,24 @@ const NewsManager = () => {
       toast.error('حدث خطأ أثناء تحديث الأخبار');
     } finally {
       setRefreshing(false);
+    }
+  };
+
+  const handleRetranslateNews = async () => {
+    setTranslating(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('retranslate-news');
+      if (error) throw error;
+      toast.success(`تم ترجمة ${data.translatedCount} خبر من أصل ${data.totalChecked}`);
+      if (data.errors && data.errors.length > 0) {
+        toast.warning(`حدثت ${data.errors.length} أخطاء أثناء الترجمة`);
+      }
+      await fetchNews();
+    } catch (error) {
+      console.error('Error retranslating news:', error);
+      toast.error('حدث خطأ أثناء إعادة الترجمة');
+    } finally {
+      setTranslating(false);
     }
   };
 
@@ -152,6 +171,14 @@ const NewsManager = () => {
           إدارة الأخبار
         </CardTitle>
         <div className="flex gap-2">
+          <Button 
+            variant="outline" 
+            onClick={handleRetranslateNews} 
+            disabled={translating}
+          >
+            <Languages className={`h-4 w-4 ml-2 ${translating ? 'animate-pulse' : ''}`} />
+            {translating ? 'جاري الترجمة...' : 'إعادة ترجمة الأخبار'}
+          </Button>
           <Button 
             variant="outline" 
             onClick={handleRefreshNews} 
