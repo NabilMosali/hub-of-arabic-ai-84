@@ -139,7 +139,7 @@ const Header = () => {
             {user ? (
               <div className="flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
                 {isAdmin && (
-                  <Link to="/admin">
+                  <Link to="/control-hub-2024">
                     <Button variant="ghost" size="sm" className="hidden md:inline-flex text-xs md:text-sm px-2 md:px-4">
                       {t('nav.dashboard')}
                     </Button>
@@ -208,7 +208,7 @@ const Header = () => {
                 {user ? (
                   <>
                     {isAdmin && (
-                      <Link to="/admin" onClick={() => setIsMenuOpen(false)}>
+                      <Link to="/control-hub-2024" onClick={() => setIsMenuOpen(false)}>
                         <Button variant="ghost" className="w-full justify-start text-sm h-9">
                           <User className={`h-4 w-4 ${isRTL ? 'ml-2' : 'mr-2'}`} />
                           {t('nav.dashboard')}

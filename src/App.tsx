@@ -71,7 +71,7 @@ const App = () => (
                   <Route path="/solutions" element={<BusinessSolutions />} />
                   <Route path="/join" element={<Join />} />
                   <Route path="/auth" element={<Auth />} />
-                  <Route path="/admin" element={
+                  <Route path="/control-hub-2024" element={
                     <ProtectedRoute requireAdmin={true}>
                       <Admin />
                     </ProtectedRoute>
