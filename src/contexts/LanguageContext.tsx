@@ -35,7 +35,7 @@ const translations = {
     'nav.logout': 'Logout',
     'nav.dashboard': 'Dashboard',
     'nav.categories': 'Categories',
-    'nav.prompts': 'Prompts',
+    'nav.prompts': 'Prompt Engineering',
     
     // Hero Section
     'hero.welcome': 'Welcome to AI HUB',
@@ -292,7 +292,7 @@ const translations = {
     'nav.logout': 'خروج',
     'nav.dashboard': 'لوحة التحكم',
     'nav.categories': 'الفئات',
-    'nav.prompts': 'الأوامر الهندسية',
+    'nav.prompts': 'هندسة الأوامر',
     
     // Hero Section
     'hero.welcome': 'مرحباً بكم في AI HUB',
