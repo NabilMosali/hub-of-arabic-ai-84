@@ -36,6 +36,9 @@ import EngineeringPrompts from "./pages/EngineeringPrompts";
 import BusinessSolutions from "./pages/BusinessSolutions";
 import PromptServices from "./pages/PromptServices";
 import ImageTools from "./pages/ImageTools";
+import TextTools from "./pages/TextTools";
+import VideoTools from "./pages/VideoTools";
+import ProductTools from "./pages/ProductTools";
 import ChatAssistant from "./components/common/ChatAssistant";
 
 const queryClient = new QueryClient();
