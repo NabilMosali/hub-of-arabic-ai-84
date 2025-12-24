@@ -71,14 +71,14 @@ const Index = () => {
     fetchNews();
   }, []);
 
-  // Sample featured tools
+  // Sample featured tools - 6 tools with compact design
   const featuredTools = [
     {
       id: '1',
       name: 'ChatGPT',
       description: isRTL 
-        ? 'نموذج ذكي للمحادثة من OpenAI يساعد في الكتابة والإجابة على الأسئلة والبرمجة والمهام الإبداعية.'
-        : 'AI conversational model from OpenAI that helps with writing, answering questions, coding, and creative tasks.',
+        ? 'نموذج ذكي للمحادثة من OpenAI'
+        : 'AI conversational model from OpenAI',
       category: 'chatbot',
       pricing: 'freemium' as const,
       website: 'https://chat.openai.com',
@@ -86,7 +86,7 @@ const Index = () => {
       rating: 4.8,
       users: '100M',
       supportedLanguages: ['English', 'Arabic'],
-      features: ['Text Generation', 'Code Writing', 'Analysis'],
+      features: ['Text Generation', 'Code Writing'],
       country: 'US',
       addedDate: '2024-01-01'
     },
@@ -94,8 +94,8 @@ const Index = () => {
       id: '2',
       name: 'Midjourney',
       description: isRTL
-        ? 'أداة توليد الصور بالذكاء الاصطناعي تنتج صوراً فنية عالية الجودة من النصوص.'
-        : 'AI image generation tool that produces high-quality artistic images from text prompts.',
+        ? 'أداة توليد الصور الفنية بالذكاء الاصطناعي'
+        : 'AI artistic image generation tool',
       category: 'image',
       pricing: 'paid' as const,
       website: 'https://midjourney.com',
@@ -103,26 +103,73 @@ const Index = () => {
       rating: 4.7,
       users: '20M',
       supportedLanguages: ['English'],
-      features: ['Image Generation', 'Art Creation', 'Style Transfer'],
+      features: ['Image Generation', 'Art Creation'],
       country: 'US',
       addedDate: '2024-01-02'
     },
     {
       id: '3',
+      name: 'Claude',
+      description: isRTL
+        ? 'مساعد ذكي من Anthropic للمحادثة والتحليل'
+        : 'AI assistant from Anthropic for conversation and analysis',
+      category: 'chatbot',
+      pricing: 'freemium' as const,
+      website: 'https://claude.ai',
+      rating: 4.9,
+      users: '50M',
+      supportedLanguages: ['English', 'Arabic'],
+      features: ['Text Analysis', 'Code Review'],
+      country: 'US',
+      addedDate: '2024-01-03'
+    },
+    {
+      id: '4',
       name: 'Runway ML',
       description: isRTL
-        ? 'منصة شاملة لإنتاج وتحرير الفيديو بالذكاء الاصطناعي مع ميزات متقدمة للمبدعين.'
-        : 'Comprehensive AI video generation and editing platform with advanced features for creators.',
+        ? 'منصة إنتاج الفيديو بالذكاء الاصطناعي'
+        : 'AI video production platform',
       category: 'video',
       pricing: 'freemium' as const,
       website: 'https://runwayml.com',
-      logo: 'https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=64&h=64&fit=crop&crop=center',
       rating: 4.6,
       users: '5M',
       supportedLanguages: ['English'],
-      features: ['Video Generation', 'Motion Graphics', 'AI Editing'],
+      features: ['Video Generation', 'AI Editing'],
       country: 'US',
-      addedDate: '2024-01-03'
+      addedDate: '2024-01-04'
+    },
+    {
+      id: '5',
+      name: 'Gemini',
+      description: isRTL
+        ? 'نموذج ذكاء اصطناعي متعدد الوسائط من Google'
+        : 'Multimodal AI model from Google',
+      category: 'chatbot',
+      pricing: 'freemium' as const,
+      website: 'https://gemini.google.com',
+      rating: 4.7,
+      users: '80M',
+      supportedLanguages: ['English', 'Arabic'],
+      features: ['Multimodal', 'Code Generation'],
+      country: 'US',
+      addedDate: '2024-01-05'
+    },
+    {
+      id: '6',
+      name: 'DALL-E 3',
+      description: isRTL
+        ? 'أداة توليد الصور من OpenAI'
+        : 'Image generation tool from OpenAI',
+      category: 'image',
+      pricing: 'paid' as const,
+      website: 'https://openai.com/dall-e-3',
+      rating: 4.8,
+      users: '30M',
+      supportedLanguages: ['English'],
+      features: ['Image Generation', 'Text-to-Image'],
+      country: 'US',
+      addedDate: '2024-01-06'
     }
   ];
 
@@ -187,11 +234,28 @@ const Index = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-12">
             {featuredTools.map((tool, index) => (
-              <div key={tool.id} className="animate-fade-in" style={{ animationDelay: `${index * 0.1}s` }}>
-                <AIToolCard tool={tool} featured />
-              </div>
+              <Link 
+                key={tool.id} 
+                to={`/tools/${tool.id}`}
+                className="group bg-card border border-border rounded-xl p-4 hover:shadow-lg hover:border-primary/30 transition-all duration-300 animate-fade-in text-center"
+                style={{ animationDelay: `${index * 0.05}s` }}
+              >
+                <div className="w-12 h-12 mx-auto mb-3 rounded-xl bg-gradient-to-br from-primary/10 to-secondary/10 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <span className="text-2xl font-bold gradient-text">{tool.name.charAt(0)}</span>
+                </div>
+                <h3 className="font-semibold text-sm mb-1 group-hover:text-primary transition-colors">
+                  {tool.name}
+                </h3>
+                <p className="text-xs text-muted-foreground line-clamp-2">
+                  {tool.description}
+                </p>
+                <div className="flex items-center justify-center gap-1 mt-2">
+                  <span className="text-xs text-yellow-500">★</span>
+                  <span className="text-xs text-muted-foreground">{tool.rating}</span>
+                </div>
+              </Link>
             ))}
           </div>
 

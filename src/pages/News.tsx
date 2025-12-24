@@ -3,16 +3,19 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Calendar, ExternalLink, TrendingUp, Zap, RefreshCw } from 'lucide-react';
+import { Calendar, ExternalLink, TrendingUp, Zap, RefreshCw, Clock, ArrowRight, Search, Filter } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
+import { Input } from '@/components/ui/input';
 
 const News = () => {
   const { t, isRTL } = useLanguage();
   const [newsItems, setNewsItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const fetchNews = async () => {
     try {
@@ -23,7 +26,6 @@ const News = () => {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-
       setNewsItems(data || []);
     } catch (error) {
       console.error('Error fetching news:', error);
@@ -32,21 +34,17 @@ const News = () => {
     }
   };
 
-  // جلب الأخبار من Supabase
   useEffect(() => {
     fetchNews();
   }, []);
 
-  // جلب أخبار جديدة من المصادر
   const handleRefreshNews = async () => {
     setRefreshing(true);
     try {
       const { data, error } = await supabase.functions.invoke('fetch-ai-news');
-      
       if (error) throw error;
-      
       toast.success(isRTL ? `تم جلب ${data.newsCount} خبر جديد` : `Fetched ${data.newsCount} new articles`);
-      await fetchNews(); // إعادة تحميل الأخبار
+      await fetchNews();
     } catch (error) {
       console.error('Error refreshing news:', error);
       toast.error(isRTL ? 'حدث خطأ أثناء تحديث الأخبار' : 'Error refreshing news');
@@ -55,135 +53,86 @@ const News = () => {
     }
   };
 
-  // البيانات النموذجية كـ fallback
-  const sampleNews = [
-    {
-      id: 1,
-      title: {
-        ar: 'OpenAI تطلق GPT-4 Turbo بميزات جديدة ومحسنة',
-        en: 'OpenAI Launches GPT-4 Turbo with New Enhanced Features'
-      },
-      summary: {
-        ar: 'شركة OpenAI أعلنت عن إطلاق النسخة المحسنة من GPT-4 Turbo مع ميزات جديدة تشمل سرعة أكبر وتكلفة أقل.',
-        en: 'OpenAI announced the launch of an improved version of GPT-4 Turbo with new features including higher speed and lower cost.'
-      },
-      source: 'TechCrunch',
-      date: '2024-01-20',
-      category: {
-        ar: 'تحديثات المنتجات',
-        en: 'Product Updates'
-      },
-      trending: true,
-      urgent: false
-    },
-    {
-      id: 2,
-      title: {
-        ar: 'Google تكشف عن Gemini Ultra: منافس قوي لـ GPT-4',
-        en: 'Google Reveals Gemini Ultra: Strong Competitor to GPT-4'
-      },
-      summary: {
-        ar: 'Google تكشف النقاب عن نموذجها الجديد Gemini Ultra الذي يهدف إلى منافسة GPT-4 في الأداء والقدرات.',
-        en: 'Google unveils its new Gemini Ultra model that aims to compete with GPT-4 in performance and capabilities.'
-      },
-      source: 'The Verge',
-      date: '2024-01-18',
-      category: {
-        ar: 'نماذج جديدة',
-        en: 'New Models'
-      },
-      trending: true,
-      urgent: true
-    },
-    {
-      id: 3,
-      title: {
-        ar: 'الاتحاد الأوروبي يقر قانون الذكاء الاصطناعي الشامل',
-        en: 'EU Passes Comprehensive AI Act'
-      },
-      summary: {
-        ar: 'الاتحاد الأوروبي يصدر أول قانون شامل لتنظيم الذكاء الاصطناعي في العالم، مما يؤثر على جميع شركات التكنولوجيا.',
-        en: 'The European Union issues the world\'s first comprehensive law to regulate artificial intelligence, affecting all technology companies.'
-      },
-      source: 'Reuters',
-      date: '2024-01-15',
-      category: {
-        ar: 'سياسات وقوانين',
-        en: 'Policies & Laws'
-      },
-      trending: false,
-      urgent: true
-    },
-    {
-      id: 4,
-      title: {
-        ar: 'Microsoft تستثمر 10 مليار دولار إضافية في OpenAI',
-        en: 'Microsoft Invests Additional $10 Billion in OpenAI'
-      },
-      summary: {
-        ar: 'Microsoft تعلن عن استثمار إضافي قدره 10 مليار دولار في OpenAI لتعزيز شراكتهما الاستراتيجية في مجال الذكاء الاصطناعي.',
-        en: 'Microsoft announces an additional $10 billion investment in OpenAI to strengthen their strategic partnership in artificial intelligence.'
-      },
-      source: 'Wall Street Journal',
-      date: '2024-01-12',
-      category: {
-        ar: 'استثمارات',
-        en: 'Investments'
-      },
-      trending: false,
-      urgent: false
-    },
-    {
-      id: 5,
-      title: {
-        ar: 'Meta تطلق نموذج Llama 3 مفتوح المصدر',
-        en: 'Meta Releases Open Source Llama 3 Model'
-      },
-      summary: {
-        ar: 'شركة Meta تعلن عن إطلاق نموذج Llama 3 مفتوح المصدر مع تحسينات كبيرة في الأداء والقدرات اللغوية.',
-        en: 'Meta announces the release of the open-source Llama 3 model with significant improvements in performance and language capabilities.'
-      },
-      source: 'AI News',
-      date: '2024-01-10',
-      category: {
-        ar: 'مفتوح المصدر',
-        en: 'Open Source'
-      },
-      trending: true,
-      urgent: false
-    }
+  const categories = [
+    { id: 'all', ar: 'جميع الأخبار', en: 'All News' },
+    { id: 'products', ar: 'تحديثات المنتجات', en: 'Product Updates' },
+    { id: 'models', ar: 'نماذج جديدة', en: 'New Models' },
+    { id: 'policies', ar: 'سياسات وقوانين', en: 'Policies & Laws' },
+    { id: 'investments', ar: 'استثمارات', en: 'Investments' },
+    { id: 'opensource', ar: 'مفتوح المصدر', en: 'Open Source' }
   ];
 
-  const categories = [
-    { ar: 'جميع الأخبار', en: 'All News' },
-    { ar: 'تحديثات المنتجات', en: 'Product Updates' },
-    { ar: 'نماذج جديدة', en: 'New Models' },
-    { ar: 'سياسات وقوانين', en: 'Policies & Laws' },
-    { ar: 'استثمارات', en: 'Investments' },
-    { ar: 'مفتوح المصدر', en: 'Open Source' }
-  ];
+  const filteredNews = newsItems.filter(news => {
+    const matchesCategory = selectedCategory === 'all' || news.category === selectedCategory;
+    const matchesSearch = searchQuery === '' || 
+      (news.title_ar?.toLowerCase().includes(searchQuery.toLowerCase()) || 
+       news.title?.toLowerCase().includes(searchQuery.toLowerCase()));
+    return matchesCategory && matchesSearch;
+  });
+
+  const featuredNews = filteredNews.find(news => news.trending || news.urgent);
+  const regularNews = filteredNews.filter(news => news !== featuredNews);
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
+    
+    if (diffInHours < 1) return isRTL ? 'منذ دقائق' : 'Minutes ago';
+    if (diffInHours < 24) return isRTL ? `منذ ${diffInHours} ساعة` : `${diffInHours} hours ago`;
+    if (diffInHours < 48) return isRTL ? 'أمس' : 'Yesterday';
+    return date.toLocaleDateString(isRTL ? 'ar-SA' : 'en-US', { 
+      year: 'numeric', 
+      month: 'short', 
+      day: 'numeric' 
+    });
+  };
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Hero Section */}
-      <section className="py-24 bg-gradient-to-br from-blue-500/20 to-purple-500/20">
-        <div className="container mx-auto px-4">
-          <div className="text-center max-w-4xl mx-auto">
-            <h1 className="text-4xl md:text-6xl font-bold gradient-text mb-6">
-              {isRTL ? 'أخبار الذكاء الاصطناعي' : 'AI News'}
+      {/* Hero Section - Modern Blog Style */}
+      <section className="relative py-20 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-secondary/5 to-background" />
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width=%2260%22 height=%2260%22 viewBox=%220 0 60 60%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cg fill=%22none%22 fill-rule=%22evenodd%22%3E%3Cg fill=%22%239C92AC%22 fill-opacity=%220.03%22%3E%3Cpath d=%22M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] opacity-50" />
+        
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="max-w-4xl mx-auto text-center">
+            <Badge className="mb-6 bg-primary/10 text-primary border-primary/20 px-4 py-2">
+              <TrendingUp className="h-4 w-4 mr-2 rtl:ml-2 rtl:mr-0" />
+              {isRTL ? 'آخر التحديثات' : 'Latest Updates'}
+            </Badge>
+            
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
+              <span className="gradient-text">
+                {isRTL ? 'أخبار الذكاء الاصطناعي' : 'AI News'}
+              </span>
             </h1>
-            <p className="text-lg md:text-xl text-muted-foreground mb-8">
+            
+            <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
               {isRTL 
-                ? 'آخر التطورات والأخبار في عالم الذكاء الاصطناعي من جميع أنحاء العالم'
-                : 'Latest developments and news in the world of AI from around the world'
+                ? 'تابع آخر الأخبار والتطورات في عالم الذكاء الاصطناعي من أهم المصادر العالمية'
+                : 'Follow the latest news and developments in the world of AI from top global sources'
               }
             </p>
+
+            {/* Search Bar */}
+            <div className="relative max-w-xl mx-auto mb-8">
+              <Search className="absolute right-4 rtl:left-4 rtl:right-auto top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Input 
+                type="text"
+                placeholder={isRTL ? 'ابحث في الأخبار...' : 'Search news...'}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pr-12 rtl:pl-12 rtl:pr-4 py-6 text-lg rounded-xl border-2 focus:border-primary"
+              />
+            </div>
+
             <Button 
               onClick={handleRefreshNews} 
               disabled={refreshing}
               className="ai-button-primary"
             >
-              <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`h-4 w-4 ml-2 rtl:mr-2 rtl:ml-0 ${refreshing ? 'animate-spin' : ''}`} />
               {refreshing 
                 ? (isRTL ? 'جاري التحديث...' : 'Refreshing...') 
                 : (isRTL ? 'تحديث الأخبار' : 'Refresh News')
@@ -193,15 +142,22 @@ const News = () => {
         </div>
       </section>
 
-      {/* Categories Filter */}
-      <section className="py-12">
+      {/* Categories Filter - Horizontal Scrollable */}
+      <section className="py-6 border-b border-border sticky top-0 bg-background/95 backdrop-blur-sm z-40">
         <div className="container mx-auto px-4">
-          <div className="flex flex-wrap gap-2 justify-center mb-12">
-            {categories.map((category, index) => (
+          <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">
+            <Filter className="h-5 w-5 text-muted-foreground flex-shrink-0" />
+            {categories.map((category) => (
               <Button
-                key={index}
-                variant={index === 0 ? "default" : "outline"}
-                className="ai-button-secondary"
+                key={category.id}
+                variant={selectedCategory === category.id ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategory(category.id)}
+                className={`flex-shrink-0 rounded-full transition-all ${
+                  selectedCategory === category.id 
+                    ? 'bg-primary text-primary-foreground shadow-lg' 
+                    : 'hover:bg-muted'
+                }`}
               >
                 {isRTL ? category.ar : category.en}
               </Button>
@@ -210,7 +166,7 @@ const News = () => {
         </div>
       </section>
 
-      {/* News Grid */}
+      {/* Main Content */}
       <section className="py-12">
         <div className="container mx-auto px-4">
           {loading ? (
@@ -220,128 +176,221 @@ const News = () => {
                 {isRTL ? 'جاري تحميل الأخبار...' : 'Loading news...'}
               </p>
             </div>
+          ) : filteredNews.length === 0 ? (
+            <div className="text-center py-16">
+              <p className="text-muted-foreground">
+                {isRTL ? 'لا توجد أخبار متاحة' : 'No news available'}
+              </p>
+            </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              {/* Main News */}
-              <div className="lg:col-span-2">
-                <div className="space-y-6">
-                  {(newsItems.length > 0 ? newsItems : sampleNews).slice(0, 3).map((news) => (
-                  <Card key={news.id} className="ai-card group cursor-pointer overflow-hidden">
-                    {news.image && (
-                      <div className="relative h-64 w-full overflow-hidden">
-                        <img 
-                          src={news.image} 
-                          alt={isRTL ? news.title_ar : news.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                        <div className="absolute top-4 right-4 flex gap-2">
-                          {news.urgent && (
-                            <Badge variant="destructive" className="text-xs">
+              {/* Main News Column */}
+              <div className="lg:col-span-2 space-y-8">
+                {/* Featured Article */}
+                {featuredNews && (
+                  <Link to={`/news/${featuredNews.id}`}>
+                    <Card className="group overflow-hidden border-0 shadow-xl hover:shadow-2xl transition-all duration-500 bg-gradient-to-br from-card to-muted/20">
+                      <div className="relative h-80 overflow-hidden">
+                        {featuredNews.image ? (
+                          <img 
+                            src={featuredNews.image} 
+                            alt={isRTL ? featuredNews.title_ar : featuredNews.title}
+                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center">
+                            <TrendingUp className="h-20 w-20 text-primary/30" />
+                          </div>
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                        <div className="absolute top-4 right-4 rtl:left-4 rtl:right-auto flex gap-2">
+                          {featuredNews.urgent && (
+                            <Badge variant="destructive" className="animate-pulse">
                               <Zap className="h-3 w-3 mr-1" />
-                              عاجل
+                              {isRTL ? 'عاجل' : 'Breaking'}
                             </Badge>
                           )}
-                          {news.trending && (
-                            <Badge variant="default" className="text-xs">
+                          {featuredNews.trending && (
+                            <Badge className="bg-yellow-500 text-black">
                               <TrendingUp className="h-3 w-3 mr-1" />
-                              رائج
+                              {isRTL ? 'رائج' : 'Trending'}
                             </Badge>
                           )}
                         </div>
-                      </div>
-                    )}
-                    <CardHeader>
-                      <div className="flex items-center gap-2 mb-2">
-                        {!news.image && news.urgent && (
-                          <Badge variant="destructive" className="text-xs">
-                            <Zap className="h-3 w-3 mr-1" />
-                            عاجل
+                        <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
+                          <Badge variant="secondary" className="mb-3 bg-white/20 text-white border-0">
+                            {featuredNews.category}
                           </Badge>
-                        )}
-                        {!news.image && news.trending && (
-                          <Badge variant="default" className="text-xs">
-                            <TrendingUp className="h-3 w-3 mr-1" />
-                            رائج
-                          </Badge>
-                        )}
-                        <Badge variant="secondary">{news.category}</Badge>
-                      </div>
-                      <CardTitle className="group-hover:text-primary transition-colors text-xl">
-                        {isRTL ? news.title_ar : news.title}
-                      </CardTitle>
-                      <CardDescription className="text-base line-clamp-3">
-                        {isRTL ? news.summary_ar : news.summary}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="flex items-center justify-between text-sm text-muted-foreground">
-                        <div className="flex items-center gap-4">
-                          <span>{news.source}</span>
-                          <div className="flex items-center gap-1">
-                            <Calendar className="h-4 w-4" />
-                            <span>{new Date(news.created_at).toLocaleDateString('ar-SA')}</span>
+                          <h2 className="text-2xl md:text-3xl font-bold mb-3 group-hover:text-primary transition-colors">
+                            {isRTL ? featuredNews.title_ar : featuredNews.title}
+                          </h2>
+                          <p className="text-white/80 line-clamp-2 mb-4">
+                            {isRTL ? featuredNews.summary_ar : featuredNews.summary}
+                          </p>
+                          <div className="flex items-center gap-4 text-sm text-white/70">
+                            <span className="flex items-center gap-1">
+                              <Clock className="h-4 w-4" />
+                              {formatDate(featuredNews.created_at)}
+                            </span>
+                            <span>{featuredNews.source}</span>
                           </div>
                         </div>
-                        <Button size="sm" className="ai-button-primary" asChild>
-                          <Link to={`/news/${news.id}`}>
-                            {isRTL ? 'قراءة المزيد' : 'Read More'}
-                          </Link>
-                        </Button>
                       </div>
-                    </CardContent>
-                  </Card>
-                ))}
+                    </Card>
+                  </Link>
+                )}
+
+                {/* Regular Articles Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {regularNews.map((news, index) => (
+                    <Link key={news.id} to={`/news/${news.id}`}>
+                      <Card 
+                        className="group h-full overflow-hidden hover:shadow-xl transition-all duration-300 border border-border/50 hover:border-primary/30"
+                        style={{ animationDelay: `${index * 0.1}s` }}
+                      >
+                        <div className="relative h-48 overflow-hidden">
+                          {news.image ? (
+                            <img 
+                              src={news.image} 
+                              alt={isRTL ? news.title_ar : news.title}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-gradient-to-br from-muted to-muted/50 flex items-center justify-center">
+                              <TrendingUp className="h-12 w-12 text-muted-foreground/30" />
+                            </div>
+                          )}
+                          <div className="absolute top-3 right-3 rtl:left-3 rtl:right-auto flex gap-1">
+                            {news.urgent && (
+                              <Badge variant="destructive" className="text-xs">
+                                <Zap className="h-2 w-2" />
+                              </Badge>
+                            )}
+                            {news.trending && (
+                              <Badge className="text-xs bg-yellow-500 text-black">
+                                <TrendingUp className="h-2 w-2" />
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                        <CardContent className="p-5">
+                          <Badge variant="secondary" className="mb-3 text-xs">
+                            {news.category}
+                          </Badge>
+                          <h3 className="font-bold text-lg mb-2 line-clamp-2 group-hover:text-primary transition-colors">
+                            {isRTL ? news.title_ar : news.title}
+                          </h3>
+                          <p className="text-muted-foreground text-sm line-clamp-2 mb-4">
+                            {isRTL ? news.summary_ar : news.summary}
+                          </p>
+                          <div className="flex items-center justify-between text-xs text-muted-foreground">
+                            <span className="flex items-center gap-1">
+                              <Clock className="h-3 w-3" />
+                              {formatDate(news.created_at)}
+                            </span>
+                            <span>{news.source}</span>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
+              {/* Sidebar */}
+              <div className="space-y-6">
+                {/* Trending Section */}
+                <Card className="border-0 shadow-lg bg-gradient-to-br from-card to-muted/30">
+                  <CardHeader className="pb-4">
+                    <CardTitle className="flex items-center gap-2 text-lg">
+                      <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                        <TrendingUp className="h-4 w-4 text-primary" />
+                      </div>
+                      {isRTL ? 'الأكثر رواجاً' : 'Trending Now'}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    {filteredNews.filter(news => news.trending).slice(0, 5).map((news, index) => (
+                      <Link key={news.id} to={`/news/${news.id}`}>
+                        <div className="flex gap-4 p-3 rounded-xl hover:bg-muted/50 transition-colors group">
+                          <span className="text-3xl font-bold text-primary/20 group-hover:text-primary/40 transition-colors">
+                            {String(index + 1).padStart(2, '0')}
+                          </span>
+                          <div className="flex-1">
+                            <h4 className="font-medium text-sm line-clamp-2 group-hover:text-primary transition-colors">
+                              {isRTL ? news.title_ar : news.title}
+                            </h4>
+                            <p className="text-xs text-muted-foreground mt-1">
+                              {formatDate(news.created_at)}
+                            </p>
+                          </div>
+                        </div>
+                      </Link>
+                    ))}
+                  </CardContent>
+                </Card>
+
+                {/* Recent News */}
+                <Card className="border-0 shadow-lg">
+                  <CardHeader className="pb-4">
+                    <CardTitle className="flex items-center gap-2 text-lg">
+                      <div className="w-8 h-8 rounded-lg bg-secondary/10 flex items-center justify-center">
+                        <Clock className="h-4 w-4 text-secondary" />
+                      </div>
+                      {isRTL ? 'أحدث الأخبار' : 'Latest News'}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    {filteredNews.slice(0, 6).map((news) => (
+                      <Link key={news.id} to={`/news/${news.id}`}>
+                        <div className="flex gap-3 p-3 rounded-xl hover:bg-muted/50 transition-colors group">
+                          <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
+                            {news.image ? (
+                              <img 
+                                src={news.image} 
+                                alt=""
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <div className="w-full h-full bg-muted flex items-center justify-center">
+                                <TrendingUp className="h-6 w-6 text-muted-foreground/30" />
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <h4 className="font-medium text-sm line-clamp-2 group-hover:text-primary transition-colors">
+                              {isRTL ? news.title_ar : news.title}
+                            </h4>
+                            <p className="text-xs text-muted-foreground mt-1">
+                              {news.source} • {formatDate(news.created_at)}
+                            </p>
+                          </div>
+                        </div>
+                      </Link>
+                    ))}
+                  </CardContent>
+                </Card>
+
+                {/* Newsletter CTA */}
+                <Card className="border-0 shadow-lg bg-gradient-to-br from-primary/10 to-secondary/10">
+                  <CardContent className="p-6 text-center">
+                    <h3 className="font-bold text-lg mb-2">
+                      {isRTL ? 'اشترك في نشرتنا البريدية' : 'Subscribe to Newsletter'}
+                    </h3>
+                    <p className="text-sm text-muted-foreground mb-4">
+                      {isRTL 
+                        ? 'احصل على آخر الأخبار مباشرة في بريدك'
+                        : 'Get the latest news directly to your inbox'
+                      }
+                    </p>
+                    <Button className="w-full ai-button-primary">
+                      {isRTL ? 'اشترك الآن' : 'Subscribe Now'}
+                      <ArrowRight className="h-4 w-4 ml-2 rtl:mr-2 rtl:ml-0 rtl:rotate-180" />
+                    </Button>
+                  </CardContent>
+                </Card>
               </div>
             </div>
-
-            {/* Sidebar */}
-            <div className="space-y-8">
-              {/* Trending News */}
-              <Card className="ai-card">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <TrendingUp className="h-5 w-5 text-primary" />
-                    الأخبار الرائجة
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    {(newsItems.length > 0 ? newsItems : sampleNews).filter(news => news.trending).map((news) => (
-                      <div key={news.id} className="p-3 rounded-lg bg-muted/50 hover:bg-muted cursor-pointer transition-colors">
-                        <h4 className="font-medium text-sm mb-1 line-clamp-2">
-                          {isRTL ? news.title_ar : news.title}
-                        </h4>
-                        <p className="text-xs text-muted-foreground">
-                          {news.source} • {new Date(news.created_at).toLocaleDateString('ar-SA')}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Recent News */}
-              <Card className="ai-card">
-                <CardHeader>
-                  <CardTitle>أحدث الأخبار</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    {(newsItems.length > 0 ? newsItems : sampleNews).slice(3).map((news) => (
-                      <div key={news.id} className="p-3 rounded-lg bg-muted/50 hover:bg-muted cursor-pointer transition-colors">
-                        <h4 className="font-medium text-sm mb-1 line-clamp-2">
-                          {isRTL ? news.title_ar : news.title}
-                        </h4>
-                        <p className="text-xs text-muted-foreground">
-                          {news.source} • {new Date(news.created_at).toLocaleDateString('ar-SA')}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
           )}
         </div>
       </section>
