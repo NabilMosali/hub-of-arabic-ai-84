@@ -123,6 +123,12 @@ const EngineeringPrompts = () => {
                   {language === 'ar' ? 'أدوات متقدمة' : 'Advanced Tools'}
                 </Button>
               </Link>
+              <Link to="/image-studio">
+                <Button size="lg" variant="outline" className="rounded-full px-8 border-2 border-violet-500/50 hover:bg-violet-500/10">
+                  <Image className="h-5 w-5 mr-2 rtl:ml-2 rtl:mr-0" />
+                  {language === 'ar' ? 'استوديو الصور' : 'Image Studio'}
+                </Button>
+              </Link>
             </div>
             
             {/* Search Bar */}

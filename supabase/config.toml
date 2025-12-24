@@ -53,6 +53,12 @@ verify_jwt = false
 [functions.prompt-engineer]
 verify_jwt = false
 
+[functions.generate-image]
+verify_jwt = false
+
+[functions.compare-images]
+verify_jwt = false
+
 [auth]
 enabled = true
 port = 54320
