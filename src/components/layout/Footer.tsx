@@ -61,19 +61,22 @@ const Footer = () => {
         {/* Main Footer Content */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
           {/* Brand Section */}
-          <div className="lg:col-span-1">
-            <Link to="/" className="flex items-center mb-4">
+          <div className="lg:col-span-1 space-y-4">
+            <Link to="/" className="flex items-center">
               <img src={logo} alt="AI HUB Logo" className="h-12 w-auto" />
             </Link>
-            <p className="text-muted-foreground text-sm mb-4 max-w-xs">
+            <p className="text-muted-foreground text-sm max-w-xs">
               {isRTL 
                 ? 'منصتكم الشاملة لأدوات ومصادر الذكاء الاصطناعي باللغة العربية والإنجليزية'
                 : 'Your comprehensive platform for AI tools and resources in Arabic & English'
               }
             </p>
             
+            {/* Newsletter Signup */}
+            <NewsletterSignup variant="inline" className="!bg-transparent !p-0" />
+            
             {/* Social Links */}
-            <div className="flex items-center space-x-3 rtl:space-x-reverse">
+            <div className="flex items-center space-x-3 rtl:space-x-reverse pt-2">
               {socialLinks.map((social) => (
                 <a
                   key={social.name}
@@ -112,12 +115,6 @@ const Footer = () => {
           ))}
         </div>
 
-        {/* Newsletter Section */}
-        <div className="mt-12 pt-8 border-t border-border">
-          <div className="max-w-md">
-            <NewsletterSignup variant="inline" />
-          </div>
-        </div>
 
         {/* Bottom Bar */}
         <div className="mt-8 pt-8 border-t border-border flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0">
