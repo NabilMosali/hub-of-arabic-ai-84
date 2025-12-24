@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import HeroSection from '@/components/common/HeroSection';
 import AIToolCard from '@/components/common/AIToolCard';
-import NewsletterSignup from '@/components/common/NewsletterSignup';
+
 import Announcement from '@/components/common/Announcement';
 import PopulateDatabase from '@/components/PopulateDatabase';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -812,9 +812,6 @@ const Index = () => {
           </div>
         </div>
       </section>
-
-      {/* Newsletter Section */}
-      <NewsletterSignup />
     </div>
   );
 };
