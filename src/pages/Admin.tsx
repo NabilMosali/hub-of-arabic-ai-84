@@ -758,73 +758,176 @@ const Admin = () => {
           </TabsContent>
 
           <TabsContent value="news">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 justify-between">
-                  <div className="flex items-center gap-2">
-                    <Newspaper className="h-5 w-5" />
-                    إدارة الأخبار
+            <div className="space-y-6">
+              {/* News Fetching Controls */}
+              <Card className="border-primary/20 bg-primary/5">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Newspaper className="h-5 w-5 text-primary" />
+                    جلب الأخبار التلقائي
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
+                    <div className="space-y-2">
+                      <p className="text-sm text-muted-foreground">
+                        يتم جلب أخبار الذكاء الاصطناعي تلقائياً مرتين يومياً (8 صباحاً و 8 مساءً)
+                      </p>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="default" className="bg-green-500">
+                          <Check className="h-3 w-3 mr-1" />
+                          الجدولة نشطة
+                        </Badge>
+                        <Badge variant="secondary">
+                          المصادر: TechCrunch, The Verge, VentureBeat
+                        </Badge>
+                      </div>
+                    </div>
+                    <Button 
+                      onClick={async () => {
+                        try {
+                          setLoading(true);
+                          const { data, error } = await supabase.functions.invoke('fetch-ai-news');
+                          if (error) throw error;
+                          toast({
+                            title: "تم جلب الأخبار بنجاح",
+                            description: `تم جلب ${data.newsCount} خبر جديد`,
+                          });
+                          fetchNews();
+                        } catch (error: any) {
+                          toast({
+                            title: "خطأ في جلب الأخبار",
+                            description: error.message,
+                            variant: "destructive",
+                          });
+                        } finally {
+                          setLoading(false);
+                        }
+                      }}
+                      disabled={loading}
+                      className="ai-button-primary"
+                    >
+                      {loading ? (
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      ) : (
+                        <Newspaper className="h-4 w-4 mr-2" />
+                      )}
+                      {loading ? 'جاري الجلب...' : 'جلب الأخبار الآن'}
+                    </Button>
                   </div>
-                  <Button onClick={() => openCreateDialog('news')}>
-                    <Plus className="h-4 w-4 ml-2" />
-                    إضافة خبر
-                  </Button>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>العنوان</TableHead>
-                        <TableHead>المصدر</TableHead>
-                        <TableHead>القسم</TableHead>
-                        <TableHead>الحالة</TableHead>
-                        <TableHead>مهم</TableHead>
-                        <TableHead>إجراءات</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {news.map((newsItem) => (
-                        <TableRow key={newsItem.id}>
-                          <TableCell className="font-medium">{newsItem.title}</TableCell>
-                          <TableCell>{newsItem.source}</TableCell>
-                          <TableCell>{newsItem.category}</TableCell>
-                          <TableCell>
-                            <Badge variant={newsItem.published ? 'default' : 'secondary'}>
-                              {newsItem.published ? 'منشور' : 'مسودة'}
-                            </Badge>
-                          </TableCell>
-                          <TableCell>
-                            <Badge variant={newsItem.urgent ? 'destructive' : 'secondary'}>
-                              {newsItem.urgent ? 'عاجل' : 'عادي'}
-                            </Badge>
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex gap-2">
-                              <Button 
-                                variant="outline" 
-                                size="sm"
-                                onClick={() => openEditDialog('news', newsItem)}
-                              >
-                                <Edit className="h-4 w-4" />
-                              </Button>
-                              <Button 
-                                variant="destructive" 
-                                size="sm"
-                                onClick={() => handleDelete('news', newsItem.id)}
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </div>
-                          </TableCell>
+                </CardContent>
+              </Card>
+
+              {/* News List */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 justify-between">
+                    <div className="flex items-center gap-2">
+                      <Newspaper className="h-5 w-5" />
+                      إدارة الأخبار ({news.length})
+                    </div>
+                    <Button onClick={() => openCreateDialog('news')}>
+                      <Plus className="h-4 w-4 ml-2" />
+                      إضافة خبر يدوياً
+                    </Button>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>العنوان</TableHead>
+                          <TableHead>المصدر</TableHead>
+                          <TableHead>القسم</TableHead>
+                          <TableHead>الحالة</TableHead>
+                          <TableHead>رائج</TableHead>
+                          <TableHead>عاجل</TableHead>
+                          <TableHead>التاريخ</TableHead>
+                          <TableHead>إجراءات</TableHead>
                         </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-              </CardContent>
-            </Card>
+                      </TableHeader>
+                      <TableBody>
+                        {news.length === 0 ? (
+                          <TableRow>
+                            <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                              لا توجد أخبار. اضغط على "جلب الأخبار الآن" لجلب أخبار جديدة.
+                            </TableCell>
+                          </TableRow>
+                        ) : (
+                          news.map((newsItem) => (
+                            <TableRow key={newsItem.id}>
+                              <TableCell className="font-medium max-w-xs truncate" title={newsItem.title}>
+                                {newsItem.title?.substring(0, 50)}...
+                              </TableCell>
+                              <TableCell>{newsItem.source}</TableCell>
+                              <TableCell>{newsItem.category}</TableCell>
+                              <TableCell>
+                                <Badge 
+                                  variant={newsItem.published ? 'default' : 'secondary'}
+                                  className="cursor-pointer"
+                                  onClick={async () => {
+                                    await supabase.from('news').update({ published: !newsItem.published }).eq('id', newsItem.id);
+                                    fetchNews();
+                                  }}
+                                >
+                                  {newsItem.published ? 'منشور' : 'مخفي'}
+                                </Badge>
+                              </TableCell>
+                              <TableCell>
+                                <Badge 
+                                  variant={newsItem.trending ? 'default' : 'outline'}
+                                  className="cursor-pointer"
+                                  onClick={async () => {
+                                    await supabase.from('news').update({ trending: !newsItem.trending }).eq('id', newsItem.id);
+                                    fetchNews();
+                                  }}
+                                >
+                                  {newsItem.trending ? '✓' : '-'}
+                                </Badge>
+                              </TableCell>
+                              <TableCell>
+                                <Badge 
+                                  variant={newsItem.urgent ? 'destructive' : 'outline'}
+                                  className="cursor-pointer"
+                                  onClick={async () => {
+                                    await supabase.from('news').update({ urgent: !newsItem.urgent }).eq('id', newsItem.id);
+                                    fetchNews();
+                                  }}
+                                >
+                                  {newsItem.urgent ? 'عاجل' : '-'}
+                                </Badge>
+                              </TableCell>
+                              <TableCell className="text-xs">
+                                {formatDate(newsItem.created_at)}
+                              </TableCell>
+                              <TableCell>
+                                <div className="flex gap-2">
+                                  <Button 
+                                    variant="outline" 
+                                    size="sm"
+                                    onClick={() => openEditDialog('news', newsItem)}
+                                  >
+                                    <Edit className="h-4 w-4" />
+                                  </Button>
+                                  <Button 
+                                    variant="destructive" 
+                                    size="sm"
+                                    onClick={() => handleDelete('news', newsItem.id)}
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                  </Button>
+                                </div>
+                              </TableCell>
+                            </TableRow>
+                          ))
+                        )}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
           <TabsContent value="newsletter">
