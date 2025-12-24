@@ -15,8 +15,8 @@ const HeroSection = () => {
   ];
 
   return (
-    <div className="relative min-h-[90vh] flex items-center justify-center overflow-hidden">
-      {/* Background Video */}
+    <div className="relative min-h-screen flex items-center justify-center overflow-hidden">
+      {/* Background Video - Full visibility like wakeb.tech */}
       <video
         autoPlay
         loop
@@ -28,16 +28,8 @@ const HeroSection = () => {
         <source src="https://wakeb.tech/backend/home/home.mp4" type="video/mp4" />
       </video>
       
-      {/* Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/60 to-background/90" />
-      <div className="absolute inset-0 bg-gradient-hero opacity-30" />
-      
-      {/* Floating Elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 left-10 w-20 h-20 bg-primary/20 rounded-full animate-float blur-xl" />
-        <div className="absolute top-40 right-20 w-32 h-32 bg-secondary/20 rounded-full animate-float blur-xl" style={{ animationDelay: '1s' }} />
-        <div className="absolute bottom-20 left-1/4 w-16 h-16 bg-accent/20 rounded-full animate-float blur-xl" style={{ animationDelay: '2s' }} />
-      </div>
+      {/* Minimal Overlay - Just enough for text readability */}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/20 to-black/50" />
 
       <div className="container mx-auto px-4 relative z-10">
         <div className="max-w-4xl mx-auto text-center">
@@ -119,21 +111,8 @@ const HeroSection = () => {
         </div>
       </div>
 
-      {/* Bottom Wave */}
-      <div className="absolute bottom-0 left-0 right-0">
-        <svg
-          className="w-full h-24"
-          viewBox="0 0 1200 120"
-          preserveAspectRatio="none"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M0,60L48,65C96,70,192,80,288,75C384,70,480,50,576,45C672,40,768,50,864,55C960,60,1056,60,1152,65L1200,70L1200,120L0,120Z"
-            fill="hsl(var(--background))"
-          />
-        </svg>
-      </div>
+      {/* Bottom Gradient Fade */}
+      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background to-transparent" />
     </div>
   );
 };
