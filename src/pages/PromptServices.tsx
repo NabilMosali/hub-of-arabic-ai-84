@@ -413,10 +413,28 @@ const PromptServices = () => {
                   {isRTL ? 'مكتبة الأوامر' : 'Prompt Library'}
                 </Button>
               </Link>
+              <Link to="/text-tools">
+                <Button variant="outline" size="lg" className="rounded-full">
+                  <FileText className="h-5 w-5 mr-2" />
+                  {isRTL ? 'أدوات النصوص' : 'Text Tools'}
+                </Button>
+              </Link>
               <Link to="/image-tools">
                 <Button variant="outline" size="lg" className="rounded-full">
                   <Sparkles className="h-5 w-5 mr-2" />
                   {isRTL ? 'أدوات الصور' : 'Image Tools'}
+                </Button>
+              </Link>
+              <Link to="/video-tools">
+                <Button variant="outline" size="lg" className="rounded-full">
+                  <Target className="h-5 w-5 mr-2" />
+                  {isRTL ? 'أدوات الفيديو' : 'Video Tools'}
+                </Button>
+              </Link>
+              <Link to="/product-tools">
+                <Button variant="outline" size="lg" className="rounded-full">
+                  <Layers className="h-5 w-5 mr-2" />
+                  {isRTL ? 'أدوات المنتجات' : 'Product Tools'}
                 </Button>
               </Link>
             </div>
