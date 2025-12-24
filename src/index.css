@@ -8,50 +8,50 @@
 
 @layer base {
   :root {
-    /* AI-themed color palette */
-    --background: 0 0% 100%;
-    --foreground: 220 13% 9%;
+    /* AI-themed color palette - Light mode */
+    --background: 220 20% 97%;
+    --foreground: 220 13% 15%;
 
-    /* Light mode: Dark cards */
-    --card: 224 71% 8%;
-    --card-foreground: 213 31% 91%;
+    /* Light mode: Subtle dark cards with transparency */
+    --card: 220 25% 96%;
+    --card-foreground: 220 13% 15%;
 
     --popover: 0 0% 100%;
     --popover-foreground: 220 13% 9%;
 
     /* AI Blue primary colors */
-    --primary: 217 91% 60%;
+    --primary: 217 91% 55%;
     --primary-foreground: 0 0% 100%;
-    --primary-hover: 217 91% 55%;
+    --primary-hover: 217 91% 50%;
 
     /* AI Purple secondary */
     --secondary: 262 83% 58%;
     --secondary-foreground: 0 0% 100%;
 
     /* Neutral grays */
-    --muted: 220 14% 96%;
-    --muted-foreground: 220 8% 46%;
+    --muted: 220 14% 92%;
+    --muted-foreground: 220 8% 40%;
 
-    --accent: 217 91% 60%;
+    --accent: 217 91% 55%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 217 91% 60%;
+    --border: 220 20% 88%;
+    --input: 220 20% 92%;
+    --ring: 217 91% 55%;
 
     --radius: 0.75rem;
 
     /* AI-themed gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(217 91% 60%), hsl(262 83% 58%));
-    --gradient-secondary: linear-gradient(135deg, hsl(217 91% 60%), hsl(217 91% 70%));
-    --gradient-hero: linear-gradient(135deg, hsl(217 91% 60%) 0%, hsl(262 83% 58%) 50%, hsl(291 95% 68%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(217 91% 55%), hsl(262 83% 58%));
+    --gradient-secondary: linear-gradient(135deg, hsl(217 91% 55%), hsl(217 91% 65%));
+    --gradient-hero: linear-gradient(135deg, hsl(217 91% 55%) 0%, hsl(262 83% 58%) 50%, hsl(291 95% 68%) 100%);
     
     /* AI glow effects */
-    --shadow-ai: 0 10px 40px hsl(217 91% 60% / 0.15);
-    --shadow-glow: 0 0 30px hsl(217 91% 60% / 0.3);
+    --shadow-ai: 0 10px 40px hsl(217 91% 55% / 0.12);
+    --shadow-glow: 0 0 30px hsl(217 91% 55% / 0.2);
     
     /* Smooth transitions */
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -62,11 +62,11 @@
     --background: 224 71% 4%;
     --foreground: 213 31% 91%;
 
-    /* Dark mode: Light cards */
-    --card: 0 0% 98%;
-    --card-foreground: 220 13% 9%;
+    /* Dark mode: Slightly lighter cards with blue tint */
+    --card: 222 47% 11%;
+    --card-foreground: 213 31% 91%;
 
-    --popover: 224 71% 4%;
+    --popover: 224 71% 6%;
     --popover-foreground: 213 31% 91%;
 
     --primary: 217 91% 60%;
@@ -85,8 +85,8 @@
     --destructive: 0 63% 31%;
     --destructive-foreground: 213 31% 91%;
 
-    --border: 223 47% 11%;
-    --input: 223 47% 11%;
+    --border: 223 47% 18%;
+    --input: 223 47% 14%;
     --ring: 217 91% 60%;
 
     /* Enhanced dark gradients */
