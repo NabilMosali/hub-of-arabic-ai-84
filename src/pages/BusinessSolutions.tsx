@@ -1,18 +1,125 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Link } from 'react-router-dom';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { 
   ArrowRight, Building2, Zap, Shield, Headphones, 
   BarChart3, Bot, Workflow, Users, CheckCircle, 
-  MessageSquare, Cog, TrendingUp, Globe, Star
+  MessageSquare, Cog, TrendingUp, Globe, Star,
+  Sparkles, Send, Clock, Phone, Mail, Play, Rocket,
+  MessageCircle, Target, UserCheck, BarChart, Gift
 } from 'lucide-react';
+import { toast } from '@/hooks/use-toast';
 
 const BusinessSolutions = () => {
   const { isRTL } = useLanguage();
+  const [showTrialModal, setShowTrialModal] = useState(false);
+  const [trialForm, setTrialForm] = useState({
+    businessName: '',
+    businessType: '',
+    email: '',
+    phone: '',
+    description: ''
+  });
 
+  const handleTrialSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    toast({
+      title: isRTL ? 'تم إرسال طلبك بنجاح!' : 'Request submitted successfully!',
+      description: isRTL 
+        ? 'سنتواصل معك خلال 24 ساعة لتفعيل التجربة المجانية'
+        : 'We will contact you within 24 hours to activate your free trial'
+    });
+    setShowTrialModal(false);
+    setTrialForm({ businessName: '', businessType: '', email: '', phone: '', description: '' });
+  };
+
+  const chatbotFeatures = [
+    {
+      icon: MessageCircle,
+      title: isRTL ? 'ردود ذكية 24/7' : 'Smart 24/7 Responses',
+      description: isRTL 
+        ? 'الرد على استفسارات العملاء بشكل آلي وذكي على مدار الساعة'
+        : 'Automatically respond to customer inquiries around the clock'
+    },
+    {
+      icon: Target,
+      title: isRTL ? 'جمع العملاء المحتملين' : 'Lead Generation',
+      description: isRTL 
+        ? 'جمع بيانات العملاء المحتملين وتأهيلهم تلقائياً'
+        : 'Collect and qualify potential customer data automatically'
+    },
+    {
+      icon: UserCheck,
+      title: isRTL ? 'دعم متعدد اللغات' : 'Multilingual Support',
+      description: isRTL 
+        ? 'دعم كامل للعربية والإنجليزية مع فهم السياق'
+        : 'Full Arabic and English support with context understanding'
+    },
+    {
+      icon: BarChart,
+      title: isRTL ? 'تحليلات متقدمة' : 'Advanced Analytics',
+      description: isRTL 
+        ? 'تقارير مفصلة عن أداء المحادثات ورضا العملاء'
+        : 'Detailed reports on conversation performance and customer satisfaction'
+    },
+    {
+      icon: Phone,
+      title: isRTL ? 'تكامل WhatsApp' : 'WhatsApp Integration',
+      description: isRTL 
+        ? 'ربط الشات بوت مع واتساب للأعمال بسهولة'
+        : 'Easily connect chatbot with WhatsApp Business'
+    },
+    {
+      icon: Cog,
+      title: isRTL ? 'تخصيص كامل' : 'Full Customization',
+      description: isRTL 
+        ? 'تخصيص الشات بوت ليتناسب مع هوية علامتك التجارية'
+        : 'Customize the chatbot to match your brand identity'
+    }
+  ];
+
+  const pricingPlans = [
+    {
+      name: isRTL ? 'المبتدئ' : 'Starter',
+      price: '$15',
+      period: isRTL ? '/ شهرياً' : '/ month',
+      description: isRTL ? 'مثالي للمشاريع الصغيرة' : 'Perfect for small businesses',
+      features: isRTL 
+        ? ['500 محادثة شهرياً', 'ردود أساسية', 'دعم البريد الإلكتروني', 'تقارير أساسية']
+        : ['500 conversations/month', 'Basic responses', 'Email support', 'Basic reports'],
+      color: 'from-blue-500 to-cyan-500',
+      popular: false
+    },
+    {
+      name: isRTL ? 'الأعمال' : 'Business',
+      price: '$35',
+      period: isRTL ? '/ شهرياً' : '/ month',
+      description: isRTL ? 'للشركات المتوسطة' : 'For medium businesses',
+      features: isRTL 
+        ? ['2000 محادثة شهرياً', 'جمع العملاء المحتملين', 'تكامل WhatsApp', 'دعم فني مباشر', 'تحليلات متقدمة']
+        : ['2000 conversations/month', 'Lead generation', 'WhatsApp integration', 'Direct support', 'Advanced analytics'],
+      color: 'from-purple-500 to-pink-500',
+      popular: true
+    },
+    {
+      name: isRTL ? 'المؤسسات' : 'Pro',
+      price: '$60',
+      period: isRTL ? '/ شهرياً' : '/ month',
+      description: isRTL ? 'للمؤسسات الكبيرة' : 'For large enterprises',
+      features: isRTL 
+        ? ['محادثات غير محدودة', 'تخصيص كامل', 'تكامل API', 'مدير حساب مخصص', 'تقارير مخصصة', 'تدريب الفريق']
+        : ['Unlimited conversations', 'Full customization', 'API integration', 'Dedicated account manager', 'Custom reports', 'Team training'],
+      color: 'from-orange-500 to-red-500',
+      popular: false
+    }
+  ];
   const solutions = [
     {
       icon: Bot,
@@ -172,6 +279,290 @@ const BusinessSolutions = () => {
           </div>
         </div>
       </section>
+
+      {/* AI Business Chatbot Section */}
+      <section id="ai-chatbot" className="py-20 bg-gradient-to-br from-primary/10 via-purple-500/5 to-blue-500/10 relative overflow-hidden">
+        <div className="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-5" />
+        <div className="container mx-auto px-4 relative z-10">
+          {/* Header */}
+          <div className="text-center mb-16">
+            <Badge className="mb-6 px-4 py-2 bg-gradient-to-r from-primary to-purple-600 text-white border-0">
+              <Bot className="h-4 w-4 mr-2" />
+              {isRTL ? 'خدمة جديدة' : 'New Service'}
+              <Gift className="h-4 w-4 ml-2" />
+            </Badge>
+            
+            <h2 className="text-3xl md:text-5xl font-bold mb-4 gradient-text">
+              {isRTL ? 'AI Business Chatbot' : 'AI Business Chatbot'}
+            </h2>
+            <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-6">
+              {isRTL 
+                ? 'شات بوت ذكي مدعوم بالذكاء الاصطناعي لخدمة عملائك، جمع البيانات، ودعم المبيعات على مدار الساعة'
+                : 'AI-powered smart chatbot to serve your customers, collect data, and support sales 24/7'}
+            </p>
+            
+            <div className="flex items-center justify-center gap-4 flex-wrap">
+              <Badge variant="outline" className="px-4 py-2 text-green-600 border-green-500 bg-green-50 dark:bg-green-950">
+                <Clock className="h-4 w-4 mr-2" />
+                {isRTL ? 'تجربة مجانية 60 يوم' : '60-Day Free Trial'}
+              </Badge>
+              <Badge variant="outline" className="px-4 py-2">
+                <Sparkles className="h-4 w-4 mr-2" />
+                {isRTL ? 'لا يحتاج برمجة' : 'No Coding Required'}
+              </Badge>
+            </div>
+          </div>
+
+          {/* Demo Preview */}
+          <div className="max-w-4xl mx-auto mb-16">
+            <Card className="overflow-hidden border-2 border-primary/20 shadow-2xl">
+              <div className="bg-gradient-to-r from-primary to-purple-600 p-4 text-white">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
+                    <Bot className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <h4 className="font-semibold">{isRTL ? 'مساعد AI HUB الذكي' : 'AI HUB Smart Assistant'}</h4>
+                    <p className="text-sm opacity-80">{isRTL ? 'متصل الآن' : 'Online now'}</p>
+                  </div>
+                </div>
+              </div>
+              <CardContent className="p-6 bg-muted/30">
+                <div className="space-y-4">
+                  {/* Bot Message */}
+                  <div className="flex gap-3">
+                    <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0">
+                      <Bot className="h-4 w-4 text-white" />
+                    </div>
+                    <div className="bg-background rounded-2xl rounded-tl-none p-4 max-w-[80%] shadow-sm">
+                      <p className="text-sm">
+                        {isRTL 
+                          ? 'مرحباً بك في AI HUB! 👋 كيف يمكنني مساعدتك اليوم؟ يمكنني الإجابة عن أسئلتك، مساعدتك في اختيار الخدمة المناسبة، أو حجز موعد استشارة.'
+                          : 'Welcome to AI HUB! 👋 How can I help you today? I can answer your questions, help you choose the right service, or book a consultation.'}
+                      </p>
+                    </div>
+                  </div>
+                  
+                  {/* User Message */}
+                  <div className="flex gap-3 justify-end">
+                    <div className="bg-primary text-primary-foreground rounded-2xl rounded-tr-none p-4 max-w-[80%]">
+                      <p className="text-sm">
+                        {isRTL ? 'أريد معرفة المزيد عن خدمات الشات بوت' : 'I want to know more about chatbot services'}
+                      </p>
+                    </div>
+                  </div>
+                  
+                  {/* Bot Response */}
+                  <div className="flex gap-3">
+                    <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0">
+                      <Bot className="h-4 w-4 text-white" />
+                    </div>
+                    <div className="bg-background rounded-2xl rounded-tl-none p-4 max-w-[80%] shadow-sm">
+                      <p className="text-sm mb-3">
+                        {isRTL 
+                          ? 'ممتاز! 🎯 نقدم شات بوت ذكي مخصص لعملك يمكنه:'
+                          : 'Excellent! 🎯 We offer a smart chatbot customized for your business that can:'}
+                      </p>
+                      <ul className="text-sm space-y-1 text-muted-foreground">
+                        <li>• {isRTL ? 'الرد على العملاء 24/7' : 'Respond to customers 24/7'}</li>
+                        <li>• {isRTL ? 'جمع بيانات العملاء المحتملين' : 'Collect potential customer data'}</li>
+                        <li>• {isRTL ? 'حجز المواعيد تلقائياً' : 'Book appointments automatically'}</li>
+                        <li>• {isRTL ? 'الإجابة عن الأسئلة الشائعة' : 'Answer frequently asked questions'}</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Input Area */}
+                <div className="mt-6 flex gap-2">
+                  <Input 
+                    placeholder={isRTL ? 'اكتب رسالتك...' : 'Type your message...'} 
+                    className="flex-1"
+                    disabled
+                  />
+                  <Button size="icon" className="bg-primary">
+                    <Send className="h-4 w-4" />
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Features Grid */}
+          <div className="mb-16">
+            <h3 className="text-2xl font-bold text-center mb-8">
+              {isRTL ? 'مميزات الشات بوت' : 'Chatbot Features'}
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {chatbotFeatures.map((feature, index) => (
+                <Card key={index} className="p-6 hover:shadow-lg transition-all hover:border-primary/30 group">
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <feature.icon className="h-6 w-6 text-white" />
+                  </div>
+                  <h4 className="font-semibold text-lg mb-2">{feature.title}</h4>
+                  <p className="text-muted-foreground text-sm">{feature.description}</p>
+                </Card>
+              ))}
+            </div>
+          </div>
+
+          {/* Pricing Plans */}
+          <div className="mb-16">
+            <h3 className="text-2xl font-bold text-center mb-4">
+              {isRTL ? 'باقات الأسعار' : 'Pricing Plans'}
+            </h3>
+            <p className="text-muted-foreground text-center mb-8 max-w-2xl mx-auto">
+              {isRTL 
+                ? 'اختر الباقة المناسبة لحجم عملك واحتياجاتك'
+                : 'Choose the plan that fits your business size and needs'}
+            </p>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+              {pricingPlans.map((plan, index) => (
+                <Card 
+                  key={index} 
+                  className={`relative overflow-hidden transition-all hover:shadow-xl ${
+                    plan.popular ? 'border-2 border-primary scale-105 shadow-lg' : 'hover:border-primary/30'
+                  }`}
+                >
+                  {plan.popular && (
+                    <div className="absolute top-0 right-0 bg-primary text-primary-foreground px-4 py-1 text-sm font-medium rounded-bl-lg">
+                      {isRTL ? 'الأكثر طلباً' : 'Most Popular'}
+                    </div>
+                  )}
+                  <div className={`h-2 bg-gradient-to-r ${plan.color}`} />
+                  <CardHeader className="text-center pb-2">
+                    <CardTitle className="text-xl">{plan.name}</CardTitle>
+                    <CardDescription>{plan.description}</CardDescription>
+                    <div className="mt-4">
+                      <span className="text-4xl font-bold gradient-text">{plan.price}</span>
+                      <span className="text-muted-foreground">{plan.period}</span>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <ul className="space-y-3 mb-6">
+                      {plan.features.map((feature, idx) => (
+                        <li key={idx} className="flex items-center gap-2 text-sm">
+                          <CheckCircle className="h-4 w-4 text-green-500 shrink-0" />
+                          {feature}
+                        </li>
+                      ))}
+                    </ul>
+                    <Button 
+                      className={`w-full ${plan.popular ? 'ai-button-primary' : ''}`}
+                      variant={plan.popular ? 'default' : 'outline'}
+                      onClick={() => setShowTrialModal(true)}
+                    >
+                      {isRTL ? 'ابدأ التجربة المجانية' : 'Start Free Trial'}
+                    </Button>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+
+          {/* CTA */}
+          <div className="text-center">
+            <Card className="max-w-3xl mx-auto p-8 bg-gradient-to-r from-primary/10 to-purple-500/10 border-primary/20">
+              <div className="flex items-center justify-center gap-2 mb-4">
+                <Rocket className="h-8 w-8 text-primary" />
+                <h3 className="text-2xl font-bold">
+                  {isRTL ? 'جرب الآن مجاناً لمدة 60 يوم!' : 'Try Now Free for 60 Days!'}
+                </h3>
+              </div>
+              <p className="text-muted-foreground mb-6">
+                {isRTL 
+                  ? 'لا تحتاج بطاقة ائتمان • إعداد سريع خلال دقائق • دعم فني كامل'
+                  : 'No credit card required • Quick setup in minutes • Full technical support'}
+              </p>
+              <Button 
+                size="lg" 
+                className="ai-button-primary px-8"
+                onClick={() => setShowTrialModal(true)}
+              >
+                <Gift className="h-5 w-5 mr-2" />
+                {isRTL ? 'ابدأ التجربة المجانية' : 'Start Free Trial'}
+                <ArrowRight className="h-5 w-5 ml-2" />
+              </Button>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* Trial Modal */}
+      <Dialog open={showTrialModal} onOpenChange={setShowTrialModal}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Bot className="h-6 w-6 text-primary" />
+              {isRTL ? 'طلب التجربة المجانية' : 'Request Free Trial'}
+            </DialogTitle>
+            <DialogDescription>
+              {isRTL 
+                ? 'أدخل بياناتك وسنتواصل معك لتفعيل التجربة المجانية لمدة 60 يوم'
+                : 'Enter your details and we will contact you to activate your 60-day free trial'}
+            </DialogDescription>
+          </DialogHeader>
+          
+          <form onSubmit={handleTrialSubmit} className="space-y-4">
+            <div>
+              <Label>{isRTL ? 'اسم الشركة / المشروع' : 'Business Name'}</Label>
+              <Input 
+                value={trialForm.businessName}
+                onChange={(e) => setTrialForm({...trialForm, businessName: e.target.value})}
+                placeholder={isRTL ? 'مثال: شركة النجاح' : 'e.g., Success Company'}
+                required
+              />
+            </div>
+            
+            <div>
+              <Label>{isRTL ? 'نوع النشاط' : 'Business Type'}</Label>
+              <Input 
+                value={trialForm.businessType}
+                onChange={(e) => setTrialForm({...trialForm, businessType: e.target.value})}
+                placeholder={isRTL ? 'مثال: متجر إلكتروني، عيادة، مطعم' : 'e.g., E-commerce, Clinic, Restaurant'}
+                required
+              />
+            </div>
+            
+            <div>
+              <Label>{isRTL ? 'البريد الإلكتروني' : 'Email'}</Label>
+              <Input 
+                type="email"
+                value={trialForm.email}
+                onChange={(e) => setTrialForm({...trialForm, email: e.target.value})}
+                placeholder="email@example.com"
+                required
+              />
+            </div>
+            
+            <div>
+              <Label>{isRTL ? 'رقم الهاتف / WhatsApp' : 'Phone / WhatsApp'}</Label>
+              <Input 
+                value={trialForm.phone}
+                onChange={(e) => setTrialForm({...trialForm, phone: e.target.value})}
+                placeholder="+966 XXX XXX XXXX"
+                required
+              />
+            </div>
+            
+            <div>
+              <Label>{isRTL ? 'وصف مختصر (اختياري)' : 'Brief Description (optional)'}</Label>
+              <Textarea 
+                value={trialForm.description}
+                onChange={(e) => setTrialForm({...trialForm, description: e.target.value})}
+                placeholder={isRTL ? 'أخبرنا المزيد عن احتياجاتك...' : 'Tell us more about your needs...'}
+                rows={3}
+              />
+            </div>
+            
+            <Button type="submit" className="w-full ai-button-primary">
+              <Send className="h-4 w-4 mr-2" />
+              {isRTL ? 'إرسال الطلب' : 'Submit Request'}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {/* Solutions Grid */}
       <section className="py-20">
