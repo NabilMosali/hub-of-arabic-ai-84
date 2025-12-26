@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Bot, Send, User, Loader2, Sparkles, RefreshCw } from 'lucide-react';
+import { Bot, Send, User, Loader2, Sparkles, RefreshCw, MessageCircle } from 'lucide-react';
+import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 
 interface Message {
@@ -104,6 +105,40 @@ const ChatbotDemo = () => {
       timestamp: new Date()
     };
     setMessages([welcomeMessage]);
+  };
+
+  const transferToWhatsApp = () => {
+    // Format conversation for WhatsApp
+    const conversationText = messages
+      .map(msg => {
+        const sender = msg.role === 'user' 
+          ? (isRTL ? 'أنا' : 'Me') 
+          : (isRTL ? 'المساعد' : 'Assistant');
+        return `${sender}: ${msg.content}`;
+      })
+      .join('\n\n');
+    
+    const whatsappMessage = isRTL
+      ? `مرحباً، أود متابعة المحادثة التالية:\n\n${conversationText}\n\n---\nأريد التحدث مع شخص من الفريق.`
+      : `Hello, I'd like to continue the following conversation:\n\n${conversationText}\n\n---\nI'd like to speak with someone from the team.`;
+    
+    // WhatsApp number - replace with actual business number
+    const whatsappNumber = '966500000000';
+    const encodedMessage = encodeURIComponent(whatsappMessage);
+    const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+    
+    window.open(whatsappUrl, '_blank');
+    
+    toast.success(
+      isRTL 
+        ? 'جاري تحويلك إلى واتساب...' 
+        : 'Redirecting to WhatsApp...',
+      {
+        description: isRTL 
+          ? 'سيتم نقل المحادثة تلقائياً' 
+          : 'Your conversation will be transferred'
+      }
+    );
   };
 
   const suggestedQuestions = isRTL 
@@ -247,6 +282,20 @@ const ChatbotDemo = () => {
               <Send className="h-4 w-4" />
             </Button>
           </div>
+          
+          {/* WhatsApp Transfer Button */}
+          {messages.length > 2 && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={transferToWhatsApp}
+              className="w-full mt-3 gap-2 text-green-600 border-green-600 hover:bg-green-50 hover:text-green-700 dark:hover:bg-green-950"
+            >
+              <MessageCircle className="h-4 w-4" />
+              {isRTL ? 'تحويل المحادثة إلى واتساب' : 'Transfer conversation to WhatsApp'}
+            </Button>
+          )}
+          
           <p className="text-[10px] text-muted-foreground text-center mt-2">
             {isRTL 
               ? 'هذا ديمو تفاعلي حقيقي • مدعوم بالذكاء الاصطناعي من AI HUB'
