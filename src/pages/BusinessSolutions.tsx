@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import ChatbotDemo from '@/components/business/ChatbotDemo';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -313,79 +314,17 @@ const BusinessSolutions = () => {
             </div>
           </div>
 
-          {/* Demo Preview */}
-          <div className="max-w-4xl mx-auto mb-16">
-            <Card className="overflow-hidden border-2 border-primary/20 shadow-2xl">
-              <div className="bg-gradient-to-r from-primary to-purple-600 p-4 text-white">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
-                    <Bot className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <h4 className="font-semibold">{isRTL ? 'مساعد AI HUB الذكي' : 'AI HUB Smart Assistant'}</h4>
-                    <p className="text-sm opacity-80">{isRTL ? 'متصل الآن' : 'Online now'}</p>
-                  </div>
-                </div>
-              </div>
-              <CardContent className="p-6 bg-muted/30">
-                <div className="space-y-4">
-                  {/* Bot Message */}
-                  <div className="flex gap-3">
-                    <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0">
-                      <Bot className="h-4 w-4 text-white" />
-                    </div>
-                    <div className="bg-background rounded-2xl rounded-tl-none p-4 max-w-[80%] shadow-sm">
-                      <p className="text-sm">
-                        {isRTL 
-                          ? 'مرحباً بك في AI HUB! 👋 كيف يمكنني مساعدتك اليوم؟ يمكنني الإجابة عن أسئلتك، مساعدتك في اختيار الخدمة المناسبة، أو حجز موعد استشارة.'
-                          : 'Welcome to AI HUB! 👋 How can I help you today? I can answer your questions, help you choose the right service, or book a consultation.'}
-                      </p>
-                    </div>
-                  </div>
-                  
-                  {/* User Message */}
-                  <div className="flex gap-3 justify-end">
-                    <div className="bg-primary text-primary-foreground rounded-2xl rounded-tr-none p-4 max-w-[80%]">
-                      <p className="text-sm">
-                        {isRTL ? 'أريد معرفة المزيد عن خدمات الشات بوت' : 'I want to know more about chatbot services'}
-                      </p>
-                    </div>
-                  </div>
-                  
-                  {/* Bot Response */}
-                  <div className="flex gap-3">
-                    <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0">
-                      <Bot className="h-4 w-4 text-white" />
-                    </div>
-                    <div className="bg-background rounded-2xl rounded-tl-none p-4 max-w-[80%] shadow-sm">
-                      <p className="text-sm mb-3">
-                        {isRTL 
-                          ? 'ممتاز! 🎯 نقدم شات بوت ذكي مخصص لعملك يمكنه:'
-                          : 'Excellent! 🎯 We offer a smart chatbot customized for your business that can:'}
-                      </p>
-                      <ul className="text-sm space-y-1 text-muted-foreground">
-                        <li>• {isRTL ? 'الرد على العملاء 24/7' : 'Respond to customers 24/7'}</li>
-                        <li>• {isRTL ? 'جمع بيانات العملاء المحتملين' : 'Collect potential customer data'}</li>
-                        <li>• {isRTL ? 'حجز المواعيد تلقائياً' : 'Book appointments automatically'}</li>
-                        <li>• {isRTL ? 'الإجابة عن الأسئلة الشائعة' : 'Answer frequently asked questions'}</li>
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-                
-                {/* Input Area */}
-                <div className="mt-6 flex gap-2">
-                  <Input 
-                    placeholder={isRTL ? 'اكتب رسالتك...' : 'Type your message...'} 
-                    className="flex-1"
-                    disabled
-                  />
-                  <Button size="icon" className="bg-primary">
-                    <Send className="h-4 w-4" />
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+          {/* Interactive Demo */}
+          <div className="mb-16">
+            <h3 className="text-2xl font-bold text-center mb-4">
+              {isRTL ? 'جرّب الشات بوت الآن!' : 'Try the Chatbot Now!'}
+            </h3>
+            <p className="text-muted-foreground text-center mb-8 max-w-2xl mx-auto">
+              {isRTL 
+                ? 'تحدث مع المساعد الذكي مباشرة واختبر قوة الشات بوت بنفسك'
+                : 'Chat with our smart assistant directly and experience the chatbot power yourself'}
+            </p>
+            <ChatbotDemo />
           </div>
 
           {/* Features Grid */}
