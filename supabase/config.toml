@@ -62,6 +62,9 @@ verify_jwt = false
 [functions.image-to-prompt]
 verify_jwt = false
 
+[functions.sync-prompt-packs]
+verify_jwt = true
+
 [auth]
 enabled = true
 port = 54320

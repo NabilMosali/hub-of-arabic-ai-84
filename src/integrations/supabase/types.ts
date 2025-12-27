@@ -560,6 +560,68 @@ export type Database = {
         }
         Relationships: []
       }
+      pack_prompts: {
+        Row: {
+          content: string
+          content_ar: string
+          created_at: string
+          display_order: number | null
+          id: string
+          industry: string | null
+          level: string | null
+          pack_id: string | null
+          sub_category: string | null
+          tags: string[] | null
+          title: string
+          title_ar: string
+          updated_at: string
+          use_case: string | null
+          use_case_ar: string | null
+        }
+        Insert: {
+          content: string
+          content_ar: string
+          created_at?: string
+          display_order?: number | null
+          id?: string
+          industry?: string | null
+          level?: string | null
+          pack_id?: string | null
+          sub_category?: string | null
+          tags?: string[] | null
+          title: string
+          title_ar: string
+          updated_at?: string
+          use_case?: string | null
+          use_case_ar?: string | null
+        }
+        Update: {
+          content?: string
+          content_ar?: string
+          created_at?: string
+          display_order?: number | null
+          id?: string
+          industry?: string | null
+          level?: string | null
+          pack_id?: string | null
+          sub_category?: string | null
+          tags?: string[] | null
+          title?: string
+          title_ar?: string
+          updated_at?: string
+          use_case?: string | null
+          use_case_ar?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pack_prompts_pack_id_fkey"
+            columns: ["pack_id"]
+            isOneToOne: false
+            referencedRelation: "prompt_packs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       portfolio: {
         Row: {
           category: string
@@ -629,6 +691,90 @@ export type Database = {
           full_name?: string | null
           id?: string
           updated_at?: string | null
+        }
+        Relationships: []
+      }
+      prompt_pack_sync_logs: {
+        Row: {
+          executed_at: string
+          executed_by: string | null
+          id: string
+          new_records: number | null
+          notes: string | null
+          source: string
+          status: string
+          updated_records: number | null
+        }
+        Insert: {
+          executed_at?: string
+          executed_by?: string | null
+          id?: string
+          new_records?: number | null
+          notes?: string | null
+          source: string
+          status?: string
+          updated_records?: number | null
+        }
+        Update: {
+          executed_at?: string
+          executed_by?: string | null
+          id?: string
+          new_records?: number | null
+          notes?: string | null
+          source?: string
+          status?: string
+          updated_records?: number | null
+        }
+        Relationships: []
+      }
+      prompt_packs: {
+        Row: {
+          created_at: string
+          description: string | null
+          description_ar: string | null
+          featured: boolean | null
+          id: string
+          image: string | null
+          prompts_count: number | null
+          published: boolean | null
+          source: string
+          source_url: string | null
+          title: string
+          title_ar: string
+          updated_at: string
+          version: string | null
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          description_ar?: string | null
+          featured?: boolean | null
+          id?: string
+          image?: string | null
+          prompts_count?: number | null
+          published?: boolean | null
+          source?: string
+          source_url?: string | null
+          title: string
+          title_ar: string
+          updated_at?: string
+          version?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          description_ar?: string | null
+          featured?: boolean | null
+          id?: string
+          image?: string | null
+          prompts_count?: number | null
+          published?: boolean | null
+          source?: string
+          source_url?: string | null
+          title?: string
+          title_ar?: string
+          updated_at?: string
+          version?: string | null
         }
         Relationships: []
       }
