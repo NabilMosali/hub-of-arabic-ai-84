@@ -24,31 +24,36 @@ interface PromptPack {
 }
 
 async function scrapeWithFirecrawl(url: string, apiKey: string): Promise<{ markdown: string; links: string[] }> {
-  const response = await fetch('https://api.firecrawl.dev/v1/scrape', {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      url,
-      formats: ['markdown', 'links'],
-      onlyMainContent: true,
-      waitFor: 3000,
-    }),
-  });
+  try {
+    const response = await fetch('https://api.firecrawl.dev/v1/scrape', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        url,
+        formats: ['markdown', 'links'],
+        onlyMainContent: true,
+        waitFor: 2000,
+      }),
+    });
 
-  const data = await response.json();
-  
-  if (!response.ok || !data.success) {
-    console.error('Scrape failed for:', url, data);
+    const data = await response.json();
+    
+    if (!response.ok || !data.success) {
+      console.error('Scrape failed for:', url);
+      return { markdown: '', links: [] };
+    }
+
+    return {
+      markdown: data.data?.markdown || '',
+      links: data.data?.links || [],
+    };
+  } catch (e) {
+    console.error('Scrape error:', e);
     return { markdown: '', links: [] };
   }
-
-  return {
-    markdown: data.data?.markdown || '',
-    links: data.data?.links || [],
-  };
 }
 
 async function extractPromptsWithAI(markdown: string, packTitle: string, apiKey: string): Promise<any[]> {
@@ -67,31 +72,30 @@ async function extractPromptsWithAI(markdown: string, packTitle: string, apiKey:
             content: `You are an expert at extracting prompts from web content. 
 Extract ALL individual prompts from the provided content.
 Each prompt should have both English and Arabic translations.
-Be thorough and extract every single prompt you can find.
-The Arabic translation should be professional and accurate.`
+Be thorough and extract every single prompt you can find.`
           },
           {
             role: 'user',
             content: `Extract ALL prompts from this "${packTitle}" content:
 
-${markdown}
+${markdown.substring(0, 15000)}
 
-Return JSON array in this exact format:
+Return JSON array:
 {
   "prompts": [
     {
-      "title": "Short title describing the prompt",
-      "title_ar": "عنوان قصير يصف الأمر",
+      "title": "Short title",
+      "title_ar": "عنوان قصير",
       "content": "The full prompt content exactly as written",
-      "content_ar": "محتوى الأمر بالعربية مترجم بدقة",
-      "sub_category": "Category (Marketing, Writing, Coding, Analysis, etc)",
-      "use_case": "When and how to use this prompt",
-      "use_case_ar": "متى وكيف يستخدم هذا الأمر"
+      "content_ar": "محتوى الأمر بالعربية",
+      "sub_category": "Category",
+      "use_case": "When to use",
+      "use_case_ar": "متى يستخدم"
     }
   ]
 }
 
-IMPORTANT: Extract EVERY prompt you find in the content. Do not skip any.`
+Extract EVERY prompt. Do not skip any.`
           }
         ],
         temperature: 0.2,
@@ -100,14 +104,13 @@ IMPORTANT: Extract EVERY prompt you find in the content. Do not skip any.`
     });
 
     if (!response.ok) {
-      console.error('AI extraction failed:', await response.text());
+      console.error('AI extraction failed');
       return [];
     }
 
     const data = await response.json();
     const content = data.choices?.[0]?.message?.content || '';
     
-    // Extract JSON from response
     const jsonMatch = content.match(/\{[\s\S]*"prompts"[\s\S]*\}/);
     if (jsonMatch) {
       const parsed = JSON.parse(jsonMatch[0]);
@@ -119,6 +122,137 @@ IMPORTANT: Extract EVERY prompt you find in the content. Do not skip any.`
     console.error('Error extracting prompts:', e);
     return [];
   }
+}
+
+async function processPacksInBackground(
+  packInfoList: any[], 
+  FIRECRAWL_API_KEY: string, 
+  LOVABLE_API_KEY: string,
+  supabase: any
+) {
+  console.log(`Starting background processing of ${packInfoList.length} packs...`);
+  
+  let newRecords = 0;
+  let updatedRecords = 0;
+  let totalPrompts = 0;
+
+  for (const packInfo of packInfoList) {
+    if (!packInfo.url) continue;
+    
+    try {
+      console.log(`Processing pack: ${packInfo.title}`);
+      
+      const packPage = await scrapeWithFirecrawl(packInfo.url, FIRECRAWL_API_KEY);
+      
+      if (!packPage.markdown) {
+        console.log(`No content for: ${packInfo.title}`);
+        continue;
+      }
+
+      console.log(`Extracting prompts from: ${packInfo.title}`);
+      const prompts = await extractPromptsWithAI(packPage.markdown, packInfo.title, LOVABLE_API_KEY);
+      console.log(`Got ${prompts.length} prompts from ${packInfo.title}`);
+
+      // Check if pack exists
+      const { data: existingPack } = await supabase
+        .from('prompt_packs')
+        .select('id')
+        .eq('source_url', packInfo.url)
+        .maybeSingle();
+
+      let packId: string;
+
+      if (existingPack) {
+        const { data: updated, error } = await supabase
+          .from('prompt_packs')
+          .update({
+            title: packInfo.title,
+            title_ar: packInfo.title_ar,
+            description: packInfo.description,
+            description_ar: packInfo.description_ar,
+            prompts_count: prompts.length,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', existingPack.id)
+          .select('id')
+          .single();
+
+        if (error) {
+          console.error('Update error:', error);
+          continue;
+        }
+        packId = updated.id;
+        updatedRecords++;
+      } else {
+        const { data: inserted, error } = await supabase
+          .from('prompt_packs')
+          .insert({
+            title: packInfo.title,
+            title_ar: packInfo.title_ar,
+            description: packInfo.description,
+            description_ar: packInfo.description_ar,
+            source: 'openai_academy',
+            source_url: packInfo.url,
+            prompts_count: prompts.length,
+            published: true,
+          })
+          .select('id')
+          .single();
+
+        if (error) {
+          console.error('Insert error:', error);
+          continue;
+        }
+        packId = inserted.id;
+        newRecords++;
+      }
+
+      // Insert prompts
+      if (prompts.length > 0) {
+        await supabase.from('pack_prompts').delete().eq('pack_id', packId);
+
+        const promptsToInsert = prompts.map((prompt, index) => ({
+          pack_id: packId,
+          title: prompt.title,
+          title_ar: prompt.title_ar,
+          content: prompt.content,
+          content_ar: prompt.content_ar,
+          sub_category: prompt.sub_category || 'General',
+          use_case: prompt.use_case,
+          use_case_ar: prompt.use_case_ar,
+          display_order: index,
+        }));
+
+        const { error: promptsError } = await supabase
+          .from('pack_prompts')
+          .insert(promptsToInsert);
+
+        if (promptsError) {
+          console.error('Prompts insert error:', promptsError);
+        } else {
+          totalPrompts += promptsToInsert.length;
+          console.log(`Inserted ${promptsToInsert.length} prompts for ${packInfo.title}`);
+        }
+      }
+
+      // Delay between packs
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+    } catch (e) {
+      console.error(`Error processing ${packInfo.title}:`, e);
+    }
+  }
+
+  // Log completion
+  await supabase.from('prompt_pack_sync_logs').insert({
+    source: 'openai_academy',
+    status: 'completed',
+    new_records: newRecords,
+    updated_records: updatedRecords,
+    notes: `Background sync: ${newRecords + updatedRecords} packs, ${totalPrompts} prompts`,
+  });
+
+  console.log(`Background sync completed: ${newRecords} new, ${updatedRecords} updated, ${totalPrompts} prompts`);
 }
 
 serve(async (req) => {
@@ -141,12 +275,18 @@ serve(async (req) => {
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
-    console.log('Starting comprehensive Prompt Packs sync from OpenAI Academy...');
+    console.log('Starting Prompt Packs sync...');
 
-    // Step 1: Scrape the main Prompt Packs listing page
+    // Log sync started
+    await supabase.from('prompt_pack_sync_logs').insert({
+      source: 'openai_academy',
+      status: 'in_progress',
+      notes: 'Sync started...',
+    });
+
+    // Scrape main page
     const mainUrl = 'https://academy.openai.com/public/tags/prompt-packs-6849a0f98c613939acef841c';
-    
-    console.log('Scraping main listing page:', mainUrl);
+    console.log('Scraping main page...');
     
     const mainPage = await scrapeWithFirecrawl(mainUrl, FIRECRAWL_API_KEY);
     
@@ -157,25 +297,10 @@ serve(async (req) => {
       );
     }
 
-    console.log('Main page scraped, found links:', mainPage.links.length);
+    console.log('Main page scraped, extracting pack info...');
 
-    // Step 2: Extract individual pack page URLs
-    const packPageUrls = mainPage.links.filter((link: string) => 
-      link.includes('academy.openai.com') && 
-      !link.includes('/tags/') &&
-      (link.includes('/courses/') || link.includes('/lessons/') || link.includes('/prompts/'))
-    );
-
-    // Also try to get pack links from the markdown content
-    const markdownLinks = mainPage.markdown.match(/https:\/\/academy\.openai\.com[^\s\)"\]]+/g) || [];
-    const allPackUrls = [...new Set([...packPageUrls, ...markdownLinks])].filter(url => 
-      !url.includes('/tags/') && url !== mainUrl
-    );
-
-    console.log(`Found ${allPackUrls.length} potential pack URLs to scrape`);
-
-    // Step 3: Use AI to extract pack titles and descriptions from main page
-    const packInfoResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+    // Extract pack info with AI
+    const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${LOVABLE_API_KEY}`,
@@ -186,31 +311,30 @@ serve(async (req) => {
         messages: [
           {
             role: 'system',
-            content: `Extract all Prompt Pack titles, descriptions, and their URLs from the content.
-Return structured JSON with both English and Arabic translations.`
+            content: `Extract all Prompt Pack info from the content. Return JSON with both English and Arabic.`
           },
           {
             role: 'user',
             content: `Extract all Prompt Packs from this OpenAI Academy page:
 
-${mainPage.markdown}
+${mainPage.markdown.substring(0, 20000)}
 
-Available URLs: ${allPackUrls.slice(0, 30).join('\n')}
+Links: ${mainPage.links.slice(0, 30).join('\n')}
 
 Return JSON:
 {
   "packs": [
     {
-      "title": "Pack title in English",
-      "title_ar": "عنوان الحزمة بالعربية",
-      "description": "Description in English",
-      "description_ar": "الوصف بالعربية",
+      "title": "Pack title",
+      "title_ar": "عنوان الحزمة",
+      "description": "Description",
+      "description_ar": "الوصف",
       "url": "https://academy.openai.com/..."
     }
   ]
 }
 
-Extract ALL packs you can identify from the content.`
+Extract ALL packs with their correct URLs.`
           }
         ],
         temperature: 0.2,
@@ -219,8 +343,8 @@ Extract ALL packs you can identify from the content.`
 
     let packInfoList: any[] = [];
     
-    if (packInfoResponse.ok) {
-      const aiData = await packInfoResponse.json();
+    if (aiResponse.ok) {
+      const aiData = await aiResponse.json();
       const content = aiData.choices?.[0]?.message?.content || '';
       const jsonMatch = content.match(/\{[\s\S]*"packs"[\s\S]*\}/);
       if (jsonMatch) {
@@ -229,199 +353,38 @@ Extract ALL packs you can identify from the content.`
       }
     }
 
-    console.log(`AI identified ${packInfoList.length} packs from main page`);
+    console.log(`Found ${packInfoList.length} packs`);
 
-    // If we didn't get pack info from AI, create from URLs
-    if (packInfoList.length === 0 && allPackUrls.length > 0) {
-      packInfoList = allPackUrls.slice(0, 20).map(url => {
-        const name = url.split('/').pop()?.replace(/-/g, ' ') || 'Prompt Pack';
-        return {
-          title: name.charAt(0).toUpperCase() + name.slice(1),
-          title_ar: `حزمة ${name}`,
-          description: `Prompt pack from OpenAI Academy`,
-          description_ar: `حزمة أوامر من أكاديمية OpenAI`,
-          url
-        };
-      });
+    if (packInfoList.length === 0) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'No packs found on page' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
-    // Step 4: Scrape each pack's detail page and extract prompts
-    const extractedPacks: PromptPack[] = [];
-    
-    for (const packInfo of packInfoList) {
-      if (!packInfo.url) continue;
-      
-      console.log(`Scraping pack: ${packInfo.title}`);
-      
-      const packPage = await scrapeWithFirecrawl(packInfo.url, FIRECRAWL_API_KEY);
-      
-      if (packPage.markdown) {
-        console.log(`Extracting prompts from: ${packInfo.title}`);
-        
-        const prompts = await extractPromptsWithAI(packPage.markdown, packInfo.title, LOVABLE_API_KEY);
-        
-        console.log(`Extracted ${prompts.length} prompts from ${packInfo.title}`);
-        
-        extractedPacks.push({
-          title: packInfo.title,
-          title_ar: packInfo.title_ar,
-          description: packInfo.description,
-          description_ar: packInfo.description_ar,
-          source_url: packInfo.url,
-          prompts: prompts,
-        });
-      }
-      
-      // Small delay to avoid rate limiting
-      await new Promise(resolve => setTimeout(resolve, 500));
-    }
-
-    console.log(`Total extracted: ${extractedPacks.length} packs with prompts`);
-
-    // Step 5: Save to database
-    let newRecords = 0;
-    let updatedRecords = 0;
-    let totalPrompts = 0;
-
-    for (const pack of extractedPacks) {
-      // Check if pack already exists
-      const { data: existingPack } = await supabase
-        .from('prompt_packs')
-        .select('id')
-        .eq('source_url', pack.source_url)
-        .maybeSingle();
-
-      let packId: string;
-
-      if (existingPack) {
-        // Update existing pack
-        const { data: updated, error: updateError } = await supabase
-          .from('prompt_packs')
-          .update({
-            title: pack.title,
-            title_ar: pack.title_ar,
-            description: pack.description,
-            description_ar: pack.description_ar,
-            prompts_count: pack.prompts.length,
-            updated_at: new Date().toISOString(),
-          })
-          .eq('id', existingPack.id)
-          .select('id')
-          .single();
-
-        if (updateError) {
-          console.error('Error updating pack:', updateError);
-          continue;
-        }
-        packId = updated.id;
-        updatedRecords++;
-      } else {
-        // Insert new pack
-        const { data: inserted, error: insertError } = await supabase
-          .from('prompt_packs')
-          .insert({
-            title: pack.title,
-            title_ar: pack.title_ar,
-            description: pack.description,
-            description_ar: pack.description_ar,
-            source: 'openai_academy',
-            source_url: pack.source_url,
-            prompts_count: pack.prompts.length,
-            published: true,
-          })
-          .select('id')
-          .single();
-
-        if (insertError) {
-          console.error('Error inserting pack:', insertError);
-          continue;
-        }
-        packId = inserted.id;
-        newRecords++;
-      }
-
-      // Insert prompts for this pack
-      if (pack.prompts.length > 0) {
-        // Delete existing prompts for this pack
-        await supabase
-          .from('pack_prompts')
-          .delete()
-          .eq('pack_id', packId);
-
-        // Insert new prompts
-        const promptsToInsert = pack.prompts.map((prompt, index) => ({
-          pack_id: packId,
-          title: prompt.title,
-          title_ar: prompt.title_ar,
-          content: prompt.content,
-          content_ar: prompt.content_ar,
-          sub_category: prompt.sub_category,
-          use_case: prompt.use_case,
-          use_case_ar: prompt.use_case_ar,
-          display_order: index,
-        }));
-
-        const { error: promptsError } = await supabase
-          .from('pack_prompts')
-          .insert(promptsToInsert);
-
-        if (promptsError) {
-          console.error('Error inserting prompts:', promptsError);
-        } else {
-          totalPrompts += promptsToInsert.length;
-        }
-      }
-    }
-
-    // Log the sync operation
-    await supabase
-      .from('prompt_pack_sync_logs')
-      .insert({
-        source: 'openai_academy',
-        status: 'completed',
-        new_records: newRecords,
-        updated_records: updatedRecords,
-        notes: `Synced ${extractedPacks.length} packs with ${totalPrompts} total prompts from OpenAI Academy`,
-      });
-
-    console.log(`Sync completed: ${newRecords} new packs, ${updatedRecords} updated, ${totalPrompts} total prompts`);
+    // Start background processing
+    EdgeRuntime.waitUntil(
+      processPacksInBackground(packInfoList, FIRECRAWL_API_KEY, LOVABLE_API_KEY, supabase)
+    );
 
     return new Response(
       JSON.stringify({
         success: true,
-        new_records: newRecords,
-        updated_records: updatedRecords,
-        total_packs: extractedPacks.length,
-        total_prompts: totalPrompts,
-        source: 'OpenAI Academy',
+        message: `Found ${packInfoList.length} packs. Syncing in background...`,
+        packs_found: packInfoList.length,
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
 
   } catch (error) {
-    console.error('Error in sync-prompt-packs:', error);
-    
-    // Log failed sync
-    try {
-      const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
-      const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-      if (SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY) {
-        const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-        await supabase
-          .from('prompt_pack_sync_logs')
-          .insert({
-            source: 'openai_academy',
-            status: 'failed',
-            notes: error.message,
-          });
-      }
-    } catch (e) {
-      console.error('Failed to log error:', e);
-    }
-    
+    console.error('Error:', error);
     return new Response(
       JSON.stringify({ success: false, error: error.message }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
+});
+
+addEventListener('beforeunload', (ev) => {
+  console.log('Function shutting down:', ev.detail?.reason);
 });
