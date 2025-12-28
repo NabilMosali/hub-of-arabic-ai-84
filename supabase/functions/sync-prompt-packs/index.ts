@@ -23,6 +23,104 @@ interface PromptPack {
   }[];
 }
 
+async function scrapeWithFirecrawl(url: string, apiKey: string): Promise<{ markdown: string; links: string[] }> {
+  const response = await fetch('https://api.firecrawl.dev/v1/scrape', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      url,
+      formats: ['markdown', 'links'],
+      onlyMainContent: true,
+      waitFor: 3000,
+    }),
+  });
+
+  const data = await response.json();
+  
+  if (!response.ok || !data.success) {
+    console.error('Scrape failed for:', url, data);
+    return { markdown: '', links: [] };
+  }
+
+  return {
+    markdown: data.data?.markdown || '',
+    links: data.data?.links || [],
+  };
+}
+
+async function extractPromptsWithAI(markdown: string, packTitle: string, apiKey: string): Promise<any[]> {
+  try {
+    const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'google/gemini-2.5-flash',
+        messages: [
+          {
+            role: 'system',
+            content: `You are an expert at extracting prompts from web content. 
+Extract ALL individual prompts from the provided content.
+Each prompt should have both English and Arabic translations.
+Be thorough and extract every single prompt you can find.
+The Arabic translation should be professional and accurate.`
+          },
+          {
+            role: 'user',
+            content: `Extract ALL prompts from this "${packTitle}" content:
+
+${markdown}
+
+Return JSON array in this exact format:
+{
+  "prompts": [
+    {
+      "title": "Short title describing the prompt",
+      "title_ar": "عنوان قصير يصف الأمر",
+      "content": "The full prompt content exactly as written",
+      "content_ar": "محتوى الأمر بالعربية مترجم بدقة",
+      "sub_category": "Category (Marketing, Writing, Coding, Analysis, etc)",
+      "use_case": "When and how to use this prompt",
+      "use_case_ar": "متى وكيف يستخدم هذا الأمر"
+    }
+  ]
+}
+
+IMPORTANT: Extract EVERY prompt you find in the content. Do not skip any.`
+          }
+        ],
+        temperature: 0.2,
+        max_tokens: 8000,
+      }),
+    });
+
+    if (!response.ok) {
+      console.error('AI extraction failed:', await response.text());
+      return [];
+    }
+
+    const data = await response.json();
+    const content = data.choices?.[0]?.message?.content || '';
+    
+    // Extract JSON from response
+    const jsonMatch = content.match(/\{[\s\S]*"prompts"[\s\S]*\}/);
+    if (jsonMatch) {
+      const parsed = JSON.parse(jsonMatch[0]);
+      return parsed.prompts || [];
+    }
+    
+    return [];
+  } catch (e) {
+    console.error('Error extracting prompts:', e);
+    return [];
+  }
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -34,167 +132,156 @@ serve(async (req) => {
     const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
 
-    if (!FIRECRAWL_API_KEY) {
+    if (!FIRECRAWL_API_KEY || !SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY || !LOVABLE_API_KEY) {
       return new Response(
-        JSON.stringify({ success: false, error: 'Firecrawl API key not configured' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
-      return new Response(
-        JSON.stringify({ success: false, error: 'Supabase credentials not configured' }),
+        JSON.stringify({ success: false, error: 'Missing required API keys' }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
-    console.log('Starting Prompt Packs sync from OpenAI Academy...');
+    console.log('Starting comprehensive Prompt Packs sync from OpenAI Academy...');
 
-    // Step 1: Scrape the OpenAI Academy Prompt Packs page
-    const scrapeUrl = 'https://academy.openai.com/public/tags/prompt-packs-6849a0f98c613939acef841c';
+    // Step 1: Scrape the main Prompt Packs listing page
+    const mainUrl = 'https://academy.openai.com/public/tags/prompt-packs-6849a0f98c613939acef841c';
     
-    console.log('Scraping URL:', scrapeUrl);
+    console.log('Scraping main listing page:', mainUrl);
     
-    const scrapeResponse = await fetch('https://api.firecrawl.dev/v1/scrape', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${FIRECRAWL_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        url: scrapeUrl,
-        formats: ['markdown', 'links'],
-        onlyMainContent: true,
-      }),
-    });
-
-    const scrapeData = await scrapeResponse.json();
-
-    if (!scrapeResponse.ok || !scrapeData.success) {
-      console.error('Firecrawl scrape failed:', scrapeData);
+    const mainPage = await scrapeWithFirecrawl(mainUrl, FIRECRAWL_API_KEY);
+    
+    if (!mainPage.markdown) {
       return new Response(
-        JSON.stringify({ success: false, error: 'Failed to scrape OpenAI Academy', details: scrapeData }),
+        JSON.stringify({ success: false, error: 'Failed to scrape main page' }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    console.log('Scrape successful, processing content...');
+    console.log('Main page scraped, found links:', mainPage.links.length);
 
-    const markdown = scrapeData.data?.markdown || '';
-    const links = scrapeData.data?.links || [];
-
-    // Extract prompt pack links
-    const promptPackLinks = links.filter((link: string) => 
+    // Step 2: Extract individual pack page URLs
+    const packPageUrls = mainPage.links.filter((link: string) => 
       link.includes('academy.openai.com') && 
-      (link.includes('/courses/') || link.includes('/lessons/'))
+      !link.includes('/tags/') &&
+      (link.includes('/courses/') || link.includes('/lessons/') || link.includes('/prompts/'))
     );
 
-    console.log(`Found ${promptPackLinks.length} potential prompt pack links`);
+    // Also try to get pack links from the markdown content
+    const markdownLinks = mainPage.markdown.match(/https:\/\/academy\.openai\.com[^\s\)"\]]+/g) || [];
+    const allPackUrls = [...new Set([...packPageUrls, ...markdownLinks])].filter(url => 
+      !url.includes('/tags/') && url !== mainUrl
+    );
 
-    // Use AI to extract and translate prompts from the content
-    let extractedPacks: PromptPack[] = [];
+    console.log(`Found ${allPackUrls.length} potential pack URLs to scrape`);
 
-    if (LOVABLE_API_KEY && markdown) {
-      console.log('Using AI to extract and translate prompts...');
+    // Step 3: Use AI to extract pack titles and descriptions from main page
+    const packInfoResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'google/gemini-2.5-flash',
+        messages: [
+          {
+            role: 'system',
+            content: `Extract all Prompt Pack titles, descriptions, and their URLs from the content.
+Return structured JSON with both English and Arabic translations.`
+          },
+          {
+            role: 'user',
+            content: `Extract all Prompt Packs from this OpenAI Academy page:
 
-      const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${LOVABLE_API_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model: 'google/gemini-2.5-flash',
-          messages: [
-            {
-              role: 'system',
-              content: `You are an expert at extracting structured data from web content. 
-Extract all Prompt Packs from the provided content and return them in JSON format.
-For each pack, provide both English and Arabic translations.
-The Arabic translation should be professional and suitable for business use.`
-            },
-            {
-              role: 'user',
-              content: `Extract Prompt Packs from this content and return as JSON array:
+${mainPage.markdown}
 
-${markdown}
+Available URLs: ${allPackUrls.slice(0, 30).join('\n')}
 
-Links found: ${promptPackLinks.slice(0, 20).join('\n')}
-
-Return JSON in this exact format:
+Return JSON:
 {
   "packs": [
     {
-      "title": "Pack Title in English",
+      "title": "Pack title in English",
       "title_ar": "عنوان الحزمة بالعربية",
       "description": "Description in English",
       "description_ar": "الوصف بالعربية",
-      "source_url": "https://...",
-      "prompts": [
-        {
-          "title": "Prompt Title",
-          "title_ar": "عنوان الأمر",
-          "content": "The full prompt content",
-          "content_ar": "محتوى الأمر بالعربية",
-          "sub_category": "Category like Marketing, Coding, etc",
-          "use_case": "When to use this prompt",
-          "use_case_ar": "متى يستخدم هذا الأمر"
-        }
-      ]
+      "url": "https://academy.openai.com/..."
     }
   ]
 }
 
-If you cannot find specific prompt content, create a reasonable structure based on the pack titles.`
-            }
-          ],
-          temperature: 0.3,
-        }),
-      });
-
-      if (aiResponse.ok) {
-        const aiData = await aiResponse.json();
-        const content = aiData.choices?.[0]?.message?.content || '';
-        
-        // Extract JSON from response
-        const jsonMatch = content.match(/\{[\s\S]*"packs"[\s\S]*\}/);
-        if (jsonMatch) {
-          try {
-            const parsed = JSON.parse(jsonMatch[0]);
-            extractedPacks = parsed.packs || [];
-            console.log(`AI extracted ${extractedPacks.length} prompt packs`);
-          } catch (e) {
-            console.error('Failed to parse AI response:', e);
+Extract ALL packs you can identify from the content.`
           }
-        }
-      } else {
-        console.error('AI extraction failed:', await aiResponse.text());
+        ],
+        temperature: 0.2,
+      }),
+    });
+
+    let packInfoList: any[] = [];
+    
+    if (packInfoResponse.ok) {
+      const aiData = await packInfoResponse.json();
+      const content = aiData.choices?.[0]?.message?.content || '';
+      const jsonMatch = content.match(/\{[\s\S]*"packs"[\s\S]*\}/);
+      if (jsonMatch) {
+        const parsed = JSON.parse(jsonMatch[0]);
+        packInfoList = parsed.packs || [];
       }
     }
 
-    // If AI extraction failed or returned empty, create sample packs from the scraped content
-    if (extractedPacks.length === 0) {
-      console.log('Creating sample packs from scraped links...');
+    console.log(`AI identified ${packInfoList.length} packs from main page`);
+
+    // If we didn't get pack info from AI, create from URLs
+    if (packInfoList.length === 0 && allPackUrls.length > 0) {
+      packInfoList = allPackUrls.slice(0, 20).map(url => {
+        const name = url.split('/').pop()?.replace(/-/g, ' ') || 'Prompt Pack';
+        return {
+          title: name.charAt(0).toUpperCase() + name.slice(1),
+          title_ar: `حزمة ${name}`,
+          description: `Prompt pack from OpenAI Academy`,
+          description_ar: `حزمة أوامر من أكاديمية OpenAI`,
+          url
+        };
+      });
+    }
+
+    // Step 4: Scrape each pack's detail page and extract prompts
+    const extractedPacks: PromptPack[] = [];
+    
+    for (const packInfo of packInfoList) {
+      if (!packInfo.url) continue;
       
-      // Create packs from links
-      for (const link of promptPackLinks.slice(0, 10)) {
-        const packName = link.split('/').pop()?.replace(/-/g, ' ') || 'Prompt Pack';
+      console.log(`Scraping pack: ${packInfo.title}`);
+      
+      const packPage = await scrapeWithFirecrawl(packInfo.url, FIRECRAWL_API_KEY);
+      
+      if (packPage.markdown) {
+        console.log(`Extracting prompts from: ${packInfo.title}`);
+        
+        const prompts = await extractPromptsWithAI(packPage.markdown, packInfo.title, LOVABLE_API_KEY);
+        
+        console.log(`Extracted ${prompts.length} prompts from ${packInfo.title}`);
+        
         extractedPacks.push({
-          title: packName.charAt(0).toUpperCase() + packName.slice(1),
-          title_ar: `حزمة ${packName}`,
-          description: `Prompt pack for ${packName}`,
-          description_ar: `حزمة أوامر لـ ${packName}`,
-          source_url: link,
-          prompts: []
+          title: packInfo.title,
+          title_ar: packInfo.title_ar,
+          description: packInfo.description,
+          description_ar: packInfo.description_ar,
+          source_url: packInfo.url,
+          prompts: prompts,
         });
       }
+      
+      // Small delay to avoid rate limiting
+      await new Promise(resolve => setTimeout(resolve, 500));
     }
 
-    // Step 2: Insert data into database
+    console.log(`Total extracted: ${extractedPacks.length} packs with prompts`);
+
+    // Step 5: Save to database
     let newRecords = 0;
     let updatedRecords = 0;
+    let totalPrompts = 0;
 
     for (const pack of extractedPacks) {
       // Check if pack already exists
@@ -240,6 +327,7 @@ If you cannot find specific prompt content, create a reasonable structure based 
             source: 'openai_academy',
             source_url: pack.source_url,
             prompts_count: pack.prompts.length,
+            published: true,
           })
           .select('id')
           .single();
@@ -279,6 +367,8 @@ If you cannot find specific prompt content, create a reasonable structure based 
 
         if (promptsError) {
           console.error('Error inserting prompts:', promptsError);
+        } else {
+          totalPrompts += promptsToInsert.length;
         }
       }
     }
@@ -291,10 +381,10 @@ If you cannot find specific prompt content, create a reasonable structure based 
         status: 'completed',
         new_records: newRecords,
         updated_records: updatedRecords,
-        notes: `Synced ${extractedPacks.length} packs from OpenAI Academy`,
+        notes: `Synced ${extractedPacks.length} packs with ${totalPrompts} total prompts from OpenAI Academy`,
       });
 
-    console.log(`Sync completed: ${newRecords} new, ${updatedRecords} updated`);
+    console.log(`Sync completed: ${newRecords} new packs, ${updatedRecords} updated, ${totalPrompts} total prompts`);
 
     return new Response(
       JSON.stringify({
@@ -302,6 +392,7 @@ If you cannot find specific prompt content, create a reasonable structure based 
         new_records: newRecords,
         updated_records: updatedRecords,
         total_packs: extractedPacks.length,
+        total_prompts: totalPrompts,
         source: 'OpenAI Academy',
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -309,6 +400,25 @@ If you cannot find specific prompt content, create a reasonable structure based 
 
   } catch (error) {
     console.error('Error in sync-prompt-packs:', error);
+    
+    // Log failed sync
+    try {
+      const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
+      const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+      if (SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY) {
+        const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+        await supabase
+          .from('prompt_pack_sync_logs')
+          .insert({
+            source: 'openai_academy',
+            status: 'failed',
+            notes: error.message,
+          });
+      }
+    } catch (e) {
+      console.error('Failed to log error:', e);
+    }
+    
     return new Response(
       JSON.stringify({ success: false, error: error.message }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
