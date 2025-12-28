@@ -117,6 +117,12 @@ const EngineeringPrompts = () => {
                   {language === 'ar' ? 'مولّد الأوامر' : 'Prompt Maker'}
                 </Button>
               </Link>
+              <Link to="/prompt-packs">
+                <Button size="lg" className="rounded-full px-8 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700">
+                  <FileText className="h-5 w-5 mr-2 rtl:ml-2 rtl:mr-0" />
+                  {language === 'ar' ? 'حزم البرومبتات' : 'Prompt Packs'}
+                </Button>
+              </Link>
               <Link to="/prompt-services">
                 <Button size="lg" variant="outline" className="rounded-full px-8 border-2 border-primary/50 hover:bg-primary/10">
                   <Sparkles className="h-5 w-5 mr-2 rtl:ml-2 rtl:mr-0" />
