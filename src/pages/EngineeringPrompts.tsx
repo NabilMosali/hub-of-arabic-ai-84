@@ -19,6 +19,7 @@ const EngineeringPrompts = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedTool, setSelectedTool] = useState('all');
+  const [selectedModelType, setSelectedModelType] = useState('all');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const { prompts, loading, error } = useEngineeringPrompts();
 
@@ -36,6 +37,13 @@ const EngineeringPrompts = () => {
     { id: 'فيديو', name: 'الفيديو', nameEn: 'Video', icon: Video, color: 'bg-red-500' },
   ];
 
+  const modelTypes = [
+    { id: 'all', name: 'جميع الأنواع', nameEn: 'All Types', icon: Bot },
+    { id: 'text', name: 'نماذج النصوص', nameEn: 'Text Models', icon: FileText, tools: ['ChatGPT', 'Claude', 'Gemini', 'GPT-4', 'Llama'] },
+    { id: 'image', name: 'نماذج الصور', nameEn: 'Image Models', icon: Image, tools: ['Midjourney', 'DALL-E', 'Stable Diffusion', 'FLUX', 'Leonardo AI'] },
+    { id: 'video', name: 'نماذج الفيديو', nameEn: 'Video Models', icon: Video, tools: ['Runway', 'Pika', 'Sora', 'Gen-2'] },
+  ];
+
   const aiTools = [
     { id: 'all', name: 'جميع الأدوات', nameEn: 'All Tools' },
     { id: 'ChatGPT', name: 'ChatGPT', nameEn: 'ChatGPT' },
@@ -44,6 +52,8 @@ const EngineeringPrompts = () => {
     { id: 'Midjourney', name: 'Midjourney', nameEn: 'Midjourney' },
     { id: 'DALL-E', name: 'DALL-E', nameEn: 'DALL-E' },
     { id: 'Stable Diffusion', name: 'Stable Diffusion', nameEn: 'Stable Diffusion' },
+    { id: 'FLUX', name: 'FLUX', nameEn: 'FLUX' },
+    { id: 'Leonardo AI', name: 'Leonardo AI', nameEn: 'Leonardo AI' },
   ];
 
   const filteredPrompts = prompts.filter(prompt => {
@@ -53,7 +63,17 @@ const EngineeringPrompts = () => {
                          purpose?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = selectedCategory === 'all' || prompt.category === selectedCategory;
     const matchesTool = selectedTool === 'all' || prompt.compatible_tools?.includes(selectedTool);
-    return matchesSearch && matchesCategory && matchesTool;
+    
+    // Filter by model type
+    let matchesModelType = selectedModelType === 'all';
+    if (!matchesModelType && prompt.compatible_tools) {
+      const modelType = modelTypes.find(m => m.id === selectedModelType);
+      if (modelType && modelType.tools) {
+        matchesModelType = prompt.compatible_tools.some(tool => modelType.tools?.includes(tool));
+      }
+    }
+    
+    return matchesSearch && matchesCategory && matchesTool && matchesModelType;
   });
 
   const featuredPrompts = prompts.filter(p => p.featured).slice(0, 4);
@@ -154,6 +174,28 @@ const EngineeringPrompts = () => {
               </div>
             </div>
             
+            {/* Model Type Filter */}
+            <div className="flex flex-wrap justify-center gap-3 mb-4 animate-fade-in" style={{ animationDelay: '0.35s' }}>
+              <span className="text-sm text-muted-foreground mr-2 flex items-center">
+                {language === 'ar' ? 'نوع النموذج:' : 'Model type:'}
+              </span>
+              {modelTypes.map((type) => {
+                const Icon = type.icon;
+                return (
+                  <Button
+                    key={type.id}
+                    variant={selectedModelType === type.id ? "default" : "outline"}
+                    size="sm"
+                    className={`rounded-full gap-2 ${selectedModelType === type.id ? '' : 'border-primary/30 hover:border-primary'}`}
+                    onClick={() => setSelectedModelType(type.id)}
+                  >
+                    <Icon className="h-4 w-4" />
+                    {language === 'ar' ? type.name : type.nameEn}
+                  </Button>
+                );
+              })}
+            </div>
+
             {/* AI Tool Tags */}
             <div className="flex flex-wrap justify-center gap-2 animate-fade-in" style={{ animationDelay: '0.4s' }}>
               <span className="text-sm text-muted-foreground mr-2">
@@ -277,7 +319,7 @@ const EngineeringPrompts = () => {
               <p className="text-muted-foreground mb-6">
                 {language === 'ar' ? 'جرب كلمات بحث مختلفة أو غيّر التصنيف' : 'Try different search terms or change the category'}
               </p>
-              <Button variant="outline" onClick={() => { setSearchQuery(''); setSelectedCategory('all'); setSelectedTool('all'); }}>
+              <Button variant="outline" onClick={() => { setSearchQuery(''); setSelectedCategory('all'); setSelectedTool('all'); setSelectedModelType('all'); }}>
                 {language === 'ar' ? 'إعادة تعيين الفلاتر' : 'Reset Filters'}
               </Button>
             </div>
