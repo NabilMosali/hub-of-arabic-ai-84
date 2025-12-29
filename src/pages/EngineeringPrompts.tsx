@@ -138,6 +138,14 @@ const EngineeringPrompts = () => {
                   {language === 'ar' ? 'مولّد الأوامر' : 'Prompt Maker'}
                 </Button>
               </Link>
+              <Button 
+                size="lg" 
+                className="rounded-full px-8 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600"
+                onClick={() => setSelectedCategory('Prompt Hero')}
+              >
+                <Star className="h-5 w-5 mr-2 rtl:ml-2 rtl:mr-0" />
+                Prompt Hero
+              </Button>
               <Link to="/prompt-packs">
                 <Button size="lg" className="rounded-full px-8 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700">
                   <FileText className="h-5 w-5 mr-2 rtl:ml-2 rtl:mr-0" />
