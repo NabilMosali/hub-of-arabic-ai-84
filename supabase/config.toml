@@ -65,6 +65,9 @@ verify_jwt = false
 [functions.sync-prompt-packs]
 verify_jwt = true
 
+[functions.scrape-prompthero]
+verify_jwt = true
+
 [auth]
 enabled = true
 port = 54320

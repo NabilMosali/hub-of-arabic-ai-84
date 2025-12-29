@@ -42,6 +42,7 @@ const PromptsManager = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingPrompt, setEditingPrompt] = useState<Prompt | null>(null);
   const [isScraping, setIsScraping] = useState(false);
+  const [isScrapingPromptHero, setIsScrapingPromptHero] = useState(false);
 
   const fetchPrompts = async () => {
     try {
@@ -156,6 +157,28 @@ const PromptsManager = () => {
     }
   };
 
+  const handleScrapePromptHero = async () => {
+    setIsScrapingPromptHero(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('scrape-prompthero');
+      
+      if (error) throw error;
+      
+      if (data?.success) {
+        toast.success('تم بدء جلب الأوامر من PromptHero في الخلفية');
+        // Refresh after a delay
+        setTimeout(() => fetchPrompts(), 10000);
+      } else {
+        throw new Error(data?.error || 'فشل في جلب الأوامر من PromptHero');
+      }
+    } catch (error: any) {
+      console.error('Error scraping PromptHero:', error);
+      toast.error(error.message || 'حدث خطأ أثناء جلب الأوامر من PromptHero');
+    } finally {
+      setIsScrapingPromptHero(false);
+    }
+  };
+
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
@@ -175,6 +198,19 @@ const PromptsManager = () => {
               <Download className="h-4 w-4 ml-2" />
             )}
             {isScraping ? 'جاري الجلب...' : 'جلب من youmind.com'}
+          </Button>
+          <Button 
+            variant="outline" 
+            onClick={handleScrapePromptHero}
+            disabled={isScrapingPromptHero}
+            className="bg-amber-500/10 border-amber-500/30 hover:bg-amber-500/20"
+          >
+            {isScrapingPromptHero ? (
+              <Loader2 className="h-4 w-4 ml-2 animate-spin" />
+            ) : (
+              <Download className="h-4 w-4 ml-2" />
+            )}
+            {isScrapingPromptHero ? 'جاري الجلب...' : 'جلب من PromptHero'}
           </Button>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>

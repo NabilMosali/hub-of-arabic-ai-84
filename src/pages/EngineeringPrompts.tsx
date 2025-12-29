@@ -24,6 +24,7 @@ const EngineeringPrompts = () => {
 
   const categories = [
     { id: 'all', name: 'الكل', nameEn: 'All', icon: Sparkles, color: 'bg-gradient-to-r from-purple-500 to-pink-500' },
+    { id: 'Prompt Hero', name: 'Prompt Hero', nameEn: 'Prompt Hero', icon: Star, color: 'bg-gradient-to-r from-amber-500 to-orange-500' },
     { id: 'تسويق', name: 'التسويق', nameEn: 'Marketing', icon: BarChart3, color: 'bg-blue-500' },
     { id: 'كتابة', name: 'الكتابة', nameEn: 'Writing', icon: PenTool, color: 'bg-green-500' },
     { id: 'برمجة', name: 'البرمجة', nameEn: 'Programming', icon: Code, color: 'bg-orange-500' },
