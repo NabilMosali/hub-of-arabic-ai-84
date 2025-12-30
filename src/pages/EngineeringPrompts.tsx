@@ -41,19 +41,36 @@ const EngineeringPrompts = () => {
     { id: 'all', name: 'جميع الأنواع', nameEn: 'All Types', icon: Bot },
     { id: 'text', name: 'نماذج النصوص', nameEn: 'Text Models', icon: FileText, tools: ['ChatGPT', 'Claude', 'Gemini', 'GPT-4', 'Llama'] },
     { id: 'image', name: 'نماذج الصور', nameEn: 'Image Models', icon: Image, tools: ['Midjourney', 'DALL-E', 'Stable Diffusion', 'FLUX', 'Leonardo AI'] },
-    { id: 'video', name: 'نماذج الفيديو', nameEn: 'Video Models', icon: Video, tools: ['Runway', 'Pika', 'Sora', 'Gen-2'] },
+    { id: 'video', name: 'نماذج الفيديو', nameEn: 'Video Models', icon: Video, tools: ['Runway', 'Pika', 'Sora', 'Kling', 'Luma'] },
+    { id: 'music', name: 'نماذج الموسيقى', nameEn: 'Music Models', icon: FileText, tools: ['Suno', 'Udio'] },
+    { id: '3d', name: 'نماذج 3D', nameEn: '3D Models', icon: Bot, tools: ['Meshy', 'Tripo', 'Rodin'] },
   ];
 
   const aiTools = [
-    { id: 'all', name: 'جميع الأدوات', nameEn: 'All Tools' },
-    { id: 'ChatGPT', name: 'ChatGPT', nameEn: 'ChatGPT' },
-    { id: 'Claude', name: 'Claude', nameEn: 'Claude' },
-    { id: 'Gemini', name: 'Gemini', nameEn: 'Gemini' },
-    { id: 'Midjourney', name: 'Midjourney', nameEn: 'Midjourney' },
-    { id: 'DALL-E', name: 'DALL-E', nameEn: 'DALL-E' },
-    { id: 'Stable Diffusion', name: 'Stable Diffusion', nameEn: 'Stable Diffusion' },
-    { id: 'FLUX', name: 'FLUX', nameEn: 'FLUX' },
-    { id: 'Leonardo AI', name: 'Leonardo AI', nameEn: 'Leonardo AI' },
+    { id: 'all', name: 'جميع الأدوات', nameEn: 'All Tools', category: 'all' },
+    // Text Models
+    { id: 'ChatGPT', name: 'ChatGPT', nameEn: 'ChatGPT', category: 'text' },
+    { id: 'Claude', name: 'Claude', nameEn: 'Claude', category: 'text' },
+    { id: 'Gemini', name: 'Gemini', nameEn: 'Gemini', category: 'text' },
+    // Image Models
+    { id: 'Midjourney', name: 'Midjourney', nameEn: 'Midjourney', category: 'image' },
+    { id: 'DALL-E', name: 'DALL-E', nameEn: 'DALL-E', category: 'image' },
+    { id: 'Stable Diffusion', name: 'Stable Diffusion', nameEn: 'Stable Diffusion', category: 'image' },
+    { id: 'FLUX', name: 'FLUX', nameEn: 'FLUX', category: 'image' },
+    { id: 'Leonardo AI', name: 'Leonardo AI', nameEn: 'Leonardo AI', category: 'image' },
+    // Video Models
+    { id: 'Runway', name: 'Runway', nameEn: 'Runway', category: 'video' },
+    { id: 'Pika', name: 'Pika', nameEn: 'Pika', category: 'video' },
+    { id: 'Sora', name: 'Sora', nameEn: 'Sora', category: 'video' },
+    { id: 'Kling', name: 'Kling', nameEn: 'Kling', category: 'video' },
+    { id: 'Luma', name: 'Luma', nameEn: 'Luma', category: 'video' },
+    // Music Models
+    { id: 'Suno', name: 'Suno', nameEn: 'Suno', category: 'music' },
+    { id: 'Udio', name: 'Udio', nameEn: 'Udio', category: 'music' },
+    // 3D Models
+    { id: 'Meshy', name: 'Meshy', nameEn: 'Meshy', category: '3d' },
+    { id: 'Tripo', name: 'Tripo', nameEn: 'Tripo', category: '3d' },
+    { id: 'Rodin', name: 'Rodin', nameEn: 'Rodin', category: '3d' },
   ];
 
   const filteredPrompts = prompts.filter(prompt => {
@@ -204,22 +221,97 @@ const EngineeringPrompts = () => {
               })}
             </div>
 
-            {/* AI Tool Tags */}
+            {/* AI Tool Tags - Grouped by Category */}
             <div className="flex flex-wrap justify-center gap-2 animate-fade-in" style={{ animationDelay: '0.4s' }}>
-              <span className="text-sm text-muted-foreground mr-2">
-                {language === 'ar' ? 'البحث حسب الأداة:' : 'Search by tool:'}
+              <span className="text-sm text-muted-foreground mr-2 w-full text-center mb-2">
+                {language === 'ar' ? 'الأدوات المتوافقة:' : 'Compatible tools:'}
               </span>
-              {aiTools.slice(1).map((tool) => (
-                <Button
-                  key={tool.id}
-                  variant={selectedTool === tool.id ? "default" : "secondary"}
-                  size="sm"
-                  className="rounded-full"
-                  onClick={() => setSelectedTool(selectedTool === tool.id ? 'all' : tool.id)}
-                >
-                  {tool.name}
-                </Button>
-              ))}
+              
+              {/* Text Tools */}
+              <div className="flex flex-wrap justify-center gap-2 w-full mb-2">
+                <Badge variant="outline" className="text-xs px-2 py-0.5 border-blue-500/30 text-blue-500">
+                  {language === 'ar' ? 'نصوص' : 'Text'}
+                </Badge>
+                {aiTools.filter(t => t.category === 'text').map((tool) => (
+                  <Button
+                    key={tool.id}
+                    variant={selectedTool === tool.id ? "default" : "secondary"}
+                    size="sm"
+                    className="rounded-full h-7 text-xs"
+                    onClick={() => setSelectedTool(selectedTool === tool.id ? 'all' : tool.id)}
+                  >
+                    {tool.name}
+                  </Button>
+                ))}
+              </div>
+
+              {/* Image Tools */}
+              <div className="flex flex-wrap justify-center gap-2 w-full mb-2">
+                <Badge variant="outline" className="text-xs px-2 py-0.5 border-purple-500/30 text-purple-500">
+                  {language === 'ar' ? 'صور' : 'Image'}
+                </Badge>
+                {aiTools.filter(t => t.category === 'image').map((tool) => (
+                  <Button
+                    key={tool.id}
+                    variant={selectedTool === tool.id ? "default" : "secondary"}
+                    size="sm"
+                    className="rounded-full h-7 text-xs"
+                    onClick={() => setSelectedTool(selectedTool === tool.id ? 'all' : tool.id)}
+                  >
+                    {tool.name}
+                  </Button>
+                ))}
+              </div>
+
+              {/* Video Tools */}
+              <div className="flex flex-wrap justify-center gap-2 w-full mb-2">
+                <Badge variant="outline" className="text-xs px-2 py-0.5 border-red-500/30 text-red-500">
+                  {language === 'ar' ? 'فيديو' : 'Video'}
+                </Badge>
+                {aiTools.filter(t => t.category === 'video').map((tool) => (
+                  <Button
+                    key={tool.id}
+                    variant={selectedTool === tool.id ? "default" : "secondary"}
+                    size="sm"
+                    className="rounded-full h-7 text-xs"
+                    onClick={() => setSelectedTool(selectedTool === tool.id ? 'all' : tool.id)}
+                  >
+                    {tool.name}
+                  </Button>
+                ))}
+              </div>
+
+              {/* Music & 3D Tools */}
+              <div className="flex flex-wrap justify-center gap-2 w-full">
+                <Badge variant="outline" className="text-xs px-2 py-0.5 border-amber-500/30 text-amber-500">
+                  {language === 'ar' ? 'موسيقى' : 'Music'}
+                </Badge>
+                {aiTools.filter(t => t.category === 'music').map((tool) => (
+                  <Button
+                    key={tool.id}
+                    variant={selectedTool === tool.id ? "default" : "secondary"}
+                    size="sm"
+                    className="rounded-full h-7 text-xs"
+                    onClick={() => setSelectedTool(selectedTool === tool.id ? 'all' : tool.id)}
+                  >
+                    {tool.name}
+                  </Button>
+                ))}
+                <Badge variant="outline" className="text-xs px-2 py-0.5 border-emerald-500/30 text-emerald-500 ml-4">
+                  3D
+                </Badge>
+                {aiTools.filter(t => t.category === '3d').map((tool) => (
+                  <Button
+                    key={tool.id}
+                    variant={selectedTool === tool.id ? "default" : "secondary"}
+                    size="sm"
+                    className="rounded-full h-7 text-xs"
+                    onClick={() => setSelectedTool(selectedTool === tool.id ? 'all' : tool.id)}
+                  >
+                    {tool.name}
+                  </Button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
