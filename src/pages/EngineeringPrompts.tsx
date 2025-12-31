@@ -46,31 +46,128 @@ const EngineeringPrompts = () => {
     { id: '3d', name: 'نماذج 3D', nameEn: '3D Models', icon: Bot, tools: ['Meshy', 'Tripo', 'Rodin'] },
   ];
 
+  // Tool icons as inline SVG components
+  const ToolIcon = ({ toolId, className = "h-4 w-4" }: { toolId: string; className?: string }) => {
+    const icons: Record<string, React.ReactNode> = {
+      ChatGPT: (
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+          <path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.8956zm16.0993 3.8558L12.6 8.3829l2.02-1.1638a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.1408 1.6465 4.4708 4.4708 0 0 1 .5765 3.0028zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997z"/>
+        </svg>
+      ),
+      Claude: (
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15h-2v-6h2v6zm4 0h-2V7h2v10z"/>
+        </svg>
+      ),
+      Gemini: (
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L2 7v10l10 5 10-5V7L12 2zm0 2.5L19 8l-7 3.5L5 8l7-3.5zM4 9.5l7 3.5v7L4 16.5v-7zm16 0v7L13 20v-7l7-3.5z"/>
+        </svg>
+      ),
+      Midjourney: (
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 3a3 3 0 1 1-3 3 3 3 0 0 1 3-3zm5 11.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V16a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3z"/>
+        </svg>
+      ),
+      'DALL-E': (
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+          <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+        </svg>
+      ),
+      'Stable Diffusion': (
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 3L1 9l11 6 9-4.91V17h2V9M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/>
+        </svg>
+      ),
+      FLUX: (
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+          <path d="M14.5 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-5-14a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10.5 4.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM4 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm15.5 5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/>
+        </svg>
+      ),
+      'Leonardo AI': (
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+        </svg>
+      ),
+      Runway: (
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+      ),
+      Pika: (
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 13l-4-4 1.41-1.41L10 12.17l6.59-6.59L18 7l-8 8z"/>
+        </svg>
+      ),
+      Sora: (
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-5-9h10v2H7z"/>
+        </svg>
+      ),
+      Kling: (
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+          <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/>
+        </svg>
+      ),
+      Luma: (
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/>
+        </svg>
+      ),
+      Suno: (
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+        </svg>
+      ),
+      Udio: (
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+          <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+        </svg>
+      ),
+      Meshy: (
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+      ),
+      Tripo: (
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+      ),
+      Rodin: (
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+        </svg>
+      ),
+    };
+    return icons[toolId] || <Bot className={className} />;
+  };
+
   const aiTools = [
     { id: 'all', name: 'جميع الأدوات', nameEn: 'All Tools', category: 'all' },
     // Text Models
-    { id: 'ChatGPT', name: 'ChatGPT', nameEn: 'ChatGPT', category: 'text' },
-    { id: 'Claude', name: 'Claude', nameEn: 'Claude', category: 'text' },
-    { id: 'Gemini', name: 'Gemini', nameEn: 'Gemini', category: 'text' },
+    { id: 'ChatGPT', name: 'ChatGPT', nameEn: 'ChatGPT', category: 'text', color: 'hover:bg-emerald-500/20 hover:border-emerald-500' },
+    { id: 'Claude', name: 'Claude', nameEn: 'Claude', category: 'text', color: 'hover:bg-orange-500/20 hover:border-orange-500' },
+    { id: 'Gemini', name: 'Gemini', nameEn: 'Gemini', category: 'text', color: 'hover:bg-blue-500/20 hover:border-blue-500' },
     // Image Models
-    { id: 'Midjourney', name: 'Midjourney', nameEn: 'Midjourney', category: 'image' },
-    { id: 'DALL-E', name: 'DALL-E', nameEn: 'DALL-E', category: 'image' },
-    { id: 'Stable Diffusion', name: 'Stable Diffusion', nameEn: 'Stable Diffusion', category: 'image' },
-    { id: 'FLUX', name: 'FLUX', nameEn: 'FLUX', category: 'image' },
-    { id: 'Leonardo AI', name: 'Leonardo AI', nameEn: 'Leonardo AI', category: 'image' },
+    { id: 'Midjourney', name: 'Midjourney', nameEn: 'Midjourney', category: 'image', color: 'hover:bg-indigo-500/20 hover:border-indigo-500' },
+    { id: 'DALL-E', name: 'DALL-E', nameEn: 'DALL-E', category: 'image', color: 'hover:bg-teal-500/20 hover:border-teal-500' },
+    { id: 'Stable Diffusion', name: 'Stable Diffusion', nameEn: 'Stable Diffusion', category: 'image', color: 'hover:bg-violet-500/20 hover:border-violet-500' },
+    { id: 'FLUX', name: 'FLUX', nameEn: 'FLUX', category: 'image', color: 'hover:bg-fuchsia-500/20 hover:border-fuchsia-500' },
+    { id: 'Leonardo AI', name: 'Leonardo AI', nameEn: 'Leonardo AI', category: 'image', color: 'hover:bg-cyan-500/20 hover:border-cyan-500' },
     // Video Models
-    { id: 'Runway', name: 'Runway', nameEn: 'Runway', category: 'video' },
-    { id: 'Pika', name: 'Pika', nameEn: 'Pika', category: 'video' },
-    { id: 'Sora', name: 'Sora', nameEn: 'Sora', category: 'video' },
-    { id: 'Kling', name: 'Kling', nameEn: 'Kling', category: 'video' },
-    { id: 'Luma', name: 'Luma', nameEn: 'Luma', category: 'video' },
+    { id: 'Runway', name: 'Runway', nameEn: 'Runway', category: 'video', color: 'hover:bg-red-500/20 hover:border-red-500' },
+    { id: 'Pika', name: 'Pika', nameEn: 'Pika', category: 'video', color: 'hover:bg-pink-500/20 hover:border-pink-500' },
+    { id: 'Sora', name: 'Sora', nameEn: 'Sora', category: 'video', color: 'hover:bg-sky-500/20 hover:border-sky-500' },
+    { id: 'Kling', name: 'Kling', nameEn: 'Kling', category: 'video', color: 'hover:bg-rose-500/20 hover:border-rose-500' },
+    { id: 'Luma', name: 'Luma', nameEn: 'Luma', category: 'video', color: 'hover:bg-lime-500/20 hover:border-lime-500' },
     // Music Models
-    { id: 'Suno', name: 'Suno', nameEn: 'Suno', category: 'music' },
-    { id: 'Udio', name: 'Udio', nameEn: 'Udio', category: 'music' },
+    { id: 'Suno', name: 'Suno', nameEn: 'Suno', category: 'music', color: 'hover:bg-amber-500/20 hover:border-amber-500' },
+    { id: 'Udio', name: 'Udio', nameEn: 'Udio', category: 'music', color: 'hover:bg-yellow-500/20 hover:border-yellow-500' },
     // 3D Models
-    { id: 'Meshy', name: 'Meshy', nameEn: 'Meshy', category: '3d' },
-    { id: 'Tripo', name: 'Tripo', nameEn: 'Tripo', category: '3d' },
-    { id: 'Rodin', name: 'Rodin', nameEn: 'Rodin', category: '3d' },
+    { id: 'Meshy', name: 'Meshy', nameEn: 'Meshy', category: '3d', color: 'hover:bg-emerald-500/20 hover:border-emerald-500' },
+    { id: 'Tripo', name: 'Tripo', nameEn: 'Tripo', category: '3d', color: 'hover:bg-green-500/20 hover:border-green-500' },
+    { id: 'Rodin', name: 'Rodin', nameEn: 'Rodin', category: '3d', color: 'hover:bg-teal-500/20 hover:border-teal-500' },
   ];
 
   const filteredPrompts = prompts.filter(prompt => {
@@ -235,11 +332,12 @@ const EngineeringPrompts = () => {
                 {aiTools.filter(t => t.category === 'text').map((tool) => (
                   <Button
                     key={tool.id}
-                    variant={selectedTool === tool.id ? "default" : "secondary"}
+                    variant={selectedTool === tool.id ? "default" : "outline"}
                     size="sm"
-                    className="rounded-full h-7 text-xs"
+                    className={`rounded-full h-8 text-xs gap-1.5 transition-all ${selectedTool === tool.id ? '' : tool.color}`}
                     onClick={() => setSelectedTool(selectedTool === tool.id ? 'all' : tool.id)}
                   >
+                    <ToolIcon toolId={tool.id} className="h-3.5 w-3.5" />
                     {tool.name}
                   </Button>
                 ))}
@@ -253,11 +351,12 @@ const EngineeringPrompts = () => {
                 {aiTools.filter(t => t.category === 'image').map((tool) => (
                   <Button
                     key={tool.id}
-                    variant={selectedTool === tool.id ? "default" : "secondary"}
+                    variant={selectedTool === tool.id ? "default" : "outline"}
                     size="sm"
-                    className="rounded-full h-7 text-xs"
+                    className={`rounded-full h-8 text-xs gap-1.5 transition-all ${selectedTool === tool.id ? '' : tool.color}`}
                     onClick={() => setSelectedTool(selectedTool === tool.id ? 'all' : tool.id)}
                   >
+                    <ToolIcon toolId={tool.id} className="h-3.5 w-3.5" />
                     {tool.name}
                   </Button>
                 ))}
@@ -271,11 +370,12 @@ const EngineeringPrompts = () => {
                 {aiTools.filter(t => t.category === 'video').map((tool) => (
                   <Button
                     key={tool.id}
-                    variant={selectedTool === tool.id ? "default" : "secondary"}
+                    variant={selectedTool === tool.id ? "default" : "outline"}
                     size="sm"
-                    className="rounded-full h-7 text-xs"
+                    className={`rounded-full h-8 text-xs gap-1.5 transition-all ${selectedTool === tool.id ? '' : tool.color}`}
                     onClick={() => setSelectedTool(selectedTool === tool.id ? 'all' : tool.id)}
                   >
+                    <ToolIcon toolId={tool.id} className="h-3.5 w-3.5" />
                     {tool.name}
                   </Button>
                 ))}
@@ -289,11 +389,12 @@ const EngineeringPrompts = () => {
                 {aiTools.filter(t => t.category === 'music').map((tool) => (
                   <Button
                     key={tool.id}
-                    variant={selectedTool === tool.id ? "default" : "secondary"}
+                    variant={selectedTool === tool.id ? "default" : "outline"}
                     size="sm"
-                    className="rounded-full h-7 text-xs"
+                    className={`rounded-full h-8 text-xs gap-1.5 transition-all ${selectedTool === tool.id ? '' : tool.color}`}
                     onClick={() => setSelectedTool(selectedTool === tool.id ? 'all' : tool.id)}
                   >
+                    <ToolIcon toolId={tool.id} className="h-3.5 w-3.5" />
                     {tool.name}
                   </Button>
                 ))}
@@ -303,11 +404,12 @@ const EngineeringPrompts = () => {
                 {aiTools.filter(t => t.category === '3d').map((tool) => (
                   <Button
                     key={tool.id}
-                    variant={selectedTool === tool.id ? "default" : "secondary"}
+                    variant={selectedTool === tool.id ? "default" : "outline"}
                     size="sm"
-                    className="rounded-full h-7 text-xs"
+                    className={`rounded-full h-8 text-xs gap-1.5 transition-all ${selectedTool === tool.id ? '' : tool.color}`}
                     onClick={() => setSelectedTool(selectedTool === tool.id ? 'all' : tool.id)}
                   >
+                    <ToolIcon toolId={tool.id} className="h-3.5 w-3.5" />
                     {tool.name}
                   </Button>
                 ))}
