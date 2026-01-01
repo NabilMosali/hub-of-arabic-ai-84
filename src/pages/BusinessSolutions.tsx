@@ -302,7 +302,7 @@ const BusinessSolutions = () => {
                 : 'AI-powered smart chatbot to serve your customers, collect data, and support sales 24/7'}
             </p>
             
-            <div className="flex items-center justify-center gap-4 flex-wrap">
+            <div className="flex items-center justify-center gap-4 flex-wrap mb-6">
               <Badge variant="outline" className="px-4 py-2 text-green-600 border-green-500 bg-green-50 dark:bg-green-950">
                 <Clock className="h-4 w-4 mr-2" />
                 {isRTL ? 'تجربة مجانية 60 يوم' : '60-Day Free Trial'}
@@ -312,6 +312,15 @@ const BusinessSolutions = () => {
                 {isRTL ? 'لا يحتاج برمجة' : 'No Coding Required'}
               </Badge>
             </div>
+            
+            {/* Dashboard Access Button */}
+            <Link to="/chatbot-dashboard">
+              <Button size="lg" className="ai-button-primary px-8 gap-2">
+                <BarChart3 className="h-5 w-5" />
+                {isRTL ? 'الدخول إلى لوحة التحكم' : 'Access Dashboard'}
+                <ArrowRight className="h-5 w-5" />
+              </Button>
+            </Link>
           </div>
 
           {/* Interactive Demo */}
