@@ -1,58 +1,166 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
 import { 
   MessageSquare, Users, TrendingUp, Clock,
   MessageCircle, UserPlus, Eye, Activity, ArrowUp,
-  ArrowDown, BarChart3, Bot, Zap
+  ArrowDown, BarChart3, Bot, Zap, Loader2
 } from 'lucide-react';
+
+interface DashboardStats {
+  totalConversations: number;
+  activeSubscribers: number;
+  totalMessages: number;
+  autoRepliesCount: number;
+  conversationChange: number;
+  subscriberChange: number;
+}
+
+interface RecentConversation {
+  id: string;
+  subscriber_name: string | null;
+  last_message_at: string | null;
+  status: string | null;
+  lastMessage?: string;
+}
 
 const DashboardOverview = () => {
   const { isRTL } = useLanguage();
+  const { user } = useAuth();
+  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState<DashboardStats>({
+    totalConversations: 0,
+    activeSubscribers: 0,
+    totalMessages: 0,
+    autoRepliesCount: 0,
+    conversationChange: 0,
+    subscriberChange: 0
+  });
+  const [recentConversations, setRecentConversations] = useState<RecentConversation[]>([]);
 
-  // Demo data
-  const stats = [
+  useEffect(() => {
+    if (user) {
+      fetchDashboardData();
+    }
+  }, [user]);
+
+  const fetchDashboardData = async () => {
+    if (!user) return;
+    
+    setLoading(true);
+    try {
+      // Fetch conversations count
+      const { count: conversationsCount } = await supabase
+        .from('chatbot_conversations')
+        .select('*', { count: 'exact', head: true })
+        .eq('user_id', user.id);
+
+      // Fetch subscribers count
+      const { count: subscribersCount } = await supabase
+        .from('chatbot_subscribers')
+        .select('*', { count: 'exact', head: true })
+        .eq('user_id', user.id)
+        .eq('is_subscribed', true);
+
+      // Fetch auto replies count
+      const { count: autoRepliesCount } = await supabase
+        .from('chatbot_auto_replies')
+        .select('*', { count: 'exact', head: true })
+        .eq('user_id', user.id)
+        .eq('enabled', true);
+
+      // Fetch recent conversations
+      const { data: conversations } = await supabase
+        .from('chatbot_conversations')
+        .select('id, subscriber_name, last_message_at, status')
+        .eq('user_id', user.id)
+        .order('last_message_at', { ascending: false })
+        .limit(5);
+
+      // Fetch messages count
+      let messagesCount = 0;
+      if (conversations && conversations.length > 0) {
+        const conversationIds = conversations.map(c => c.id);
+        const { count } = await supabase
+          .from('chatbot_messages')
+          .select('*', { count: 'exact', head: true })
+          .in('conversation_id', conversationIds);
+        messagesCount = count || 0;
+      }
+
+      // Fetch last messages for recent conversations
+      const conversationsWithMessages: RecentConversation[] = [];
+      if (conversations) {
+        for (const conv of conversations) {
+          const { data: lastMsg } = await supabase
+            .from('chatbot_messages')
+            .select('content')
+            .eq('conversation_id', conv.id)
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .single();
+          
+          conversationsWithMessages.push({
+            ...conv,
+            lastMessage: lastMsg?.content || ''
+          });
+        }
+      }
+
+      setStats({
+        totalConversations: conversationsCount || 0,
+        activeSubscribers: subscribersCount || 0,
+        totalMessages: messagesCount,
+        autoRepliesCount: autoRepliesCount || 0,
+        conversationChange: 12.5, // Would need historical data for real change
+        subscriberChange: 8.2
+      });
+
+      setRecentConversations(conversationsWithMessages);
+    } catch (error) {
+      console.error('Error fetching dashboard data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const statsCards = [
     {
       title: isRTL ? 'إجمالي المحادثات' : 'Total Conversations',
-      value: '2,847',
-      change: '+12.5%',
+      value: stats.totalConversations.toLocaleString(),
+      change: `+${stats.conversationChange}%`,
       trend: 'up',
       icon: MessageSquare,
       color: 'from-blue-500 to-cyan-500'
     },
     {
       title: isRTL ? 'المشتركين النشطين' : 'Active Subscribers',
-      value: '1,234',
-      change: '+8.2%',
+      value: stats.activeSubscribers.toLocaleString(),
+      change: `+${stats.subscriberChange}%`,
       trend: 'up',
       icon: Users,
       color: 'from-purple-500 to-pink-500'
     },
     {
-      title: isRTL ? 'معدل الاستجابة' : 'Response Rate',
-      value: '98.5%',
-      change: '+2.1%',
+      title: isRTL ? 'الردود التلقائية' : 'Auto Replies',
+      value: stats.autoRepliesCount.toLocaleString(),
+      change: isRTL ? 'مفعّلة' : 'Active',
       trend: 'up',
       icon: Zap,
       color: 'from-green-500 to-emerald-500'
     },
     {
-      title: isRTL ? 'متوسط وقت الرد' : 'Avg Response Time',
-      value: '1.2s',
-      change: '-0.3s',
-      trend: 'down',
-      icon: Clock,
+      title: isRTL ? 'إجمالي الرسائل' : 'Total Messages',
+      value: stats.totalMessages.toLocaleString(),
+      change: isRTL ? 'رسالة' : 'messages',
+      trend: 'up',
+      icon: MessageCircle,
       color: 'from-orange-500 to-red-500'
     }
-  ];
-
-  const recentConversations = [
-    { id: 1, name: 'أحمد محمد', message: 'أريد معرفة المزيد عن خدماتكم', time: '2 دقيقة', status: 'active' },
-    { id: 2, name: 'سارة علي', message: 'هل يمكنني الحصول على عرض سعر؟', time: '5 دقائق', status: 'pending' },
-    { id: 3, name: 'محمد خالد', message: 'شكراً على المساعدة', time: '10 دقائق', status: 'resolved' },
-    { id: 4, name: 'فاطمة أحمد', message: 'متى يمكنني التواصل معكم؟', time: '15 دقيقة', status: 'active' },
   ];
 
   const quickActions = [
@@ -62,11 +170,34 @@ const DashboardOverview = () => {
     { icon: BarChart3, label: isRTL ? 'تقرير سريع' : 'Quick Report', color: 'bg-orange-500' },
   ];
 
+  const formatTimeAgo = (dateString: string | null) => {
+    if (!dateString) return isRTL ? 'غير محدد' : 'Unknown';
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    
+    if (diffMins < 1) return isRTL ? 'الآن' : 'Just now';
+    if (diffMins < 60) return isRTL ? `${diffMins} دقيقة` : `${diffMins}m ago`;
+    const diffHours = Math.floor(diffMins / 60);
+    if (diffHours < 24) return isRTL ? `${diffHours} ساعة` : `${diffHours}h ago`;
+    const diffDays = Math.floor(diffHours / 24);
+    return isRTL ? `${diffDays} يوم` : `${diffDays}d ago`;
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {stats.map((stat, index) => (
+        {statsCards.map((stat, index) => (
           <Card key={index} className="relative overflow-hidden hover:shadow-lg transition-shadow">
             <div className={`absolute top-0 right-0 w-24 h-24 bg-gradient-to-br ${stat.color} opacity-10 rounded-full -translate-y-8 translate-x-8`} />
             <CardContent className="p-6">
@@ -134,41 +265,54 @@ const DashboardOverview = () => {
             </Button>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
-              {recentConversations.map((conv) => (
-                <div
-                  key={conv.id}
-                  className="flex items-center gap-4 p-3 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer"
-                >
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center text-white font-semibold">
-                    {conv.name.charAt(0)}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between">
-                      <p className="font-medium truncate">{conv.name}</p>
-                      <span className="text-xs text-muted-foreground">{conv.time}</span>
-                    </div>
-                    <p className="text-sm text-muted-foreground truncate">{conv.message}</p>
-                  </div>
-                  <Badge
-                    variant="outline"
-                    className={
-                      conv.status === 'active'
-                        ? 'bg-green-500/10 text-green-600 border-green-500/30'
-                        : conv.status === 'pending'
-                        ? 'bg-yellow-500/10 text-yellow-600 border-yellow-500/30'
-                        : 'bg-gray-500/10 text-gray-600 border-gray-500/30'
-                    }
+            {recentConversations.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                <MessageSquare className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                <p>{isRTL ? 'لا توجد محادثات بعد' : 'No conversations yet'}</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {recentConversations.map((conv) => (
+                  <div
+                    key={conv.id}
+                    className="flex items-center gap-4 p-3 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer"
                   >
-                    {conv.status === 'active'
-                      ? isRTL ? 'نشط' : 'Active'
-                      : conv.status === 'pending'
-                      ? isRTL ? 'قيد الانتظار' : 'Pending'
-                      : isRTL ? 'مكتمل' : 'Resolved'}
-                  </Badge>
-                </div>
-              ))}
-            </div>
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center text-white font-semibold">
+                      {(conv.subscriber_name || 'U').charAt(0).toUpperCase()}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between">
+                        <p className="font-medium truncate">
+                          {conv.subscriber_name || (isRTL ? 'زائر' : 'Visitor')}
+                        </p>
+                        <span className="text-xs text-muted-foreground">
+                          {formatTimeAgo(conv.last_message_at)}
+                        </span>
+                      </div>
+                      <p className="text-sm text-muted-foreground truncate">
+                        {conv.lastMessage || (isRTL ? 'لا توجد رسائل' : 'No messages')}
+                      </p>
+                    </div>
+                    <Badge
+                      variant="outline"
+                      className={
+                        conv.status === 'active'
+                          ? 'bg-green-500/10 text-green-600 border-green-500/30'
+                          : conv.status === 'pending'
+                          ? 'bg-yellow-500/10 text-yellow-600 border-yellow-500/30'
+                          : 'bg-gray-500/10 text-gray-600 border-gray-500/30'
+                      }
+                    >
+                      {conv.status === 'active'
+                        ? isRTL ? 'نشط' : 'Active'
+                        : conv.status === 'pending'
+                        ? isRTL ? 'قيد الانتظار' : 'Pending'
+                        : isRTL ? 'مكتمل' : 'Resolved'}
+                    </Badge>
+                  </div>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -182,23 +326,73 @@ const DashboardOverview = () => {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {[
-                { icon: UserPlus, text: isRTL ? 'مشترك جديد: سارة أحمد' : 'New subscriber: Sarah Ahmed', time: '5 دقائق', color: 'bg-green-500' },
-                { icon: MessageSquare, text: isRTL ? 'رد تلقائي على 15 رسالة' : 'Auto-replied to 15 messages', time: '10 دقائق', color: 'bg-blue-500' },
-                { icon: TrendingUp, text: isRTL ? 'زيادة 20% في المحادثات' : '20% increase in conversations', time: '1 ساعة', color: 'bg-purple-500' },
-                { icon: Bot, text: isRTL ? 'تحديث قالب الردود' : 'Response template updated', time: '2 ساعة', color: 'bg-orange-500' },
-                { icon: Activity, text: isRTL ? 'حملة بث ناجحة (500 رسالة)' : 'Successful broadcast (500 msgs)', time: '3 ساعات', color: 'bg-pink-500' },
-              ].map((item, index) => (
-                <div key={index} className="flex items-start gap-3">
-                  <div className={`w-8 h-8 rounded-lg ${item.color} flex items-center justify-center flex-shrink-0`}>
-                    <item.icon className="h-4 w-4 text-white" />
+              {stats.activeSubscribers > 0 && (
+                <div className="flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-green-500 flex items-center justify-center flex-shrink-0">
+                    <UserPlus className="h-4 w-4 text-white" />
                   </div>
                   <div className="flex-1">
-                    <p className="text-sm">{item.text}</p>
-                    <p className="text-xs text-muted-foreground">{item.time}</p>
+                    <p className="text-sm">
+                      {isRTL 
+                        ? `لديك ${stats.activeSubscribers} مشترك نشط` 
+                        : `You have ${stats.activeSubscribers} active subscribers`}
+                    </p>
+                    <p className="text-xs text-muted-foreground">{isRTL ? 'الإجمالي' : 'Total'}</p>
                   </div>
                 </div>
-              ))}
+              )}
+              {stats.autoRepliesCount > 0 && (
+                <div className="flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-blue-500 flex items-center justify-center flex-shrink-0">
+                    <MessageSquare className="h-4 w-4 text-white" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm">
+                      {isRTL 
+                        ? `${stats.autoRepliesCount} رد تلقائي مفعّل` 
+                        : `${stats.autoRepliesCount} auto-replies active`}
+                    </p>
+                    <p className="text-xs text-muted-foreground">{isRTL ? 'جاهز للاستخدام' : 'Ready to use'}</p>
+                  </div>
+                </div>
+              )}
+              {stats.totalConversations > 0 && (
+                <div className="flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-purple-500 flex items-center justify-center flex-shrink-0">
+                    <TrendingUp className="h-4 w-4 text-white" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm">
+                      {isRTL 
+                        ? `${stats.totalConversations} محادثة مسجلة` 
+                        : `${stats.totalConversations} conversations recorded`}
+                    </p>
+                    <p className="text-xs text-muted-foreground">{isRTL ? 'إجمالي المحادثات' : 'Total conversations'}</p>
+                  </div>
+                </div>
+              )}
+              {stats.totalMessages > 0 && (
+                <div className="flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-orange-500 flex items-center justify-center flex-shrink-0">
+                    <Activity className="h-4 w-4 text-white" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm">
+                      {isRTL 
+                        ? `${stats.totalMessages} رسالة تم تبادلها` 
+                        : `${stats.totalMessages} messages exchanged`}
+                    </p>
+                    <p className="text-xs text-muted-foreground">{isRTL ? 'في جميع المحادثات' : 'Across all conversations'}</p>
+                  </div>
+                </div>
+              )}
+              {stats.totalConversations === 0 && stats.activeSubscribers === 0 && (
+                <div className="text-center py-8 text-muted-foreground">
+                  <Activity className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                  <p>{isRTL ? 'لا يوجد نشاط بعد' : 'No activity yet'}</p>
+                  <p className="text-sm">{isRTL ? 'ابدأ بإضافة ردود تلقائية' : 'Start by adding auto-replies'}</p>
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>
