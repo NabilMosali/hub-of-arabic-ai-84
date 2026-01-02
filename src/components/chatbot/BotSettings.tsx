@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -11,25 +11,25 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { toast } from '@/hooks/use-toast';
+import { useChatbotSettings } from '@/hooks/useChatbot';
 import { 
   Bot, MessageSquare, Zap, Settings, Plus,
   Trash2, Edit, Save, RotateCcw, Globe,
   Clock, Bell, Shield, Palette, Search,
   Tag, Filter, Copy, Eye, EyeOff, Sparkles,
-  Target, MessageCircle, ArrowRight, Check, X
+  Target, MessageCircle, ArrowRight, Check, X, Loader2
 } from 'lucide-react';
 
-interface AutoReply {
-  id: number;
+interface FormAutoReply {
   keywords: string[];
   response: string;
-  matchType: 'exact' | 'contains' | 'starts_with' | 'regex';
-  enabled: boolean;
-  category: string;
+  match_type: 'exact' | 'contains' | 'starts_with' | 'regex';
+  category: 'sales' | 'support' | 'info' | 'general';
   priority: number;
-  sendPrivateReply: boolean;
-  sendComment: boolean;
-  delay: number;
+  send_private_reply: boolean;
+  send_comment: boolean;
+  delay_seconds: number;
+  enabled: boolean;
 }
 
 interface QuickReply {
@@ -39,62 +39,24 @@ interface QuickReply {
 
 const BotSettings = () => {
   const { isRTL } = useLanguage();
-  const [welcomeMessage, setWelcomeMessage] = useState(
-    isRTL 
-      ? 'مرحباً! 👋 أنا المساعد الذكي. كيف يمكنني مساعدتك اليوم؟'
-      : 'Hello! 👋 I\'m the smart assistant. How can I help you today?'
-  );
+  const { 
+    settings, 
+    autoReplies, 
+    loading, 
+    saving,
+    updateSettings,
+    addAutoReply,
+    updateAutoReply,
+    deleteAutoReply,
+    toggleAutoReply
+  } = useChatbotSettings();
 
-  const [autoReplies, setAutoReplies] = useState<AutoReply[]>([
-    { 
-      id: 1, 
-      keywords: ['السعر', 'الأسعار', 'كم سعر', 'التكلفة'], 
-      response: 'تبدأ أسعارنا من $15 شهرياً. هل تريد معرفة المزيد عن الباقات؟', 
-      matchType: 'contains',
-      enabled: true,
-      category: 'sales',
-      priority: 1,
-      sendPrivateReply: true,
-      sendComment: false,
-      delay: 0
-    },
-    { 
-      id: 2, 
-      keywords: ['الموقع', 'العنوان', 'أين تقع'], 
-      response: 'نحن نعمل عن بُعد ونخدم العملاء في جميع أنحاء العالم العربي.', 
-      matchType: 'contains',
-      enabled: true,
-      category: 'info',
-      priority: 2,
-      sendPrivateReply: true,
-      sendComment: false,
-      delay: 0
-    },
-    { 
-      id: 3, 
-      keywords: ['الدعم', 'مساعدة', 'مشكلة'], 
-      response: 'فريق الدعم متاح 24/7. سأقوم بتحويلك لأحد ممثلينا.', 
-      matchType: 'contains',
-      enabled: true,
-      category: 'support',
-      priority: 1,
-      sendPrivateReply: true,
-      sendComment: true,
-      delay: 2
-    },
-    { 
-      id: 4, 
-      keywords: ['شكراً', 'شكرا', 'thank'], 
-      response: 'شكراً لتواصلك معنا! 🙏 نسعد بخدمتك دائماً.', 
-      matchType: 'contains',
-      enabled: true,
-      category: 'general',
-      priority: 3,
-      sendPrivateReply: true,
-      sendComment: false,
-      delay: 1
-    },
-  ]);
+  const [welcomeMessage, setWelcomeMessage] = useState('');
+  const [botEnabled, setBotEnabled] = useState(true);
+  const [afterHoursReply, setAfterHoursReply] = useState(true);
+  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  const [workingHoursStart, setWorkingHoursStart] = useState('09:00');
+  const [workingHoursEnd, setWorkingHoursEnd] = useState('17:00');
 
   const [quickReplies, setQuickReplies] = useState<QuickReply[]>([
     { id: 1, text: isRTL ? 'مرحباً' : 'Hello' },
@@ -104,22 +66,35 @@ const BotSettings = () => {
   ]);
 
   const [showAddDialog, setShowAddDialog] = useState(false);
-  const [editingReply, setEditingReply] = useState<AutoReply | null>(null);
+  const [editingReplyId, setEditingReplyId] = useState<string | null>(null);
   const [newKeyword, setNewKeyword] = useState('');
   const [filterCategory, setFilterCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [isSavingReply, setIsSavingReply] = useState(false);
 
-  const [formData, setFormData] = useState<Partial<AutoReply>>({
+  const [formData, setFormData] = useState<FormAutoReply>({
     keywords: [],
     response: '',
-    matchType: 'contains',
+    match_type: 'contains',
     category: 'general',
     priority: 2,
-    sendPrivateReply: true,
-    sendComment: false,
-    delay: 0,
+    send_private_reply: true,
+    send_comment: false,
+    delay_seconds: 0,
     enabled: true
   });
+
+  // Update local state when settings load
+  useEffect(() => {
+    if (settings) {
+      setWelcomeMessage(settings.welcome_message || '');
+      setBotEnabled(settings.bot_enabled);
+      setAfterHoursReply(settings.after_hours_reply);
+      setNotificationsEnabled(settings.notifications_enabled);
+      setWorkingHoursStart(settings.working_hours_start || '09:00');
+      setWorkingHoursEnd(settings.working_hours_end || '17:00');
+    }
+  }, [settings]);
 
   const categories = [
     { value: 'all', label: isRTL ? 'الكل' : 'All' },
@@ -140,7 +115,7 @@ const BotSettings = () => {
     if (newKeyword.trim()) {
       setFormData(prev => ({
         ...prev,
-        keywords: [...(prev.keywords || []), newKeyword.trim()]
+        keywords: [...prev.keywords, newKeyword.trim()]
       }));
       setNewKeyword('');
     }
@@ -149,12 +124,12 @@ const BotSettings = () => {
   const handleRemoveKeyword = (keyword: string) => {
     setFormData(prev => ({
       ...prev,
-      keywords: (prev.keywords || []).filter(k => k !== keyword)
+      keywords: prev.keywords.filter(k => k !== keyword)
     }));
   };
 
-  const handleSaveReply = () => {
-    if (!formData.keywords?.length || !formData.response) {
+  const handleSaveReply = async () => {
+    if (!formData.keywords.length || !formData.response) {
       toast({
         title: isRTL ? 'خطأ' : 'Error',
         description: isRTL ? 'يرجى إضافة كلمات مفتاحية والرد' : 'Please add keywords and response',
@@ -163,86 +138,78 @@ const BotSettings = () => {
       return;
     }
 
-    if (editingReply) {
-      setAutoReplies(prev => prev.map(r => 
-        r.id === editingReply.id 
-          ? { ...r, ...formData } as AutoReply
-          : r
-      ));
-      toast({
-        title: isRTL ? 'تم التحديث' : 'Updated',
-        description: isRTL ? 'تم تحديث الرد التلقائي بنجاح' : 'Auto reply updated successfully'
-      });
-    } else {
-      const newReply: AutoReply = {
-        id: Date.now(),
-        keywords: formData.keywords || [],
-        response: formData.response || '',
-        matchType: formData.matchType as 'exact' | 'contains' | 'starts_with' | 'regex' || 'contains',
-        enabled: formData.enabled ?? true,
-        category: formData.category || 'general',
-        priority: formData.priority || 2,
-        sendPrivateReply: formData.sendPrivateReply ?? true,
-        sendComment: formData.sendComment ?? false,
-        delay: formData.delay || 0
-      };
-      setAutoReplies(prev => [...prev, newReply]);
-      toast({
-        title: isRTL ? 'تم الإضافة' : 'Added',
-        description: isRTL ? 'تم إضافة الرد التلقائي بنجاح' : 'Auto reply added successfully'
-      });
+    setIsSavingReply(true);
+    try {
+      if (editingReplyId) {
+        await updateAutoReply(editingReplyId, formData);
+      } else {
+        await addAutoReply(formData);
+      }
+      resetForm();
+    } catch (error) {
+      // Error toast is handled in the hook
+    } finally {
+      setIsSavingReply(false);
     }
-
-    resetForm();
   };
 
   const resetForm = () => {
     setFormData({
       keywords: [],
       response: '',
-      matchType: 'contains',
+      match_type: 'contains',
       category: 'general',
       priority: 2,
-      sendPrivateReply: true,
-      sendComment: false,
-      delay: 0,
+      send_private_reply: true,
+      send_comment: false,
+      delay_seconds: 0,
       enabled: true
     });
     setNewKeyword('');
     setShowAddDialog(false);
-    setEditingReply(null);
+    setEditingReplyId(null);
   };
 
-  const handleEdit = (reply: AutoReply) => {
-    setEditingReply(reply);
-    setFormData(reply);
+  const handleEdit = (reply: typeof autoReplies[0]) => {
+    setEditingReplyId(reply.id);
+    setFormData({
+      keywords: reply.keywords,
+      response: reply.response,
+      match_type: reply.match_type,
+      category: reply.category,
+      priority: reply.priority,
+      send_private_reply: reply.send_private_reply,
+      send_comment: reply.send_comment,
+      delay_seconds: reply.delay_seconds,
+      enabled: reply.enabled
+    });
     setShowAddDialog(true);
   };
 
-  const handleDelete = (id: number) => {
-    setAutoReplies(prev => prev.filter(r => r.id !== id));
-    toast({
-      title: isRTL ? 'تم الحذف' : 'Deleted',
-      description: isRTL ? 'تم حذف الرد التلقائي' : 'Auto reply deleted'
+  const handleDelete = async (id: string) => {
+    await deleteAutoReply(id);
+  };
+
+  const handleToggle = async (id: string, enabled: boolean) => {
+    await toggleAutoReply(id, !enabled);
+  };
+
+  const handleDuplicate = async (reply: typeof autoReplies[0]) => {
+    const { id, ...replyData } = reply;
+    await addAutoReply({
+      ...replyData,
+      keywords: [...replyData.keywords]
     });
   };
 
-  const handleToggle = (id: number) => {
-    setAutoReplies(prev => prev.map(r => 
-      r.id === id ? { ...r, enabled: !r.enabled } : r
-    ));
-  };
-
-  const handleDuplicate = (reply: AutoReply) => {
-    const newReply: AutoReply = {
-      ...reply,
-      id: Date.now(),
-      keywords: [...reply.keywords]
-    };
-    setAutoReplies(prev => [...prev, newReply]);
-    toast({
-      title: isRTL ? 'تم النسخ' : 'Duplicated',
-      description: isRTL ? 'تم نسخ الرد التلقائي' : 'Auto reply duplicated'
+  const handleSaveSettings = async () => {
+    await updateSettings({
+      welcome_message: welcomeMessage,
+      bot_enabled: botEnabled,
+      after_hours_reply: afterHoursReply,
+      notifications_enabled: notificationsEnabled,
+      working_hours_start: workingHoursStart,
+      working_hours_end: workingHoursEnd
     });
   };
 
@@ -271,6 +238,14 @@ const BotSettings = () => {
       default: return isRTL ? 'متوسطة' : 'Medium';
     }
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -311,12 +286,16 @@ const BotSettings = () => {
                   rows={4}
                 />
                 <div className="flex justify-end gap-2">
-                  <Button variant="outline" size="sm">
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => setWelcomeMessage(settings?.welcome_message || '')}
+                  >
                     <RotateCcw className="h-4 w-4 mr-2" />
                     {isRTL ? 'استعادة' : 'Reset'}
                   </Button>
-                  <Button size="sm">
-                    <Save className="h-4 w-4 mr-2" />
+                  <Button size="sm" onClick={handleSaveSettings} disabled={saving}>
+                    {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
                     {isRTL ? 'حفظ' : 'Save'}
                   </Button>
                 </div>
@@ -338,7 +317,13 @@ const BotSettings = () => {
                       {isRTL ? 'تشغيل الردود التلقائية' : 'Enable automatic responses'}
                     </p>
                   </div>
-                  <Switch defaultChecked />
+                  <Switch 
+                    checked={botEnabled} 
+                    onCheckedChange={(checked) => {
+                      setBotEnabled(checked);
+                      updateSettings({ bot_enabled: checked });
+                    }}
+                  />
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
@@ -347,7 +332,13 @@ const BotSettings = () => {
                       {isRTL ? 'رد تلقائي خارج أوقات العمل' : 'Auto-reply outside working hours'}
                     </p>
                   </div>
-                  <Switch defaultChecked />
+                  <Switch 
+                    checked={afterHoursReply} 
+                    onCheckedChange={(checked) => {
+                      setAfterHoursReply(checked);
+                      updateSettings({ after_hours_reply: checked });
+                    }}
+                  />
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
@@ -356,7 +347,13 @@ const BotSettings = () => {
                       {isRTL ? 'تلقي إشعارات بالرسائل الجديدة' : 'Receive notifications for new messages'}
                     </p>
                   </div>
-                  <Switch defaultChecked />
+                  <Switch 
+                    checked={notificationsEnabled} 
+                    onCheckedChange={(checked) => {
+                      setNotificationsEnabled(checked);
+                      updateSettings({ notifications_enabled: checked });
+                    }}
+                  />
                 </div>
               </CardContent>
             </Card>
@@ -372,17 +369,29 @@ const BotSettings = () => {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label>{isRTL ? 'من' : 'From'}</Label>
-                    <Input type="time" defaultValue="09:00" />
+                    <Input 
+                      type="time" 
+                      value={workingHoursStart}
+                      onChange={(e) => setWorkingHoursStart(e.target.value)}
+                    />
                   </div>
                   <div className="space-y-2">
                     <Label>{isRTL ? 'إلى' : 'To'}</Label>
-                    <Input type="time" defaultValue="17:00" />
+                    <Input 
+                      type="time" 
+                      value={workingHoursEnd}
+                      onChange={(e) => setWorkingHoursEnd(e.target.value)}
+                    />
                   </div>
                 </div>
                 <div className="space-y-2">
                   <Label>{isRTL ? 'المنطقة الزمنية' : 'Timezone'}</Label>
                   <Input defaultValue="Asia/Riyadh (GMT+3)" readOnly />
                 </div>
+                <Button size="sm" onClick={handleSaveSettings} disabled={saving} className="w-full">
+                  {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
+                  {isRTL ? 'حفظ أوقات العمل' : 'Save Working Hours'}
+                </Button>
               </CardContent>
             </Card>
 
@@ -410,7 +419,7 @@ const BotSettings = () => {
           </div>
         </TabsContent>
 
-        {/* Auto Replies - Enhanced */}
+        {/* Auto Replies */}
         <TabsContent value="auto-replies" className="space-y-6">
           {/* Stats Cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -509,6 +518,9 @@ const BotSettings = () => {
                   <div className="text-center py-12 text-muted-foreground">
                     <MessageSquare className="h-12 w-12 mx-auto mb-4 opacity-50" />
                     <p>{isRTL ? 'لا توجد ردود تلقائية' : 'No auto replies found'}</p>
+                    <p className="text-sm mt-2">
+                      {isRTL ? 'ابدأ بإضافة رد تلقائي جديد' : 'Start by adding a new auto reply'}
+                    </p>
                   </div>
                 ) : (
                   filteredReplies.map((reply) => (
@@ -529,15 +541,15 @@ const BotSettings = () => {
                             </Badge>
                             <Badge variant="outline" className="gap-1">
                               <Target className="h-3 w-3" />
-                              {matchTypes.find(m => m.value === reply.matchType)?.label}
+                              {matchTypes.find(m => m.value === reply.match_type)?.label}
                             </Badge>
                             <Badge variant={reply.priority === 1 ? 'default' : 'secondary'}>
                               {getPriorityLabel(reply.priority)}
                             </Badge>
-                            {reply.delay > 0 && (
+                            {reply.delay_seconds > 0 && (
                               <Badge variant="outline" className="gap-1">
                                 <Clock className="h-3 w-3" />
-                                {reply.delay}s
+                                {reply.delay_seconds}s
                               </Badge>
                             )}
                           </div>
@@ -559,13 +571,13 @@ const BotSettings = () => {
                           
                           {/* Reply Options */}
                           <div className="flex gap-4 text-xs text-muted-foreground">
-                            {reply.sendPrivateReply && (
+                            {reply.send_private_reply && (
                               <span className="flex items-center gap-1">
                                 <MessageCircle className="h-3 w-3" />
                                 {isRTL ? 'رسالة خاصة' : 'Private Reply'}
                               </span>
                             )}
-                            {reply.sendComment && (
+                            {reply.send_comment && (
                               <span className="flex items-center gap-1">
                                 <MessageSquare className="h-3 w-3" />
                                 {isRTL ? 'رد على التعليق' : 'Comment Reply'}
@@ -578,7 +590,7 @@ const BotSettings = () => {
                         <div className="flex items-center gap-2 lg:flex-col">
                           <Switch 
                             checked={reply.enabled} 
-                            onCheckedChange={() => handleToggle(reply.id)}
+                            onCheckedChange={() => handleToggle(reply.id, reply.enabled)}
                           />
                           <div className="flex gap-1">
                             <Button 
@@ -619,7 +631,7 @@ const BotSettings = () => {
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2">
                   <Zap className="h-5 w-5 text-primary" />
-                  {editingReply 
+                  {editingReplyId 
                     ? (isRTL ? 'تعديل الرد التلقائي' : 'Edit Auto Reply')
                     : (isRTL ? 'إضافة رد تلقائي جديد' : 'Add New Auto Reply')
                   }
@@ -651,12 +663,12 @@ const BotSettings = () => {
                     </Button>
                   </div>
                   <div className="flex flex-wrap gap-2 min-h-[40px] p-3 rounded-lg border bg-muted/30">
-                    {formData.keywords?.length === 0 ? (
+                    {formData.keywords.length === 0 ? (
                       <span className="text-sm text-muted-foreground">
                         {isRTL ? 'لم تتم إضافة كلمات مفتاحية بعد' : 'No keywords added yet'}
                       </span>
                     ) : (
-                      formData.keywords?.map((keyword, idx) => (
+                      formData.keywords.map((keyword, idx) => (
                         <Badge 
                           key={idx} 
                           className="bg-primary/10 text-primary border-primary/20 py-1.5 px-3 gap-2"
@@ -679,8 +691,8 @@ const BotSettings = () => {
                   <div className="space-y-2">
                     <Label>{isRTL ? 'نوع المطابقة' : 'Match Type'}</Label>
                     <Select 
-                      value={formData.matchType} 
-                      onValueChange={(v) => setFormData(prev => ({ ...prev, matchType: v as any }))}
+                      value={formData.match_type} 
+                      onValueChange={(v) => setFormData(prev => ({ ...prev, match_type: v as any }))}
                     >
                       <SelectTrigger>
                         <SelectValue />
@@ -696,7 +708,7 @@ const BotSettings = () => {
                     <Label>{isRTL ? 'التصنيف' : 'Category'}</Label>
                     <Select 
                       value={formData.category} 
-                      onValueChange={(v) => setFormData(prev => ({ ...prev, category: v }))}
+                      onValueChange={(v) => setFormData(prev => ({ ...prev, category: v as any }))}
                     >
                       <SelectTrigger>
                         <SelectValue />
@@ -748,8 +760,8 @@ const BotSettings = () => {
                       type="number"
                       min="0"
                       max="60"
-                      value={formData.delay}
-                      onChange={(e) => setFormData(prev => ({ ...prev, delay: Number(e.target.value) }))}
+                      value={formData.delay_seconds}
+                      onChange={(e) => setFormData(prev => ({ ...prev, delay_seconds: Number(e.target.value) }))}
                     />
                   </div>
                 </div>
@@ -769,8 +781,8 @@ const BotSettings = () => {
                         </div>
                       </div>
                       <Switch
-                        checked={formData.sendPrivateReply}
-                        onCheckedChange={(v) => setFormData(prev => ({ ...prev, sendPrivateReply: v }))}
+                        checked={formData.send_private_reply}
+                        onCheckedChange={(v) => setFormData(prev => ({ ...prev, send_private_reply: v }))}
                       />
                     </div>
                     <div className="flex items-center justify-between p-3 rounded-lg border">
@@ -784,8 +796,8 @@ const BotSettings = () => {
                         </div>
                       </div>
                       <Switch
-                        checked={formData.sendComment}
-                        onCheckedChange={(v) => setFormData(prev => ({ ...prev, sendComment: v }))}
+                        checked={formData.send_comment}
+                        onCheckedChange={(v) => setFormData(prev => ({ ...prev, send_comment: v }))}
                       />
                     </div>
                   </div>
@@ -796,9 +808,13 @@ const BotSettings = () => {
                 <Button variant="outline" onClick={resetForm}>
                   {isRTL ? 'إلغاء' : 'Cancel'}
                 </Button>
-                <Button onClick={handleSaveReply}>
-                  <Save className="h-4 w-4 mr-2" />
-                  {editingReply ? (isRTL ? 'تحديث' : 'Update') : (isRTL ? 'حفظ' : 'Save')}
+                <Button onClick={handleSaveReply} disabled={isSavingReply}>
+                  {isSavingReply ? (
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  ) : (
+                    <Save className="h-4 w-4 mr-2" />
+                  )}
+                  {editingReplyId ? (isRTL ? 'تحديث' : 'Update') : (isRTL ? 'حفظ' : 'Save')}
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -817,34 +833,14 @@ const BotSettings = () => {
             <CardContent className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
+                  <Label>{isRTL ? 'اسم البوت' : 'Bot Name'}</Label>
+                  <Input defaultValue={settings?.bot_name || 'المساعد الذكي'} />
+                </div>
+                <div className="space-y-2">
                   <Label>{isRTL ? 'اللون الرئيسي' : 'Primary Color'}</Label>
                   <div className="flex gap-2">
-                    <Input type="color" defaultValue="#7c3aed" className="w-16 h-10" />
-                    <Input defaultValue="#7c3aed" className="flex-1" />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label>{isRTL ? 'اسم البوت' : 'Bot Name'}</Label>
-                  <Input defaultValue={isRTL ? 'المساعد الذكي' : 'Smart Assistant'} />
-                </div>
-                <div className="space-y-2">
-                  <Label>{isRTL ? 'صورة البوت' : 'Bot Avatar'}</Label>
-                  <div className="flex items-center gap-4">
-                    <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center">
-                      <Bot className="h-8 w-8 text-white" />
-                    </div>
-                    <Button variant="outline">{isRTL ? 'تغيير الصورة' : 'Change Image'}</Button>
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label>{isRTL ? 'موضع الشات' : 'Chat Position'}</Label>
-                  <div className="flex gap-2">
-                    <Button variant="outline" className="flex-1">
-                      {isRTL ? 'يمين' : 'Right'}
-                    </Button>
-                    <Button variant="outline" className="flex-1">
-                      {isRTL ? 'يسار' : 'Left'}
-                    </Button>
+                    <Input type="color" defaultValue={settings?.primary_color || '#7c3aed'} className="w-12 h-10 p-1" />
+                    <Input defaultValue={settings?.primary_color || '#7c3aed'} className="flex-1" />
                   </div>
                 </div>
               </div>
@@ -856,20 +852,20 @@ const BotSettings = () => {
         <TabsContent value="advanced" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>{isRTL ? 'الإعدادات المتقدمة' : 'Advanced Settings'}</CardTitle>
+              <CardTitle>{isRTL ? 'إعدادات متقدمة' : 'Advanced Settings'}</CardTitle>
               <CardDescription>
-                {isRTL ? 'إعدادات متقدمة للتحكم في البوت' : 'Advanced settings for bot control'}
+                {isRTL ? 'خيارات متقدمة للتحكم في الشات بوت' : 'Advanced options for chatbot control'}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <Label>{isRTL ? 'تحويل للبشر' : 'Human Handoff'}</Label>
+                  <Label>{isRTL ? 'التحويل للبشر' : 'Human Handoff'}</Label>
                   <p className="text-sm text-muted-foreground">
-                    {isRTL ? 'تحويل المحادثة لممثل بشري عند الحاجة' : 'Transfer conversation to human when needed'}
+                    {isRTL ? 'السماح بالتحويل لموظف بشري' : 'Allow handoff to human agent'}
                   </p>
                 </div>
-                <Switch defaultChecked />
+                <Switch defaultChecked={settings?.human_handoff} />
               </div>
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
@@ -878,7 +874,7 @@ const BotSettings = () => {
                     {isRTL ? 'حفظ سجل المحادثات للتحليل' : 'Save conversation logs for analysis'}
                   </p>
                 </div>
-                <Switch defaultChecked />
+                <Switch defaultChecked={settings?.conversation_logging} />
               </div>
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
@@ -887,7 +883,7 @@ const BotSettings = () => {
                     {isRTL ? 'تحليل مشاعر العملاء تلقائياً' : 'Automatically analyze customer sentiment'}
                   </p>
                 </div>
-                <Switch />
+                <Switch defaultChecked={settings?.sentiment_analysis} />
               </div>
             </CardContent>
           </Card>
