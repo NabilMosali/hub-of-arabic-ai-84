@@ -68,6 +68,9 @@ verify_jwt = true
 [functions.scrape-prompthero]
 verify_jwt = false
 
+[functions.chatbot-ai]
+verify_jwt = false
+
 [auth]
 enabled = true
 port = 54320

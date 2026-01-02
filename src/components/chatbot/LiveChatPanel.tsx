@@ -5,12 +5,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Separator } from '@/components/ui/separator';
+import { useChatbotAI, useChatbotSettings } from '@/hooks/useChatbot';
 import { 
   Search, Send, MoreVertical, Phone, Video,
   User, Bot, Clock, Tag, Archive, Trash2,
   MessageSquare, Filter, UserCheck, UserX,
-  Smile, Paperclip, Image, Mic
+  Smile, Paperclip, Image, Mic, Sparkles, Loader2
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -34,13 +34,17 @@ interface Message {
   sender: 'user' | 'bot' | 'agent';
   content: string;
   time: string;
+  isAIGenerated?: boolean;
 }
 
 const LiveChatPanel = () => {
   const { isRTL } = useLanguage();
+  const { autoReplies, settings } = useChatbotSettings();
+  const { sendMessage: sendAIMessage, isLoading: isAILoading } = useChatbotAI();
   const [selectedSubscriber, setSelectedSubscriber] = useState<Subscriber | null>(null);
   const [messageInput, setMessageInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Demo subscribers
@@ -56,9 +60,9 @@ const LiveChatPanel = () => {
   // Demo messages
   const [messages, setMessages] = useState<Message[]>([
     { id: 1, sender: 'user', content: 'مرحباً، أريد الاستفسار عن خدماتكم', time: '10:30 ص' },
-    { id: 2, sender: 'bot', content: 'أهلاً بك! يسعدني مساعدتك. ما الخدمة التي تهتم بها؟', time: '10:30 ص' },
+    { id: 2, sender: 'bot', content: 'أهلاً بك! يسعدني مساعدتك. ما الخدمة التي تهتم بها؟', time: '10:30 ص', isAIGenerated: true },
     { id: 3, sender: 'user', content: 'أريد معرفة المزيد عن باقات الشات بوت', time: '10:31 ص' },
-    { id: 4, sender: 'bot', content: 'لدينا 3 باقات:\n1. المبتدئ: $15/شهر - 500 محادثة\n2. الأعمال: $35/شهر - 2000 محادثة\n3. المؤسسات: $60/شهر - غير محدود\n\nأي باقة تناسبك؟', time: '10:31 ص' },
+    { id: 4, sender: 'bot', content: 'لدينا 3 باقات:\n1. المبتدئ: $15/شهر - 500 محادثة\n2. الأعمال: $35/شهر - 2000 محادثة\n3. المؤسسات: $60/شهر - غير محدود\n\nأي باقة تناسبك؟', time: '10:31 ص', isAIGenerated: true },
     { id: 5, sender: 'user', content: 'باقة الأعمال تبدو مناسبة، هل يمكنني التجربة أولاً؟', time: '10:32 ص' },
     { id: 6, sender: 'agent', content: 'مرحباً! أنا أحمد من فريق المبيعات. نعم بالتأكيد، نوفر تجربة مجانية لمدة 60 يوم. هل تريد أن أفعّلها لك الآن؟', time: '10:33 ص' },
   ]);
@@ -83,6 +87,71 @@ const LiveChatPanel = () => {
     
     setMessages([...messages, newMessage]);
     setMessageInput('');
+  };
+
+  // Simulate AI response for demo
+  const handleSimulateUserMessage = async () => {
+    const demoQuestions = [
+      'ما هو سعر الخدمة؟',
+      'كيف يمكنني التواصل مع الدعم؟',
+      'هل لديكم خصومات؟',
+      'أريد معرفة المزيد عن الذكاء الاصطناعي'
+    ];
+    
+    const randomQuestion = demoQuestions[Math.floor(Math.random() * demoQuestions.length)];
+    
+    // Add user message
+    const userMessage: Message = {
+      id: messages.length + 1,
+      sender: 'user',
+      content: randomQuestion,
+      time: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })
+    };
+    
+    setMessages(prev => [...prev, userMessage]);
+    setIsTyping(true);
+
+    try {
+      // Build chat history for context
+      const chatHistory = messages.slice(-10).map(m => ({
+        role: m.sender === 'user' ? 'user' as const : 'assistant' as const,
+        content: m.content
+      }));
+      chatHistory.push({ role: 'user', content: randomQuestion });
+
+      // Get AI response
+      const result = await sendAIMessage(
+        chatHistory,
+        autoReplies.map(r => ({
+          ...r,
+          match_type: r.match_type || 'contains'
+        })),
+        settings?.welcome_message
+      );
+
+      // Add bot response
+      const botMessage: Message = {
+        id: messages.length + 2,
+        sender: 'bot',
+        content: result.response,
+        time: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }),
+        isAIGenerated: result.isAIGenerated
+      };
+      
+      setMessages(prev => [...prev, botMessage]);
+    } catch (error) {
+      console.error('Error getting AI response:', error);
+      // Add fallback message
+      const fallbackMessage: Message = {
+        id: messages.length + 2,
+        sender: 'bot',
+        content: 'عذراً، حدث خطأ. سأقوم بتحويلك لممثل بشري.',
+        time: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })
+      };
+      setMessages(prev => [...prev, fallbackMessage]);
+    } finally {
+      setIsTyping(false);
+    }
   };
 
   const filteredSubscribers = subscribers.filter(sub =>
@@ -174,10 +243,25 @@ const LiveChatPanel = () => {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="gap-1">
-                    <Bot className="h-3 w-3" />
-                    {isRTL ? 'بوت نشط' : 'Bot Active'}
+                  <Badge variant="outline" className="gap-1 bg-primary/10 text-primary border-primary/30">
+                    <Sparkles className="h-3 w-3" />
+                    {isRTL ? 'AI نشط' : 'AI Active'}
                   </Badge>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={handleSimulateUserMessage}
+                    disabled={isTyping || isAILoading}
+                  >
+                    {isTyping || isAILoading ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <>
+                        <Sparkles className="h-4 w-4 mr-1" />
+                        {isRTL ? 'محاكاة رسالة' : 'Simulate'}
+                      </>
+                    )}
+                  </Button>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" size="icon">
@@ -229,8 +313,12 @@ const LiveChatPanel = () => {
                           <div className="flex items-center gap-1 mb-1 text-xs opacity-70">
                             {message.sender === 'bot' ? (
                               <>
-                                <Bot className="h-3 w-3" />
-                                <span>Bot</span>
+                                {message.isAIGenerated ? (
+                                  <Sparkles className="h-3 w-3" />
+                                ) : (
+                                  <Bot className="h-3 w-3" />
+                                )}
+                                <span>{message.isAIGenerated ? 'AI' : 'Bot'}</span>
                               </>
                             ) : (
                               <>
@@ -249,6 +337,24 @@ const LiveChatPanel = () => {
                       </div>
                     </div>
                   ))}
+                  
+                  {/* Typing indicator */}
+                  {isTyping && (
+                    <div className="flex justify-end">
+                      <div className="bg-blue-500/10 text-blue-600 rounded-2xl rounded-tr-none px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          <Sparkles className="h-4 w-4 animate-pulse" />
+                          <span className="text-sm">{isRTL ? 'يكتب...' : 'Typing...'}</span>
+                          <div className="flex gap-1">
+                            <span className="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                            <span className="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                            <span className="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  
                   <div ref={messagesEndRef} />
                 </div>
               </ScrollArea>
