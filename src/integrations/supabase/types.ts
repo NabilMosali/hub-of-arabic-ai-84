@@ -197,6 +197,230 @@ export type Database = {
         }
         Relationships: []
       }
+      chatbot_auto_replies: {
+        Row: {
+          category: string | null
+          created_at: string | null
+          delay_seconds: number | null
+          enabled: boolean | null
+          id: string
+          keywords: string[]
+          match_type: string | null
+          priority: number | null
+          response: string
+          send_comment: boolean | null
+          send_private_reply: boolean | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string | null
+          delay_seconds?: number | null
+          enabled?: boolean | null
+          id?: string
+          keywords: string[]
+          match_type?: string | null
+          priority?: number | null
+          response: string
+          send_comment?: boolean | null
+          send_private_reply?: boolean | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string | null
+          delay_seconds?: number | null
+          enabled?: boolean | null
+          id?: string
+          keywords?: string[]
+          match_type?: string | null
+          priority?: number | null
+          response?: string
+          send_comment?: boolean | null
+          send_private_reply?: boolean | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      chatbot_conversations: {
+        Row: {
+          created_at: string | null
+          id: string
+          last_message_at: string | null
+          platform: string | null
+          status: string | null
+          subscriber_avatar: string | null
+          subscriber_email: string | null
+          subscriber_name: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          last_message_at?: string | null
+          platform?: string | null
+          status?: string | null
+          subscriber_avatar?: string | null
+          subscriber_email?: string | null
+          subscriber_name?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          last_message_at?: string | null
+          platform?: string | null
+          status?: string | null
+          subscriber_avatar?: string | null
+          subscriber_email?: string | null
+          subscriber_name?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      chatbot_messages: {
+        Row: {
+          content: string
+          conversation_id: string
+          created_at: string | null
+          id: string
+          is_ai_generated: boolean | null
+          sender_type: string
+        }
+        Insert: {
+          content: string
+          conversation_id: string
+          created_at?: string | null
+          id?: string
+          is_ai_generated?: boolean | null
+          sender_type: string
+        }
+        Update: {
+          content?: string
+          conversation_id?: string
+          created_at?: string | null
+          id?: string
+          is_ai_generated?: boolean | null
+          sender_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chatbot_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "chatbot_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chatbot_settings: {
+        Row: {
+          after_hours_reply: boolean | null
+          bot_enabled: boolean | null
+          bot_name: string | null
+          conversation_logging: boolean | null
+          created_at: string | null
+          human_handoff: boolean | null
+          id: string
+          notifications_enabled: boolean | null
+          primary_color: string | null
+          sentiment_analysis: boolean | null
+          timezone: string | null
+          updated_at: string | null
+          user_id: string
+          welcome_message: string | null
+          working_hours_end: string | null
+          working_hours_start: string | null
+        }
+        Insert: {
+          after_hours_reply?: boolean | null
+          bot_enabled?: boolean | null
+          bot_name?: string | null
+          conversation_logging?: boolean | null
+          created_at?: string | null
+          human_handoff?: boolean | null
+          id?: string
+          notifications_enabled?: boolean | null
+          primary_color?: string | null
+          sentiment_analysis?: boolean | null
+          timezone?: string | null
+          updated_at?: string | null
+          user_id: string
+          welcome_message?: string | null
+          working_hours_end?: string | null
+          working_hours_start?: string | null
+        }
+        Update: {
+          after_hours_reply?: boolean | null
+          bot_enabled?: boolean | null
+          bot_name?: string | null
+          conversation_logging?: boolean | null
+          created_at?: string | null
+          human_handoff?: boolean | null
+          id?: string
+          notifications_enabled?: boolean | null
+          primary_color?: string | null
+          sentiment_analysis?: boolean | null
+          timezone?: string | null
+          updated_at?: string | null
+          user_id?: string
+          welcome_message?: string | null
+          working_hours_end?: string | null
+          working_hours_start?: string | null
+        }
+        Relationships: []
+      }
+      chatbot_subscribers: {
+        Row: {
+          avatar: string | null
+          created_at: string | null
+          email: string | null
+          id: string
+          is_subscribed: boolean | null
+          labels: string[] | null
+          last_interaction_at: string | null
+          name: string | null
+          phone: string | null
+          platform: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          avatar?: string | null
+          created_at?: string | null
+          email?: string | null
+          id?: string
+          is_subscribed?: boolean | null
+          labels?: string[] | null
+          last_interaction_at?: string | null
+          name?: string | null
+          phone?: string | null
+          platform?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          avatar?: string | null
+          created_at?: string | null
+          email?: string | null
+          id?: string
+          is_subscribed?: boolean | null
+          labels?: string[] | null
+          last_interaction_at?: string | null
+          name?: string | null
+          phone?: string | null
+          platform?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       contact_messages: {
         Row: {
           created_at: string
