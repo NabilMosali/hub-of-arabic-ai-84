@@ -1050,6 +1050,82 @@ export type Database = {
         }
         Relationships: []
       }
+      tool_reviews: {
+        Row: {
+          created_at: string
+          id: string
+          rating: number
+          review_text: string | null
+          tool_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          rating: number
+          review_text?: string | null
+          tool_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          rating?: number
+          review_text?: string | null
+          tool_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tool_reviews_tool_id_fkey"
+            columns: ["tool_id"]
+            isOneToOne: false
+            referencedRelation: "ai_tools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tool_screenshots: {
+        Row: {
+          caption: string | null
+          caption_ar: string | null
+          created_at: string
+          display_order: number | null
+          id: string
+          image_url: string
+          tool_id: string
+        }
+        Insert: {
+          caption?: string | null
+          caption_ar?: string | null
+          created_at?: string
+          display_order?: number | null
+          id?: string
+          image_url: string
+          tool_id: string
+        }
+        Update: {
+          caption?: string | null
+          caption_ar?: string | null
+          created_at?: string
+          display_order?: number | null
+          id?: string
+          image_url?: string
+          tool_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tool_screenshots_tool_id_fkey"
+            columns: ["tool_id"]
+            isOneToOne: false
+            referencedRelation: "ai_tools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           assigned_at: string | null

@@ -14,13 +14,35 @@ const getDomain = (url: string) => {
   }
 };
 
+// Known tool logos for popular AI tools
+const toolLogos: Record<string, string> = {
+  'ChatGPT': 'https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg',
+  'Claude': 'https://upload.wikimedia.org/wikipedia/commons/5/51/Anthropic_logo.svg',
+  'Gemini': 'https://upload.wikimedia.org/wikipedia/commons/8/8a/Google_Gemini_logo.svg',
+  'Midjourney': 'https://upload.wikimedia.org/wikipedia/commons/e/e6/Midjourney_Emblem.png',
+  'Notion AI': 'https://upload.wikimedia.org/wikipedia/commons/4/45/Notion_app_logo.png',
+  'Grammarly': 'https://static.grammarly.com/assets/files/efe57d016d9efff36da7884c193b646b/favicon.ico',
+  'GitHub Copilot': 'https://github.githubassets.com/favicons/favicon.svg',
+  'Replit AI': 'https://replit.com/public/icons/favicon-196.png',
+  'Figma AI': 'https://static.figma.com/app/icon/1/favicon.ico',
+  'Canva': 'https://static.canva.com/static/images/favicon.ico',
+  'Remove.bg': 'https://www.remove.bg/favicon.ico',
+  'Perplexity AI': 'https://www.perplexity.ai/favicon.ico'
+};
+
 // Component to handle tool image with multiple fallbacks
-const ToolImage: React.FC<{ tool: { name: string; website: string; logo?: string } }> = ({ tool }) => {
+const ToolImage: React.FC<{ tool: { name: string; website: string; logo?: string; image?: string } }> = ({ tool }) => {
   const [imageIndex, setImageIndex] = useState(0);
   const domain = getDomain(tool.website);
   
+  // Check for known logo first
+  const knownLogo = toolLogos[tool.name];
+  
+  // Build image sources array, prioritizing known logos
   const imageSources = [
-    ...(tool.logo && tool.logo.startsWith('http') ? [tool.logo] : []),
+    ...(knownLogo ? [knownLogo] : []),
+    ...(tool.logo && tool.logo.startsWith('http') && !tool.logo.startsWith('data:') ? [tool.logo] : []),
+    ...(tool.image && tool.image.startsWith('http') && !tool.image.startsWith('data:') ? [tool.image] : []),
     `https://logo.clearbit.com/${domain}`,
     `https://www.google.com/s2/favicons?domain=${domain}&sz=256`,
     `https://icons.duckduckgo.com/ip3/${domain}.ico`,
@@ -33,7 +55,7 @@ const ToolImage: React.FC<{ tool: { name: string; website: string; logo?: string
     }
   };
 
-  if (imageIndex >= imageSources.length) {
+  if (imageIndex >= imageSources.length || imageSources.length === 0) {
     return (
       <div className="w-full h-full flex items-center justify-center">
         <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-primary via-accent to-secondary flex items-center justify-center shadow-lg">
@@ -62,6 +84,7 @@ interface AITool {
   pricing: 'free' | 'paid' | 'freemium' | string;
   website: string;
   logo?: string;
+  image?: string;
   rating?: number;
   users?: string;
   supportedLanguages?: string[];
