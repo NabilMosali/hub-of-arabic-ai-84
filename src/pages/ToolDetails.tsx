@@ -4,8 +4,44 @@ import { supabase } from '@/integrations/supabase/client';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ExternalLink, ArrowLeft } from 'lucide-react';
+import { ExternalLink, ArrowLeft, Globe, Star } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { ReviewSection } from '@/components/tools/ReviewSection';
+import { ScreenshotGallery } from '@/components/tools/ScreenshotGallery';
+
+// Tool logo mappings for popular AI tools
+const toolLogos: Record<string, string> = {
+  'ChatGPT': 'https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg',
+  'Claude': 'https://upload.wikimedia.org/wikipedia/commons/5/51/Anthropic_logo.svg',
+  'Gemini': 'https://upload.wikimedia.org/wikipedia/commons/8/8a/Google_Gemini_logo.svg',
+  'Midjourney': 'https://upload.wikimedia.org/wikipedia/commons/e/e6/Midjourney_Emblem.png',
+  'DALL-E': 'https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg',
+  'Stable Diffusion': 'https://upload.wikimedia.org/wikipedia/commons/6/62/Stability_AI_logo.svg',
+  'Runway ML': 'https://assets-global.website-files.com/6257adef93867e50d84d30e2/62594fddd654fc29fcc07359_cb8c9f3f9a4dd4c09e85e33fcb8e79cf.png',
+  'Synthesia': 'https://cdn.prod.website-files.com/61dc0796f359b6145bc06ea6/64c13e0a5ba02e9bf20e6cee_synthesia-favicon.png',
+  'ElevenLabs': 'https://elevenlabs.io/favicon.ico',
+  'Copy.ai': 'https://assets-global.website-files.com/628288c5cd3e8411b90a36a4/62e9f9f9c7b93be9e5c3b1f7_Copy.ai%20Favicon.png',
+  'Jasper': 'https://assets-global.website-files.com/60e5f2de011b865a7f4a5ea5/64f74d0a26e6c75f2e5d7d79_jasper-logo-new.svg',
+  'Notion AI': 'https://upload.wikimedia.org/wikipedia/commons/4/45/Notion_app_logo.png',
+  'Grammarly': 'https://static.grammarly.com/assets/files/efe57d016d9efff36da7884c193b646b/favicon.ico',
+  'Descript': 'https://www.descript.com/favicon.ico',
+  'HeyGen': 'https://www.heygen.com/favicon.ico',
+  'Perplexity AI': 'https://www.perplexity.ai/favicon.ico',
+  'Sora': 'https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg',
+  'GitHub Copilot': 'https://github.githubassets.com/favicons/favicon.svg',
+  'Replit AI': 'https://replit.com/public/icons/favicon-196.png',
+  'Codeium': 'https://codeium.com/favicon.ico',
+  'Figma AI': 'https://static.figma.com/app/icon/1/favicon.ico',
+  'Canva': 'https://static.canva.com/static/images/favicon.ico',
+  'Remove.bg': 'https://www.remove.bg/favicon.ico',
+  'Tableau AI': 'https://www.tableau.com/favicon.ico',
+  'Beautiful.ai': 'https://www.beautiful.ai/favicon.ico',
+  'Otter.ai': 'https://otter.ai/favicon.ico',
+  'Murf AI': 'https://murf.ai/favicon.ico',
+  'Speechify': 'https://speechify.com/favicon.ico',
+  'AdCreative.ai': 'https://www.adcreative.ai/favicon.ico',
+  'Surfer SEO': 'https://surferseo.com/favicon.ico'
+};
 
 interface Tool {
   id: string;
@@ -16,7 +52,6 @@ interface Tool {
   pricing: 'free' | 'paid' | 'freemium' | string;
   website: string;
   image?: string;
-  logo?: string;
   features?: string[];
   supported_languages?: string[];
   rating?: number;
@@ -62,7 +97,14 @@ const ToolDetails: React.FC = () => {
   if (loading) return <div className="container mx-auto px-4 py-16">{isRTL ? 'جارِ التحميل...' : 'Loading...'}</div>;
   if (!tool) return <div className="container mx-auto px-4 py-16">{isRTL ? 'لم يتم العثور على الأداة' : 'Tool not found'}</div>;
 
-  const logo = tool.image || (tool as any).logo;
+  // Get the best available logo/image
+  const getToolLogo = () => {
+    if (toolLogos[tool.name]) return toolLogos[tool.name];
+    if (tool.image && !tool.image.startsWith('data:')) return tool.image;
+    return null;
+  };
+  
+  const logo = getToolLogo();
   const desc = isRTL ? tool.description_ar || tool.description : tool.description;
 
   return (
@@ -77,80 +119,77 @@ const ToolDetails: React.FC = () => {
         </Button>
       </div>
 
-      {/* Hero Image Section */}
+      {/* Hero Section */}
       <section className="relative">
         <div className="container mx-auto px-4 pb-8">
-          <div className="relative rounded-3xl overflow-hidden shadow-2xl">
-            {tool.image ? (
-              <div className="relative h-[400px] md:h-[500px]">
-                <img 
-                  src={tool.image} 
-                  alt={`${tool.name}`}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                  onError={(e)=>{(e.currentTarget as HTMLImageElement).src='/placeholder.svg';}}
-                />
-                {/* Overlay Gradient */}
-                <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
-              </div>
-            ) : (
-              <div className="h-[400px] md:h-[500px] bg-gradient-to-br from-primary/20 via-accent/20 to-background flex items-center justify-center">
-                <div className="text-9xl font-bold text-primary/20">{tool.name.charAt(0)}</div>
-              </div>
-            )}
-            
-            {/* Tool Info Overlay */}
-            <div className="absolute bottom-0 left-0 right-0 p-8 md:p-12">
-              <div className="flex flex-wrap gap-3 mb-4">
-                <Badge variant="secondary" className="text-sm px-4 py-2 bg-background/90 backdrop-blur-sm">
-                  {tool.pricing}
-                </Badge>
-                <Badge variant="outline" className="text-sm px-4 py-2 bg-background/90 backdrop-blur-sm">
-                  {tool.category}
-                </Badge>
-                {tool.country && (
-                  <Badge variant="outline" className="text-sm px-4 py-2 bg-background/90 backdrop-blur-sm">
-                    {tool.country}
-                  </Badge>
-                )}
-              </div>
-              
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-4 drop-shadow-lg">
-                {tool.name}
-              </h1>
-              
-              <p className="text-lg md:text-xl text-muted-foreground max-w-3xl leading-relaxed mb-6">
-                {desc}
-              </p>
+          <div className="relative rounded-3xl overflow-hidden shadow-2xl bg-gradient-to-br from-primary/10 via-accent/10 to-background border border-border">
+            <div className="p-8 md:p-12 lg:p-16">
+              <div className="flex flex-col lg:flex-row gap-8 items-start">
+                {/* Logo/Icon */}
+                <div className="w-24 h-24 md:w-32 md:h-32 rounded-2xl bg-background shadow-xl border border-border flex items-center justify-center overflow-hidden flex-shrink-0">
+                  {logo ? (
+                    <img 
+                      src={logo} 
+                      alt={tool.name}
+                      className="w-full h-full object-contain p-3"
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).style.display = 'none';
+                        e.currentTarget.parentElement!.innerHTML = `<span class="text-4xl font-bold text-primary">${tool.name.charAt(0)}</span>`;
+                      }}
+                    />
+                  ) : (
+                    <span className="text-4xl md:text-5xl font-bold text-primary">{tool.name.charAt(0)}</span>
+                  )}
+                </div>
+                
+                {/* Tool Info */}
+                <div className="flex-1">
+                  <div className="flex flex-wrap gap-2 mb-4">
+                    <Badge variant="secondary" className="text-sm px-3 py-1">
+                      {tool.pricing}
+                    </Badge>
+                    <Badge variant="outline" className="text-sm px-3 py-1">
+                      {tool.category}
+                    </Badge>
+                    {tool.country && (
+                      <Badge variant="outline" className="text-sm px-3 py-1">
+                        <Globe className="h-3 w-3 mr-1" /> {tool.country}
+                      </Badge>
+                    )}
+                  </div>
+                  
+                  <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
+                    {tool.name}
+                  </h1>
+                  
+                  <p className="text-lg text-muted-foreground max-w-3xl leading-relaxed mb-6">
+                    {desc}
+                  </p>
 
-              {/* Stats Row */}
-              <div className="flex flex-wrap gap-6 mb-6">
-                {tool.rating && (
-                  <div className="flex items-center gap-2 bg-background/90 backdrop-blur-sm rounded-xl px-4 py-3">
-                    <span className="text-2xl">⭐</span>
-                    <div>
-                      <div className="text-lg font-bold text-foreground">{tool.rating}/5</div>
-                      <div className="text-xs text-muted-foreground">{isRTL ? 'التقييم' : 'Rating'}</div>
-                    </div>
+                  {/* Stats Row */}
+                  <div className="flex flex-wrap gap-4 mb-6">
+                    {tool.rating && (
+                      <div className="flex items-center gap-2 bg-background rounded-xl px-4 py-2 border border-border">
+                        <Star className="h-5 w-5 text-yellow-500 fill-yellow-500" />
+                        <span className="font-bold text-foreground">{tool.rating}/5</span>
+                      </div>
+                    )}
+                    {tool.users && (
+                      <div className="flex items-center gap-2 bg-background rounded-xl px-4 py-2 border border-border">
+                        <span className="text-lg">👥</span>
+                        <span className="font-medium text-foreground">{tool.users}</span>
+                      </div>
+                    )}
                   </div>
-                )}
-                {tool.users && (
-                  <div className="flex items-center gap-2 bg-background/90 backdrop-blur-sm rounded-xl px-4 py-3">
-                    <span className="text-2xl">👥</span>
-                    <div>
-                      <div className="text-lg font-bold text-foreground">{tool.users}</div>
-                      <div className="text-xs text-muted-foreground">{isRTL ? 'المستخدمون' : 'Users'}</div>
-                    </div>
-                  </div>
-                )}
+                  
+                  <Button size="lg" className="ai-button-primary shadow-xl" asChild>
+                    <a href={tool.website} target="_blank" rel="noopener noreferrer">
+                      {isRTL ? 'زيارة الموقع الرسمي' : 'Visit Official Website'} 
+                      <ExternalLink className="h-5 w-5 ml-2 rtl:mr-2 rtl:ml-0" />
+                    </a>
+                  </Button>
+                </div>
               </div>
-              
-              <Button size="lg" className="ai-button-primary shadow-xl" asChild>
-                <a href={tool.website} target="_blank" rel="noopener noreferrer">
-                  {isRTL ? 'زيارة الموقع الرسمي' : 'Visit Official Website'} 
-                  <ExternalLink className="h-5 w-5 ml-2 rtl:mr-2 rtl:ml-0" />
-                </a>
-              </Button>
             </div>
           </div>
         </div>
@@ -242,7 +281,7 @@ const ToolDetails: React.FC = () => {
         </div>
       </section>
 
-      {/* Original Features and Languages Section */}
+      {/* Features and Languages Section */}
       <section className="py-16">
         <div className="container mx-auto px-4">
           <div className="grid lg:grid-cols-2 gap-12">
@@ -331,6 +370,20 @@ const ToolDetails: React.FC = () => {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Screenshots Gallery */}
+      <section className="py-8">
+        <div className="container mx-auto px-4">
+          <ScreenshotGallery toolId={tool.id} toolName={tool.name} />
+        </div>
+      </section>
+
+      {/* Reviews Section */}
+      <section className="py-8">
+        <div className="container mx-auto px-4">
+          <ReviewSection toolId={tool.id} />
         </div>
       </section>
 
