@@ -179,7 +179,7 @@ const AITools = () => {
     fetchTools();
   }, [currentPage, activeSection, selectedCategory, selectedPricing, searchQuery]);
 
-  // Transform tools for display
+  // Transform tools for display - Keep English names always
   const transformTool = (tool: any) => {
     let logo = tool.image;
     if (!logo || logo === '/placeholder.svg') {
@@ -193,7 +193,7 @@ const AITools = () => {
 
     return {
       id: tool.id,
-      name: isRTL ? (tool.name_ar || tool.name) : tool.name,
+      name: tool.name, // Always use English name
       description: isRTL ? (tool.description_ar || tool.description || '') : (tool.description || ''),
       category: tool.category,
       pricing: tool.pricing?.toLowerCase() || 'free',
@@ -244,21 +244,36 @@ const AITools = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Hero Section */}
-      <section className="relative py-16 md:py-24 overflow-hidden bg-gradient-to-b from-gray-900 via-gray-900 to-background">
-        {/* Background decorations */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary/20 rounded-full blur-3xl" />
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-purple-500/20 rounded-full blur-3xl" />
-        </div>
+      {/* Hero Section with Video Background */}
+      <section className="relative py-24 md:py-32 overflow-hidden">
+        {/* Background Video */}
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover"
+          poster="https://wakeb.tech/_nuxt/hero-section.DiDkcUKb.png"
+        >
+          <source src="https://wakeb.tech/backend/home/home.mp4" type="video/mp4" />
+        </video>
+        
+        {/* Overlay for readability */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/60 to-background" />
 
         <div className="container mx-auto px-4 relative z-10">
           {/* Title */}
           <div className="text-center mb-10">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4">
+            <div className="inline-flex items-center gap-2 bg-primary/20 backdrop-blur-md text-white border border-primary/40 px-5 py-2 rounded-full mb-6">
+              <Sparkles className="h-4 w-4 text-primary" />
+              <span className="text-sm font-semibold">
+                {isRTL ? 'دليل أدوات الذكاء الاصطناعي الشامل' : 'Comprehensive AI Tools Directory'}
+              </span>
+            </div>
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4 drop-shadow-[0_4px_8px_rgba(0,0,0,0.5)]">
               {isRTL ? 'اكتشف أدوات الذكاء الاصطناعي' : 'Discover AI Tools'}
             </h1>
-            <p className="text-lg md:text-xl text-gray-300 max-w-2xl mx-auto">
+            <p className="text-lg md:text-xl text-white/90 max-w-2xl mx-auto drop-shadow-md">
               {isRTL 
                 ? `أكثر من ${totalCount} أداة ذكاء اصطناعي، ابق على اطلاع مع دليلنا الشامل`
                 : `Over ${totalCount} AI tools, stay updated with our comprehensive directory`
@@ -274,7 +289,7 @@ const AITools = () => {
                 placeholder={isRTL ? 'ابحث عن أدوات الذكاء الاصطناعي...' : 'Search AI tools...'}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full h-14 pl-12 rtl:pr-12 rtl:pl-4 bg-gray-800/50 border-gray-700 text-white placeholder:text-gray-400 rounded-2xl text-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                className="w-full h-14 pl-12 rtl:pr-12 rtl:pl-4 bg-white/10 backdrop-blur-md border-white/20 text-white placeholder:text-white/60 rounded-2xl text-lg focus:ring-2 focus:ring-primary focus:border-transparent shadow-xl"
               />
             </div>
           </div>
@@ -291,7 +306,7 @@ const AITools = () => {
                   className={`px-5 py-3 h-auto rounded-xl transition-all duration-300 ${
                     isActive 
                       ? 'bg-gradient-to-r from-primary to-purple-600 text-white shadow-lg shadow-primary/30'
-                      : 'bg-gray-800/80 text-gray-300 hover:bg-gray-700 hover:text-white border border-gray-700'
+                      : 'bg-white/10 backdrop-blur-md text-white hover:bg-white/20 border border-white/20'
                   }`}
                   variant="ghost"
                 >
@@ -314,7 +329,7 @@ const AITools = () => {
                   className={`px-4 py-2 h-auto rounded-full text-sm transition-all ${
                     isActive
                       ? 'bg-primary text-white'
-                      : 'bg-gray-800/60 text-gray-300 hover:bg-gray-700 hover:text-white border border-gray-700/50'
+                      : 'bg-white/10 backdrop-blur-md text-white hover:bg-white/20 border border-white/20'
                   }`}
                 >
                   {isRTL ? category.labelAr : category.label}

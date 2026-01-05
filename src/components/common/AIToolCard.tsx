@@ -169,8 +169,8 @@ const AIToolCard: React.FC<AIToolCardProps> = ({ tool, featured = false }) => {
           </Badge>
         </div>
 
-        {/* Tool Name */}
-        <h3 className="font-bold text-lg text-center text-foreground group-hover:text-primary transition-colors mb-2 line-clamp-1">
+        {/* Tool Name - Always in English */}
+        <h3 className="font-bold text-lg text-center text-foreground group-hover:text-primary transition-colors mb-2 line-clamp-1" dir="ltr">
           {tool.name}
         </h3>
 
