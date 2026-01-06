@@ -11,7 +11,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Edit, Trash2, Bot, Loader2, Star, Globe } from 'lucide-react';
+import { Plus, Edit, Trash2, Bot, Loader2, Star, Globe, Download, RefreshCw } from 'lucide-react';
+import { Progress } from '@/components/ui/progress';
 
 interface AITool {
   id: string;
@@ -37,6 +38,9 @@ const ToolsManager = () => {
   const { toast } = useToast();
   const [tools, setTools] = useState<AITool[]>([]);
   const [loading, setLoading] = useState(true);
+  const [scraping, setScraping] = useState(false);
+  const [scrapeProgress, setScrapeProgress] = useState(0);
+  const [scrapeStatus, setScrapeStatus] = useState('');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingTool, setEditingTool] = useState<AITool | null>(null);
   const [formData, setFormData] = useState({
@@ -56,6 +60,42 @@ const ToolsManager = () => {
     arabic_support: false,
     featured: false,
   });
+
+  const handleScrapeTools = async (limit: number = 10) => {
+    setScraping(true);
+    setScrapeProgress(0);
+    setScrapeStatus('جاري بدء سحب التفاصيل...');
+
+    try {
+      const { data, error } = await supabase.functions.invoke('scrape-aitoolsbot', {
+        body: { limit }
+      });
+
+      if (error) throw error;
+
+      if (data?.success) {
+        const successCount = data.results?.filter((r: any) => r.status === 'success').length || 0;
+        toast({ 
+          title: 'تم سحب التفاصيل بنجاح',
+          description: `تم تحديث ${successCount} أداة من أصل ${data.processed}`
+        });
+        fetchTools();
+      } else {
+        throw new Error(data?.error || 'فشل في سحب التفاصيل');
+      }
+    } catch (error: any) {
+      console.error('Error scraping tools:', error);
+      toast({ 
+        title: 'خطأ في سحب التفاصيل', 
+        description: error.message,
+        variant: 'destructive' 
+      });
+    } finally {
+      setScraping(false);
+      setScrapeProgress(100);
+      setScrapeStatus('');
+    }
+  };
 
   useEffect(() => {
     fetchTools();
@@ -196,24 +236,59 @@ const ToolsManager = () => {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle className="flex items-center gap-2">
-          <Bot className="h-5 w-5" />
-          إدارة أدوات الذكاء الاصطناعي ({tools.length})
-        </CardTitle>
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button onClick={openCreateDialog} className="ai-button-primary">
-              <Plus className="h-4 w-4 ml-2" />
-              إضافة أداة
+      <CardHeader className="flex flex-col gap-4">
+        <div className="flex flex-row items-center justify-between">
+          <CardTitle className="flex items-center gap-2">
+            <Bot className="h-5 w-5" />
+            إدارة أدوات الذكاء الاصطناعي ({tools.length})
+          </CardTitle>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              onClick={() => handleScrapeTools(10)}
+              disabled={scraping}
+              className="gap-2"
+            >
+              {scraping ? (
+                <>
+                  <RefreshCw className="h-4 w-4 animate-spin" />
+                  جاري السحب...
+                </>
+              ) : (
+                <>
+                  <Download className="h-4 w-4" />
+                  سحب التفاصيل (10)
+                </>
+              )}
             </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>
-                {editingTool ? 'تعديل الأداة' : 'إضافة أداة جديدة'}
-              </DialogTitle>
-            </DialogHeader>
+            <Button
+              variant="outline"
+              onClick={() => handleScrapeTools(50)}
+              disabled={scraping}
+              className="gap-2"
+            >
+              {scraping ? (
+                <RefreshCw className="h-4 w-4 animate-spin" />
+              ) : (
+                <>
+                  <Download className="h-4 w-4" />
+                  سحب 50 أداة
+                </>
+              )}
+            </Button>
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button onClick={openCreateDialog} className="ai-button-primary">
+                  <Plus className="h-4 w-4 ml-2" />
+                  إضافة أداة
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle>
+                    {editingTool ? 'تعديل الأداة' : 'إضافة أداة جديدة'}
+                  </DialogTitle>
+                </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
@@ -377,8 +452,10 @@ const ToolsManager = () => {
                 </Button>
               </div>
             </form>
-          </DialogContent>
-        </Dialog>
+              </DialogContent>
+            </Dialog>
+          </div>
+        </div>
       </CardHeader>
       <CardContent>
         <div className="overflow-x-auto">
