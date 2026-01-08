@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
@@ -15,10 +14,9 @@ import AIToolCard from '@/components/common/AIToolCard';
 import { useToast } from '@/hooks/use-toast';
 import { 
   Search, Layers, ArrowLeft, Filter, X, Check, 
-  DollarSign, Globe, Languages, MessageSquarePlus, Sparkles,
+  DollarSign, Globe, Languages, MessageSquarePlus,
   Image, Video, Music, FileText, Code, Palette, BarChart3,
-  Zap, BookOpen, Bot, Megaphone, FolderKanban, Headphones, ChevronRight,
-  Grid3X3, Star, TrendingUp, Clock
+  Zap, BookOpen, Bot, Megaphone, FolderKanban, Headphones, Grid3X3
 } from 'lucide-react';
 import {
   Pagination,
@@ -29,7 +27,16 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 
-// Categories with icons - similar to ailist.tools
+// Popular search tags
+const popularSearches = [
+  { id: 'prompt', labelAr: 'توليد أوامر الذكاء الاصطناعي', label: 'AI Prompt Generation' },
+  { id: 'image', labelAr: 'توليد الصور', label: 'Image Generation' },
+  { id: 'code', labelAr: 'مساعد البرمجة', label: 'Coding Assistant' },
+  { id: 'chatbot', labelAr: 'روبوتات المحادثة', label: 'Chatbots' },
+  { id: 'design', labelAr: 'أدوات التصميم', label: 'Design Tools' },
+];
+
+// Categories with icons
 const toolCategories = [
   { id: 'chatbot', labelAr: 'روبوتات المحادثة', label: 'Chatbots', icon: Bot, color: 'from-blue-500 to-blue-600' },
   { id: 'image', labelAr: 'توليد الصور', label: 'Image Generation', icon: Image, color: 'from-purple-500 to-purple-600' },
@@ -63,17 +70,25 @@ const Categories = () => {
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
+  const [hasSearched, setHasSearched] = useState(false);
   
   const [suggestDialogOpen, setSuggestDialogOpen] = useState(false);
   const [suggestion, setSuggestion] = useState({ name: '', website: '', description: '' });
   
   const itemsPerPage = 24;
+  const maxSearchLength = 250;
 
   // Handle URL params
   useEffect(() => {
     const categoryParam = searchParams.get('category');
+    const searchParam = searchParams.get('q');
     if (categoryParam) {
       setSelectedCategory(categoryParam);
+      setHasSearched(true);
+    }
+    if (searchParam) {
+      setSearchTerm(searchParam);
+      setHasSearched(true);
     }
   }, [searchParams]);
 
@@ -94,9 +109,9 @@ const Categories = () => {
     fetchCategoryCounts();
   }, []);
 
-  // Fetch tools when filters are applied
+  // Fetch tools when searching
   useEffect(() => {
-    if (!selectedCategory && !searchTerm && selectedPricing.length === 0 && !arabicOnly) {
+    if (!hasSearched) {
       setTools([]);
       setTotalCount(0);
       return;
@@ -152,7 +167,7 @@ const Categories = () => {
     };
 
     fetchTools();
-  }, [currentPage, selectedCategory, selectedPricing, arabicOnly, searchTerm]);
+  }, [currentPage, selectedCategory, selectedPricing, arabicOnly, searchTerm, hasSearched]);
 
   // Transform tool
   const transformTool = (tool: any) => {
@@ -182,8 +197,30 @@ const Categories = () => {
   const displayTools = useMemo(() => tools.map(transformTool), [tools, isRTL]);
   const totalPages = Math.ceil(totalCount / itemsPerPage);
 
+  const handleSearch = () => {
+    if (searchTerm.trim()) {
+      setHasSearched(true);
+      setSearchParams({ q: searchTerm });
+      setCurrentPage(1);
+    }
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      handleSearch();
+    }
+  };
+
+  const handlePopularSearch = (tag: typeof popularSearches[0]) => {
+    setSearchTerm(isRTL ? tag.labelAr : tag.label);
+    setHasSearched(true);
+    setSearchParams({ q: isRTL ? tag.labelAr : tag.label });
+    setCurrentPage(1);
+  };
+
   const handleCategorySelect = (catId: string) => {
     setSelectedCategory(selectedCategory === catId ? null : catId);
+    setHasSearched(true);
     setSearchParams(catId !== selectedCategory ? { category: catId } : {});
     setCurrentPage(1);
   };
@@ -200,10 +237,11 @@ const Categories = () => {
     setSelectedCategory(null);
     setSelectedPricing([]);
     setArabicOnly(false);
+    setHasSearched(false);
     setSearchParams({});
   };
 
-  const hasActiveFilters = selectedCategory || selectedPricing.length > 0 || arabicOnly || searchTerm;
+  const hasActiveFilters = selectedCategory || selectedPricing.length > 0 || arabicOnly;
 
   const handleSuggestTool = async () => {
     if (!suggestion.name || !suggestion.website) {
@@ -277,145 +315,117 @@ const Categories = () => {
   );
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Hero Section */}
-      <section className="relative py-12 md:py-16 px-4 overflow-hidden border-b bg-gradient-to-br from-primary/5 via-background to-secondary/5">
-        <div className="container mx-auto max-w-7xl relative z-10">
-          <Link 
-            to="/tools" 
-            className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors mb-6"
-          >
-            <ArrowLeft className={`h-4 w-4 ${isRTL ? 'rotate-180' : ''}`} />
-            <span>{isRTL ? 'العودة للأدوات' : 'Back to Tools'}</span>
-          </Link>
-          
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-            <div>
-              <Badge variant="outline" className="mb-3 px-3 py-1">
-                <Sparkles className="h-3 w-3 mr-1.5 text-primary" />
-                {isRTL ? 'محرك بحث متقدم' : 'Advanced Search'}
-              </Badge>
-              <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-3">
-                {isRTL ? 'تصنيفات الأدوات' : 'Tool Categories'}
-              </h1>
-              <p className="text-muted-foreground text-lg max-w-2xl">
-                {isRTL 
-                  ? 'استكشف أدوات الذكاء الاصطناعي حسب التصنيف والسعر ودعم اللغة'
-                  : 'Explore AI tools by category, pricing, and language support'
-                }
-              </p>
-            </div>
-
-            {/* Suggest Tool Button */}
-            <Dialog open={suggestDialogOpen} onOpenChange={setSuggestDialogOpen}>
-              <DialogTrigger asChild>
-                <Button size="lg" className="gap-2 shrink-0">
-                  <MessageSquarePlus className="h-5 w-5" />
-                  {isRTL ? 'اقترح أداة' : 'Suggest Tool'}
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>{isRTL ? 'اقترح أداة جديدة' : 'Suggest a New Tool'}</DialogTitle>
-                </DialogHeader>
-                <div className="space-y-4 mt-4">
-                  <div>
-                    <label className="text-sm font-medium">{isRTL ? 'اسم الأداة *' : 'Tool Name *'}</label>
-                    <Input
-                      value={suggestion.name}
-                      onChange={(e) => setSuggestion({ ...suggestion, name: e.target.value })}
-                      placeholder={isRTL ? 'مثال: ChatGPT' : 'e.g., ChatGPT'}
-                      className="mt-1"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium">{isRTL ? 'الموقع الإلكتروني *' : 'Website *'}</label>
-                    <Input
-                      value={suggestion.website}
-                      onChange={(e) => setSuggestion({ ...suggestion, website: e.target.value })}
-                      placeholder="https://"
-                      className="mt-1"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium">{isRTL ? 'وصف مختصر' : 'Brief Description'}</label>
-                    <Textarea
-                      value={suggestion.description}
-                      onChange={(e) => setSuggestion({ ...suggestion, description: e.target.value })}
-                      placeholder={isRTL ? 'ماذا تفعل هذه الأداة؟' : 'What does this tool do?'}
-                      className="mt-1"
-                    />
-                  </div>
-                  <Button className="w-full" onClick={handleSuggestTool}>
-                    {isRTL ? 'إرسال الاقتراح' : 'Submit Suggestion'}
-                  </Button>
-                </div>
-              </DialogContent>
-            </Dialog>
-          </div>
-
-          {/* Search Bar */}
-          <div className="mt-8 max-w-2xl">
-            <div className="relative">
-              <Search className={`absolute top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground ${isRTL ? 'right-4' : 'left-4'}`} />
-              <Input
-                type="text"
-                placeholder={isRTL ? 'ابحث عن أداة...' : 'Search for a tool...'}
-                value={searchTerm}
-                onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
-                className={`h-12 ${isRTL ? 'pr-12' : 'pl-12'} bg-card border-border focus:border-primary`}
-              />
-            </div>
-          </div>
+    <div className="min-h-screen bg-[#f5f7fa]">
+      {/* Hero Search Section - Similar to ailist.tools */}
+      <section className="relative py-16 md:py-24 px-4">
+        {/* Floating dots decoration */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute top-20 left-10 w-2 h-2 bg-blue-400 rounded-full opacity-40" />
+          <div className="absolute top-40 right-20 w-1.5 h-1.5 bg-purple-400 rounded-full opacity-40" />
+          <div className="absolute bottom-32 left-1/4 w-2 h-2 bg-pink-400 rounded-full opacity-40" />
+          <div className="absolute top-1/3 right-1/3 w-1.5 h-1.5 bg-cyan-400 rounded-full opacity-40" />
+          <div className="absolute bottom-20 right-10 w-2 h-2 bg-violet-400 rounded-full opacity-40" />
         </div>
-      </section>
 
-      {/* Categories Grid */}
-      <section className="py-10 px-4 border-b">
-        <div className="container mx-auto max-w-7xl">
-          <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
-            <Grid3X3 className="h-5 w-5 text-primary" />
-            {isRTL ? 'جميع التصنيفات' : 'All Categories'}
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-            {toolCategories.map((cat) => {
-              const Icon = cat.icon;
-              const isSelected = selectedCategory === cat.id;
-              const count = categoryCounts[cat.id] || 0;
-              return (
-                <Card
-                  key={cat.id}
-                  onClick={() => handleCategorySelect(cat.id)}
-                  className={`cursor-pointer transition-all duration-300 hover:shadow-lg hover:-translate-y-1 ${
-                    isSelected ? 'ring-2 ring-primary shadow-lg' : ''
-                  }`}
+        <div className="container mx-auto max-w-4xl relative z-10">
+          {/* Search Icon */}
+          <div className="flex justify-center mb-8">
+            <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-purple-500 via-blue-500 to-cyan-400 flex items-center justify-center shadow-xl">
+              <Search className="w-12 h-12 text-white" />
+            </div>
+          </div>
+
+          {/* Title */}
+          <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-center text-gray-800 mb-6">
+            {isRTL ? 'اكتشف مواقع الذكاء الاصطناعي' : 'Discover AI Websites'}
+          </h1>
+
+          {/* Description */}
+          <p className="text-lg text-gray-600 text-center max-w-2xl mx-auto mb-10">
+            {isRTL 
+              ? 'اكتب طلبك بدقة لتجد أفضل مواقع الذكاء الاصطناعي من قاعدة تضم أكثر من 10,000 موقع ذكاء اصطناعي مجاني تساعدك في إنجاز أعمالك بسهولة واحترافية.'
+              : 'Type your request precisely to find the best AI websites from a database of over 10,000 free AI sites that help you accomplish your work easily and professionally.'
+            }
+          </p>
+
+          {/* Search Box */}
+          <div className="bg-white rounded-full shadow-lg border border-gray-100 p-2 flex items-center gap-2 max-w-2xl mx-auto">
+            <Input
+              type="text"
+              placeholder={isRTL ? 'ماذا تحتاج اليوم؟ اكتب طلبك ودعنا نجد لك الأداة الذكية المناسبة' : 'What do you need today? Type your request and let us find the right AI tool for you'}
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value.slice(0, maxSearchLength))}
+              onKeyPress={handleKeyPress}
+              className="flex-1 border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 text-right rtl:text-right ltr:text-left px-4"
+              dir={isRTL ? 'rtl' : 'ltr'}
+            />
+            <span className="text-sm text-gray-400 px-2">
+              {searchTerm.length}/{maxSearchLength}
+            </span>
+            <Button 
+              onClick={handleSearch}
+              className="rounded-full px-6 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700"
+            >
+              {isRTL ? 'بحث' : 'Search'}
+            </Button>
+          </div>
+
+          {/* Popular Searches */}
+          <div className="mt-8 text-center">
+            <p className="text-sm text-gray-500 mb-4">
+              {isRTL ? 'عمليات البحث الشائعة:' : 'Popular searches:'}
+            </p>
+            <div className="flex flex-wrap justify-center gap-2">
+              {popularSearches.map((tag) => (
+                <Button
+                  key={tag.id}
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handlePopularSearch(tag)}
+                  className="rounded-full border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:border-blue-300 hover:text-blue-600 transition-all"
                 >
-                  <CardContent className="p-4 text-center">
-                    <div className={`w-12 h-12 mx-auto mb-3 rounded-xl bg-gradient-to-br ${cat.color} flex items-center justify-center`}>
-                      <Icon className="h-6 w-6 text-white" />
-                    </div>
-                    <h3 className="font-semibold text-sm mb-1 line-clamp-1">
-                      {isRTL ? cat.labelAr : cat.label}
-                    </h3>
-                    <span className="text-xs text-muted-foreground">
-                      {count} {isRTL ? 'أداة' : 'tools'}
-                    </span>
-                  </CardContent>
-                </Card>
-              );
-            })}
+                  {isRTL ? tag.labelAr : tag.label}
+                </Button>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Tools Section with Sidebar */}
-      {hasActiveFilters && (
-        <section className="py-10 px-4">
+      {/* Results Section - Only show after search */}
+      {hasSearched && (
+        <section className="py-10 px-4 bg-white">
           <div className="container mx-auto max-w-7xl">
             <div className="flex gap-8">
               {/* Sidebar - Desktop */}
               <aside className="hidden lg:block w-72 shrink-0">
                 <div className="sticky top-24">
+                  {/* Categories */}
+                  <div className="bg-card rounded-xl p-4 border mb-6">
+                    <h3 className="font-semibold mb-4 flex items-center gap-2">
+                      <Grid3X3 className="h-4 w-4 text-primary" />
+                      {isRTL ? 'التصنيفات' : 'Categories'}
+                    </h3>
+                    <div className="space-y-1 max-h-[300px] overflow-y-auto">
+                      {toolCategories.map((cat) => {
+                        const Icon = cat.icon;
+                        const isSelected = selectedCategory === cat.id;
+                        return (
+                          <div
+                            key={cat.id}
+                            onClick={() => handleCategorySelect(cat.id)}
+                            className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer transition-all ${
+                              isSelected ? 'bg-primary/10 text-primary' : 'hover:bg-muted'
+                            }`}
+                          >
+                            <Icon className="h-4 w-4" />
+                            <span className="flex-1 text-sm">{isRTL ? cat.labelAr : cat.label}</span>
+                            <span className="text-xs text-muted-foreground">{categoryCounts[cat.id] || 0}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
                   <FilterSidebar />
                 </div>
               </aside>
@@ -423,7 +433,7 @@ const Categories = () => {
               {/* Mobile Filter Button */}
               <Sheet>
                 <SheetTrigger asChild>
-                  <Button variant="outline" className="lg:hidden fixed bottom-6 right-6 z-50 gap-2 shadow-lg">
+                  <Button variant="outline" className="lg:hidden fixed bottom-6 right-6 z-50 gap-2 shadow-lg rounded-full">
                     <Filter className="h-4 w-4" />
                     {isRTL ? 'فلترة' : 'Filter'}
                   </Button>
@@ -432,7 +442,29 @@ const Categories = () => {
                   <SheetHeader>
                     <SheetTitle>{isRTL ? 'فلترة الأدوات' : 'Filter Tools'}</SheetTitle>
                   </SheetHeader>
-                  <div className="mt-6">
+                  <div className="mt-6 space-y-6">
+                    {/* Categories for mobile */}
+                    <div className="bg-card rounded-xl p-4 border">
+                      <h3 className="font-semibold mb-4">{isRTL ? 'التصنيفات' : 'Categories'}</h3>
+                      <div className="space-y-1 max-h-[200px] overflow-y-auto">
+                        {toolCategories.map((cat) => {
+                          const Icon = cat.icon;
+                          const isSelected = selectedCategory === cat.id;
+                          return (
+                            <div
+                              key={cat.id}
+                              onClick={() => handleCategorySelect(cat.id)}
+                              className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer transition-all ${
+                                isSelected ? 'bg-primary/10 text-primary' : 'hover:bg-muted'
+                              }`}
+                            >
+                              <Icon className="h-4 w-4" />
+                              <span className="flex-1 text-sm">{isRTL ? cat.labelAr : cat.label}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
                     <FilterSidebar />
                   </div>
                 </SheetContent>
@@ -441,7 +473,13 @@ const Categories = () => {
               {/* Tools Grid */}
               <div className="flex-1">
                 <div className="flex items-center justify-between mb-6">
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 flex-wrap">
+                    {searchTerm && (
+                      <Badge variant="secondary" className="gap-1">
+                        "{searchTerm}"
+                        <X className="h-3 w-3 cursor-pointer" onClick={() => { setSearchTerm(''); setHasSearched(false); }} />
+                      </Badge>
+                    )}
                     {selectedCategory && (
                       <Badge variant="secondary" className="gap-1">
                         {isRTL 
@@ -455,6 +493,9 @@ const Categories = () => {
                       {totalCount} {isRTL ? 'نتيجة' : 'results'}
                     </span>
                   </div>
+                  <Button variant="ghost" size="sm" onClick={clearFilters} className="text-muted-foreground">
+                    {isRTL ? 'مسح الكل' : 'Clear all'}
+                  </Button>
                 </div>
 
                 {loading ? (
@@ -464,13 +505,13 @@ const Categories = () => {
                     ))}
                   </div>
                 ) : displayTools.length === 0 ? (
-                  <div className="text-center py-20 bg-card rounded-2xl border">
-                    <Search className="h-16 w-16 text-muted-foreground mx-auto mb-4 opacity-50" />
-                    <h3 className="text-xl font-semibold mb-2">
+                  <div className="text-center py-20 bg-gray-50 rounded-2xl border">
+                    <Search className="h-16 w-16 text-gray-300 mx-auto mb-4" />
+                    <h3 className="text-xl font-semibold mb-2 text-gray-700">
                       {isRTL ? 'لم يتم العثور على أدوات' : 'No tools found'}
                     </h3>
-                    <p className="text-muted-foreground mb-4">
-                      {isRTL ? 'جرب تغيير الفلاتر أو البحث' : 'Try changing filters or search'}
+                    <p className="text-gray-500 mb-4">
+                      {isRTL ? 'جرب تغيير كلمات البحث أو الفلاتر' : 'Try changing search terms or filters'}
                     </p>
                     <Button variant="outline" onClick={clearFilters}>
                       {isRTL ? 'مسح الفلاتر' : 'Clear Filters'}
@@ -539,71 +580,91 @@ const Categories = () => {
         </section>
       )}
 
-      {/* Quick Stats when no filters */}
-      {!hasActiveFilters && (
-        <section className="py-10 px-4">
+      {/* Categories Grid - Show when not searching */}
+      {!hasSearched && (
+        <section className="py-10 px-4 bg-white">
           <div className="container mx-auto max-w-7xl">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <Card className="bg-gradient-to-br from-green-500/10 to-green-600/5 border-green-500/20">
-                <CardContent className="p-6 text-center">
-                  <div className="w-12 h-12 mx-auto mb-3 rounded-xl bg-green-500 flex items-center justify-center">
-                    <DollarSign className="h-6 w-6 text-white" />
-                  </div>
-                  <h3 className="font-bold text-2xl mb-1">{isRTL ? 'مجاني' : 'Free'}</h3>
-                  <p className="text-muted-foreground text-sm">
-                    {isRTL ? 'أدوات مجانية بالكامل' : 'Completely free tools'}
-                  </p>
-                  <Button 
-                    variant="outline" 
-                    className="mt-4" 
-                    onClick={() => { setSelectedPricing(['free']); }}
+            <h2 className="text-2xl font-bold mb-8 text-center text-gray-800">
+              {isRTL ? 'تصفح حسب التصنيف' : 'Browse by Category'}
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+              {toolCategories.map((cat) => {
+                const Icon = cat.icon;
+                const count = categoryCounts[cat.id] || 0;
+                return (
+                  <Card
+                    key={cat.id}
+                    onClick={() => handleCategorySelect(cat.id)}
+                    className="cursor-pointer transition-all duration-300 hover:shadow-lg hover:-translate-y-1 bg-white border-gray-100"
                   >
-                    {isRTL ? 'تصفح' : 'Browse'}
-                  </Button>
-                </CardContent>
-              </Card>
-              
-              <Card className="bg-gradient-to-br from-blue-500/10 to-blue-600/5 border-blue-500/20">
-                <CardContent className="p-6 text-center">
-                  <div className="w-12 h-12 mx-auto mb-3 rounded-xl bg-blue-500 flex items-center justify-center">
-                    <Star className="h-6 w-6 text-white" />
-                  </div>
-                  <h3 className="font-bold text-2xl mb-1">{isRTL ? 'مجاني جزئياً' : 'Freemium'}</h3>
-                  <p className="text-muted-foreground text-sm">
-                    {isRTL ? 'مجاني مع خيارات مدفوعة' : 'Free with paid options'}
-                  </p>
-                  <Button 
-                    variant="outline" 
-                    className="mt-4" 
-                    onClick={() => { setSelectedPricing(['freemium']); }}
-                  >
-                    {isRTL ? 'تصفح' : 'Browse'}
-                  </Button>
-                </CardContent>
-              </Card>
-              
-              <Card className="bg-gradient-to-br from-purple-500/10 to-purple-600/5 border-purple-500/20">
-                <CardContent className="p-6 text-center">
-                  <div className="w-12 h-12 mx-auto mb-3 rounded-xl bg-purple-500 flex items-center justify-center">
-                    <Languages className="h-6 w-6 text-white" />
-                  </div>
-                  <h3 className="font-bold text-2xl mb-1">{isRTL ? 'يدعم العربية' : 'Arabic Support'}</h3>
-                  <p className="text-muted-foreground text-sm">
-                    {isRTL ? 'أدوات تدعم اللغة العربية' : 'Tools with Arabic support'}
-                  </p>
-                  <Button 
-                    variant="outline" 
-                    className="mt-4" 
-                    onClick={() => { setArabicOnly(true); }}
-                  >
-                    {isRTL ? 'تصفح' : 'Browse'}
-                  </Button>
-                </CardContent>
-              </Card>
+                    <CardContent className="p-5 text-center">
+                      <div className={`w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-br ${cat.color} flex items-center justify-center shadow-md`}>
+                        <Icon className="h-7 w-7 text-white" />
+                      </div>
+                      <h3 className="font-semibold text-sm mb-1 text-gray-800 line-clamp-1">
+                        {isRTL ? cat.labelAr : cat.label}
+                      </h3>
+                      <span className="text-xs text-gray-500">
+                        {count} {isRTL ? 'أداة' : 'tools'}
+                      </span>
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
           </div>
         </section>
       )}
+
+      {/* Suggest Tool FAB */}
+      <Dialog open={suggestDialogOpen} onOpenChange={setSuggestDialogOpen}>
+        <DialogTrigger asChild>
+          <Button 
+            className="fixed bottom-6 left-6 z-50 gap-2 shadow-xl rounded-full bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600"
+            size="lg"
+          >
+            <MessageSquarePlus className="h-5 w-5" />
+            <span className="hidden sm:inline">{isRTL ? 'اقترح أداة' : 'Suggest Tool'}</span>
+          </Button>
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{isRTL ? 'اقترح أداة جديدة' : 'Suggest a New Tool'}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div>
+              <label className="text-sm font-medium">{isRTL ? 'اسم الأداة *' : 'Tool Name *'}</label>
+              <Input
+                value={suggestion.name}
+                onChange={(e) => setSuggestion({ ...suggestion, name: e.target.value })}
+                placeholder={isRTL ? 'مثال: ChatGPT' : 'e.g., ChatGPT'}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium">{isRTL ? 'الموقع الإلكتروني *' : 'Website *'}</label>
+              <Input
+                value={suggestion.website}
+                onChange={(e) => setSuggestion({ ...suggestion, website: e.target.value })}
+                placeholder="https://"
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium">{isRTL ? 'وصف مختصر' : 'Brief Description'}</label>
+              <Textarea
+                value={suggestion.description}
+                onChange={(e) => setSuggestion({ ...suggestion, description: e.target.value })}
+                placeholder={isRTL ? 'ماذا تفعل هذه الأداة؟' : 'What does this tool do?'}
+                className="mt-1"
+              />
+            </div>
+            <Button className="w-full" onClick={handleSuggestTool}>
+              {isRTL ? 'إرسال الاقتراح' : 'Submit Suggestion'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
