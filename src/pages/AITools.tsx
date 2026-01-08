@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { Search, Grid, List, Clock, Star, TrendingUp, Layers, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
+import { Search, Crown, Clock, Smartphone, Star, TrendingUp, Layers, Sparkles, ExternalLink } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -17,27 +17,37 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import { Skeleton } from '@/components/ui/skeleton';
 
+// Category buttons similar to aitoolsbot.com
+const categoryButtons = [
+  { id: 'top100', label: 'Top 100', labelAr: 'Top 100', icon: TrendingUp },
+  { id: 'latest', label: 'Latest Tools', labelAr: 'احدث الادوات', icon: Clock },
+  { id: 'featured', label: 'Featured', labelAr: 'أدوات مميزة', icon: Star },
+  { id: 'today', label: "Today's Tools", labelAr: 'ادوات اليوم', icon: Sparkles },
+  { id: 'mobile', label: 'Mobile Apps', labelAr: 'ادوات الهواتف الذكية', icon: Smartphone },
+];
+
+const categoryTags = [
+  'وسائل التواصل الاجتماعي', 'إنشاء الصور', 'إنشاء الفيديو', 'إنشاء الموسيقى',
+  'الادوات التعليمية', 'تعليم اللغات', 'تحويل النص الى كلام', 'الصوتيات',
+  'التطوير والبرمجة', 'تربية الأطفال', 'الصحة', 'الشؤون القانونية',
+  'إنشاء القصص', '3D', 'تعديل الصور', 'افكار هدايا',
+  'تحليل البيانات', 'الشركات الناشئة', 'قواعد بيانات', 'انشاء الكورسات',
+  'كتابة المقالات', 'شؤون الموظفين', 'التصميم الداخلي', 'تحويل النص الى فيديو',
+  'مساعد الدراسة'
+];
+
 const AITools = () => {
   const { t, isRTL } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeSection, setActiveSection] = useState<string>('all');
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [rawTools, setRawTools] = useState<any[]>([]);
   const [latestTools, setLatestTools] = useState<any[]>([]);
   const [featuredTools, setFeaturedTools] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
-  const itemsPerPage = 24;
-
-  // Quick sections
-  const quickSections = [
-    { id: 'all', label: 'All', labelAr: 'الكل', icon: Grid },
-    { id: 'latest', label: 'Latest', labelAr: 'الأحدث', icon: Clock },
-    { id: 'featured', label: 'Featured', labelAr: 'مميزة', icon: Star },
-    { id: 'top', label: 'Top Rated', labelAr: 'الأعلى تقييماً', icon: TrendingUp },
-  ];
+  const itemsPerPage = 12;
 
   // Handle URL params
   useEffect(() => {
@@ -58,7 +68,7 @@ const AITools = () => {
         .from('ai_tools')
         .select('*')
         .order('created_at', { ascending: false })
-        .limit(8);
+        .limit(12);
       setLatestTools(latest || []);
 
       const { data: featured } = await supabase
@@ -66,7 +76,7 @@ const AITools = () => {
         .select('*')
         .eq('featured', true)
         .order('rating', { ascending: false })
-        .limit(8);
+        .limit(12);
       setFeaturedTools(featured || []);
     };
     fetchSectionTools();
@@ -84,10 +94,13 @@ const AITools = () => {
         // Section filter
         if (activeSection === 'latest') {
           query = query.order('created_at', { ascending: false });
-        } else if (activeSection === 'top') {
-          query = query.order('rating', { ascending: false });
+        } else if (activeSection === 'top100') {
+          query = query.order('rating', { ascending: false }).limit(100);
         } else if (activeSection === 'featured') {
           query = query.eq('featured', true);
+        } else if (activeSection === 'today') {
+          const today = new Date().toISOString().split('T')[0];
+          query = query.gte('created_at', today);
         } else {
           query = query.order('created_at', { ascending: false });
         }
@@ -162,231 +175,255 @@ const AITools = () => {
     setSearchParams(sectionId !== 'all' ? { section: sectionId } : {});
   };
 
+  const handleCategoryClick = (category: string) => {
+    setSearchQuery(category);
+    setActiveSection('all');
+  };
+
   return (
-    <div className="min-h-screen bg-background">
-      {/* Hero Section */}
-      <section className="relative py-16 md:py-20 overflow-hidden bg-gradient-to-br from-primary/5 via-background to-purple-500/5">
+    <div className="min-h-screen bg-[#0a0a0f]">
+      {/* Hero Section - Dark theme like aitoolsbot */}
+      <section className="relative py-16 md:py-24 overflow-hidden">
+        {/* Background decorations */}
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute top-0 left-0 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
+          <div className="absolute top-0 right-0 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl translate-x-1/2 -translate-y-1/2" />
+        </div>
+
         <div className="container mx-auto px-4 relative z-10">
           {/* Title */}
-          <div className="text-center mb-8">
-            <Badge variant="outline" className="mb-4 px-4 py-2">
-              <Sparkles className="h-4 w-4 mr-2 text-primary" />
-              {isRTL ? 'دليل أدوات الذكاء الاصطناعي' : 'AI Tools Directory'}
-            </Badge>
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4">
-              {isRTL ? 'أدوات الذكاء الاصطناعي' : 'AI Tools'}
+          <div className="text-center mb-10">
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4">
+              {isRTL ? 'اكتشف أدوات الذكاء الاصطناعي' : 'Discover AI Tools'}
             </h1>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+            <p className="text-lg md:text-xl text-gray-400 max-w-2xl mx-auto">
               {isRTL 
-                ? `اكتشف ${totalCount}+ أداة ذكاء اصطناعي لتحسين إنتاجيتك`
-                : `Discover ${totalCount}+ AI tools to boost your productivity`
+                ? `اكثر من ${totalCount} من أدوات الذكاء الاصطناعي، أبق على اطلاع دائم مع دليلنا الشامل.`
+                : `Over ${totalCount} AI tools. Stay updated with our comprehensive directory.`
               }
             </p>
           </div>
 
           {/* Search Box */}
-          <div className="max-w-2xl mx-auto mb-6">
+          <div className="max-w-2xl mx-auto mb-8">
             <div className="relative">
-              <Search className="absolute left-4 rtl:right-4 rtl:left-auto top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Search className="absolute left-4 rtl:right-4 rtl:left-auto top-1/2 -translate-y-1/2 h-5 w-5 text-gray-500" />
               <Input
-                placeholder={isRTL ? 'ابحث عن أداة...' : 'Search for a tool...'}
+                placeholder={isRTL ? 'بحث...' : 'Search...'}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-12 pl-12 rtl:pr-12 rtl:pl-4 bg-card border rounded-xl"
+                className="h-14 pl-12 rtl:pr-12 rtl:pl-4 bg-[#1a1a2e] border-gray-700 text-white placeholder:text-gray-500 rounded-xl focus:border-purple-500 focus:ring-purple-500"
               />
             </div>
           </div>
 
-          {/* Quick Sections */}
-          <div className="flex justify-center gap-2 flex-wrap mb-4">
-            {quickSections.map((section) => {
-              const Icon = section.icon;
+          {/* Quick Section Buttons */}
+          <div className="flex justify-center gap-2 flex-wrap mb-6">
+            {categoryButtons.map((btn) => {
+              const Icon = btn.icon;
+              const isActive = activeSection === btn.id;
               return (
                 <Button
-                  key={section.id}
-                  variant={activeSection === section.id ? "default" : "outline"}
+                  key={btn.id}
+                  variant={isActive ? "default" : "outline"}
                   size="sm"
-                  onClick={() => handleSectionChange(section.id)}
-                  className="gap-2"
+                  onClick={() => handleSectionChange(btn.id)}
+                  className={`gap-2 rounded-lg border-gray-700 ${
+                    isActive 
+                      ? 'bg-purple-600 hover:bg-purple-700 text-white border-purple-600' 
+                      : 'bg-transparent text-gray-300 hover:bg-gray-800 hover:text-white'
+                  }`}
                 >
                   <Icon className="h-4 w-4" />
-                  {isRTL ? section.labelAr : section.label}
+                  {isRTL ? btn.labelAr : btn.label}
                 </Button>
               );
             })}
           </div>
 
-          {/* Browse Categories Link */}
+          {/* Category Tags */}
+          <div className="flex justify-center gap-2 flex-wrap max-w-5xl mx-auto mb-4">
+            {categoryTags.map((tag) => (
+              <Button
+                key={tag}
+                variant="outline"
+                size="sm"
+                onClick={() => handleCategoryClick(tag)}
+                className={`rounded-lg border-gray-700 bg-transparent text-gray-400 hover:bg-gray-800 hover:text-white text-xs ${
+                  searchQuery === tag ? 'bg-purple-600/20 border-purple-500 text-purple-400' : ''
+                }`}
+              >
+                {tag}
+              </Button>
+            ))}
+          </div>
+
+          {/* All Categories Link */}
           <div className="text-center">
             <Link to="/categories">
-              <Button variant="link" className="text-primary gap-2">
+              <Button variant="outline" size="sm" className="gap-2 rounded-lg border-purple-500 bg-purple-600/10 text-purple-400 hover:bg-purple-600/20">
                 <Layers className="h-4 w-4" />
-                {isRTL ? 'تصفح جميع التصنيفات' : 'Browse All Categories'}
+                {isRTL ? 'كل الاقسام' : 'All Categories'}
               </Button>
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Main Content */}
-      <section className="py-8 px-4">
+      {/* Tools Sections */}
+      <section className="py-12 px-4 bg-[#0a0a0f]">
         <div className="container mx-auto max-w-7xl">
-          {/* Results Header */}
-          <div className="flex items-center justify-between mb-6">
-            <div className="text-sm text-muted-foreground">
-              {isRTL ? `عرض ${displayTools.length} من ${totalCount} أداة` : `Showing ${displayTools.length} of ${totalCount} tools`}
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                variant={viewMode === 'grid' ? 'default' : 'ghost'}
-                size="icon"
-                onClick={() => setViewMode('grid')}
-              >
-                <Grid className="h-4 w-4" />
-              </Button>
-              <Button
-                variant={viewMode === 'list' ? 'default' : 'ghost'}
-                size="icon"
-                onClick={() => setViewMode('list')}
-              >
-                <List className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-
-          {/* Featured & Latest Sections (only when no search) */}
-          {!searchQuery && activeSection === 'all' && (
-            <>
-              {/* Latest Tools */}
-              {displayLatestTools.length > 0 && (
-                <div className="mb-12">
-                  <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-xl font-bold flex items-center gap-2">
-                      <Clock className="h-5 w-5 text-primary" />
-                      {isRTL ? 'أحدث الأدوات' : 'Latest Tools'}
-                    </h2>
-                    <Button variant="ghost" size="sm" onClick={() => handleSectionChange('latest')}>
-                      {isRTL ? 'عرض الكل' : 'View All'}
-                    </Button>
-                  </div>
-                  <div className={`grid gap-4 ${viewMode === 'grid' ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4' : 'grid-cols-1'}`}>
-                    {displayLatestTools.slice(0, 4).map((tool) => (
-                      <AIToolCard key={tool.id} tool={tool} />
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Featured Tools */}
-              {displayFeaturedTools.length > 0 && (
-                <div className="mb-12">
-                  <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-xl font-bold flex items-center gap-2">
-                      <Star className="h-5 w-5 text-primary" />
-                      {isRTL ? 'أدوات مميزة' : 'Featured Tools'}
-                    </h2>
-                    <Button variant="ghost" size="sm" onClick={() => handleSectionChange('featured')}>
-                      {isRTL ? 'عرض الكل' : 'View All'}
-                    </Button>
-                  </div>
-                  <div className={`grid gap-4 ${viewMode === 'grid' ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4' : 'grid-cols-1'}`}>
-                    {displayFeaturedTools.slice(0, 4).map((tool) => (
-                      <AIToolCard key={tool.id} tool={tool} />
-                    ))}
-                  </div>
-                </div>
-              )}
-            </>
-          )}
-
-          {/* All Tools Grid */}
-          <div>
-            <h2 className="text-xl font-bold mb-4">
-              {activeSection === 'all' && !searchQuery 
-                ? (isRTL ? 'جميع الأدوات' : 'All Tools')
-                : activeSection === 'latest'
-                ? (isRTL ? 'أحدث الأدوات' : 'Latest Tools')
-                : activeSection === 'featured'
-                ? (isRTL ? 'أدوات مميزة' : 'Featured Tools')
-                : activeSection === 'top'
-                ? (isRTL ? 'الأعلى تقييماً' : 'Top Rated')
-                : (isRTL ? 'نتائج البحث' : 'Search Results')
-              }
-            </h2>
-
-            {loading ? (
-              <div className={`grid gap-4 ${viewMode === 'grid' ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4' : 'grid-cols-1'}`}>
-                {[...Array(8)].map((_, i) => (
-                  <Skeleton key={i} className="h-48 rounded-xl" />
-                ))}
-              </div>
-            ) : displayTools.length === 0 ? (
-              <div className="text-center py-20">
-                <Search className="h-16 w-16 text-muted-foreground mx-auto mb-4 opacity-50" />
-                <h3 className="text-xl font-semibold mb-2">
-                  {isRTL ? 'لم يتم العثور على أدوات' : 'No tools found'}
-                </h3>
-                <p className="text-muted-foreground mb-4">
-                  {isRTL ? 'جرب البحث بكلمات مختلفة' : 'Try searching with different keywords'}
-                </p>
-                <Button variant="outline" onClick={() => setSearchQuery('')}>
-                  {isRTL ? 'مسح البحث' : 'Clear Search'}
-                </Button>
-              </div>
-            ) : (
-              <div className={`grid gap-4 ${viewMode === 'grid' ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4' : 'grid-cols-1'}`}>
-                {displayTools.map((tool) => (
+          {/* Latest Tools Section */}
+          {!searchQuery && activeSection === 'all' && displayLatestTools.length > 0 && (
+            <div className="mb-16">
+              <h2 className="text-3xl md:text-4xl font-bold text-white text-center mb-10">
+                {isRTL ? 'أحدث الأدوات' : 'Latest Tools'}
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {displayLatestTools.slice(0, 12).map((tool) => (
                   <AIToolCard key={tool.id} tool={tool} />
                 ))}
               </div>
-            )}
-          </div>
+              <div className="text-center mt-8">
+                <Button
+                  variant="outline"
+                  onClick={() => handleSectionChange('latest')}
+                  className="border-gray-700 text-gray-300 hover:bg-gray-800"
+                >
+                  {isRTL ? 'عرض المزيد' : 'View More'}
+                </Button>
+              </div>
+            </div>
+          )}
 
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="mt-8 flex justify-center">
-              <Pagination>
-                <PaginationContent>
-                  <PaginationItem>
-                    <PaginationPrevious 
-                      onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                      className={currentPage === 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
-                    />
-                  </PaginationItem>
-                  
-                  {[...Array(Math.min(5, totalPages))].map((_, i) => {
-                    let pageNum;
-                    if (totalPages <= 5) {
-                      pageNum = i + 1;
-                    } else if (currentPage <= 3) {
-                      pageNum = i + 1;
-                    } else if (currentPage >= totalPages - 2) {
-                      pageNum = totalPages - 4 + i;
-                    } else {
-                      pageNum = currentPage - 2 + i;
-                    }
-                    
-                    return (
-                      <PaginationItem key={pageNum}>
-                        <PaginationLink
-                          onClick={() => setCurrentPage(pageNum)}
-                          isActive={currentPage === pageNum}
-                          className="cursor-pointer"
-                        >
-                          {pageNum}
-                        </PaginationLink>
+          {/* Featured Tools Section */}
+          {!searchQuery && activeSection === 'all' && displayFeaturedTools.length > 0 && (
+            <div className="mb-16">
+              <h2 className="text-3xl md:text-4xl font-bold text-white text-center mb-10">
+                {isRTL ? 'أدوات مميزة' : 'Featured Tools'}
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {displayFeaturedTools.slice(0, 8).map((tool) => (
+                  <AIToolCard key={tool.id} tool={tool} featured />
+                ))}
+              </div>
+              <div className="text-center mt-8">
+                <Button
+                  variant="outline"
+                  onClick={() => handleSectionChange('featured')}
+                  className="border-gray-700 text-gray-300 hover:bg-gray-800"
+                >
+                  {isRTL ? 'عرض المزيد' : 'View More'}
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Filtered/Search Results */}
+          {(searchQuery || activeSection !== 'all') && (
+            <div>
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-bold text-white">
+                  {searchQuery 
+                    ? (isRTL ? `نتائج البحث: ${searchQuery}` : `Search: ${searchQuery}`)
+                    : activeSection === 'latest'
+                    ? (isRTL ? 'أحدث الأدوات' : 'Latest Tools')
+                    : activeSection === 'featured'
+                    ? (isRTL ? 'أدوات مميزة' : 'Featured Tools')
+                    : activeSection === 'top100'
+                    ? (isRTL ? 'أفضل 100 أداة' : 'Top 100 Tools')
+                    : activeSection === 'today'
+                    ? (isRTL ? 'أدوات اليوم' : "Today's Tools")
+                    : (isRTL ? 'الأدوات' : 'Tools')
+                  }
+                </h2>
+                <span className="text-gray-400 text-sm">
+                  {totalCount} {isRTL ? 'أداة' : 'tools'}
+                </span>
+              </div>
+
+              {loading ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                  {[...Array(8)].map((_, i) => (
+                    <Skeleton key={i} className="h-72 rounded-xl bg-gray-800" />
+                  ))}
+                </div>
+              ) : displayTools.length === 0 ? (
+                <div className="text-center py-20">
+                  <Search className="h-16 w-16 text-gray-600 mx-auto mb-4" />
+                  <h3 className="text-xl font-semibold text-white mb-2">
+                    {isRTL ? 'لم يتم العثور على أدوات' : 'No tools found'}
+                  </h3>
+                  <p className="text-gray-400 mb-4">
+                    {isRTL ? 'جرب البحث بكلمات مختلفة' : 'Try searching with different keywords'}
+                  </p>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => { setSearchQuery(''); setActiveSection('all'); }}
+                    className="border-gray-700 text-gray-300 hover:bg-gray-800"
+                  >
+                    {isRTL ? 'مسح البحث' : 'Clear Search'}
+                  </Button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                  {displayTools.map((tool) => (
+                    <AIToolCard key={tool.id} tool={tool} />
+                  ))}
+                </div>
+              )}
+
+              {/* Pagination */}
+              {totalPages > 1 && (
+                <div className="mt-10 flex justify-center">
+                  <Pagination>
+                    <PaginationContent className="bg-transparent">
+                      <PaginationItem>
+                        <PaginationPrevious 
+                          onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                          className={`text-gray-300 hover:bg-gray-800 ${currentPage === 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}`}
+                        />
                       </PaginationItem>
-                    );
-                  })}
-                  
-                  <PaginationItem>
-                    <PaginationNext 
-                      onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                      className={currentPage === totalPages ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
-                    />
-                  </PaginationItem>
-                </PaginationContent>
-              </Pagination>
+                      
+                      {[...Array(Math.min(5, totalPages))].map((_, i) => {
+                        let pageNum;
+                        if (totalPages <= 5) {
+                          pageNum = i + 1;
+                        } else if (currentPage <= 3) {
+                          pageNum = i + 1;
+                        } else if (currentPage >= totalPages - 2) {
+                          pageNum = totalPages - 4 + i;
+                        } else {
+                          pageNum = currentPage - 2 + i;
+                        }
+                        
+                        return (
+                          <PaginationItem key={pageNum}>
+                            <PaginationLink
+                              onClick={() => setCurrentPage(pageNum)}
+                              isActive={currentPage === pageNum}
+                              className={`cursor-pointer ${
+                                currentPage === pageNum 
+                                  ? 'bg-purple-600 text-white border-purple-600' 
+                                  : 'text-gray-300 hover:bg-gray-800'
+                              }`}
+                            >
+                              {pageNum}
+                            </PaginationLink>
+                          </PaginationItem>
+                        );
+                      })}
+                      
+                      <PaginationItem>
+                        <PaginationNext 
+                          onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                          className={`text-gray-300 hover:bg-gray-800 ${currentPage === totalPages ? 'pointer-events-none opacity-50' : 'cursor-pointer'}`}
+                        />
+                      </PaginationItem>
+                    </PaginationContent>
+                  </Pagination>
+                </div>
+              )}
             </div>
           )}
         </div>
