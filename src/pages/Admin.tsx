@@ -12,7 +12,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { JoinApplication, NewsletterSubscription } from '@/hooks/useSupabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import { Eye, FileText, Video, Mail, Users, Trash2, Shield, UserCheck, Plus, Edit, Newspaper, Bot, Check, X, Send, Loader2, Sparkles, BookOpen, Package } from 'lucide-react';
+import { Eye, FileText, Video, Mail, Users, Trash2, Shield, UserCheck, Plus, Edit, Newspaper, Bot, Check, X, Send, Loader2, Sparkles, BookOpen, Package, Globe } from 'lucide-react';
+import ToolsScraper from '@/components/admin/ToolsScraper';
 import UpdateToolImages from '@/components/admin/UpdateToolImages';
 import GenerateToolDetails from '@/components/admin/GenerateToolDetails';
 import NewsManager from '@/components/admin/NewsManager';
@@ -295,7 +296,7 @@ const Admin = () => {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-6 lg:grid-cols-11 mb-8 h-auto gap-1">
+          <TabsList className="grid w-full grid-cols-6 lg:grid-cols-12 mb-8 h-auto gap-1">
             <TabsTrigger value="overview" className="flex items-center gap-1 text-xs lg:text-sm py-2">
               <Eye className="h-4 w-4" />
               <span className="hidden lg:inline">نظرة عامة</span>
@@ -307,6 +308,10 @@ const Admin = () => {
             <TabsTrigger value="ai-tools" className="flex items-center gap-1 text-xs lg:text-sm py-2">
               <Bot className="h-4 w-4" />
               <span className="hidden lg:inline">الأدوات</span>
+            </TabsTrigger>
+            <TabsTrigger value="scraper" className="flex items-center gap-1 text-xs lg:text-sm py-2">
+              <Globe className="h-4 w-4" />
+              <span className="hidden lg:inline">السحب</span>
             </TabsTrigger>
             <TabsTrigger value="courses" className="flex items-center gap-1 text-xs lg:text-sm py-2">
               <BookOpen className="h-4 w-4" />
@@ -490,6 +495,10 @@ const Admin = () => {
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="scraper">
+            <ToolsScraper />
           </TabsContent>
 
           <TabsContent value="applications">
