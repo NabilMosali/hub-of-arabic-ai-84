@@ -1,0 +1,400 @@
+import { useState } from 'react';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { Badge } from '@/components/ui/badge';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { useToast } from '@/hooks/use-toast';
+import { 
+  Globe, Search, Download, RefreshCw, CheckCircle, XCircle, 
+  Loader2, Play, Pause, Database, ExternalLink
+} from 'lucide-react';
+
+interface ScrapedTool {
+  name: string;
+  name_ar: string;
+  description: string;
+  description_ar: string;
+  category: string;
+  pricing: string;
+  website: string;
+  image: string | null;
+  features: string[];
+  use_cases: string[];
+  status: 'pending' | 'scraped' | 'saved' | 'error';
+}
+
+const ToolsScraper = () => {
+  const { isRTL } = useLanguage();
+  const { toast } = useToast();
+  
+  const [sourceUrl, setSourceUrl] = useState('https://aitoolsbot.com');
+  const [isMapping, setIsMapping] = useState(false);
+  const [isScraping, setIsScraping] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  
+  const [toolUrls, setToolUrls] = useState<string[]>([]);
+  const [scrapedTools, setScrapedTools] = useState<ScrapedTool[]>([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [progress, setProgress] = useState(0);
+  
+  const [stats, setStats] = useState({
+    total: 0,
+    scraped: 0,
+    saved: 0,
+    errors: 0,
+  });
+
+  // Step 1: Map the website to discover tool URLs
+  const handleMapWebsite = async () => {
+    setIsMapping(true);
+    setToolUrls([]);
+    setScrapedTools([]);
+    setCurrentIndex(0);
+    setProgress(0);
+    
+    try {
+      const { data, error } = await supabase.functions.invoke('scrape-aitoolsbot', {
+        body: { action: 'map', url: sourceUrl, limit: 600 }
+      });
+
+      if (error) throw error;
+
+      if (data.success) {
+        setToolUrls(data.data.toolUrls);
+        setStats(prev => ({ ...prev, total: data.data.toolUrls.length }));
+        toast({
+          title: isRTL ? 'تم اكتشاف الأدوات' : 'Tools Discovered',
+          description: isRTL 
+            ? `تم العثور على ${data.data.toolUrls.length} أداة`
+            : `Found ${data.data.toolUrls.length} tools`,
+        });
+      } else {
+        throw new Error(data.error);
+      }
+    } catch (error) {
+      console.error('Map error:', error);
+      toast({
+        title: isRTL ? 'خطأ' : 'Error',
+        description: error instanceof Error ? error.message : 'Failed to map website',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsMapping(false);
+    }
+  };
+
+  // Step 2: Scrape individual tool details
+  const handleStartScraping = async () => {
+    if (toolUrls.length === 0) {
+      toast({
+        title: isRTL ? 'لا توجد أدوات' : 'No Tools',
+        description: isRTL ? 'قم بتعيين الموقع أولاً' : 'Map the website first',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    setIsScraping(true);
+    setIsPaused(false);
+
+    for (let i = currentIndex; i < toolUrls.length; i++) {
+      if (isPaused) {
+        setCurrentIndex(i);
+        break;
+      }
+
+      const url = toolUrls[i];
+      setProgress(((i + 1) / toolUrls.length) * 100);
+
+      try {
+        const { data, error } = await supabase.functions.invoke('scrape-aitoolsbot', {
+          body: { action: 'scrape-tool', url }
+        });
+
+        if (error) throw error;
+
+        if (data.success && data.data) {
+          const tool: ScrapedTool = {
+            ...data.data,
+            status: 'scraped'
+          };
+          
+          setScrapedTools(prev => [...prev, tool]);
+          setStats(prev => ({ ...prev, scraped: prev.scraped + 1 }));
+        }
+      } catch (error) {
+        console.error(`Error scraping ${url}:`, error);
+        setStats(prev => ({ ...prev, errors: prev.errors + 1 }));
+      }
+
+      // Small delay to avoid rate limiting
+      await new Promise(resolve => setTimeout(resolve, 1500));
+    }
+
+    setIsScraping(false);
+    if (!isPaused) {
+      toast({
+        title: isRTL ? 'اكتمل السحب' : 'Scraping Complete',
+        description: isRTL 
+          ? `تم سحب ${stats.scraped} أداة`
+          : `Scraped ${stats.scraped} tools`,
+      });
+    }
+  };
+
+  // Pause scraping
+  const handlePauseScraping = () => {
+    setIsPaused(true);
+  };
+
+  // Step 3: Save tools to database
+  const handleSaveToDatabase = async () => {
+    const toolsToSave = scrapedTools.filter(t => t.status === 'scraped');
+    
+    if (toolsToSave.length === 0) {
+      toast({
+        title: isRTL ? 'لا توجد أدوات للحفظ' : 'No Tools to Save',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase.functions.invoke('scrape-aitoolsbot', {
+        body: { action: 'save-tools', tools: toolsToSave }
+      });
+
+      if (error) throw error;
+
+      if (data.success) {
+        setStats(prev => ({ ...prev, saved: data.data.saved }));
+        setScrapedTools(prev => 
+          prev.map(t => t.status === 'scraped' ? { ...t, status: 'saved' } : t)
+        );
+        toast({
+          title: isRTL ? 'تم الحفظ' : 'Saved',
+          description: isRTL 
+            ? `تم حفظ ${data.data.saved} أداة`
+            : `Saved ${data.data.saved} tools`,
+        });
+      }
+    } catch (error) {
+      console.error('Save error:', error);
+      toast({
+        title: isRTL ? 'خطأ في الحفظ' : 'Save Error',
+        description: error instanceof Error ? error.message : 'Failed to save',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Globe className="h-5 w-5 text-primary" />
+            {isRTL ? 'سحب أدوات الذكاء الاصطناعي' : 'AI Tools Scraper'}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {/* Source URL */}
+          <div className="flex gap-2">
+            <Input
+              value={sourceUrl}
+              onChange={(e) => setSourceUrl(e.target.value)}
+              placeholder="https://aitoolsbot.com"
+              className="flex-1"
+              dir="ltr"
+            />
+            <Button 
+              onClick={handleMapWebsite} 
+              disabled={isMapping}
+              className="gap-2"
+            >
+              {isMapping ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Search className="h-4 w-4" />
+              )}
+              {isRTL ? 'اكتشاف' : 'Discover'}
+            </Button>
+          </div>
+
+          {/* Stats */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="bg-muted rounded-lg p-4 text-center">
+              <div className="text-2xl font-bold text-primary">{stats.total}</div>
+              <div className="text-sm text-muted-foreground">
+                {isRTL ? 'إجمالي الأدوات' : 'Total Tools'}
+              </div>
+            </div>
+            <div className="bg-muted rounded-lg p-4 text-center">
+              <div className="text-2xl font-bold text-blue-500">{stats.scraped}</div>
+              <div className="text-sm text-muted-foreground">
+                {isRTL ? 'تم السحب' : 'Scraped'}
+              </div>
+            </div>
+            <div className="bg-muted rounded-lg p-4 text-center">
+              <div className="text-2xl font-bold text-green-500">{stats.saved}</div>
+              <div className="text-sm text-muted-foreground">
+                {isRTL ? 'تم الحفظ' : 'Saved'}
+              </div>
+            </div>
+            <div className="bg-muted rounded-lg p-4 text-center">
+              <div className="text-2xl font-bold text-red-500">{stats.errors}</div>
+              <div className="text-sm text-muted-foreground">
+                {isRTL ? 'أخطاء' : 'Errors'}
+              </div>
+            </div>
+          </div>
+
+          {/* Progress */}
+          {toolUrls.length > 0 && (
+            <div className="space-y-2">
+              <div className="flex justify-between text-sm">
+                <span>{isRTL ? 'التقدم' : 'Progress'}</span>
+                <span>{Math.round(progress)}%</span>
+              </div>
+              <Progress value={progress} className="h-2" />
+            </div>
+          )}
+
+          {/* Actions */}
+          <div className="flex flex-wrap gap-2">
+            {toolUrls.length > 0 && !isScraping && (
+              <Button onClick={handleStartScraping} className="gap-2">
+                <Play className="h-4 w-4" />
+                {currentIndex > 0 
+                  ? (isRTL ? 'استئناف السحب' : 'Resume Scraping')
+                  : (isRTL ? 'بدء السحب' : 'Start Scraping')
+                }
+              </Button>
+            )}
+            
+            {isScraping && (
+              <Button onClick={handlePauseScraping} variant="secondary" className="gap-2">
+                <Pause className="h-4 w-4" />
+                {isRTL ? 'إيقاف مؤقت' : 'Pause'}
+              </Button>
+            )}
+
+            {scrapedTools.filter(t => t.status === 'scraped').length > 0 && (
+              <Button onClick={handleSaveToDatabase} variant="outline" className="gap-2">
+                <Database className="h-4 w-4" />
+                {isRTL ? 'حفظ في قاعدة البيانات' : 'Save to Database'}
+              </Button>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Discovered URLs */}
+      {toolUrls.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">
+              {isRTL ? `الروابط المكتشفة (${toolUrls.length})` : `Discovered URLs (${toolUrls.length})`}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ScrollArea className="h-48">
+              <div className="space-y-1">
+                {toolUrls.slice(0, 50).map((url, idx) => (
+                  <div key={idx} className="flex items-center gap-2 text-sm">
+                    <Badge variant={idx < currentIndex ? 'default' : 'secondary'} className="w-8 justify-center">
+                      {idx + 1}
+                    </Badge>
+                    <a 
+                      href={url} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-muted-foreground hover:text-primary truncate flex-1"
+                    >
+                      {url}
+                    </a>
+                    {idx < stats.scraped && <CheckCircle className="h-4 w-4 text-green-500" />}
+                  </div>
+                ))}
+                {toolUrls.length > 50 && (
+                  <div className="text-sm text-muted-foreground py-2">
+                    ... {isRTL ? `و ${toolUrls.length - 50} رابط آخر` : `and ${toolUrls.length - 50} more`}
+                  </div>
+                )}
+              </div>
+            </ScrollArea>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Scraped Tools */}
+      {scrapedTools.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">
+              {isRTL ? `الأدوات المسحوبة (${scrapedTools.length})` : `Scraped Tools (${scrapedTools.length})`}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ScrollArea className="h-96">
+              <div className="space-y-3">
+                {scrapedTools.map((tool, idx) => (
+                  <div 
+                    key={idx} 
+                    className="flex items-start gap-4 p-4 bg-muted rounded-lg"
+                  >
+                    {tool.image && (
+                      <img 
+                        src={tool.image} 
+                        alt={tool.name}
+                        className="w-12 h-12 rounded-lg object-cover"
+                        onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                      />
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <h3 className="font-semibold truncate">{tool.name}</h3>
+                        <Badge variant={
+                          tool.status === 'saved' ? 'default' :
+                          tool.status === 'scraped' ? 'secondary' :
+                          tool.status === 'error' ? 'destructive' : 'outline'
+                        }>
+                          {tool.status === 'saved' && <CheckCircle className="h-3 w-3 mr-1" />}
+                          {tool.status === 'error' && <XCircle className="h-3 w-3 mr-1" />}
+                          {tool.status}
+                        </Badge>
+                      </div>
+                      <p className="text-sm text-muted-foreground line-clamp-2">
+                        {isRTL ? tool.description_ar : tool.description}
+                      </p>
+                      <div className="flex items-center gap-2 mt-2">
+                        <Badge variant="outline">{tool.category}</Badge>
+                        <Badge variant="outline">{tool.pricing}</Badge>
+                        <a 
+                          href={tool.website} 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className="text-xs text-primary hover:underline flex items-center gap-1"
+                        >
+                          <ExternalLink className="h-3 w-3" />
+                          {isRTL ? 'زيارة' : 'Visit'}
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </ScrollArea>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+};
+
+export default ToolsScraper;
