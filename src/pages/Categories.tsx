@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
@@ -317,14 +318,186 @@ const Categories = () => {
   return (
     <div className="min-h-screen bg-[#f5f7fa]">
       {/* Hero Search Section - Similar to ailist.tools */}
-      <section className="relative py-16 md:py-24 px-4">
-        {/* Floating dots decoration */}
+      <section className="relative py-16 md:py-24 px-4 overflow-hidden">
+        {/* Animated Floating dots decoration */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-20 left-10 w-2 h-2 bg-blue-400 rounded-full opacity-40" />
-          <div className="absolute top-40 right-20 w-1.5 h-1.5 bg-purple-400 rounded-full opacity-40" />
-          <div className="absolute bottom-32 left-1/4 w-2 h-2 bg-pink-400 rounded-full opacity-40" />
-          <div className="absolute top-1/3 right-1/3 w-1.5 h-1.5 bg-cyan-400 rounded-full opacity-40" />
-          <div className="absolute bottom-20 right-10 w-2 h-2 bg-violet-400 rounded-full opacity-40" />
+          {/* Large floating dots */}
+          <motion.div
+            className="absolute w-4 h-4 bg-gradient-to-r from-blue-400 to-blue-500 rounded-full opacity-60 blur-[1px]"
+            style={{ top: '15%', left: '10%' }}
+            animate={{
+              y: [-20, 20, -20],
+              x: [-10, 10, -10],
+              scale: [1, 1.2, 1],
+            }}
+            transition={{
+              duration: 6,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+          />
+          <motion.div
+            className="absolute w-3 h-3 bg-gradient-to-r from-purple-400 to-purple-500 rounded-full opacity-50 blur-[1px]"
+            style={{ top: '25%', right: '15%' }}
+            animate={{
+              y: [15, -25, 15],
+              x: [10, -15, 10],
+              scale: [1, 0.8, 1],
+            }}
+            transition={{
+              duration: 7,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: 0.5,
+            }}
+          />
+          <motion.div
+            className="absolute w-5 h-5 bg-gradient-to-r from-pink-400 to-rose-400 rounded-full opacity-40 blur-[2px]"
+            style={{ bottom: '30%', left: '20%' }}
+            animate={{
+              y: [25, -15, 25],
+              x: [-20, 15, -20],
+              scale: [1, 1.3, 1],
+            }}
+            transition={{
+              duration: 8,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: 1,
+            }}
+          />
+          <motion.div
+            className="absolute w-3.5 h-3.5 bg-gradient-to-r from-cyan-400 to-teal-400 rounded-full opacity-50 blur-[1px]"
+            style={{ top: '40%', right: '25%' }}
+            animate={{
+              y: [-30, 20, -30],
+              x: [15, -10, 15],
+              scale: [1, 0.9, 1],
+            }}
+            transition={{
+              duration: 5,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: 1.5,
+            }}
+          />
+          <motion.div
+            className="absolute w-4 h-4 bg-gradient-to-r from-violet-400 to-indigo-400 rounded-full opacity-45 blur-[1px]"
+            style={{ bottom: '20%', right: '12%' }}
+            animate={{
+              y: [20, -30, 20],
+              x: [-15, 20, -15],
+              scale: [1, 1.1, 1],
+            }}
+            transition={{
+              duration: 6.5,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: 2,
+            }}
+          />
+          
+          {/* Medium floating dots */}
+          <motion.div
+            className="absolute w-2.5 h-2.5 bg-gradient-to-r from-amber-400 to-orange-400 rounded-full opacity-50"
+            style={{ top: '60%', left: '8%' }}
+            animate={{
+              y: [-15, 25, -15],
+              x: [10, -20, 10],
+            }}
+            transition={{
+              duration: 7.5,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: 0.3,
+            }}
+          />
+          <motion.div
+            className="absolute w-2 h-2 bg-gradient-to-r from-emerald-400 to-green-400 rounded-full opacity-55"
+            style={{ top: '10%', left: '40%' }}
+            animate={{
+              y: [20, -20, 20],
+              x: [-15, 15, -15],
+            }}
+            transition={{
+              duration: 5.5,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: 0.8,
+            }}
+          />
+          <motion.div
+            className="absolute w-2.5 h-2.5 bg-gradient-to-r from-sky-400 to-blue-400 rounded-full opacity-45"
+            style={{ bottom: '15%', left: '45%' }}
+            animate={{
+              y: [-25, 15, -25],
+              x: [20, -10, 20],
+            }}
+            transition={{
+              duration: 6,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: 1.2,
+            }}
+          />
+          
+          {/* Small accent dots */}
+          <motion.div
+            className="absolute w-1.5 h-1.5 bg-rose-400 rounded-full opacity-60"
+            style={{ top: '35%', left: '30%' }}
+            animate={{
+              y: [10, -15, 10],
+              opacity: [0.6, 0.3, 0.6],
+            }}
+            transition={{
+              duration: 4,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+          />
+          <motion.div
+            className="absolute w-1.5 h-1.5 bg-indigo-400 rounded-full opacity-50"
+            style={{ top: '55%', right: '35%' }}
+            animate={{
+              y: [-12, 18, -12],
+              opacity: [0.5, 0.2, 0.5],
+            }}
+            transition={{
+              duration: 4.5,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: 0.5,
+            }}
+          />
+          <motion.div
+            className="absolute w-1.5 h-1.5 bg-teal-400 rounded-full opacity-55"
+            style={{ bottom: '40%', right: '8%' }}
+            animate={{
+              y: [15, -20, 15],
+              opacity: [0.55, 0.25, 0.55],
+            }}
+            transition={{
+              duration: 5,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: 1,
+            }}
+          />
+          <motion.div
+            className="absolute w-2 h-2 bg-fuchsia-400 rounded-full opacity-40"
+            style={{ top: '70%', left: '60%' }}
+            animate={{
+              y: [-18, 22, -18],
+              x: [12, -8, 12],
+              opacity: [0.4, 0.2, 0.4],
+            }}
+            transition={{
+              duration: 5.5,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: 1.8,
+            }}
+          />
         </div>
 
         <div className="container mx-auto max-w-4xl relative z-10">
