@@ -74,6 +74,11 @@ verify_jwt = false
 [functions.scrape-aitoolsbot]
 verify_jwt = false
 
+# Daily cron job to scrape new AI tools at 6:00 AM UTC
+[functions.scrape-aitoolsbot.schedule]
+expression = "0 6 * * *"
+body = '{"action": "auto-scrape", "limit": 20}'
+
 [auth]
 enabled = true
 port = 54320
