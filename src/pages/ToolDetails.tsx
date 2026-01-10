@@ -4,10 +4,12 @@ import { supabase } from '@/integrations/supabase/client';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { ExternalLink, ArrowLeft, Globe, Star, Bookmark, Share2, CheckCircle2, Target, Users, HelpCircle, Lightbulb } from 'lucide-react';
+import { ExternalLink, Star, CheckCircle2, Globe, Users, Zap, Target, Award, Share2, Copy, Check } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { ReviewSection } from '@/components/tools/ReviewSection';
 import { ScreenshotGallery } from '@/components/tools/ScreenshotGallery';
+import { motion } from 'framer-motion';
+import { toast } from 'sonner';
 
 interface Tool {
   id: string;
@@ -50,6 +52,7 @@ const ToolDetails: React.FC = () => {
   const [tool, setTool] = useState<Tool | null>(null);
   const [similarTools, setSimilarTools] = useState<SimilarTool[]>([]);
   const [loading, setLoading] = useState(true);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const fetchTool = async () => {
@@ -68,7 +71,7 @@ const ToolDetails: React.FC = () => {
           .select('id, name, name_ar, description, description_ar, image, pricing, category')
           .eq('category', data.category)
           .neq('id', id)
-          .limit(4);
+          .limit(12);
         
         if (similar) setSimilarTools(similar as SimilarTool[]);
       }
@@ -82,6 +85,20 @@ const ToolDetails: React.FC = () => {
       document.title = `${tool.name} | AI HUB`;
     }
   }, [tool]);
+
+  const handleShare = async () => {
+    try {
+      await navigator.share({
+        title: tool?.name,
+        url: window.location.href,
+      });
+    } catch {
+      navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      toast.success(isRTL ? 'تم نسخ الرابط!' : 'Link copied!');
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
 
   if (loading) {
     return (
@@ -110,15 +127,29 @@ const ToolDetails: React.FC = () => {
 
   const getToolImage = () => {
     if (tool.image && !tool.image.startsWith('data:')) return tool.image;
-    return `https://www.google.com/s2/favicons?domain=${new URL(tool.website).hostname}&sz=256`;
+    try {
+      return `https://www.google.com/s2/favicons?domain=${new URL(tool.website).hostname}&sz=256`;
+    } catch {
+      return '/placeholder.svg';
+    }
   };
 
   const getPricingLabel = () => {
     if (tool.pricing === 'free') return isRTL ? 'مجاني' : 'Free';
     if (tool.pricing === 'paid') return isRTL ? 'مدفوع' : 'Paid';
-    if (tool.pricing === 'freemium') return isRTL ? 'مجاني جزئياً' : 'Freemium';
+    if (tool.pricing === 'freemium') return isRTL ? 'مجاني + مدفوع' : 'Freemium';
     return tool.pricing;
   };
+
+  const getPricingColor = () => {
+    if (tool.pricing === 'free') return 'bg-green-500/20 text-green-400 border-green-500/30';
+    if (tool.pricing === 'paid') return 'bg-amber-500/20 text-amber-400 border-amber-500/30';
+    return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
+  };
+
+  const description = isRTL 
+    ? tool.description_ar || tool.description 
+    : tool.description;
 
   const detailedDesc = isRTL 
     ? tool.detailed_description_ar || tool.detailed_description 
@@ -132,44 +163,103 @@ const ToolDetails: React.FC = () => {
     ? (tool.advantages_ar || tool.advantages || [])
     : (tool.advantages || tool.advantages_ar || []);
 
+  // Categories for sidebar
+  const categories = [
+    { name: 'التلخيص', nameEn: 'Summarization' },
+    { name: 'ملابس وموضة', nameEn: 'Fashion' },
+    { name: 'فحص الصور', nameEn: 'Image Analysis' },
+    { name: 'مقابلة العمل', nameEn: 'Job Interview' },
+    { name: 'التقاط الحركة', nameEn: 'Motion Capture' },
+    { name: 'الإعلانات', nameEn: 'Advertising' },
+    { name: 'اللياقة البدنية', nameEn: 'Fitness' },
+  ];
+
   return (
     <div className="min-h-screen bg-background">
       {/* Breadcrumb */}
-      <div className="border-b border-border bg-card/50">
-        <div className="container mx-auto px-4 py-4">
+      <div className="border-b border-border/50 bg-card/30 backdrop-blur-sm">
+        <div className="container mx-auto px-4 py-3">
           <div className="flex items-center gap-2 text-sm">
             <Link to="/" className="text-muted-foreground hover:text-primary transition-colors">
               {isRTL ? 'الرئيسية' : 'Home'}
             </Link>
-            <span className="text-muted-foreground">/</span>
-            <Link to="/tools" className="text-muted-foreground hover:text-primary transition-colors">
-              {isRTL ? 'الأدوات' : 'Tools'}
-            </Link>
-            <span className="text-muted-foreground">/</span>
+            <span className="text-muted-foreground/50">-</span>
             <span className="text-foreground font-medium" dir="ltr">{tool.name}</span>
           </div>
         </div>
       </div>
 
-      {/* Main Content */}
-      <div className="container mx-auto px-4 py-8">
+      {/* Tool Name Header */}
+      <div className="container mx-auto px-4 py-6">
+        <motion.h1 
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-3xl md:text-4xl font-bold text-foreground text-center md:text-right"
+          dir="ltr"
+        >
+          {tool.name}
+        </motion.h1>
+      </div>
+
+      <div className="container mx-auto px-4 pb-12">
         <div className="grid lg:grid-cols-3 gap-8">
           
           {/* Sidebar - Categories */}
-          <aside className="lg:col-span-1 order-2 lg:order-1">
-            <Card className="sticky top-24 bg-card/80 backdrop-blur-sm border-border">
-              <CardContent className="p-6">
-                <h3 className="text-lg font-bold text-foreground mb-4 text-center">
+          <aside className="lg:col-span-1 order-2 lg:order-1 space-y-6">
+            {/* Categories Card */}
+            <Card className="bg-card/80 backdrop-blur-sm border-border/50 overflow-hidden">
+              <div className="bg-gradient-to-r from-primary/10 to-accent/10 px-6 py-4 border-b border-border/50">
+                <h3 className="text-lg font-bold text-foreground text-center">
                   {isRTL ? 'أحدث الأقسام المضافة' : 'Latest Categories'}
                 </h3>
+              </div>
+              <CardContent className="p-4">
                 <div className="space-y-2">
-                  {['التلخيص', 'ملابس وموضة', 'فحص الصور', 'مقابلة العمل', 'التقاط الحركة (MOTION CAPTURE)', 'الإعلانات', 'اللياقة البدنية'].map((cat, i) => (
+                  {categories.map((cat, i) => (
                     <Link 
                       key={i}
-                      to={`/tools?category=${cat}`}
-                      className="block px-4 py-2 rounded-full bg-background hover:bg-primary/10 text-muted-foreground hover:text-primary transition-all text-center text-sm border border-border/50 hover:border-primary/30"
+                      to={`/tools?category=${encodeURIComponent(cat.name)}`}
+                      className="block px-4 py-2.5 rounded-full bg-muted/50 hover:bg-primary/10 text-muted-foreground hover:text-primary transition-all text-center text-sm border border-transparent hover:border-primary/30"
                     >
-                      {cat}
+                      {isRTL ? cat.name : cat.nameEn}
+                    </Link>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Latest Tools Card */}
+            <Card className="bg-card/80 backdrop-blur-sm border-border/50 overflow-hidden">
+              <div className="bg-gradient-to-r from-accent/10 to-primary/10 px-6 py-4 border-b border-border/50">
+                <h3 className="text-lg font-bold text-foreground text-center">
+                  {isRTL ? 'أحدث الأدوات' : 'Latest Tools'}
+                </h3>
+              </div>
+              <CardContent className="p-4">
+                <div className="space-y-3">
+                  {similarTools.slice(0, 5).map((similar) => (
+                    <Link 
+                      key={similar.id}
+                      to={`/tools/${similar.id}`}
+                      className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors group"
+                    >
+                      <div className="w-10 h-10 rounded-lg bg-muted/50 flex items-center justify-center overflow-hidden flex-shrink-0">
+                        {similar.image && !similar.image.startsWith('data:') ? (
+                          <img 
+                            src={similar.image} 
+                            alt={similar.name}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <span className="text-sm font-bold text-primary">{similar.name.charAt(0)}</span>
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-foreground group-hover:text-primary transition-colors text-sm truncate" dir="ltr">
+                          {similar.name}
+                        </p>
+                        <p className="text-xs text-muted-foreground">{similar.category}</p>
+                      </div>
                     </Link>
                   ))}
                 </div>
@@ -178,302 +268,269 @@ const ToolDetails: React.FC = () => {
           </aside>
 
           {/* Main Content Area */}
-          <main className="lg:col-span-2 order-1 lg:order-2">
-            {/* Tool Header */}
-            <div className="mb-8">
-              <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6" dir="ltr">
-                {tool.name}
-              </h1>
-
-              {/* Tool Image Card */}
-              <Card className="overflow-hidden border-2 border-border bg-gradient-to-br from-card to-muted/20">
+          <main className="lg:col-span-2 order-1 lg:order-2 space-y-8">
+            
+            {/* Tool Hero Card - Like aitoolsbot */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+            >
+              <Card className="overflow-hidden border-border/50 bg-gradient-to-br from-card via-card to-muted/20">
                 <CardContent className="p-0">
-                  <div className="aspect-video relative bg-gradient-to-br from-primary/5 to-accent/5 flex items-center justify-center overflow-hidden">
+                  {/* Tool Image/Screenshot Area */}
+                  <div className="relative aspect-video bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center overflow-hidden">
                     <img 
                       src={getToolImage()}
                       alt={tool.name}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain p-8"
                       onError={(e) => {
-                        (e.currentTarget as HTMLImageElement).src = `https://via.placeholder.com/800x450/1a1a2e/ffffff?text=${encodeURIComponent(tool.name)}`;
+                        (e.currentTarget as HTMLImageElement).src = '/placeholder.svg';
                       }}
                     />
-                  </div>
-                  
-                  {/* Action Bar */}
-                  <div className="p-4 flex items-center justify-between border-t border-border bg-card/80">
-                    <Button size="lg" className="gap-2 bg-primary hover:bg-primary/90" asChild>
-                      <a href={tool.website} target="_blank" rel="noopener noreferrer">
-                        <ExternalLink className="h-4 w-4" />
-                        {isRTL ? 'زيارة الموقع' : 'Visit Website'}
-                      </a>
-                    </Button>
                     
-                    <div className="flex items-center gap-4">
-                      <div className="flex items-center gap-2 text-muted-foreground">
-                        <Bookmark className="h-5 w-5" />
-                        <span className="text-sm">{getPricingLabel()}</span>
-                      </div>
-                      <Badge variant="secondary" className="px-3 py-1">
+                    {/* Category & Pricing Badges */}
+                    <div className="absolute top-4 right-4 flex flex-col gap-2">
+                      <Badge className="bg-primary/90 hover:bg-primary text-primary-foreground">
                         {tool.category}
                       </Badge>
                     </div>
                   </div>
+                  
+                  {/* Tool Info Bar */}
+                  <div className="p-6 bg-card/90 border-t border-border/50">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                      <div className="flex items-center gap-4">
+                        <Button 
+                          size="lg" 
+                          className="gap-2 bg-primary hover:bg-primary/90 shadow-lg shadow-primary/25" 
+                          asChild
+                        >
+                          <a href={tool.website} target="_blank" rel="noopener noreferrer">
+                            <ExternalLink className="h-4 w-4" />
+                            {isRTL ? 'زيارة الموقع' : 'Visit Website'}
+                          </a>
+                        </Button>
+                        <Badge className={`px-4 py-2 text-sm border ${getPricingColor()}`}>
+                          {getPricingLabel()}
+                        </Badge>
+                      </div>
+                      
+                      <div className="flex items-center gap-3">
+                        {tool.rating && (
+                          <div className="flex items-center gap-1 bg-yellow-500/10 px-3 py-1.5 rounded-full">
+                            <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
+                            <span className="font-bold text-yellow-500">{tool.rating}</span>
+                          </div>
+                        )}
+                        <Button 
+                          variant="outline" 
+                          size="icon" 
+                          className="rounded-full"
+                          onClick={handleShare}
+                        >
+                          {copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
-            </div>
+            </motion.div>
 
-            {/* Article Content */}
-            <article className="prose prose-lg dark:prose-invert max-w-none">
-              
-              {/* Main Title & Introduction */}
-              <div className="bg-gradient-to-r from-primary/5 to-accent/5 rounded-2xl p-8 mb-8 border border-border">
-                <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4 flex items-center gap-3">
-                  <span className="text-3xl">🤖</span>
-                  {tool.name}: {isRTL ? 'نظرة شاملة' : 'Complete Overview'}
-                </h2>
-                <p className="text-lg text-muted-foreground leading-relaxed">
-                  {isRTL ? tool.description_ar || tool.description : tool.description}
-                </p>
-              </div>
-
-              {/* What is this tool */}
-              {detailedDesc && (
-                <section className="mb-10">
-                  <h2 className="text-2xl font-bold text-foreground mb-6 flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center">
-                      <HelpCircle className="h-5 w-5 text-blue-500" />
+            {/* Description Section */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+            >
+              <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
+                <CardContent className="p-6 md:p-8">
+                  <p className="text-lg text-muted-foreground leading-relaxed">
+                    {description}
+                  </p>
+                  
+                  {detailedDesc && (
+                    <div className="mt-6 pt-6 border-t border-border/50">
+                      <p className="text-muted-foreground leading-relaxed whitespace-pre-line">
+                        {detailedDesc}
+                      </p>
                     </div>
-                    {isRTL ? `ما هي أداة ${tool.name}؟` : `What is ${tool.name}?`}
-                  </h2>
-                  <div className="bg-card rounded-xl p-6 border border-border">
-                    <p className="text-muted-foreground leading-relaxed whitespace-pre-line">
-                      {detailedDesc}
-                    </p>
+                  )}
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            {/* Advantages Section */}
+            {advantages.length > 0 && (
+              <motion.section
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+              >
+                <Card className="border-border/50 bg-card/80 backdrop-blur-sm overflow-hidden">
+                  <div className="bg-gradient-to-r from-yellow-500/10 to-amber-500/10 px-6 py-4 border-b border-border/50">
+                    <h2 className="text-xl font-bold text-foreground flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-yellow-500/20 flex items-center justify-center">
+                        <Award className="h-5 w-5 text-yellow-500" />
+                      </div>
+                      {isRTL ? 'المميزات الرئيسية' : 'Key Features'}
+                    </h2>
                   </div>
-                </section>
-              )}
-
-              {/* Key Features / Advantages */}
-              {advantages.length > 0 && (
-                <section className="mb-10">
-                  <h2 className="text-2xl font-bold text-foreground mb-6 flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-yellow-500/10 flex items-center justify-center">
-                      <Star className="h-5 w-5 text-yellow-500" />
-                    </div>
-                    {isRTL ? `المميزات الرئيسية لأداة ${tool.name}` : `Key Features of ${tool.name}`}
-                  </h2>
-                  <div className="space-y-4">
-                    {advantages.map((advantage, i) => (
-                      <div 
-                        key={i}
-                        className="bg-card rounded-xl p-5 border border-border hover:border-primary/30 transition-all hover:shadow-lg"
-                      >
-                        <div className="flex items-start gap-4">
-                          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center flex-shrink-0 text-white font-bold">
+                  <CardContent className="p-6">
+                    <div className="space-y-4">
+                      {advantages.map((advantage, i) => (
+                        <motion.div 
+                          key={i}
+                          initial={{ opacity: 0, x: -20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: 0.1 * i }}
+                          className="flex items-start gap-4 p-4 rounded-xl bg-muted/30 hover:bg-muted/50 transition-colors"
+                        >
+                          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center flex-shrink-0 text-white font-bold text-sm">
                             {i + 1}
                           </div>
                           <p className="text-foreground leading-relaxed flex-1">{advantage}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              {/* Use Cases */}
-              {useCases.length > 0 && (
-                <section className="mb-10">
-                  <h2 className="text-2xl font-bold text-foreground mb-6 flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-green-500/10 flex items-center justify-center">
-                      <Target className="h-5 w-5 text-green-500" />
-                    </div>
-                    {isRTL ? 'حالات الاستخدام والتطبيقات' : 'Use Cases & Applications'}
-                  </h2>
-                  <div className="grid md:grid-cols-2 gap-4">
-                    {useCases.map((useCase, i) => (
-                      <div 
-                        key={i}
-                        className="bg-card rounded-xl p-5 border border-border hover:border-green-500/30 transition-all hover:shadow-lg"
-                      >
-                        <div className="flex items-start gap-3">
-                          <CheckCircle2 className="h-5 w-5 text-green-500 flex-shrink-0 mt-1" />
-                          <p className="text-muted-foreground leading-relaxed">{useCase}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              {/* Features List */}
-              {tool.features && tool.features.length > 0 && (
-                <section className="mb-10">
-                  <h2 className="text-2xl font-bold text-foreground mb-6 flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center">
-                      <Lightbulb className="h-5 w-5 text-purple-500" />
-                    </div>
-                    {isRTL ? 'الميزات التقنية' : 'Technical Features'}
-                  </h2>
-                  <div className="grid md:grid-cols-2 gap-3">
-                    {tool.features.map((feature, i) => (
-                      <div 
-                        key={i}
-                        className="flex items-center gap-3 bg-card rounded-lg px-4 py-3 border border-border"
-                      >
-                        <span className="text-primary">✨</span>
-                        <span className="text-foreground">{feature}</span>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              {/* Who can benefit */}
-              <section className="mb-10">
-                <h2 className="text-2xl font-bold text-foreground mb-6 flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center">
-                    <Users className="h-5 w-5 text-orange-500" />
-                  </div>
-                  {isRTL ? `من يمكنه الاستفادة من ${tool.name}؟` : `Who Can Benefit from ${tool.name}?`}
-                </h2>
-                <div className="bg-gradient-to-br from-orange-500/5 to-amber-500/5 rounded-xl p-6 border border-orange-500/20">
-                  <div className="grid md:grid-cols-2 gap-4">
-                    {[
-                      isRTL ? 'المحترفون والمبدعون' : 'Professionals & Creators',
-                      isRTL ? 'الشركات الصغيرة والمتوسطة' : 'Small & Medium Businesses',
-                      isRTL ? 'المطورون والمبرمجون' : 'Developers & Engineers',
-                      isRTL ? 'الطلاب والباحثون' : 'Students & Researchers',
-                    ].map((item, i) => (
-                      <div key={i} className="flex items-center gap-3">
-                        <span className="text-orange-500">👤</span>
-                        <span className="text-foreground">{item}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </section>
-
-              {/* Supported Languages */}
-              {tool.supported_languages && tool.supported_languages.length > 0 && (
-                <section className="mb-10">
-                  <h2 className="text-2xl font-bold text-foreground mb-6 flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-cyan-500/10 flex items-center justify-center">
-                      <Globe className="h-5 w-5 text-cyan-500" />
-                    </div>
-                    {isRTL ? 'اللغات المدعومة' : 'Supported Languages'}
-                  </h2>
-                  <div className="flex flex-wrap gap-3">
-                    {tool.supported_languages.map((lang, i) => (
-                      <Badge key={i} variant="outline" className="px-4 py-2 text-sm">
-                        🌐 {lang}
-                      </Badge>
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              {/* Additional Info Card */}
-              <section className="mb-10">
-                <Card className="overflow-hidden">
-                  <CardContent className="p-0">
-                    <div className="bg-gradient-to-r from-primary/10 to-accent/10 p-4 border-b border-border">
-                      <h3 className="font-bold text-foreground flex items-center gap-2">
-                        ℹ️ {isRTL ? 'معلومات إضافية' : 'Additional Information'}
-                      </h3>
-                    </div>
-                    <div className="p-6 space-y-4">
-                      <div className="flex justify-between items-center py-2 border-b border-border/50">
-                        <span className="text-muted-foreground">{isRTL ? 'نموذج التسعير' : 'Pricing'}</span>
-                        <Badge variant="secondary">{getPricingLabel()}</Badge>
-                      </div>
-                      <div className="flex justify-between items-center py-2 border-b border-border/50">
-                        <span className="text-muted-foreground">{isRTL ? 'الفئة' : 'Category'}</span>
-                        <Badge variant="outline">{tool.category}</Badge>
-                      </div>
-                      {tool.rating && (
-                        <div className="flex justify-between items-center py-2 border-b border-border/50">
-                          <span className="text-muted-foreground">{isRTL ? 'التقييم' : 'Rating'}</span>
-                          <div className="flex items-center gap-1">
-                            <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
-                            <span className="font-bold">{tool.rating}/5</span>
-                          </div>
-                        </div>
-                      )}
-                      {tool.users && (
-                        <div className="flex justify-between items-center py-2 border-b border-border/50">
-                          <span className="text-muted-foreground">{isRTL ? 'المستخدمون' : 'Users'}</span>
-                          <span className="text-foreground">{tool.users}</span>
-                        </div>
-                      )}
-                      {tool.country && (
-                        <div className="flex justify-between items-center py-2">
-                          <span className="text-muted-foreground">{isRTL ? 'البلد' : 'Country'}</span>
-                          <span className="text-foreground">{tool.country}</span>
-                        </div>
-                      )}
+                        </motion.div>
+                      ))}
                     </div>
                   </CardContent>
                 </Card>
-              </section>
+              </motion.section>
+            )}
 
-              {/* Conclusion */}
-              <section className="mb-10">
-                <div className="bg-gradient-to-r from-primary/10 via-accent/10 to-secondary/10 rounded-2xl p-8 border border-border">
-                  <h2 className="text-2xl font-bold text-foreground mb-4">
-                    📝 {isRTL ? 'الخلاصة' : 'Conclusion'}
-                  </h2>
-                  <p className="text-muted-foreground leading-relaxed mb-6">
-                    {isRTL 
-                      ? `تُعد ${tool.name} أداة متميزة في مجال ${tool.category}. بفضل مميزاتها المتقدمة وسهولة استخدامها، تقدم حلاً متكاملاً للمستخدمين الباحثين عن أدوات ذكاء اصطناعي موثوقة وفعالة.`
-                      : `${tool.name} is an outstanding tool in the ${tool.category} category. With its advanced features and ease of use, it provides a comprehensive solution for users seeking reliable and effective AI tools.`
-                    }
-                  </p>
-                  <Button size="lg" className="w-full sm:w-auto" asChild>
-                    <a href={tool.website} target="_blank" rel="noopener noreferrer">
-                      {isRTL ? 'زيارة الموقع الرسمي' : 'Visit Official Website'}
-                      <ExternalLink className="h-4 w-4 ml-2" />
-                    </a>
-                  </Button>
-                </div>
-              </section>
+            {/* Use Cases Section */}
+            {useCases.length > 0 && (
+              <motion.section
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.4 }}
+              >
+                <Card className="border-border/50 bg-card/80 backdrop-blur-sm overflow-hidden">
+                  <div className="bg-gradient-to-r from-green-500/10 to-emerald-500/10 px-6 py-4 border-b border-border/50">
+                    <h2 className="text-xl font-bold text-foreground flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-green-500/20 flex items-center justify-center">
+                        <Target className="h-5 w-5 text-green-500" />
+                      </div>
+                      {isRTL ? 'حالات الاستخدام' : 'Use Cases'}
+                    </h2>
+                  </div>
+                  <CardContent className="p-6">
+                    <div className="grid md:grid-cols-2 gap-4">
+                      {useCases.map((useCase, i) => (
+                        <motion.div 
+                          key={i}
+                          initial={{ opacity: 0, scale: 0.95 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          transition={{ delay: 0.1 * i }}
+                          className="flex items-start gap-3 p-4 rounded-xl bg-muted/30 hover:bg-green-500/5 hover:border-green-500/20 border border-transparent transition-all"
+                        >
+                          <CheckCircle2 className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
+                          <p className="text-muted-foreground leading-relaxed">{useCase}</p>
+                        </motion.div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.section>
+            )}
 
-              {/* Share Section */}
-              <section className="mb-10">
-                <div className="flex items-center justify-center gap-4 py-6 border-y border-border">
-                  <span className="text-muted-foreground">{isRTL ? 'مشاركة:' : 'Share:'}</span>
-                  <Button variant="outline" size="icon" className="rounded-full">
-                    <Share2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              </section>
-            </article>
+            {/* Features List */}
+            {tool.features && tool.features.length > 0 && (
+              <motion.section
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 }}
+              >
+                <Card className="border-border/50 bg-card/80 backdrop-blur-sm overflow-hidden">
+                  <div className="bg-gradient-to-r from-purple-500/10 to-pink-500/10 px-6 py-4 border-b border-border/50">
+                    <h2 className="text-xl font-bold text-foreground flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center">
+                        <Zap className="h-5 w-5 text-purple-500" />
+                      </div>
+                      {isRTL ? 'الميزات التقنية' : 'Technical Features'}
+                    </h2>
+                  </div>
+                  <CardContent className="p-6">
+                    <div className="grid md:grid-cols-2 gap-3">
+                      {tool.features.map((feature, i) => (
+                        <div 
+                          key={i}
+                          className="flex items-center gap-3 bg-muted/30 rounded-lg px-4 py-3"
+                        >
+                          <span className="text-primary">✨</span>
+                          <span className="text-foreground">{feature}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.section>
+            )}
+
+            {/* Supported Languages */}
+            {tool.supported_languages && tool.supported_languages.length > 0 && (
+              <motion.section
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.6 }}
+              >
+                <Card className="border-border/50 bg-card/80 backdrop-blur-sm overflow-hidden">
+                  <div className="bg-gradient-to-r from-cyan-500/10 to-blue-500/10 px-6 py-4 border-b border-border/50">
+                    <h2 className="text-xl font-bold text-foreground flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center">
+                        <Globe className="h-5 w-5 text-cyan-500" />
+                      </div>
+                      {isRTL ? 'اللغات المدعومة' : 'Supported Languages'}
+                    </h2>
+                  </div>
+                  <CardContent className="p-6">
+                    <div className="flex flex-wrap gap-3">
+                      {tool.supported_languages.map((lang, i) => (
+                        <Badge key={i} variant="outline" className="px-4 py-2 text-sm">
+                          🌐 {lang}
+                        </Badge>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.section>
+            )}
 
             {/* Screenshots */}
-            <section className="mb-10">
+            <section>
               <ScreenshotGallery toolId={tool.id} toolName={tool.name} />
             </section>
 
             {/* Reviews */}
-            <section className="mb-10">
+            <section>
               <ReviewSection toolId={tool.id} />
             </section>
 
-            {/* Similar Tools */}
+            {/* Similar Tools Grid */}
             {similarTools.length > 0 && (
-              <section className="mb-10">
-                <h2 className="text-2xl font-bold text-foreground mb-6">
-                  {isRTL ? 'أدوات مشابهة' : 'Similar Tools'}
-                </h2>
-                <div className="grid md:grid-cols-2 gap-4">
-                  {similarTools.map((similar) => (
+              <motion.section
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.7 }}
+              >
+                <div className="flex items-center gap-3 mb-6">
+                  <h2 className="text-2xl font-bold text-foreground">
+                    {isRTL ? 'أدوات مشابهة' : 'Similar Tools'}
+                  </h2>
+                  <div className="flex-1 h-px bg-border/50"></div>
+                </div>
+                
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                  {similarTools.slice(0, 12).map((similar) => (
                     <Link 
                       key={similar.id}
                       to={`/tools/${similar.id}`}
                       className="group"
                     >
-                      <Card className="overflow-hidden hover:shadow-lg transition-all hover:border-primary/30">
-                        <CardContent className="p-4 flex items-center gap-4">
-                          <div className="w-16 h-16 rounded-xl bg-muted flex items-center justify-center overflow-hidden flex-shrink-0">
+                      <Card className="overflow-hidden hover:shadow-xl transition-all hover:border-primary/30 border-border/50 bg-card/80 h-full">
+                        <CardContent className="p-4 flex flex-col items-center text-center">
+                          <div className="w-16 h-16 rounded-xl bg-muted/50 flex items-center justify-center overflow-hidden mb-3">
                             {similar.image && !similar.image.startsWith('data:') ? (
                               <img 
                                 src={similar.image} 
@@ -481,26 +538,30 @@ const ToolDetails: React.FC = () => {
                                 className="w-full h-full object-cover"
                               />
                             ) : (
-                              <span className="text-2xl font-bold text-primary">{similar.name.charAt(0)}</span>
+                              <span className="text-xl font-bold text-primary">{similar.name.charAt(0)}</span>
                             )}
                           </div>
-                          <div className="flex-1 min-w-0">
-                            <h3 className="font-bold text-foreground group-hover:text-primary transition-colors" dir="ltr">
-                              {similar.name}
-                            </h3>
-                            <p className="text-sm text-muted-foreground line-clamp-1">
-                              {isRTL ? similar.description_ar || similar.description : similar.description}
-                            </p>
-                            <Badge variant="outline" className="mt-2 text-xs">
-                              {similar.pricing === 'free' ? (isRTL ? 'مجاني' : 'Free') : similar.pricing}
-                            </Badge>
-                          </div>
+                          <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors text-sm mb-2 line-clamp-1" dir="ltr">
+                            {similar.name}
+                          </h3>
+                          <Badge 
+                            variant="outline" 
+                            className={`text-xs ${
+                              similar.pricing === 'free' ? 'text-green-500 border-green-500/30' :
+                              similar.pricing === 'paid' ? 'text-amber-500 border-amber-500/30' :
+                              'text-blue-500 border-blue-500/30'
+                            }`}
+                          >
+                            {similar.pricing === 'free' ? (isRTL ? 'مجاني' : 'Free') : 
+                             similar.pricing === 'paid' ? (isRTL ? 'مدفوع' : 'Paid') :
+                             (isRTL ? 'مجاني + مدفوع' : 'Freemium')}
+                          </Badge>
                         </CardContent>
                       </Card>
                     </Link>
                   ))}
                 </div>
-              </section>
+              </motion.section>
             )}
           </main>
         </div>

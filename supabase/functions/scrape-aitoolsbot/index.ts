@@ -126,6 +126,218 @@ Deno.serve(async (req) => {
 
     const supabase = createClient(supabaseUrl!, supabaseKey!);
 
+    // Action: Auto scrape - Daily automated scraping of new tools
+    if (action === 'auto-scrape') {
+      console.log('Starting auto-scrape for new tools...');
+      
+      const results = {
+        mapped: 0,
+        scraped: 0,
+        saved: 0,
+        updated: 0,
+        errors: 0,
+        newTools: [] as string[],
+      };
+
+      // Step 1: Map the website to get latest tool URLs
+      const mapResponse = await fetch('https://api.firecrawl.dev/v1/map', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${firecrawlKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          url: 'https://aitoolsbot.com/lastadd',
+          limit: 200,
+          includeSubdomains: false,
+        }),
+      });
+
+      const mapData = await mapResponse.json();
+      
+      if (!mapResponse.ok) {
+        console.error('Map failed:', mapData);
+        return new Response(
+          JSON.stringify({ success: false, error: 'Failed to map website' }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      // Filter tool URLs
+      const toolUrls = (mapData.links || []).filter((link: string) => 
+        link.includes('/tool/') && 
+        !link.includes('/tools/') &&
+        !link.includes('/category/') && 
+        !link.includes('/tag/')
+      ).slice(0, limit);
+
+      results.mapped = toolUrls.length;
+      console.log(`Found ${toolUrls.length} tool URLs`);
+
+      // Step 2: Check existing tools and scrape new ones
+      const { data: existingTools } = await supabase
+        .from('ai_tools')
+        .select('website, name');
+      
+      const existingWebsites = new Set((existingTools || []).map(t => t.website?.toLowerCase()));
+      const existingNames = new Set((existingTools || []).map(t => t.name?.toLowerCase()));
+
+      // Process each tool URL (limit to 10 per run to avoid timeout)
+      const newToolUrls = toolUrls.filter((toolUrl: string) => {
+        const toolName = toolUrl.split('/tool/').pop()?.replace(/-/g, ' ')?.toLowerCase() || '';
+        return !existingNames.has(toolName);
+      }).slice(0, 10);
+
+      for (const toolUrl of newToolUrls) {
+        try {
+          console.log(`Scraping: ${toolUrl}`);
+          
+          // Scrape tool page
+          const scrapeResponse = await fetch('https://api.firecrawl.dev/v1/scrape', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${firecrawlKey}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              url: toolUrl,
+              formats: ['markdown'],
+              onlyMainContent: true,
+            }),
+          });
+
+          if (!scrapeResponse.ok) {
+            results.errors++;
+            continue;
+          }
+
+          const scrapeData = await scrapeResponse.json();
+          const markdown = scrapeData.data?.markdown || scrapeData.markdown || '';
+          const metadata = scrapeData.data?.metadata || scrapeData.metadata || {};
+
+          // Extract tool info using Gemini
+          const extractResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [{
+                  text: `Extract AI tool details from this page content. Return a JSON object with:
+- name: tool name (in English)
+- name_ar: tool name (keep English name if no Arabic)
+- description: brief description in Arabic (the content is already in Arabic)
+- detailed_description: full detailed description in Arabic
+- category: category in Arabic
+- pricing: "مجاني" or "مجاني + مدفوع" or "مدفوع" or "تجربة مجانية"
+- website: official tool website URL (look for "زيارة الموقع" link)
+- image: image URL if found
+- features: array of key features in Arabic (extract from content, 5-8 items)
+- use_cases: array of use cases in Arabic (3-5 items)
+- advantages: array of main advantages in Arabic (3-5 items)
+- rating: number 1-5 if available
+
+Page URL: ${toolUrl}
+Content:
+${markdown.substring(0, 15000)}
+
+Return ONLY valid JSON object.`
+                }]
+              }],
+              generationConfig: { temperature: 0.1, maxOutputTokens: 4000 }
+            })
+          });
+
+          const extractData = await extractResponse.json();
+          const extractText = extractData.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+          
+          let toolData: any = {};
+          try {
+            const jsonMatch = extractText.match(/\{[\s\S]*\}/);
+            if (jsonMatch) {
+              toolData = JSON.parse(jsonMatch[0]);
+            }
+          } catch (e) {
+            console.error('Parse error:', e);
+            results.errors++;
+            continue;
+          }
+
+          if (!toolData.name) {
+            results.errors++;
+            continue;
+          }
+
+          // Translate English fields to Arabic if needed
+          const description_ar = toolData.description || await translateToArabic(toolData.description || '', geminiKey);
+          const detailed_description_ar = toolData.detailed_description || '';
+
+          // Also create English versions
+          const [description_en, detailed_description_en] = await Promise.all([
+            translateToEnglish(description_ar, geminiKey),
+            translateToEnglish(detailed_description_ar, geminiKey),
+          ]);
+
+          // Create English use cases and advantages
+          const use_cases_en = await Promise.all(
+            (toolData.use_cases || []).slice(0, 5).map((uc: string) => translateToEnglish(uc, geminiKey))
+          );
+          const advantages_en = await Promise.all(
+            (toolData.advantages || []).slice(0, 5).map((adv: string) => translateToEnglish(adv, geminiKey))
+          );
+
+          const finalTool = {
+            name: toolData.name,
+            name_ar: toolData.name_ar || toolData.name,
+            description: description_en,
+            description_ar: description_ar,
+            category: toolData.category || 'أدوات الذكاء الاصطناعي',
+            pricing: mapPricing(toolData.pricing),
+            website: toolData.website || toolUrl,
+            image: toolData.image || null,
+            featured: false,
+            arabic_support: true,
+            rating: toolData.rating || null,
+            features: toolData.features || [],
+            use_cases: use_cases_en,
+            use_cases_ar: toolData.use_cases || [],
+            advantages: advantages_en,
+            advantages_ar: toolData.advantages || [],
+            detailed_description: detailed_description_en,
+            detailed_description_ar: detailed_description_ar,
+          };
+
+          // Save to database
+          const { error } = await supabase
+            .from('ai_tools')
+            .insert(finalTool);
+
+          if (error) {
+            console.error('Insert error:', error);
+            results.errors++;
+          } else {
+            results.saved++;
+            results.newTools.push(finalTool.name);
+          }
+
+          results.scraped++;
+
+          // Small delay to avoid rate limits
+          await new Promise(resolve => setTimeout(resolve, 1000));
+
+        } catch (err) {
+          console.error('Error processing tool:', err);
+          results.errors++;
+        }
+      }
+
+      console.log('Auto-scrape completed:', results);
+
+      return new Response(
+        JSON.stringify({ success: true, data: results }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     // Action: Map the website to get all tool URLs
     if (action === 'map') {
       console.log('Mapping aitoolsbot.com...');
@@ -152,9 +364,10 @@ Deno.serve(async (req) => {
         );
       }
 
-      // Filter tool URLs (e.g., /ai/tool-name or /tool/tool-name)
+      // Filter tool URLs
       const toolUrls = (mapData.links || []).filter((link: string) => 
-        (link.includes('/ai/') || link.includes('/tool/')) && 
+        link.includes('/tool/') && 
+        !link.includes('/tools/') &&
         !link.includes('/category/') && 
         !link.includes('/tag/') &&
         !link.includes('/page/')
@@ -290,56 +503,6 @@ Return ONLY valid JSON object, no markdown.`
       );
     }
 
-    // Action: Scrape category page for multiple tools
-    if (action === 'scrape-category') {
-      console.log(`Scraping category page: ${url}`);
-      
-      const scrapeResponse = await fetch('https://api.firecrawl.dev/v1/scrape', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${firecrawlKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          url: url || 'https://aitoolsbot.com',
-          formats: ['markdown', 'links'],
-          onlyMainContent: true,
-        }),
-      });
-
-      const scrapeData = await scrapeResponse.json();
-      
-      if (!scrapeResponse.ok) {
-        return new Response(
-          JSON.stringify({ success: false, error: scrapeData.error || 'Scrape failed' }),
-          { status: scrapeResponse.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-
-      const markdown = scrapeData.data?.markdown || scrapeData.markdown || '';
-      const links = scrapeData.data?.links || scrapeData.links || [];
-
-      // Extract basic tool info from category page
-      const extractedTools = await extractToolData(markdown, geminiKey);
-
-      // Filter tool links
-      const toolLinks = links.filter((link: string) => 
-        (link.includes('/ai/') || link.includes('/tool/')) && !link.includes('/category/')
-      );
-
-      return new Response(
-        JSON.stringify({ 
-          success: true, 
-          data: {
-            tools: extractedTools.slice(offset, offset + limit),
-            toolLinks: toolLinks.slice(offset, offset + limit),
-            total: extractedTools.length
-          }
-        }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
     // Action: Save tools to database
     if (action === 'save-tools') {
       if (!Array.isArray(tools) || tools.length === 0) {
@@ -426,7 +589,7 @@ Return ONLY valid JSON object, no markdown.`
     }
 
     return new Response(
-      JSON.stringify({ success: false, error: 'Invalid action. Use: map, scrape-tool, scrape-category, save-tools' }),
+      JSON.stringify({ success: false, error: 'Invalid action. Use: auto-scrape, map, scrape-tool, save-tools' }),
       { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
 
@@ -438,3 +601,41 @@ Return ONLY valid JSON object, no markdown.`
     );
   }
 });
+
+// Helper: Translate Arabic to English
+async function translateToEnglish(text: string, geminiKey: string): Promise<string> {
+  if (!text || text.trim() === '') return '';
+  
+  try {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{
+          parts: [{
+            text: `Translate the following Arabic text to English. Only return the translation, nothing else:\n\n${text}`
+          }]
+        }]
+      })
+    });
+    
+    const data = await response.json();
+    return data.candidates?.[0]?.content?.parts?.[0]?.text || text;
+  } catch (error) {
+    console.error('Translation error:', error);
+    return text;
+  }
+}
+
+// Helper: Map pricing from Arabic to standard format
+function mapPricing(arabicPricing: string): string {
+  if (!arabicPricing) return 'freemium';
+  const lower = arabicPricing.toLowerCase();
+  
+  if (lower.includes('مجاني') && lower.includes('مدفوع')) return 'freemium';
+  if (lower.includes('تجربة مجانية') || lower.includes('trial')) return 'freemium';
+  if (lower.includes('مجاني') || lower.includes('free')) return 'free';
+  if (lower.includes('مدفوع') || lower.includes('paid')) return 'paid';
+  
+  return 'freemium';
+}
