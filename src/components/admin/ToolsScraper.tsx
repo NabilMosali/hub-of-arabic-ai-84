@@ -10,7 +10,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
 import { 
   Globe, Search, Download, RefreshCw, CheckCircle, XCircle, 
-  Loader2, Play, Pause, Database, ExternalLink
+  Loader2, Play, Pause, Database, ExternalLink, FileQuestion, Image
 } from 'lucide-react';
 
 interface ScrapedTool {
@@ -27,6 +27,12 @@ interface ScrapedTool {
   status: 'pending' | 'scraped' | 'saved' | 'error';
 }
 
+interface ExistingTool {
+  id: string;
+  name: string;
+  image: string | null;
+}
+
 const ToolsScraper = () => {
   const { isRTL } = useLanguage();
   const { toast } = useToast();
@@ -35,16 +41,28 @@ const ToolsScraper = () => {
   const [isMapping, setIsMapping] = useState(false);
   const [isScraping, setIsScraping] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const [isFetchingDetails, setIsFetchingDetails] = useState(false);
+  const [isFixingImages, setIsFixingImages] = useState(false);
   
   const [toolUrls, setToolUrls] = useState<string[]>([]);
   const [scrapedTools, setScrapedTools] = useState<ScrapedTool[]>([]);
+  const [existingTools, setExistingTools] = useState<ExistingTool[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [progress, setProgress] = useState(0);
+  const [detailsProgress, setDetailsProgress] = useState(0);
   
   const [stats, setStats] = useState({
     total: 0,
     scraped: 0,
     saved: 0,
+    errors: 0,
+  });
+
+  const [detailsStats, setDetailsStats] = useState({
+    total: 0,
+    processed: 0,
+    faqAdded: 0,
+    howItWorksAdded: 0,
     errors: 0,
   });
 
@@ -192,6 +210,159 @@ const ToolsScraper = () => {
     }
   };
 
+  // Fetch existing tools from database
+  const fetchExistingTools = async () => {
+    const { data, error } = await supabase
+      .from('ai_tools')
+      .select('id, name, image')
+      .order('name');
+    
+    if (!error && data) {
+      setExistingTools(data);
+      setDetailsStats(prev => ({ ...prev, total: data.length }));
+    }
+    return data || [];
+  };
+
+  // Scrape FAQ and how_it_works for existing tools
+  const handleFetchDetails = async () => {
+    setIsFetchingDetails(true);
+    setDetailsProgress(0);
+    setDetailsStats({ total: 0, processed: 0, faqAdded: 0, howItWorksAdded: 0, errors: 0 });
+
+    try {
+      const tools = await fetchExistingTools();
+      if (tools.length === 0) {
+        toast({
+          title: isRTL ? 'لا توجد أدوات' : 'No Tools',
+          description: isRTL ? 'لا توجد أدوات في قاعدة البيانات' : 'No tools in database',
+          variant: 'destructive',
+        });
+        setIsFetchingDetails(false);
+        return;
+      }
+
+      setDetailsStats(prev => ({ ...prev, total: tools.length }));
+
+      for (let i = 0; i < tools.length; i++) {
+        const tool = tools[i];
+        setDetailsProgress(((i + 1) / tools.length) * 100);
+
+        try {
+          const { data, error } = await supabase.functions.invoke('scrape-aitoolsbot', {
+            body: { action: 'scrape-tool-details', toolId: tool.id }
+          });
+
+          if (error) throw error;
+
+          if (data.success) {
+            setDetailsStats(prev => ({
+              ...prev,
+              processed: prev.processed + 1,
+              faqAdded: prev.faqAdded + (data.data.faqCount || 0),
+              howItWorksAdded: prev.howItWorksAdded + (data.data.howItWorksCount || 0),
+            }));
+          }
+        } catch (err) {
+          console.error(`Error fetching details for ${tool.name}:`, err);
+          setDetailsStats(prev => ({ ...prev, errors: prev.errors + 1 }));
+        }
+
+        // Delay to avoid rate limiting
+        await new Promise(resolve => setTimeout(resolve, 2000));
+      }
+
+      toast({
+        title: isRTL ? 'اكتمل سحب التفاصيل' : 'Details Fetch Complete',
+        description: isRTL 
+          ? `تم معالجة ${detailsStats.processed} أداة`
+          : `Processed ${detailsStats.processed} tools`,
+      });
+    } catch (error) {
+      console.error('Fetch details error:', error);
+      toast({
+        title: isRTL ? 'خطأ' : 'Error',
+        description: error instanceof Error ? error.message : 'Failed to fetch details',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsFetchingDetails(false);
+    }
+  };
+
+  // Fix images - fetch proper image URLs instead of base64
+  const handleFixImages = async () => {
+    setIsFixingImages(true);
+    
+    try {
+      const tools = await fetchExistingTools();
+      const toolsWithBase64 = tools.filter(t => t.image?.startsWith('data:'));
+      
+      if (toolsWithBase64.length === 0) {
+        toast({
+          title: isRTL ? 'لا توجد صور للإصلاح' : 'No Images to Fix',
+          description: isRTL ? 'جميع الصور بصيغة صحيحة' : 'All images are in correct format',
+        });
+        setIsFixingImages(false);
+        return;
+      }
+
+      toast({
+        title: isRTL ? 'جاري إصلاح الصور' : 'Fixing Images',
+        description: isRTL 
+          ? `سيتم إصلاح ${toolsWithBase64.length} صورة`
+          : `Fixing ${toolsWithBase64.length} images`,
+      });
+
+      let fixed = 0;
+      for (const tool of toolsWithBase64) {
+        try {
+          // Try to get image from tool website
+          const { data, error } = await supabase.functions.invoke('scrape-aitoolsbot', {
+            body: { 
+              action: 'scrape-tool', 
+              url: `https://aitoolsbot.com/tool/${tool.name.toLowerCase().replace(/\s+/g, '-')}` 
+            }
+          });
+
+          if (data?.success && data.data?.image && !data.data.image.startsWith('data:')) {
+            await supabase
+              .from('ai_tools')
+              .update({ image: data.data.image })
+              .eq('id', tool.id);
+            fixed++;
+          } else {
+            // Set to null if can't get proper URL
+            await supabase
+              .from('ai_tools')
+              .update({ image: null })
+              .eq('id', tool.id);
+          }
+        } catch (err) {
+          console.error(`Error fixing image for ${tool.name}:`, err);
+        }
+
+        await new Promise(resolve => setTimeout(resolve, 1500));
+      }
+
+      toast({
+        title: isRTL ? 'تم إصلاح الصور' : 'Images Fixed',
+        description: isRTL 
+          ? `تم إصلاح ${fixed} صورة`
+          : `Fixed ${fixed} images`,
+      });
+    } catch (error) {
+      console.error('Fix images error:', error);
+      toast({
+        title: isRTL ? 'خطأ' : 'Error',
+        description: error instanceof Error ? error.message : 'Failed to fix images',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsFixingImages(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -289,6 +460,73 @@ const ToolsScraper = () => {
                 <Database className="h-4 w-4" />
                 {isRTL ? 'حفظ في قاعدة البيانات' : 'Save to Database'}
               </Button>
+            )}
+          </div>
+
+          {/* Separator */}
+          <div className="border-t pt-4 mt-4">
+            <h3 className="font-medium mb-3 flex items-center gap-2">
+              <FileQuestion className="h-4 w-4" />
+              {isRTL ? 'إدارة الأدوات الموجودة' : 'Manage Existing Tools'}
+            </h3>
+            
+            <div className="flex flex-wrap gap-2">
+              <Button 
+                onClick={handleFetchDetails} 
+                disabled={isFetchingDetails}
+                variant="outline"
+                className="gap-2"
+              >
+                {isFetchingDetails ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <FileQuestion className="h-4 w-4" />
+                )}
+                {isRTL ? 'سحب FAQ وخطوات الاستخدام' : 'Fetch FAQ & How It Works'}
+              </Button>
+
+              <Button 
+                onClick={handleFixImages} 
+                disabled={isFixingImages}
+                variant="outline"
+                className="gap-2"
+              >
+                {isFixingImages ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Image className="h-4 w-4" />
+                )}
+                {isRTL ? 'إصلاح الصور' : 'Fix Images'}
+              </Button>
+            </div>
+
+            {/* Details Progress */}
+            {isFetchingDetails && (
+              <div className="mt-4 space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span>{isRTL ? 'تقدم سحب التفاصيل' : 'Details Fetch Progress'}</span>
+                  <span>{Math.round(detailsProgress)}%</span>
+                </div>
+                <Progress value={detailsProgress} className="h-2" />
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2">
+                  <div className="bg-muted/50 rounded p-2 text-center text-sm">
+                    <div className="font-bold">{detailsStats.processed}</div>
+                    <div className="text-xs text-muted-foreground">{isRTL ? 'معالجة' : 'Processed'}</div>
+                  </div>
+                  <div className="bg-muted/50 rounded p-2 text-center text-sm">
+                    <div className="font-bold text-green-500">{detailsStats.faqAdded}</div>
+                    <div className="text-xs text-muted-foreground">FAQ</div>
+                  </div>
+                  <div className="bg-muted/50 rounded p-2 text-center text-sm">
+                    <div className="font-bold text-blue-500">{detailsStats.howItWorksAdded}</div>
+                    <div className="text-xs text-muted-foreground">{isRTL ? 'خطوات' : 'Steps'}</div>
+                  </div>
+                  <div className="bg-muted/50 rounded p-2 text-center text-sm">
+                    <div className="font-bold text-red-500">{detailsStats.errors}</div>
+                    <div className="text-xs text-muted-foreground">{isRTL ? 'أخطاء' : 'Errors'}</div>
+                  </div>
+                </div>
+              </div>
             )}
           </div>
         </CardContent>
