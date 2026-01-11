@@ -26,6 +26,21 @@ interface AITool {
   detailed_description_ar: string | null;
 }
 
+interface FAQ {
+  question: string;
+  question_ar?: string;
+  answer: string;
+  answer_ar?: string;
+}
+
+interface HowItWorks {
+  step_number: number;
+  title: string;
+  title_ar?: string;
+  description?: string;
+  description_ar?: string;
+}
+
 // Translate text using Gemini
 async function translateToArabic(text: string, geminiKey: string): Promise<string> {
   if (!text || text.trim() === '') return '';
@@ -51,8 +66,10 @@ async function translateToArabic(text: string, geminiKey: string): Promise<strin
   }
 }
 
-// Extract tool data using Gemini
-async function extractToolData(markdown: string, geminiKey: string): Promise<Partial<AITool>[]> {
+// Translate Arabic to English
+async function translateToEnglish(text: string, geminiKey: string): Promise<string> {
+  if (!text || text.trim() === '') return '';
+  
   try {
     const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`, {
       method: 'POST',
@@ -60,40 +77,31 @@ async function extractToolData(markdown: string, geminiKey: string): Promise<Par
       body: JSON.stringify({
         contents: [{
           parts: [{
-            text: `Extract AI tools from this content. Return a JSON array of tools with these fields:
-- name: tool name
-- description: short description (max 200 chars)
-- category: category name
-- pricing: "free", "freemium", or "paid"
-- website: tool URL
-- image: logo/image URL if available
-
-Content:
-${markdown.substring(0, 30000)}
-
-Return ONLY valid JSON array, no markdown or explanation.`
+            text: `Translate the following Arabic text to English. Only return the translation, nothing else:\n\n${text}`
           }]
-        }],
-        generationConfig: {
-          temperature: 0.1,
-          maxOutputTokens: 8000,
-        }
+        }]
       })
     });
     
     const data = await response.json();
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-    
-    // Clean and parse JSON
-    const jsonMatch = text.match(/\[[\s\S]*\]/);
-    if (jsonMatch) {
-      return JSON.parse(jsonMatch[0]);
-    }
-    return [];
+    return data.candidates?.[0]?.content?.parts?.[0]?.text || text;
   } catch (error) {
-    console.error('Extraction error:', error);
-    return [];
+    console.error('Translation error:', error);
+    return text;
   }
+}
+
+// Map pricing from Arabic to standard format
+function mapPricing(arabicPricing: string): string {
+  if (!arabicPricing) return 'freemium';
+  const lower = arabicPricing.toLowerCase();
+  
+  if (lower.includes('مجاني') && lower.includes('مدفوع')) return 'freemium';
+  if (lower.includes('تجربة مجانية') || lower.includes('trial')) return 'freemium';
+  if (lower.includes('مجاني') || lower.includes('free')) return 'free';
+  if (lower.includes('مدفوع') || lower.includes('paid')) return 'paid';
+  
+  return 'freemium';
 }
 
 Deno.serve(async (req) => {
@@ -103,7 +111,7 @@ Deno.serve(async (req) => {
 
   try {
     const body = await req.json();
-    const { action, url, limit = 100, offset = 0, tools } = body;
+    const { action, url, limit = 100, offset = 0, tools, toolId } = body;
     
     const firecrawlKey = Deno.env.get('FIRECRAWL_API_KEY');
     const geminiKey = Deno.env.get('GEMINI_API_KEY');
@@ -126,7 +134,7 @@ Deno.serve(async (req) => {
 
     const supabase = createClient(supabaseUrl!, supabaseKey!);
 
-    // Action: Auto scrape - Daily automated scraping of new tools
+    // Action: Auto scrape - Daily automated scraping of new tools with full details
     if (action === 'auto-scrape') {
       console.log('Starting auto-scrape for new tools...');
       
@@ -179,7 +187,6 @@ Deno.serve(async (req) => {
         .from('ai_tools')
         .select('website, name');
       
-      const existingWebsites = new Set((existingTools || []).map(t => t.website?.toLowerCase()));
       const existingNames = new Set((existingTools || []).map(t => t.name?.toLowerCase()));
 
       // Process each tool URL (limit to 10 per run to avoid timeout)
@@ -201,7 +208,7 @@ Deno.serve(async (req) => {
             },
             body: JSON.stringify({
               url: toolUrl,
-              formats: ['markdown'],
+              formats: ['markdown', 'html'],
               onlyMainContent: true,
             }),
           });
@@ -213,16 +220,15 @@ Deno.serve(async (req) => {
 
           const scrapeData = await scrapeResponse.json();
           const markdown = scrapeData.data?.markdown || scrapeData.markdown || '';
-          const metadata = scrapeData.data?.metadata || scrapeData.metadata || {};
 
-          // Extract tool info using Gemini
+          // Extract full tool info using Gemini
           const extractResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               contents: [{
                 parts: [{
-                  text: `Extract AI tool details from this page content. Return a JSON object with:
+                  text: `Extract complete AI tool details from this page content. Return a JSON object with:
 - name: tool name (in English)
 - name_ar: tool name (keep English name if no Arabic)
 - description: brief description in Arabic (the content is already in Arabic)
@@ -231,19 +237,21 @@ Deno.serve(async (req) => {
 - pricing: "مجاني" or "مجاني + مدفوع" or "مدفوع" or "تجربة مجانية"
 - website: official tool website URL (look for "زيارة الموقع" link)
 - image: image URL if found
-- features: array of key features in Arabic (extract from content, 5-8 items)
+- features: array of key features in Arabic (5-8 items)
 - use_cases: array of use cases in Arabic (3-5 items)
 - advantages: array of main advantages in Arabic (3-5 items)
 - rating: number 1-5 if available
+- how_it_works: array of objects with {step_number, title, description} explaining how to use the tool
+- faq: array of objects with {question, answer} for FAQ section
 
 Page URL: ${toolUrl}
 Content:
-${markdown.substring(0, 15000)}
+${markdown.substring(0, 20000)}
 
 Return ONLY valid JSON object.`
                 }]
               }],
-              generationConfig: { temperature: 0.1, maxOutputTokens: 4000 }
+              generationConfig: { temperature: 0.1, maxOutputTokens: 6000 }
             })
           });
 
@@ -267,17 +275,15 @@ Return ONLY valid JSON object.`
             continue;
           }
 
-          // Translate English fields to Arabic if needed
-          const description_ar = toolData.description || await translateToArabic(toolData.description || '', geminiKey);
+          // Translate fields
+          const description_ar = toolData.description || '';
           const detailed_description_ar = toolData.detailed_description || '';
 
-          // Also create English versions
           const [description_en, detailed_description_en] = await Promise.all([
             translateToEnglish(description_ar, geminiKey),
             translateToEnglish(detailed_description_ar, geminiKey),
           ]);
 
-          // Create English use cases and advantages
           const use_cases_en = await Promise.all(
             (toolData.use_cases || []).slice(0, 5).map((uc: string) => translateToEnglish(uc, geminiKey))
           );
@@ -307,21 +313,65 @@ Return ONLY valid JSON object.`
           };
 
           // Save to database
-          const { error } = await supabase
+          const { data: insertedTool, error } = await supabase
             .from('ai_tools')
-            .insert(finalTool);
+            .insert(finalTool)
+            .select('id')
+            .single();
 
           if (error) {
             console.error('Insert error:', error);
             results.errors++;
           } else {
+            // Save FAQ if available
+            if (toolData.faq && Array.isArray(toolData.faq) && toolData.faq.length > 0) {
+              const faqsToInsert = await Promise.all(
+                toolData.faq.slice(0, 10).map(async (faq: any, index: number) => {
+                  const [question_en, answer_en] = await Promise.all([
+                    translateToEnglish(faq.question || '', geminiKey),
+                    translateToEnglish(faq.answer || '', geminiKey),
+                  ]);
+                  return {
+                    tool_id: insertedTool.id,
+                    question: question_en,
+                    question_ar: faq.question || '',
+                    answer: answer_en,
+                    answer_ar: faq.answer || '',
+                    display_order: index,
+                  };
+                })
+              );
+              
+              await supabase.from('tool_faqs').insert(faqsToInsert);
+            }
+
+            // Save how_it_works if available
+            if (toolData.how_it_works && Array.isArray(toolData.how_it_works) && toolData.how_it_works.length > 0) {
+              const stepsToInsert = await Promise.all(
+                toolData.how_it_works.slice(0, 10).map(async (step: any) => {
+                  const [title_en, desc_en] = await Promise.all([
+                    translateToEnglish(step.title || '', geminiKey),
+                    translateToEnglish(step.description || '', geminiKey),
+                  ]);
+                  return {
+                    tool_id: insertedTool.id,
+                    step_number: step.step_number || 1,
+                    title: title_en,
+                    title_ar: step.title || '',
+                    description: desc_en,
+                    description_ar: step.description || '',
+                  };
+                })
+              );
+              
+              await supabase.from('tool_how_it_works').insert(stepsToInsert);
+            }
+
             results.saved++;
             results.newTools.push(finalTool.name);
           }
 
           results.scraped++;
-
-          // Small delay to avoid rate limits
           await new Promise(resolve => setTimeout(resolve, 1000));
 
         } catch (err) {
@@ -364,7 +414,6 @@ Return ONLY valid JSON object.`
         );
       }
 
-      // Filter tool URLs
       const toolUrls = (mapData.links || []).filter((link: string) => 
         link.includes('/tool/') && 
         !link.includes('/tools/') &&
@@ -388,7 +437,7 @@ Return ONLY valid JSON object.`
       );
     }
 
-    // Action: Scrape tool details from a specific URL
+    // Action: Scrape full tool details from a specific URL
     if (action === 'scrape-tool') {
       console.log(`Scraping tool: ${url}`);
       
@@ -417,14 +466,14 @@ Return ONLY valid JSON object.`
       const markdown = scrapeData.data?.markdown || scrapeData.markdown || '';
       const metadata = scrapeData.data?.metadata || scrapeData.metadata || {};
 
-      // Extract detailed info using Gemini
+      // Extract comprehensive tool info using Gemini
       const extractResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents: [{
             parts: [{
-              text: `Extract AI tool details from this page. Return a JSON object with:
+              text: `Extract complete AI tool details from this page. Return a JSON object with:
 - name: tool name
 - description: detailed description (100-300 chars)
 - detailed_description: full detailed description (500+ chars)
@@ -436,15 +485,18 @@ Return ONLY valid JSON object.`
 - use_cases: array of use cases (3-5 items)
 - advantages: array of advantages (3-5 items)
 - rating: number from 1-5 if available
+- how_it_works: array of objects with {step_number: number, title: string, description: string} explaining how the tool works (3-6 steps)
+- faq: array of objects with {question: string, answer: string} for frequently asked questions (3-8 items)
+- screenshots: array of image URLs found on the page
 
 Page URL: ${url}
 Content:
-${markdown.substring(0, 20000)}
+${markdown.substring(0, 25000)}
 
 Return ONLY valid JSON object, no markdown.`
             }]
           }],
-          generationConfig: { temperature: 0.1, maxOutputTokens: 4000 }
+          generationConfig: { temperature: 0.1, maxOutputTokens: 8000 }
         })
       });
 
@@ -461,7 +513,7 @@ Return ONLY valid JSON object, no markdown.`
         console.error('Parse error:', e);
       }
 
-      // Translate to Arabic
+      // Translate all fields to Arabic
       const [name_ar, description_ar, detailed_description_ar] = await Promise.all([
         translateToArabic(toolData.name || metadata.title || '', geminiKey),
         translateToArabic(toolData.description || '', geminiKey),
@@ -476,7 +528,28 @@ Return ONLY valid JSON object, no markdown.`
         (toolData.advantages || []).slice(0, 5).map((adv: string) => translateToArabic(adv, geminiKey))
       );
 
-      const finalTool: AITool = {
+      // Translate FAQ
+      const faq_translated = await Promise.all(
+        (toolData.faq || []).slice(0, 10).map(async (faq: any) => ({
+          question: faq.question || '',
+          question_ar: await translateToArabic(faq.question || '', geminiKey),
+          answer: faq.answer || '',
+          answer_ar: await translateToArabic(faq.answer || '', geminiKey),
+        }))
+      );
+
+      // Translate how_it_works
+      const how_it_works_translated = await Promise.all(
+        (toolData.how_it_works || []).slice(0, 10).map(async (step: any) => ({
+          step_number: step.step_number || 1,
+          title: step.title || '',
+          title_ar: await translateToArabic(step.title || '', geminiKey),
+          description: step.description || '',
+          description_ar: await translateToArabic(step.description || '', geminiKey),
+        }))
+      );
+
+      const finalTool = {
         name: toolData.name || metadata.title || 'Unknown Tool',
         name_ar: name_ar,
         description: toolData.description || metadata.description || '',
@@ -495,6 +568,9 @@ Return ONLY valid JSON object, no markdown.`
         advantages_ar: advantages_ar,
         detailed_description: toolData.detailed_description || null,
         detailed_description_ar: detailed_description_ar,
+        faq: faq_translated,
+        how_it_works: how_it_works_translated,
+        screenshots: toolData.screenshots || [],
       };
 
       return new Response(
@@ -503,7 +579,7 @@ Return ONLY valid JSON object, no markdown.`
       );
     }
 
-    // Action: Save tools to database
+    // Action: Save tools to database with FAQ and how_it_works
     if (action === 'save-tools') {
       if (!Array.isArray(tools) || tools.length === 0) {
         return new Response(
@@ -524,6 +600,8 @@ Return ONLY valid JSON object, no markdown.`
             .select('id')
             .or(`name.eq.${tool.name},website.eq.${tool.website}`)
             .maybeSingle();
+
+          let toolId: string;
 
           if (existing) {
             // Update existing tool
@@ -547,10 +625,11 @@ Return ONLY valid JSON object, no markdown.`
               .eq('id', existing.id);
             
             if (error) throw error;
+            toolId = existing.id;
             updated++;
           } else {
             // Insert new tool
-            const { error } = await supabase
+            const { data: newTool, error } = await supabase
               .from('ai_tools')
               .insert({
                 name: tool.name,
@@ -571,11 +650,49 @@ Return ONLY valid JSON object, no markdown.`
                 advantages_ar: tool.advantages_ar || [],
                 detailed_description: tool.detailed_description,
                 detailed_description_ar: tool.detailed_description_ar,
-              });
+              })
+              .select('id')
+              .single();
             
             if (error) throw error;
+            toolId = newTool.id;
             saved++;
           }
+
+          // Save FAQ if available
+          if (tool.faq && Array.isArray(tool.faq) && tool.faq.length > 0) {
+            // Delete existing FAQs for this tool
+            await supabase.from('tool_faqs').delete().eq('tool_id', toolId);
+            
+            const faqsToInsert = tool.faq.map((faq: any, index: number) => ({
+              tool_id: toolId,
+              question: faq.question || '',
+              question_ar: faq.question_ar || '',
+              answer: faq.answer || '',
+              answer_ar: faq.answer_ar || '',
+              display_order: index,
+            }));
+            
+            await supabase.from('tool_faqs').insert(faqsToInsert);
+          }
+
+          // Save how_it_works if available
+          if (tool.how_it_works && Array.isArray(tool.how_it_works) && tool.how_it_works.length > 0) {
+            // Delete existing steps for this tool
+            await supabase.from('tool_how_it_works').delete().eq('tool_id', toolId);
+            
+            const stepsToInsert = tool.how_it_works.map((step: any) => ({
+              tool_id: toolId,
+              step_number: step.step_number || 1,
+              title: step.title || '',
+              title_ar: step.title_ar || '',
+              description: step.description || '',
+              description_ar: step.description_ar || '',
+            }));
+            
+            await supabase.from('tool_how_it_works').insert(stepsToInsert);
+          }
+
         } catch (error) {
           console.error('Error saving tool:', tool.name, error);
           errors++;
@@ -588,8 +705,156 @@ Return ONLY valid JSON object, no markdown.`
       );
     }
 
+    // Action: Scrape details for existing tool by ID
+    if (action === 'scrape-tool-details') {
+      if (!toolId) {
+        return new Response(
+          JSON.stringify({ success: false, error: 'Tool ID required' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      // Get tool from database
+      const { data: tool, error: fetchError } = await supabase
+        .from('ai_tools')
+        .select('*')
+        .eq('id', toolId)
+        .single();
+
+      if (fetchError || !tool) {
+        return new Response(
+          JSON.stringify({ success: false, error: 'Tool not found' }),
+          { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      // Find tool on aitoolsbot
+      const searchUrl = `https://aitoolsbot.com/tool/${tool.name.toLowerCase().replace(/\s+/g, '-')}`;
+      
+      console.log(`Scraping details for: ${tool.name} from ${searchUrl}`);
+
+      const scrapeResponse = await fetch('https://api.firecrawl.dev/v1/scrape', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${firecrawlKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          url: searchUrl,
+          formats: ['markdown', 'html'],
+          onlyMainContent: true,
+        }),
+      });
+
+      if (!scrapeResponse.ok) {
+        return new Response(
+          JSON.stringify({ success: false, error: 'Could not find tool on aitoolsbot' }),
+          { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      const scrapeData = await scrapeResponse.json();
+      const markdown = scrapeData.data?.markdown || scrapeData.markdown || '';
+
+      // Extract FAQ and how_it_works
+      const extractResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{
+              text: `Extract FAQ and how-to-use information from this AI tool page. Return a JSON object with:
+- how_it_works: array of objects with {step_number: number, title: string, description: string} explaining how to use the tool (3-6 steps)
+- faq: array of objects with {question: string, answer: string} for frequently asked questions (3-8 items)
+
+Content:
+${markdown.substring(0, 20000)}
+
+Return ONLY valid JSON object.`
+            }]
+          }],
+          generationConfig: { temperature: 0.1, maxOutputTokens: 4000 }
+        })
+      });
+
+      const extractData = await extractResponse.json();
+      const extractText = extractData.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      
+      let details: any = {};
+      try {
+        const jsonMatch = extractText.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+          details = JSON.parse(jsonMatch[0]);
+        }
+      } catch (e) {
+        console.error('Parse error:', e);
+      }
+
+      // Translate and save FAQ
+      if (details.faq && Array.isArray(details.faq) && details.faq.length > 0) {
+        // Delete existing FAQs
+        await supabase.from('tool_faqs').delete().eq('tool_id', toolId);
+        
+        const faqsToInsert = await Promise.all(
+          details.faq.slice(0, 10).map(async (faq: any, index: number) => {
+            const [question_ar, answer_ar] = await Promise.all([
+              translateToArabic(faq.question || '', geminiKey),
+              translateToArabic(faq.answer || '', geminiKey),
+            ]);
+            return {
+              tool_id: toolId,
+              question: faq.question || '',
+              question_ar,
+              answer: faq.answer || '',
+              answer_ar,
+              display_order: index,
+            };
+          })
+        );
+        
+        await supabase.from('tool_faqs').insert(faqsToInsert);
+      }
+
+      // Translate and save how_it_works
+      if (details.how_it_works && Array.isArray(details.how_it_works) && details.how_it_works.length > 0) {
+        // Delete existing steps
+        await supabase.from('tool_how_it_works').delete().eq('tool_id', toolId);
+        
+        const stepsToInsert = await Promise.all(
+          details.how_it_works.slice(0, 10).map(async (step: any) => {
+            const [title_ar, description_ar] = await Promise.all([
+              translateToArabic(step.title || '', geminiKey),
+              translateToArabic(step.description || '', geminiKey),
+            ]);
+            return {
+              tool_id: toolId,
+              step_number: step.step_number || 1,
+              title: step.title || '',
+              title_ar,
+              description: step.description || '',
+              description_ar,
+            };
+          })
+        );
+        
+        await supabase.from('tool_how_it_works').insert(stepsToInsert);
+      }
+
+      return new Response(
+        JSON.stringify({ 
+          success: true, 
+          data: {
+            toolId,
+            faqCount: details.faq?.length || 0,
+            howItWorksCount: details.how_it_works?.length || 0,
+          }
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     return new Response(
-      JSON.stringify({ success: false, error: 'Invalid action. Use: auto-scrape, map, scrape-tool, save-tools' }),
+      JSON.stringify({ success: false, error: 'Invalid action. Use: auto-scrape, map, scrape-tool, save-tools, scrape-tool-details' }),
       { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
 
@@ -601,41 +866,3 @@ Return ONLY valid JSON object, no markdown.`
     );
   }
 });
-
-// Helper: Translate Arabic to English
-async function translateToEnglish(text: string, geminiKey: string): Promise<string> {
-  if (!text || text.trim() === '') return '';
-  
-  try {
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{
-          parts: [{
-            text: `Translate the following Arabic text to English. Only return the translation, nothing else:\n\n${text}`
-          }]
-        }]
-      })
-    });
-    
-    const data = await response.json();
-    return data.candidates?.[0]?.content?.parts?.[0]?.text || text;
-  } catch (error) {
-    console.error('Translation error:', error);
-    return text;
-  }
-}
-
-// Helper: Map pricing from Arabic to standard format
-function mapPricing(arabicPricing: string): string {
-  if (!arabicPricing) return 'freemium';
-  const lower = arabicPricing.toLowerCase();
-  
-  if (lower.includes('مجاني') && lower.includes('مدفوع')) return 'freemium';
-  if (lower.includes('تجربة مجانية') || lower.includes('trial')) return 'freemium';
-  if (lower.includes('مجاني') || lower.includes('free')) return 'free';
-  if (lower.includes('مدفوع') || lower.includes('paid')) return 'paid';
-  
-  return 'freemium';
-}
