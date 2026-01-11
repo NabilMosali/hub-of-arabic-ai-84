@@ -1050,6 +1050,91 @@ export type Database = {
         }
         Relationships: []
       }
+      tool_faqs: {
+        Row: {
+          answer: string
+          answer_ar: string | null
+          created_at: string
+          display_order: number | null
+          id: string
+          question: string
+          question_ar: string | null
+          tool_id: string
+        }
+        Insert: {
+          answer: string
+          answer_ar?: string | null
+          created_at?: string
+          display_order?: number | null
+          id?: string
+          question: string
+          question_ar?: string | null
+          tool_id: string
+        }
+        Update: {
+          answer?: string
+          answer_ar?: string | null
+          created_at?: string
+          display_order?: number | null
+          id?: string
+          question?: string
+          question_ar?: string | null
+          tool_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tool_faqs_tool_id_fkey"
+            columns: ["tool_id"]
+            isOneToOne: false
+            referencedRelation: "ai_tools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tool_how_it_works: {
+        Row: {
+          created_at: string
+          description: string | null
+          description_ar: string | null
+          icon: string | null
+          id: string
+          step_number: number
+          title: string
+          title_ar: string | null
+          tool_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          description_ar?: string | null
+          icon?: string | null
+          id?: string
+          step_number?: number
+          title: string
+          title_ar?: string | null
+          tool_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          description_ar?: string | null
+          icon?: string | null
+          id?: string
+          step_number?: number
+          title?: string
+          title_ar?: string | null
+          tool_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tool_how_it_works_tool_id_fkey"
+            columns: ["tool_id"]
+            isOneToOne: false
+            referencedRelation: "ai_tools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tool_reviews: {
         Row: {
           created_at: string
