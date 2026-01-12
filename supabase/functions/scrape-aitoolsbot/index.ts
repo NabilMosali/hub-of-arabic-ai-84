@@ -728,10 +728,22 @@ Return ONLY valid JSON object, no markdown.`
         );
       }
 
+      // Clean the tool name - remove any unwanted suffixes
+      let cleanName = tool.name
+        .replace(/ - موقع AItoolsBot لـ أدوات الذكاء الاصطناعي/g, '')
+        .replace(/موقع AItoolsBot لـ أدوات الذكاء الاصطناعي/g, '')
+        .trim();
+
+      // Create URL-friendly name
+      const urlName = cleanName
+        .replace(/\s+/g, '-')
+        .replace(/\./g, '-')
+        .replace(/--+/g, '-');
+
       // Find tool on aitoolsbot
-      const searchUrl = `https://aitoolsbot.com/tool/${tool.name.toLowerCase().replace(/\s+/g, '-')}`;
+      const searchUrl = `https://aitoolsbot.com/tool/${urlName}`;
       
-      console.log(`Scraping details for: ${tool.name} from ${searchUrl}`);
+      console.log(`Scraping details for: ${cleanName} from ${searchUrl}`);
 
       const scrapeResponse = await fetch('https://api.firecrawl.dev/v1/scrape', {
         method: 'POST',
@@ -747,25 +759,48 @@ Return ONLY valid JSON object, no markdown.`
       });
 
       if (!scrapeResponse.ok) {
-        return new Response(
-          JSON.stringify({ success: false, error: 'Could not find tool on aitoolsbot' }),
-          { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
+        console.log(`Tool not found at ${searchUrl}, trying alternate URL...`);
+        // Try without special character replacement
+        const altUrl = `https://aitoolsbot.com/tool/${cleanName.replace(/\s+/g, '-')}`;
+        const altResponse = await fetch('https://api.firecrawl.dev/v1/scrape', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${firecrawlKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            url: altUrl,
+            formats: ['markdown', 'html'],
+            onlyMainContent: true,
+          }),
+        });
+        
+        if (!altResponse.ok) {
+          return new Response(
+            JSON.stringify({ success: false, error: `Could not find tool on aitoolsbot. Tried: ${searchUrl}` }),
+            { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+        
+        const altData = await altResponse.json();
+        var markdown = altData.data?.markdown || altData.markdown || '';
+      } else {
+        const scrapeData = await scrapeResponse.json();
+        var markdown = scrapeData.data?.markdown || scrapeData.markdown || '';
       }
 
-      const scrapeData = await scrapeResponse.json();
-      const markdown = scrapeData.data?.markdown || scrapeData.markdown || '';
-
-      // Extract FAQ and how_it_works
+      // Extract FAQ and how_it_works - content is already in Arabic
       const extractResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents: [{
             parts: [{
-              text: `Extract FAQ and how-to-use information from this AI tool page. Return a JSON object with:
-- how_it_works: array of objects with {step_number: number, title: string, description: string} explaining how to use the tool (3-6 steps)
-- faq: array of objects with {question: string, answer: string} for frequently asked questions (3-8 items)
+              text: `Extract FAQ and how-to-use information from this AI tool page. The content is in Arabic. Return a JSON object with:
+- how_it_works: array of objects with {step_number: number, title_ar: string, description_ar: string} explaining how to use the tool (look for section "طريقة العمل" or numbered steps). Extract 3-6 steps.
+- faq: array of objects with {question_ar: string, answer_ar: string} for frequently asked questions (look for section "الأسئلة الشائعة"). Extract 3-8 items.
+
+IMPORTANT: Keep the Arabic text as-is, do not translate. The title_ar and description_ar should be in Arabic.
 
 Content:
 ${markdown.substring(0, 20000)}
@@ -790,6 +825,9 @@ Return ONLY valid JSON object.`
         console.error('Parse error:', e);
       }
 
+      let faqCount = 0;
+      let howItWorksCount = 0;
+
       // Translate and save FAQ
       if (details.faq && Array.isArray(details.faq) && details.faq.length > 0) {
         // Delete existing FAQs
@@ -797,15 +835,19 @@ Return ONLY valid JSON object.`
         
         const faqsToInsert = await Promise.all(
           details.faq.slice(0, 10).map(async (faq: any, index: number) => {
-            const [question_ar, answer_ar] = await Promise.all([
-              translateToArabic(faq.question || '', geminiKey),
-              translateToArabic(faq.answer || '', geminiKey),
+            // Arabic content is already there, translate to English
+            const question_ar = faq.question_ar || faq.question || '';
+            const answer_ar = faq.answer_ar || faq.answer || '';
+            
+            const [question_en, answer_en] = await Promise.all([
+              translateToEnglish(question_ar, geminiKey),
+              translateToEnglish(answer_ar, geminiKey),
             ]);
             return {
               tool_id: toolId,
-              question: faq.question || '',
+              question: question_en,
               question_ar,
-              answer: faq.answer || '',
+              answer: answer_en,
               answer_ar,
               display_order: index,
             };
@@ -813,6 +855,7 @@ Return ONLY valid JSON object.`
         );
         
         await supabase.from('tool_faqs').insert(faqsToInsert);
+        faqCount = faqsToInsert.length;
       }
 
       // Translate and save how_it_works
@@ -821,23 +864,28 @@ Return ONLY valid JSON object.`
         await supabase.from('tool_how_it_works').delete().eq('tool_id', toolId);
         
         const stepsToInsert = await Promise.all(
-          details.how_it_works.slice(0, 10).map(async (step: any) => {
-            const [title_ar, description_ar] = await Promise.all([
-              translateToArabic(step.title || '', geminiKey),
-              translateToArabic(step.description || '', geminiKey),
+          details.how_it_works.slice(0, 10).map(async (step: any, index: number) => {
+            // Arabic content is already there, translate to English
+            const title_ar = step.title_ar || step.title || '';
+            const description_ar = step.description_ar || step.description || '';
+            
+            const [title_en, description_en] = await Promise.all([
+              translateToEnglish(title_ar, geminiKey),
+              translateToEnglish(description_ar, geminiKey),
             ]);
             return {
               tool_id: toolId,
-              step_number: step.step_number || 1,
-              title: step.title || '',
+              step_number: step.step_number || (index + 1),
+              title: title_en,
               title_ar,
-              description: step.description || '',
+              description: description_en,
               description_ar,
             };
           })
         );
         
         await supabase.from('tool_how_it_works').insert(stepsToInsert);
+        howItWorksCount = stepsToInsert.length;
       }
 
       return new Response(
@@ -845,8 +893,9 @@ Return ONLY valid JSON object.`
           success: true, 
           data: {
             toolId,
-            faqCount: details.faq?.length || 0,
-            howItWorksCount: details.how_it_works?.length || 0,
+            toolName: cleanName,
+            faqCount,
+            howItWorksCount,
           }
         }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
