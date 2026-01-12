@@ -10,7 +10,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
 import { 
   Globe, Search, Download, RefreshCw, CheckCircle, XCircle, 
-  Loader2, Play, Pause, Database, ExternalLink, FileQuestion, Image
+  Loader2, Play, Pause, Database, ExternalLink, FileQuestion, Image, Type
 } from 'lucide-react';
 
 interface ScrapedTool {
@@ -43,6 +43,7 @@ const ToolsScraper = () => {
   const [isPaused, setIsPaused] = useState(false);
   const [isFetchingDetails, setIsFetchingDetails] = useState(false);
   const [isFixingImages, setIsFixingImages] = useState(false);
+  const [isFixingNames, setIsFixingNames] = useState(false);
   
   const [toolUrls, setToolUrls] = useState<string[]>([]);
   const [scrapedTools, setScrapedTools] = useState<ScrapedTool[]>([]);
@@ -363,6 +364,75 @@ const ToolsScraper = () => {
     }
   };
 
+  // Fix tool names - remove "موقع AItoolsBot لـ أدوات الذكاء الاصطناعي"
+  const handleFixNames = async () => {
+    setIsFixingNames(true);
+    
+    try {
+      // Get tools with problematic names
+      const { data: badTools, error } = await supabase
+        .from('ai_tools')
+        .select('id, name, name_ar')
+        .or('name.ilike.%موقع AItoolsBot%,name_ar.ilike.%موقع AItoolsBot%');
+
+      if (error) throw error;
+
+      if (!badTools || badTools.length === 0) {
+        toast({
+          title: isRTL ? 'لا توجد أسماء للإصلاح' : 'No Names to Fix',
+          description: isRTL ? 'جميع الأسماء صحيحة' : 'All names are correct',
+        });
+        setIsFixingNames(false);
+        return;
+      }
+
+      toast({
+        title: isRTL ? 'جاري إصلاح الأسماء' : 'Fixing Names',
+        description: isRTL 
+          ? `سيتم إصلاح ${badTools.length} أداة`
+          : `Fixing ${badTools.length} tools`,
+      });
+
+      let fixed = 0;
+      const suffixToRemove = ' - موقع AItoolsBot لـ أدوات الذكاء الاصطناعي';
+
+      for (const tool of badTools) {
+        try {
+          const cleanName = tool.name.replace(suffixToRemove, '').trim();
+          const cleanNameAr = tool.name_ar.replace(suffixToRemove, '').trim();
+
+          await supabase
+            .from('ai_tools')
+            .update({ 
+              name: cleanName,
+              name_ar: cleanNameAr 
+            })
+            .eq('id', tool.id);
+          
+          fixed++;
+        } catch (err) {
+          console.error(`Error fixing name for ${tool.name}:`, err);
+        }
+      }
+
+      toast({
+        title: isRTL ? 'تم إصلاح الأسماء' : 'Names Fixed',
+        description: isRTL 
+          ? `تم إصلاح ${fixed} أداة`
+          : `Fixed ${fixed} tools`,
+      });
+    } catch (error) {
+      console.error('Fix names error:', error);
+      toast({
+        title: isRTL ? 'خطأ' : 'Error',
+        description: error instanceof Error ? error.message : 'Failed to fix names',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsFixingNames(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -497,6 +567,20 @@ const ToolsScraper = () => {
                   <Image className="h-4 w-4" />
                 )}
                 {isRTL ? 'إصلاح الصور' : 'Fix Images'}
+              </Button>
+
+              <Button 
+                onClick={handleFixNames} 
+                disabled={isFixingNames}
+                variant="outline"
+                className="gap-2"
+              >
+                {isFixingNames ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Type className="h-4 w-4" />
+                )}
+                {isRTL ? 'إصلاح الأسماء' : 'Fix Names'}
               </Button>
             </div>
 
