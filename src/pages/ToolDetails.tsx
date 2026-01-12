@@ -4,7 +4,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { ExternalLink, Star, CheckCircle2, Globe, Users, Zap, Target, Award, Share2, Copy, Check } from 'lucide-react';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { ExternalLink, Star, CheckCircle2, Globe, Users, Zap, Target, Award, Share2, Copy, Check, HelpCircle, ListOrdered } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { ReviewSection } from '@/components/tools/ReviewSection';
 import { ScreenshotGallery } from '@/components/tools/ScreenshotGallery';
@@ -46,11 +47,32 @@ interface SimilarTool {
   category: string;
 }
 
+interface FAQ {
+  id: string;
+  question: string;
+  question_ar: string | null;
+  answer: string;
+  answer_ar: string | null;
+  display_order: number | null;
+}
+
+interface HowItWorks {
+  id: string;
+  step_number: number;
+  title: string;
+  title_ar: string | null;
+  description: string | null;
+  description_ar: string | null;
+  icon: string | null;
+}
+
 const ToolDetails: React.FC = () => {
   const { id } = useParams();
   const { isRTL } = useLanguage();
   const [tool, setTool] = useState<Tool | null>(null);
   const [similarTools, setSimilarTools] = useState<SimilarTool[]>([]);
+  const [faqs, setFaqs] = useState<FAQ[]>([]);
+  const [howItWorks, setHowItWorks] = useState<HowItWorks[]>([]);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
 
@@ -74,6 +96,24 @@ const ToolDetails: React.FC = () => {
           .limit(12);
         
         if (similar) setSimilarTools(similar as SimilarTool[]);
+
+        // Fetch FAQs
+        const { data: faqData } = await supabase
+          .from('tool_faqs')
+          .select('*')
+          .eq('tool_id', id)
+          .order('display_order', { ascending: true });
+        
+        if (faqData) setFaqs(faqData as FAQ[]);
+
+        // Fetch How It Works
+        const { data: howData } = await supabase
+          .from('tool_how_it_works')
+          .select('*')
+          .eq('tool_id', id)
+          .order('step_number', { ascending: true });
+        
+        if (howData) setHowItWorks(howData as HowItWorks[]);
       }
       setLoading(false);
     };
@@ -492,6 +532,101 @@ const ToolDetails: React.FC = () => {
                         </Badge>
                       ))}
                     </div>
+                  </CardContent>
+                </Card>
+              </motion.section>
+            )}
+
+            {/* How It Works Section */}
+            {howItWorks.length > 0 && (
+              <motion.section
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.55 }}
+              >
+                <Card className="border-border/50 bg-card/80 backdrop-blur-sm overflow-hidden">
+                  <div className="bg-gradient-to-r from-blue-500/10 to-indigo-500/10 px-6 py-4 border-b border-border/50">
+                    <h2 className="text-xl font-bold text-foreground flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center">
+                        <ListOrdered className="h-5 w-5 text-blue-500" />
+                      </div>
+                      {isRTL ? 'كيف تعمل الأداة' : 'How It Works'}
+                    </h2>
+                  </div>
+                  <CardContent className="p-6">
+                    <div className="relative">
+                      {/* Timeline line */}
+                      <div className="absolute top-0 bottom-0 w-0.5 bg-gradient-to-b from-blue-500 via-indigo-500 to-purple-500 left-6 md:left-8" style={{ transform: 'translateX(-50%)' }} />
+                      
+                      <div className="space-y-6">
+                        {howItWorks.map((step, i) => (
+                          <motion.div
+                            key={step.id}
+                            initial={{ opacity: 0, x: isRTL ? 20 : -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: 0.1 * i }}
+                            className="relative flex gap-4 md:gap-6"
+                          >
+                            {/* Step number */}
+                            <div className="relative z-10 w-12 h-12 md:w-16 md:h-16 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/25 flex-shrink-0">
+                              <span className="text-white font-bold text-lg md:text-xl">{step.step_number}</span>
+                            </div>
+                            
+                            {/* Content */}
+                            <div className="flex-1 bg-muted/30 rounded-xl p-4 md:p-5 hover:bg-muted/50 transition-colors border border-transparent hover:border-blue-500/20">
+                              <h3 className="font-semibold text-foreground text-lg mb-2">
+                                {isRTL ? (step.title_ar || step.title) : step.title}
+                              </h3>
+                              {(step.description || step.description_ar) && (
+                                <p className="text-muted-foreground leading-relaxed">
+                                  {isRTL ? (step.description_ar || step.description) : (step.description || step.description_ar)}
+                                </p>
+                              )}
+                            </div>
+                          </motion.div>
+                        ))}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.section>
+            )}
+
+            {/* FAQ Section */}
+            {faqs.length > 0 && (
+              <motion.section
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.6 }}
+              >
+                <Card className="border-border/50 bg-card/80 backdrop-blur-sm overflow-hidden">
+                  <div className="bg-gradient-to-r from-orange-500/10 to-amber-500/10 px-6 py-4 border-b border-border/50">
+                    <h2 className="text-xl font-bold text-foreground flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-orange-500/20 flex items-center justify-center">
+                        <HelpCircle className="h-5 w-5 text-orange-500" />
+                      </div>
+                      {isRTL ? 'الأسئلة الشائعة' : 'FAQ'}
+                    </h2>
+                  </div>
+                  <CardContent className="p-6">
+                    <Accordion type="single" collapsible className="space-y-3">
+                      {faqs.map((faq, i) => (
+                        <AccordionItem 
+                          key={faq.id} 
+                          value={faq.id}
+                          className="border border-border/50 rounded-xl px-4 bg-muted/20 hover:bg-muted/40 transition-colors data-[state=open]:bg-muted/40"
+                        >
+                          <AccordionTrigger className="hover:no-underline py-4">
+                            <span className="text-foreground font-medium text-right flex-1">
+                              {isRTL ? (faq.question_ar || faq.question) : faq.question}
+                            </span>
+                          </AccordionTrigger>
+                          <AccordionContent className="pb-4 text-muted-foreground leading-relaxed">
+                            {isRTL ? (faq.answer_ar || faq.answer) : faq.answer}
+                          </AccordionContent>
+                        </AccordionItem>
+                      ))}
+                    </Accordion>
                   </CardContent>
                 </Card>
               </motion.section>
