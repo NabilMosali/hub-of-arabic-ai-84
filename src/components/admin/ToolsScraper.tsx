@@ -10,7 +10,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
 import { 
   Globe, Search, Download, RefreshCw, CheckCircle, XCircle, 
-  Loader2, Play, Pause, Database, ExternalLink, FileQuestion, Image, Type
+  Loader2, Play, Pause, Database, ExternalLink, FileQuestion, Image, Type, Zap
 } from 'lucide-react';
 
 interface ScrapedTool {
@@ -44,6 +44,8 @@ const ToolsScraper = () => {
   const [isFetchingDetails, setIsFetchingDetails] = useState(false);
   const [isFixingImages, setIsFixingImages] = useState(false);
   const [isFixingNames, setIsFixingNames] = useState(false);
+  const [isBatchScraping, setIsBatchScraping] = useState(false);
+  const [batchPaused, setBatchPaused] = useState(false);
   
   const [toolUrls, setToolUrls] = useState<string[]>([]);
   const [scrapedTools, setScrapedTools] = useState<ScrapedTool[]>([]);
@@ -65,6 +67,16 @@ const ToolsScraper = () => {
     faqAdded: 0,
     howItWorksAdded: 0,
     errors: 0,
+  });
+
+  const [batchStats, setBatchStats] = useState({
+    total: 828,
+    processed: 0,
+    imagesUpdated: 0,
+    faqAdded: 0,
+    howItWorksAdded: 0,
+    errors: 0,
+    currentOffset: 0,
   });
 
   // Step 1: Map the website to discover tool URLs
@@ -433,6 +445,88 @@ const ToolsScraper = () => {
     }
   };
 
+  // Batch scrape all tools for images, FAQ, and how_it_works
+  const handleBatchScrape = async () => {
+    setIsBatchScraping(true);
+    setBatchPaused(false);
+    
+    // Get total count first
+    const { count } = await supabase
+      .from('ai_tools')
+      .select('*', { count: 'exact', head: true });
+    
+    const totalTools = count || 828;
+    setBatchStats(prev => ({ ...prev, total: totalTools }));
+
+    let currentOffset = batchStats.currentOffset;
+    const batchSize = 5; // Process 5 tools at a time
+
+    while (currentOffset < totalTools && !batchPaused) {
+      try {
+        const { data, error } = await supabase.functions.invoke('scrape-aitoolsbot', {
+          body: { 
+            action: 'batch-scrape-details', 
+            limit: batchSize, 
+            offset: currentOffset 
+          }
+        });
+
+        if (error) throw error;
+
+        if (data.success && data.data) {
+          setBatchStats(prev => ({
+            ...prev,
+            processed: prev.processed + data.data.processed,
+            imagesUpdated: prev.imagesUpdated + data.data.imagesUpdated,
+            faqAdded: prev.faqAdded + data.data.faqAdded,
+            howItWorksAdded: prev.howItWorksAdded + data.data.howItWorksAdded,
+            errors: prev.errors + data.data.errors,
+            currentOffset: data.data.nextOffset,
+          }));
+
+          currentOffset = data.data.nextOffset;
+
+          if (!data.data.hasMore) {
+            break;
+          }
+        }
+      } catch (err) {
+        console.error('Batch scrape error:', err);
+        setBatchStats(prev => ({ ...prev, errors: prev.errors + 1 }));
+      }
+
+      // Small delay between batches
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+
+    setIsBatchScraping(false);
+    
+    if (!batchPaused) {
+      toast({
+        title: isRTL ? 'اكتمل السحب الشامل' : 'Batch Scraping Complete',
+        description: isRTL 
+          ? `تم معالجة ${batchStats.processed} أداة، ${batchStats.imagesUpdated} صورة، ${batchStats.faqAdded} FAQ`
+          : `Processed ${batchStats.processed} tools, ${batchStats.imagesUpdated} images, ${batchStats.faqAdded} FAQs`,
+      });
+    }
+  };
+
+  const handlePauseBatchScrape = () => {
+    setBatchPaused(true);
+  };
+
+  const handleResetBatchProgress = () => {
+    setBatchStats({
+      total: 828,
+      processed: 0,
+      imagesUpdated: 0,
+      faqAdded: 0,
+      howItWorksAdded: 0,
+      errors: 0,
+      currentOffset: 0,
+    });
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -536,8 +630,84 @@ const ToolsScraper = () => {
           {/* Separator */}
           <div className="border-t pt-4 mt-4">
             <h3 className="font-medium mb-3 flex items-center gap-2">
+              <Zap className="h-4 w-4 text-yellow-500" />
+              {isRTL ? 'السحب الشامل (صور + تفاصيل + FAQ)' : 'Batch Scrape (Images + Details + FAQ)'}
+            </h3>
+            
+            <div className="flex flex-wrap gap-2 mb-4">
+              {!isBatchScraping ? (
+                <Button 
+                  onClick={handleBatchScrape} 
+                  className="gap-2 bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600"
+                >
+                  <Zap className="h-4 w-4" />
+                  {batchStats.currentOffset > 0 
+                    ? (isRTL ? `استئناف من ${batchStats.currentOffset}` : `Resume from ${batchStats.currentOffset}`)
+                    : (isRTL ? 'بدء السحب الشامل' : 'Start Batch Scraping')
+                  }
+                </Button>
+              ) : (
+                <Button 
+                  onClick={handlePauseBatchScrape} 
+                  variant="secondary"
+                  className="gap-2"
+                >
+                  <Pause className="h-4 w-4" />
+                  {isRTL ? 'إيقاف مؤقت' : 'Pause'}
+                </Button>
+              )}
+              
+              {batchStats.currentOffset > 0 && !isBatchScraping && (
+                <Button 
+                  onClick={handleResetBatchProgress} 
+                  variant="outline"
+                  className="gap-2"
+                >
+                  <RefreshCw className="h-4 w-4" />
+                  {isRTL ? 'إعادة من البداية' : 'Reset Progress'}
+                </Button>
+              )}
+            </div>
+
+            {/* Batch Progress */}
+            {(isBatchScraping || batchStats.processed > 0) && (
+              <div className="space-y-2 mb-4">
+                <div className="flex justify-between text-sm">
+                  <span>{isRTL ? 'التقدم الشامل' : 'Batch Progress'}</span>
+                  <span>{batchStats.processed} / {batchStats.total} ({Math.round((batchStats.processed / batchStats.total) * 100)}%)</span>
+                </div>
+                <Progress value={(batchStats.processed / batchStats.total) * 100} className="h-3" />
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mt-3">
+                  <div className="bg-primary/10 rounded-lg p-3 text-center">
+                    <div className="text-xl font-bold">{batchStats.processed}</div>
+                    <div className="text-xs text-muted-foreground">{isRTL ? 'تم المعالجة' : 'Processed'}</div>
+                  </div>
+                  <div className="bg-purple-500/10 rounded-lg p-3 text-center">
+                    <div className="text-xl font-bold text-purple-500">{batchStats.imagesUpdated}</div>
+                    <div className="text-xs text-muted-foreground">{isRTL ? 'صور محدثة' : 'Images'}</div>
+                  </div>
+                  <div className="bg-green-500/10 rounded-lg p-3 text-center">
+                    <div className="text-xl font-bold text-green-500">{batchStats.faqAdded}</div>
+                    <div className="text-xs text-muted-foreground">FAQ</div>
+                  </div>
+                  <div className="bg-blue-500/10 rounded-lg p-3 text-center">
+                    <div className="text-xl font-bold text-blue-500">{batchStats.howItWorksAdded}</div>
+                    <div className="text-xs text-muted-foreground">{isRTL ? 'خطوات' : 'Steps'}</div>
+                  </div>
+                  <div className="bg-red-500/10 rounded-lg p-3 text-center">
+                    <div className="text-xl font-bold text-red-500">{batchStats.errors}</div>
+                    <div className="text-xs text-muted-foreground">{isRTL ? 'أخطاء' : 'Errors'}</div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Separator - Old Tools */}
+          <div className="border-t pt-4 mt-4">
+            <h3 className="font-medium mb-3 flex items-center gap-2">
               <FileQuestion className="h-4 w-4" />
-              {isRTL ? 'إدارة الأدوات الموجودة' : 'Manage Existing Tools'}
+              {isRTL ? 'أدوات إضافية' : 'Additional Tools'}
             </h3>
             
             <div className="flex flex-wrap gap-2">
