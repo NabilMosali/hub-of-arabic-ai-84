@@ -46,7 +46,7 @@ async function translateToArabic(text: string, geminiKey: string): Promise<strin
   if (!text || text.trim() === '') return '';
   
   try {
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`, {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiKey}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -71,7 +71,7 @@ async function translateToEnglish(text: string, geminiKey: string): Promise<stri
   if (!text || text.trim() === '') return '';
   
   try {
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`, {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiKey}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -222,7 +222,7 @@ Deno.serve(async (req) => {
           const markdown = scrapeData.data?.markdown || scrapeData.markdown || '';
 
           // Extract full tool info using Gemini
-          const extractResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`, {
+          const extractResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiKey}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -467,7 +467,7 @@ Return ONLY valid JSON object.`
       const metadata = scrapeData.data?.metadata || scrapeData.metadata || {};
 
       // Extract comprehensive tool info using Gemini
-      const extractResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`, {
+      const extractResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiKey}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -790,7 +790,7 @@ Return ONLY valid JSON object, no markdown.`
       }
 
       // Extract FAQ and how_it_works - content is already in Arabic
-      const extractResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`, {
+      const extractResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiKey}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1004,7 +1004,7 @@ Return ONLY valid JSON object.`
           const html = scrapeData.data?.html || scrapeData.html || '';
 
           // Extract image, FAQ, and how_it_works using Gemini
-          const extractResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`, {
+          const extractResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiKey}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -1146,10 +1146,204 @@ Return ONLY valid JSON object.`
       );
     }
 
+    // Action: Generate details using AI without scraping (fallback when Firecrawl credits are low)
+    if (action === 'generate-details') {
+      const batchSize = limit || 10;
+      const startOffset = offset || 0;
+
+      console.log(`Generating AI details: offset=${startOffset}, limit=${batchSize}`);
+
+      // Get tools that need FAQ/how_it_works
+      const { data: toolsToProcess, error: fetchError } = await supabase
+        .from('ai_tools')
+        .select('id, name, name_ar, description, description_ar, category, website, image')
+        .order('name')
+        .range(startOffset, startOffset + batchSize - 1);
+
+      if (fetchError) {
+        return new Response(
+          JSON.stringify({ success: false, error: fetchError.message }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      if (!toolsToProcess || toolsToProcess.length === 0) {
+        return new Response(
+          JSON.stringify({ success: true, data: { processed: 0, message: 'No more tools to process' } }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      // Check existing FAQs and how_it_works
+      const toolIds = toolsToProcess.map(t => t.id);
+      const { data: existingFaqs } = await supabase
+        .from('tool_faqs')
+        .select('tool_id')
+        .in('tool_id', toolIds);
+      
+      const { data: existingSteps } = await supabase
+        .from('tool_how_it_works')
+        .select('tool_id')
+        .in('tool_id', toolIds);
+
+      const toolsWithFaq = new Set((existingFaqs || []).map(f => f.tool_id));
+      const toolsWithSteps = new Set((existingSteps || []).map(s => s.tool_id));
+
+      const results = {
+        processed: 0,
+        faqAdded: 0,
+        howItWorksAdded: 0,
+        skipped: 0,
+        errors: 0,
+        details: [] as any[],
+      };
+
+      for (const tool of toolsToProcess) {
+        // Skip if already has FAQ and steps
+        if (toolsWithFaq.has(tool.id) && toolsWithSteps.has(tool.id)) {
+          results.skipped++;
+          results.details.push({ name: tool.name, status: 'skipped', reason: 'already has data' });
+          continue;
+        }
+
+        try {
+          console.log(`Generating details for: ${tool.name}`);
+
+          // Generate FAQ and how_it_works using AI
+          const generateResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [{
+                  text: `Generate FAQ and how-to-use guide for this AI tool.
+
+Tool Name: ${tool.name}
+Description: ${tool.description || tool.description_ar || 'AI tool'}
+Category: ${tool.category}
+Website: ${tool.website}
+
+Return a JSON object with:
+- faq: array of 5 objects with {question_ar: string, answer_ar: string} - questions and answers in Arabic about this tool (pricing, features, usage, alternatives, etc.)
+- how_it_works: array of 4 objects with {step_number: number, title_ar: string, description_ar: string} - steps in Arabic explaining how to use this tool
+
+Make the content realistic, helpful, and specific to this tool.
+Return ONLY valid JSON object.`
+                }]
+              }],
+              generationConfig: { temperature: 0.7, maxOutputTokens: 3000 }
+            })
+          });
+
+          const generateData = await generateResponse.json();
+          console.log(`Gemini response for ${tool.name}:`, JSON.stringify(generateData).substring(0, 500));
+          
+          const generateText = generateData.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+          console.log(`Generated text for ${tool.name}:`, generateText.substring(0, 300));
+          
+          let generated: any = {};
+          try {
+            const jsonMatch = generateText.match(/\{[\s\S]*\}/);
+            if (jsonMatch) {
+              generated = JSON.parse(jsonMatch[0]);
+              console.log(`Parsed JSON for ${tool.name}: faq=${generated.faq?.length || 0}, how_it_works=${generated.how_it_works?.length || 0}`);
+            } else {
+              console.log(`No JSON found for ${tool.name}`);
+            }
+          } catch (e) {
+            console.error(`Parse error for ${tool.name}:`, e);
+            results.errors++;
+            results.details.push({ name: tool.name, status: 'error', reason: 'parse error' });
+            continue;
+          }
+
+          // Save FAQ if not exists
+          if (!toolsWithFaq.has(tool.id) && generated.faq && Array.isArray(generated.faq) && generated.faq.length > 0) {
+            const faqsToInsert = await Promise.all(
+              generated.faq.slice(0, 8).map(async (faq: any, index: number) => {
+                const question_ar = faq.question_ar || faq.question || '';
+                const answer_ar = faq.answer_ar || faq.answer || '';
+                
+                const [question_en, answer_en] = await Promise.all([
+                  translateToEnglish(question_ar, geminiKey),
+                  translateToEnglish(answer_ar, geminiKey),
+                ]);
+                return {
+                  tool_id: tool.id,
+                  question: question_en,
+                  question_ar,
+                  answer: answer_en,
+                  answer_ar,
+                  display_order: index,
+                };
+              })
+            );
+            
+            await supabase.from('tool_faqs').insert(faqsToInsert);
+            results.faqAdded += faqsToInsert.length;
+          }
+
+          // Save how_it_works if not exists
+          if (!toolsWithSteps.has(tool.id) && generated.how_it_works && Array.isArray(generated.how_it_works) && generated.how_it_works.length > 0) {
+            const stepsToInsert = await Promise.all(
+              generated.how_it_works.slice(0, 6).map(async (step: any, index: number) => {
+                const title_ar = step.title_ar || step.title || '';
+                const description_ar = step.description_ar || step.description || '';
+                
+                const [title_en, description_en] = await Promise.all([
+                  translateToEnglish(title_ar, geminiKey),
+                  translateToEnglish(description_ar, geminiKey),
+                ]);
+                return {
+                  tool_id: tool.id,
+                  step_number: step.step_number || (index + 1),
+                  title: title_en,
+                  title_ar,
+                  description: description_en,
+                  description_ar,
+                };
+              })
+            );
+            
+            await supabase.from('tool_how_it_works').insert(stepsToInsert);
+            results.howItWorksAdded += stepsToInsert.length;
+          }
+
+          results.processed++;
+          results.details.push({ 
+            name: tool.name, 
+            status: 'success',
+            faq: generated.faq?.length || 0,
+            howItWorks: generated.how_it_works?.length || 0,
+          });
+
+          // Small delay to avoid rate limiting
+          await new Promise(resolve => setTimeout(resolve, 500));
+
+        } catch (err) {
+          console.error(`Error generating for ${tool.name}:`, err);
+          results.errors++;
+          results.details.push({ name: tool.name, status: 'error', error: String(err) });
+        }
+      }
+
+      return new Response(
+        JSON.stringify({ 
+          success: true, 
+          data: {
+            ...results,
+            nextOffset: startOffset + batchSize,
+            hasMore: toolsToProcess.length === batchSize,
+          }
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     return new Response(
-      JSON.stringify({ success: false, error: 'Invalid action. Use: auto-scrape, map, scrape-tool, save-tools, scrape-tool-details' }),
+      JSON.stringify({ success: false, error: 'Invalid action. Use: auto-scrape, map, scrape-tool, save-tools, scrape-tool-details, generate-details' }),
       { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+      );
 
   } catch (error) {
     console.error('Error:', error);

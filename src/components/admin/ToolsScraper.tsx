@@ -10,7 +10,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
 import { 
   Globe, Search, Download, RefreshCw, CheckCircle, XCircle, 
-  Loader2, Play, Pause, Database, ExternalLink, FileQuestion, Image, Type, Zap
+  Loader2, Play, Pause, Database, ExternalLink, FileQuestion, Image, Type, Zap, Sparkles
 } from 'lucide-react';
 
 interface ScrapedTool {
@@ -46,6 +46,8 @@ const ToolsScraper = () => {
   const [isFixingNames, setIsFixingNames] = useState(false);
   const [isBatchScraping, setIsBatchScraping] = useState(false);
   const [batchPaused, setBatchPaused] = useState(false);
+  const [isGeneratingAI, setIsGeneratingAI] = useState(false);
+  const [aiPaused, setAiPaused] = useState(false);
   
   const [toolUrls, setToolUrls] = useState<string[]>([]);
   const [scrapedTools, setScrapedTools] = useState<ScrapedTool[]>([]);
@@ -75,6 +77,16 @@ const ToolsScraper = () => {
     imagesUpdated: 0,
     faqAdded: 0,
     howItWorksAdded: 0,
+    errors: 0,
+    currentOffset: 0,
+  });
+
+  const [aiStats, setAiStats] = useState({
+    total: 828,
+    processed: 0,
+    faqAdded: 0,
+    howItWorksAdded: 0,
+    skipped: 0,
     errors: 0,
     currentOffset: 0,
   });
@@ -527,6 +539,88 @@ const ToolsScraper = () => {
     });
   };
 
+  // Generate FAQ and how_it_works using AI (no scraping needed)
+  const handleGenerateAI = async () => {
+    setIsGeneratingAI(true);
+    setAiPaused(false);
+    
+    // Get total count first
+    const { count } = await supabase
+      .from('ai_tools')
+      .select('*', { count: 'exact', head: true });
+    
+    const totalTools = count || 828;
+    setAiStats(prev => ({ ...prev, total: totalTools }));
+
+    let currentOffset = aiStats.currentOffset;
+    const batchSize = 5; // Process 5 tools at a time
+
+    while (currentOffset < totalTools && !aiPaused) {
+      try {
+        const { data, error } = await supabase.functions.invoke('scrape-aitoolsbot', {
+          body: { 
+            action: 'generate-details', 
+            limit: batchSize, 
+            offset: currentOffset 
+          }
+        });
+
+        if (error) throw error;
+
+        if (data.success && data.data) {
+          setAiStats(prev => ({
+            ...prev,
+            processed: prev.processed + data.data.processed + (data.data.skipped || 0),
+            faqAdded: prev.faqAdded + data.data.faqAdded,
+            howItWorksAdded: prev.howItWorksAdded + data.data.howItWorksAdded,
+            skipped: prev.skipped + (data.data.skipped || 0),
+            errors: prev.errors + data.data.errors,
+            currentOffset: data.data.nextOffset,
+          }));
+
+          currentOffset = data.data.nextOffset;
+
+          if (!data.data.hasMore) {
+            break;
+          }
+        }
+      } catch (err) {
+        console.error('AI generation error:', err);
+        setAiStats(prev => ({ ...prev, errors: prev.errors + 1 }));
+      }
+
+      // Small delay between batches
+      await new Promise(resolve => setTimeout(resolve, 300));
+    }
+
+    setIsGeneratingAI(false);
+    
+    if (!aiPaused) {
+      toast({
+        title: isRTL ? 'اكتمل التوليد بالذكاء الاصطناعي' : 'AI Generation Complete',
+        description: isRTL 
+          ? `تم معالجة ${aiStats.processed} أداة، ${aiStats.faqAdded} FAQ، ${aiStats.howItWorksAdded} خطوة`
+          : `Processed ${aiStats.processed} tools, ${aiStats.faqAdded} FAQs, ${aiStats.howItWorksAdded} steps`,
+      });
+    }
+  };
+
+  const handlePauseAI = () => {
+    setAiPaused(true);
+  };
+
+  const handleResetAIProgress = () => {
+    setAiStats({
+      total: 828,
+      processed: 0,
+      faqAdded: 0,
+      howItWorksAdded: 0,
+      skipped: 0,
+      errors: 0,
+      currentOffset: 0,
+    });
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -696,6 +790,88 @@ const ToolsScraper = () => {
                   </div>
                   <div className="bg-red-500/10 rounded-lg p-3 text-center">
                     <div className="text-xl font-bold text-red-500">{batchStats.errors}</div>
+                    <div className="text-xs text-muted-foreground">{isRTL ? 'أخطاء' : 'Errors'}</div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* AI Generation Section */}
+          <div className="border-t pt-4 mt-4">
+            <h3 className="font-medium mb-3 flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-purple-500" />
+              {isRTL ? 'توليد التفاصيل بالذكاء الاصطناعي (بدون سحب)' : 'Generate Details with AI (No Scraping)'}
+            </h3>
+            <p className="text-sm text-muted-foreground mb-3">
+              {isRTL 
+                ? 'يولّد FAQ وخطوات الاستخدام باستخدام الذكاء الاصطناعي بناءً على معلومات الأداة الموجودة'
+                : 'Generates FAQ and how-to-use steps using AI based on existing tool information'
+              }
+            </p>
+            
+            <div className="flex flex-wrap gap-2 mb-4">
+              {!isGeneratingAI ? (
+                <Button 
+                  onClick={handleGenerateAI} 
+                  className="gap-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600"
+                >
+                  <Sparkles className="h-4 w-4" />
+                  {aiStats.currentOffset > 0 
+                    ? (isRTL ? `استئناف من ${aiStats.currentOffset}` : `Resume from ${aiStats.currentOffset}`)
+                    : (isRTL ? 'بدء التوليد بالذكاء الاصطناعي' : 'Start AI Generation')
+                  }
+                </Button>
+              ) : (
+                <Button 
+                  onClick={handlePauseAI} 
+                  variant="secondary"
+                  className="gap-2"
+                >
+                  <Pause className="h-4 w-4" />
+                  {isRTL ? 'إيقاف مؤقت' : 'Pause'}
+                </Button>
+              )}
+              
+              {aiStats.currentOffset > 0 && !isGeneratingAI && (
+                <Button 
+                  onClick={handleResetAIProgress} 
+                  variant="outline"
+                  className="gap-2"
+                >
+                  <RefreshCw className="h-4 w-4" />
+                  {isRTL ? 'إعادة من البداية' : 'Reset Progress'}
+                </Button>
+              )}
+            </div>
+
+            {/* AI Progress */}
+            {(isGeneratingAI || aiStats.processed > 0) && (
+              <div className="space-y-2 mb-4">
+                <div className="flex justify-between text-sm">
+                  <span>{isRTL ? 'تقدم التوليد' : 'Generation Progress'}</span>
+                  <span>{aiStats.processed} / {aiStats.total} ({Math.round((aiStats.processed / aiStats.total) * 100)}%)</span>
+                </div>
+                <Progress value={(aiStats.processed / aiStats.total) * 100} className="h-3" />
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mt-3">
+                  <div className="bg-primary/10 rounded-lg p-3 text-center">
+                    <div className="text-xl font-bold">{aiStats.processed}</div>
+                    <div className="text-xs text-muted-foreground">{isRTL ? 'تم المعالجة' : 'Processed'}</div>
+                  </div>
+                  <div className="bg-gray-500/10 rounded-lg p-3 text-center">
+                    <div className="text-xl font-bold text-gray-500">{aiStats.skipped}</div>
+                    <div className="text-xs text-muted-foreground">{isRTL ? 'تم تخطيه' : 'Skipped'}</div>
+                  </div>
+                  <div className="bg-green-500/10 rounded-lg p-3 text-center">
+                    <div className="text-xl font-bold text-green-500">{aiStats.faqAdded}</div>
+                    <div className="text-xs text-muted-foreground">FAQ</div>
+                  </div>
+                  <div className="bg-blue-500/10 rounded-lg p-3 text-center">
+                    <div className="text-xl font-bold text-blue-500">{aiStats.howItWorksAdded}</div>
+                    <div className="text-xs text-muted-foreground">{isRTL ? 'خطوات' : 'Steps'}</div>
+                  </div>
+                  <div className="bg-red-500/10 rounded-lg p-3 text-center">
+                    <div className="text-xl font-bold text-red-500">{aiStats.errors}</div>
                     <div className="text-xs text-muted-foreground">{isRTL ? 'أخطاء' : 'Errors'}</div>
                   </div>
                 </div>
