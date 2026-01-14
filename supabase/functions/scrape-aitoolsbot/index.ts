@@ -902,6 +902,250 @@ Return ONLY valid JSON object.`
       );
     }
 
+    // Action: Batch scrape images and details for all tools
+    if (action === 'batch-scrape-details') {
+      const batchSize = limit || 10;
+      const startOffset = offset || 0;
+
+      console.log(`Batch scraping details: offset=${startOffset}, limit=${batchSize}`);
+
+      // Get tools that need details/images
+      const { data: toolsToProcess, error: fetchError } = await supabase
+        .from('ai_tools')
+        .select('id, name, name_ar, image, website')
+        .order('name')
+        .range(startOffset, startOffset + batchSize - 1);
+
+      if (fetchError) {
+        return new Response(
+          JSON.stringify({ success: false, error: fetchError.message }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      if (!toolsToProcess || toolsToProcess.length === 0) {
+        return new Response(
+          JSON.stringify({ success: true, data: { processed: 0, message: 'No more tools to process' } }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      const results = {
+        processed: 0,
+        imagesUpdated: 0,
+        faqAdded: 0,
+        howItWorksAdded: 0,
+        errors: 0,
+        details: [] as any[],
+      };
+
+      for (const tool of toolsToProcess) {
+        try {
+          // Clean the tool name
+          let cleanName = tool.name
+            .replace(/ - موقع AItoolsBot لـ أدوات الذكاء الاصطناعي/g, '')
+            .replace(/موقع AItoolsBot لـ أدوات الذكاء الاصطناعي/g, '')
+            .trim();
+
+          // Create URL-friendly name
+          const urlName = cleanName
+            .replace(/\s+/g, '-')
+            .replace(/\./g, '-')
+            .replace(/--+/g, '-');
+
+          const searchUrl = `https://aitoolsbot.com/tool/${urlName}`;
+          console.log(`Processing: ${cleanName} from ${searchUrl}`);
+
+          // Scrape the tool page
+          const scrapeResponse = await fetch('https://api.firecrawl.dev/v1/scrape', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${firecrawlKey}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              url: searchUrl,
+              formats: ['markdown', 'html'],
+              onlyMainContent: false, // Get full page to find images
+            }),
+          });
+
+          let scrapeData: any = null;
+          if (scrapeResponse.ok) {
+            scrapeData = await scrapeResponse.json();
+          } else {
+            // Try alternate URL
+            const altUrl = `https://aitoolsbot.com/tool/${cleanName.replace(/\s+/g, '-')}`;
+            const altResponse = await fetch('https://api.firecrawl.dev/v1/scrape', {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${firecrawlKey}`,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                url: altUrl,
+                formats: ['markdown', 'html'],
+                onlyMainContent: false,
+              }),
+            });
+            if (altResponse.ok) {
+              scrapeData = await altResponse.json();
+            }
+          }
+
+          if (!scrapeData) {
+            console.log(`Could not scrape ${cleanName}`);
+            results.errors++;
+            results.details.push({ name: cleanName, status: 'not_found' });
+            continue;
+          }
+
+          const markdown = scrapeData.data?.markdown || scrapeData.markdown || '';
+          const html = scrapeData.data?.html || scrapeData.html || '';
+
+          // Extract image, FAQ, and how_it_works using Gemini
+          const extractResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [{
+                  text: `Extract tool information from this page. Return a JSON object with:
+- image: the tool's logo/icon URL (look for img tags with logo, icon in class or alt. The image should be a direct URL like https://..., NOT a base64 data URL. Look for favicon or logo images.)
+- how_it_works: array of objects with {step_number: number, title_ar: string, description_ar: string} for "طريقة العمل" section (3-6 steps)
+- faq: array of objects with {question_ar: string, answer_ar: string} for "الأسئلة الشائعة" section (3-8 items)
+
+IMPORTANT: 
+- For images, prefer URLs that end in .png, .jpg, .jpeg, .svg, .webp
+- Do NOT return base64 data URLs
+- Keep Arabic text as-is for FAQ and how_it_works
+
+HTML content for image extraction:
+${html.substring(0, 10000)}
+
+Markdown content for FAQ/How it works:
+${markdown.substring(0, 15000)}
+
+Return ONLY valid JSON object.`
+                }]
+              }],
+              generationConfig: { temperature: 0.1, maxOutputTokens: 4000 }
+            })
+          });
+
+          const extractData = await extractResponse.json();
+          const extractText = extractData.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+          
+          let extracted: any = {};
+          try {
+            const jsonMatch = extractText.match(/\{[\s\S]*\}/);
+            if (jsonMatch) {
+              extracted = JSON.parse(jsonMatch[0]);
+            }
+          } catch (e) {
+            console.error('Parse error:', e);
+          }
+
+          // Update image if found and current is null or base64
+          if (extracted.image && 
+              !extracted.image.startsWith('data:') && 
+              extracted.image.startsWith('http') &&
+              (!tool.image || tool.image.startsWith('data:'))) {
+            await supabase
+              .from('ai_tools')
+              .update({ image: extracted.image })
+              .eq('id', tool.id);
+            results.imagesUpdated++;
+          }
+
+          // Save FAQ
+          if (extracted.faq && Array.isArray(extracted.faq) && extracted.faq.length > 0) {
+            await supabase.from('tool_faqs').delete().eq('tool_id', tool.id);
+            
+            const faqsToInsert = await Promise.all(
+              extracted.faq.slice(0, 10).map(async (faq: any, index: number) => {
+                const question_ar = faq.question_ar || faq.question || '';
+                const answer_ar = faq.answer_ar || faq.answer || '';
+                
+                const [question_en, answer_en] = await Promise.all([
+                  translateToEnglish(question_ar, geminiKey),
+                  translateToEnglish(answer_ar, geminiKey),
+                ]);
+                return {
+                  tool_id: tool.id,
+                  question: question_en,
+                  question_ar,
+                  answer: answer_en,
+                  answer_ar,
+                  display_order: index,
+                };
+              })
+            );
+            
+            await supabase.from('tool_faqs').insert(faqsToInsert);
+            results.faqAdded += faqsToInsert.length;
+          }
+
+          // Save how_it_works
+          if (extracted.how_it_works && Array.isArray(extracted.how_it_works) && extracted.how_it_works.length > 0) {
+            await supabase.from('tool_how_it_works').delete().eq('tool_id', tool.id);
+            
+            const stepsToInsert = await Promise.all(
+              extracted.how_it_works.slice(0, 10).map(async (step: any, index: number) => {
+                const title_ar = step.title_ar || step.title || '';
+                const description_ar = step.description_ar || step.description || '';
+                
+                const [title_en, description_en] = await Promise.all([
+                  translateToEnglish(title_ar, geminiKey),
+                  translateToEnglish(description_ar, geminiKey),
+                ]);
+                return {
+                  tool_id: tool.id,
+                  step_number: step.step_number || (index + 1),
+                  title: title_en,
+                  title_ar,
+                  description: description_en,
+                  description_ar,
+                };
+              })
+            );
+            
+            await supabase.from('tool_how_it_works').insert(stepsToInsert);
+            results.howItWorksAdded += stepsToInsert.length;
+          }
+
+          results.processed++;
+          results.details.push({ 
+            name: cleanName, 
+            status: 'success',
+            image: extracted.image ? true : false,
+            faq: extracted.faq?.length || 0,
+            howItWorks: extracted.how_it_works?.length || 0,
+          });
+
+          // Delay to avoid rate limiting
+          await new Promise(resolve => setTimeout(resolve, 1500));
+
+        } catch (err) {
+          console.error(`Error processing ${tool.name}:`, err);
+          results.errors++;
+          results.details.push({ name: tool.name, status: 'error', error: String(err) });
+        }
+      }
+
+      return new Response(
+        JSON.stringify({ 
+          success: true, 
+          data: {
+            ...results,
+            nextOffset: startOffset + batchSize,
+            hasMore: toolsToProcess.length === batchSize,
+          }
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     return new Response(
       JSON.stringify({ success: false, error: 'Invalid action. Use: auto-scrape, map, scrape-tool, save-tools, scrape-tool-details' }),
       { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
