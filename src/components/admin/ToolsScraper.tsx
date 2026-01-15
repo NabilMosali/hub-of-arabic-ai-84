@@ -91,6 +91,17 @@ const ToolsScraper = () => {
     currentOffset: 0,
   });
 
+  const [isFetchingImages, setIsFetchingImages] = useState(false);
+  const [imagesPaused, setImagesPaused] = useState(false);
+  const [imageStats, setImageStats] = useState({
+    total: 828,
+    processed: 0,
+    imagesUpdated: 0,
+    skipped: 0,
+    errors: 0,
+    currentOffset: 0,
+  });
+
   // Step 1: Map the website to discover tool URLs
   const handleMapWebsite = async () => {
     setIsMapping(true);
@@ -621,6 +632,86 @@ const ToolsScraper = () => {
     });
   };
 
+  // Fetch images using Clearbit and Google Favicons
+  const handleFetchImages = async () => {
+    setIsFetchingImages(true);
+    setImagesPaused(false);
+    
+    // Get total count first
+    const { count } = await supabase
+      .from('ai_tools')
+      .select('*', { count: 'exact', head: true });
+    
+    const totalTools = count || 828;
+    setImageStats(prev => ({ ...prev, total: totalTools }));
+
+    let currentOffset = imageStats.currentOffset;
+    const batchSize = 20; // Process 20 tools at a time
+
+    while (currentOffset < totalTools && !imagesPaused) {
+      try {
+        const { data, error } = await supabase.functions.invoke('scrape-aitoolsbot', {
+          body: { 
+            action: 'fetch-images', 
+            limit: batchSize, 
+            offset: currentOffset 
+          }
+        });
+
+        if (error) throw error;
+
+        if (data.success && data.data) {
+          setImageStats(prev => ({
+            ...prev,
+            processed: prev.processed + data.data.processed + (data.data.skipped || 0),
+            imagesUpdated: prev.imagesUpdated + data.data.imagesUpdated,
+            skipped: prev.skipped + (data.data.skipped || 0),
+            errors: prev.errors + data.data.errors,
+            currentOffset: data.data.nextOffset,
+          }));
+
+          currentOffset = data.data.nextOffset;
+
+          if (!data.data.hasMore) {
+            break;
+          }
+        }
+      } catch (err) {
+        console.error('Image fetch error:', err);
+        setImageStats(prev => ({ ...prev, errors: prev.errors + 1 }));
+      }
+
+      // Small delay between batches
+      await new Promise(resolve => setTimeout(resolve, 200));
+    }
+
+    setIsFetchingImages(false);
+    
+    if (!imagesPaused) {
+      toast({
+        title: isRTL ? 'اكتمل سحب الصور' : 'Image Fetch Complete',
+        description: isRTL 
+          ? `تم تحديث ${imageStats.imagesUpdated} صورة`
+          : `Updated ${imageStats.imagesUpdated} images`,
+      });
+    }
+  };
+
+  const handlePauseFetchImages = () => {
+    setImagesPaused(true);
+  };
+
+  const handleResetImageProgress = () => {
+    setImageStats({
+      total: 828,
+      processed: 0,
+      imagesUpdated: 0,
+      skipped: 0,
+      errors: 0,
+      currentOffset: 0,
+    });
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -872,6 +963,84 @@ const ToolsScraper = () => {
                   </div>
                   <div className="bg-red-500/10 rounded-lg p-3 text-center">
                     <div className="text-xl font-bold text-red-500">{aiStats.errors}</div>
+                    <div className="text-xs text-muted-foreground">{isRTL ? 'أخطاء' : 'Errors'}</div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Image Fetch Section */}
+          <div className="border-t pt-4 mt-4">
+            <h3 className="font-medium mb-3 flex items-center gap-2">
+              <Image className="h-4 w-4 text-green-500" />
+              {isRTL ? 'سحب الصور (Clearbit + Google Favicons)' : 'Fetch Images (Clearbit + Google Favicons)'}
+            </h3>
+            <p className="text-sm text-muted-foreground mb-3">
+              {isRTL 
+                ? 'يسحب صور الأدوات من مواقعها الأصلية باستخدام Clearbit Logo API و Google Favicons'
+                : 'Fetches tool images from their original websites using Clearbit Logo API and Google Favicons'
+              }
+            </p>
+            
+            <div className="flex flex-wrap gap-2 mb-4">
+              {!isFetchingImages ? (
+                <Button 
+                  onClick={handleFetchImages} 
+                  className="gap-2 bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600"
+                >
+                  <Image className="h-4 w-4" />
+                  {imageStats.currentOffset > 0 
+                    ? (isRTL ? `استئناف من ${imageStats.currentOffset}` : `Resume from ${imageStats.currentOffset}`)
+                    : (isRTL ? 'بدء سحب الصور' : 'Start Fetching Images')
+                  }
+                </Button>
+              ) : (
+                <Button 
+                  onClick={handlePauseFetchImages} 
+                  variant="secondary"
+                  className="gap-2"
+                >
+                  <Pause className="h-4 w-4" />
+                  {isRTL ? 'إيقاف مؤقت' : 'Pause'}
+                </Button>
+              )}
+              
+              {imageStats.currentOffset > 0 && !isFetchingImages && (
+                <Button 
+                  onClick={handleResetImageProgress} 
+                  variant="outline"
+                  className="gap-2"
+                >
+                  <RefreshCw className="h-4 w-4" />
+                  {isRTL ? 'إعادة من البداية' : 'Reset Progress'}
+                </Button>
+              )}
+            </div>
+
+            {/* Image Progress */}
+            {(isFetchingImages || imageStats.processed > 0) && (
+              <div className="space-y-2 mb-4">
+                <div className="flex justify-between text-sm">
+                  <span>{isRTL ? 'تقدم سحب الصور' : 'Image Fetch Progress'}</span>
+                  <span>{imageStats.processed} / {imageStats.total} ({Math.round((imageStats.processed / imageStats.total) * 100)}%)</span>
+                </div>
+                <Progress value={(imageStats.processed / imageStats.total) * 100} className="h-3" />
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3">
+                  <div className="bg-primary/10 rounded-lg p-3 text-center">
+                    <div className="text-xl font-bold">{imageStats.processed}</div>
+                    <div className="text-xs text-muted-foreground">{isRTL ? 'تم المعالجة' : 'Processed'}</div>
+                  </div>
+                  <div className="bg-green-500/10 rounded-lg p-3 text-center">
+                    <div className="text-xl font-bold text-green-500">{imageStats.imagesUpdated}</div>
+                    <div className="text-xs text-muted-foreground">{isRTL ? 'صور محدثة' : 'Updated'}</div>
+                  </div>
+                  <div className="bg-gray-500/10 rounded-lg p-3 text-center">
+                    <div className="text-xl font-bold text-gray-500">{imageStats.skipped}</div>
+                    <div className="text-xs text-muted-foreground">{isRTL ? 'تم تخطيه' : 'Skipped'}</div>
+                  </div>
+                  <div className="bg-red-500/10 rounded-lg p-3 text-center">
+                    <div className="text-xl font-bold text-red-500">{imageStats.errors}</div>
                     <div className="text-xs text-muted-foreground">{isRTL ? 'أخطاء' : 'Errors'}</div>
                   </div>
                 </div>

@@ -1340,8 +1340,147 @@ Return ONLY valid JSON object.`
       );
     }
 
+    // Action: Fetch images using Clearbit and Google Favicons
+    if (action === 'fetch-images') {
+      const batchSize = limit || 20;
+      const startOffset = offset || 0;
+
+      console.log(`Fetching images: offset=${startOffset}, limit=${batchSize}`);
+
+      // Get tools without images or with base64/null images
+      const { data: toolsToProcess, error: fetchError } = await supabase
+        .from('ai_tools')
+        .select('id, name, website, image')
+        .order('name')
+        .range(startOffset, startOffset + batchSize - 1);
+
+      if (fetchError) {
+        return new Response(
+          JSON.stringify({ success: false, error: fetchError.message }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      if (!toolsToProcess || toolsToProcess.length === 0) {
+        return new Response(
+          JSON.stringify({ success: true, data: { processed: 0, message: 'No more tools to process' } }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      const results = {
+        processed: 0,
+        imagesUpdated: 0,
+        skipped: 0,
+        errors: 0,
+        details: [] as any[],
+      };
+
+      for (const tool of toolsToProcess) {
+        // Skip if already has a valid image URL
+        if (tool.image && !tool.image.startsWith('data:') && tool.image.startsWith('http')) {
+          results.skipped++;
+          results.details.push({ name: tool.name, status: 'skipped', reason: 'already has image' });
+          continue;
+        }
+
+        try {
+          let imageUrl: string | null = null;
+          let domain = '';
+
+          // Extract domain from website URL
+          try {
+            const url = new URL(tool.website);
+            domain = url.hostname.replace('www.', '');
+          } catch {
+            domain = tool.website.replace(/^https?:\/\//, '').replace('www.', '').split('/')[0];
+          }
+
+          console.log(`Fetching image for ${tool.name} from domain: ${domain}`);
+
+          // Method 1: Try Clearbit Logo API (high quality)
+          const clearbitUrl = `https://logo.clearbit.com/${domain}`;
+          try {
+            const clearbitResponse = await fetch(clearbitUrl, { method: 'HEAD' });
+            if (clearbitResponse.ok) {
+              imageUrl = clearbitUrl;
+              console.log(`Found Clearbit logo for ${tool.name}`);
+            }
+          } catch (e) {
+            console.log(`Clearbit failed for ${domain}`);
+          }
+
+          // Method 2: Try Google Favicons API (fallback)
+          if (!imageUrl) {
+            const googleFaviconUrl = `https://www.google.com/s2/favicons?domain=${domain}&sz=128`;
+            try {
+              const googleResponse = await fetch(googleFaviconUrl, { method: 'HEAD' });
+              if (googleResponse.ok) {
+                imageUrl = googleFaviconUrl;
+                console.log(`Found Google favicon for ${tool.name}`);
+              }
+            } catch (e) {
+              console.log(`Google favicon failed for ${domain}`);
+            }
+          }
+
+          // Method 3: Try DuckDuckGo icons
+          if (!imageUrl) {
+            const duckduckgoUrl = `https://icons.duckduckgo.com/ip3/${domain}.ico`;
+            try {
+              const duckResponse = await fetch(duckduckgoUrl, { method: 'HEAD' });
+              if (duckResponse.ok) {
+                imageUrl = duckduckgoUrl;
+                console.log(`Found DuckDuckGo icon for ${tool.name}`);
+              }
+            } catch (e) {
+              console.log(`DuckDuckGo failed for ${domain}`);
+            }
+          }
+
+          if (imageUrl) {
+            // Update database with the image URL
+            const { error: updateError } = await supabase
+              .from('ai_tools')
+              .update({ image: imageUrl })
+              .eq('id', tool.id);
+
+            if (updateError) {
+              console.error(`Update error for ${tool.name}:`, updateError);
+              results.errors++;
+              results.details.push({ name: tool.name, status: 'error', error: updateError.message });
+            } else {
+              results.imagesUpdated++;
+              results.details.push({ name: tool.name, status: 'success', image: imageUrl });
+            }
+          } else {
+            results.details.push({ name: tool.name, status: 'no-image', domain });
+          }
+
+          results.processed++;
+
+        } catch (err) {
+          console.error(`Error processing ${tool.name}:`, err);
+          results.errors++;
+          results.details.push({ name: tool.name, status: 'error', error: String(err) });
+        }
+      }
+
+      return new Response(
+        JSON.stringify({ 
+          success: true, 
+          data: {
+            ...results,
+            nextOffset: startOffset + batchSize,
+            hasMore: toolsToProcess.length === batchSize,
+          }
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     return new Response(
-      JSON.stringify({ success: false, error: 'Invalid action. Use: auto-scrape, map, scrape-tool, save-tools, scrape-tool-details, generate-details' }),
+      JSON.stringify({ success: false, error: 'Invalid action. Use: auto-scrape, map, scrape-tool, save-tools, scrape-tool-details, generate-details, fetch-images' }),
       { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
 
