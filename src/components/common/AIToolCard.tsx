@@ -27,13 +27,37 @@ const toolLogos: Record<string, string> = {
   'Figma AI': 'https://static.figma.com/app/icon/1/favicon.ico',
   'Canva': 'https://static.canva.com/static/images/favicon.ico',
   'Remove.bg': 'https://www.remove.bg/favicon.ico',
-  'Perplexity AI': 'https://www.perplexity.ai/favicon.ico'
+  'Perplexity AI': 'https://www.perplexity.ai/favicon.ico',
+  'Writesonic': 'https://writesonic.com/favicon.ico',
+  'Sora': 'https://openai.com/favicon.ico',
+  'Nanonets': 'https://nanonets.com/favicon.ico',
+  'MyShell': 'https://myshell.ai/favicon.ico',
+  'WeWeb': 'https://www.weweb.io/favicon.ico',
+  'Chai': 'https://chai.ml/favicon.ico',
+  'Auphonic': 'https://auphonic.com/favicon.ico',
+};
+
+// Helper to guess domain from tool name
+const guessToolDomain = (name: string): string => {
+  const lowerName = name.toLowerCase().replace(/\s+/g, '');
+  // Common patterns
+  const domainGuesses = [
+    `${lowerName}.com`,
+    `${lowerName}.ai`,
+    `${lowerName}.io`,
+    `www.${lowerName}.com`,
+  ];
+  return domainGuesses[0];
 };
 
 // Component to handle tool image with multiple fallbacks
 const ToolImage: React.FC<{ tool: { name: string; website: string; logo?: string; image?: string } }> = ({ tool }) => {
   const [imageIndex, setImageIndex] = useState(0);
-  const domain = getDomain(tool.website);
+  const rawDomain = getDomain(tool.website);
+  
+  // If domain is aitoolsbot.com, try to guess the real domain from tool name
+  const isInvalidDomain = rawDomain.includes('aitoolsbot');
+  const domain = isInvalidDomain ? guessToolDomain(tool.name) : rawDomain;
   
   // Check for known logo first
   const knownLogo = toolLogos[tool.name];
@@ -41,12 +65,19 @@ const ToolImage: React.FC<{ tool: { name: string; website: string; logo?: string
   // Build image sources array, prioritizing known logos
   const imageSources = [
     ...(knownLogo ? [knownLogo] : []),
-    ...(tool.logo && tool.logo.startsWith('http') && !tool.logo.startsWith('data:') ? [tool.logo] : []),
-    ...(tool.image && tool.image.startsWith('http') && !tool.image.startsWith('data:') ? [tool.image] : []),
+    ...(tool.logo && tool.logo.startsWith('http') && !tool.logo.startsWith('data:') && !tool.logo.includes('aitoolsbot') ? [tool.logo] : []),
+    ...(tool.image && tool.image.startsWith('http') && !tool.image.startsWith('data:') && !tool.image.includes('aitoolsbot') ? [tool.image] : []),
     `https://logo.clearbit.com/${domain}`,
     `https://www.google.com/s2/favicons?domain=${domain}&sz=256`,
     `https://icons.duckduckgo.com/ip3/${domain}.ico`,
     `https://api.faviconkit.com/${domain}/256`,
+    // Also try .ai and .io domains as fallback
+    ...(isInvalidDomain ? [
+      `https://logo.clearbit.com/${tool.name.toLowerCase().replace(/\s+/g, '')}.ai`,
+      `https://logo.clearbit.com/${tool.name.toLowerCase().replace(/\s+/g, '')}.io`,
+      `https://www.google.com/s2/favicons?domain=${tool.name.toLowerCase().replace(/\s+/g, '')}.ai&sz=256`,
+      `https://www.google.com/s2/favicons?domain=${tool.name.toLowerCase().replace(/\s+/g, '')}.io&sz=256`,
+    ] : []),
   ];
 
   const handleError = () => {
