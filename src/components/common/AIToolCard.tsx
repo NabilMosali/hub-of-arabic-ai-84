@@ -16,25 +16,75 @@ const getDomain = (url: string) => {
 
 // Known tool logos for popular AI tools
 const toolLogos: Record<string, string> = {
+  // Major AI Tools
   'ChatGPT': 'https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg',
   'Claude': 'https://upload.wikimedia.org/wikipedia/commons/5/51/Anthropic_logo.svg',
   'Gemini': 'https://upload.wikimedia.org/wikipedia/commons/8/8a/Google_Gemini_logo.svg',
   'Midjourney': 'https://upload.wikimedia.org/wikipedia/commons/e/e6/Midjourney_Emblem.png',
+  'DALL-E': 'https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg',
+  'Sora': 'https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg',
+  
+  // Productivity & Writing
   'Notion AI': 'https://upload.wikimedia.org/wikipedia/commons/4/45/Notion_app_logo.png',
   'Grammarly': 'https://static.grammarly.com/assets/files/efe57d016d9efff36da7884c193b646b/favicon.ico',
+  'GrammarlyGO': 'https://static.grammarly.com/assets/files/efe57d016d9efff36da7884c193b646b/favicon.ico',
+  'Jasper': 'https://www.jasper.ai/favicon.ico',
+  'Copy.ai': 'https://www.copy.ai/favicon.ico',
+  'Writesonic': 'https://writesonic.com/favicon.ico',
+  'Rytr': 'https://rytr.me/favicon.ico',
+  'QuillBot': 'https://quillbot.com/favicon.ico',
+  
+  // Code & Development
   'GitHub Copilot': 'https://github.githubassets.com/favicons/favicon.svg',
   'Replit AI': 'https://replit.com/public/icons/favicon-196.png',
+  'Tabnine': 'https://www.tabnine.com/favicon.ico',
+  'Codeium': 'https://codeium.com/favicon.ico',
+  'Cursor': 'https://cursor.sh/favicon.ico',
+  
+  // Design & Image
   'Figma AI': 'https://static.figma.com/app/icon/1/favicon.ico',
   'Canva': 'https://static.canva.com/static/images/favicon.ico',
   'Remove.bg': 'https://www.remove.bg/favicon.ico',
+  'Leonardo AI': 'https://leonardo.ai/favicon.ico',
+  'Stable Diffusion': 'https://stability.ai/favicon.ico',
+  'Adobe Firefly': 'https://www.adobe.com/favicon.ico',
+  
+  // Search & Research
   'Perplexity AI': 'https://www.perplexity.ai/favicon.ico',
-  'Writesonic': 'https://writesonic.com/favicon.ico',
-  'Sora': 'https://openai.com/favicon.ico',
-  'Nanonets': 'https://nanonets.com/favicon.ico',
-  'MyShell': 'https://myshell.ai/favicon.ico',
-  'WeWeb': 'https://www.weweb.io/favicon.ico',
-  'Chai': 'https://chai.ml/favicon.ico',
+  'You.com': 'https://you.com/favicon.ico',
+  'Phind': 'https://www.phind.com/favicon.ico',
+  'SciSpace': 'https://scispace.com/favicon.ico',
+  
+  // Voice & Audio
+  'ElevenLabs': 'https://elevenlabs.io/favicon.ico',
+  'Murf AI': 'https://murf.ai/favicon.ico',
+  'Descript': 'https://www.descript.com/favicon.ico',
   'Auphonic': 'https://auphonic.com/favicon.ico',
+  
+  // Video
+  'Runway': 'https://runwayml.com/favicon.ico',
+  'Synthesia': 'https://www.synthesia.io/favicon.ico',
+  'HeyGen': 'https://www.heygen.com/favicon.ico',
+  'Pika': 'https://pika.art/favicon.ico',
+  
+  // Chatbots & Assistants
+  'Character.AI': 'https://character.ai/favicon.ico',
+  'Pi': 'https://pi.ai/favicon.ico',
+  'Poe': 'https://poe.com/favicon.ico',
+  'Chai': 'https://chai.ml/favicon.ico',
+  'MyShell': 'https://myshell.ai/favicon.ico',
+  
+  // Business & Marketing
+  'HubSpot AI': 'https://www.hubspot.com/favicon.ico',
+  'Salesforce Einstein': 'https://www.salesforce.com/favicon.ico',
+  'Drift': 'https://www.drift.com/favicon.ico',
+  
+  // Other Popular Tools
+  'Nanonets': 'https://nanonets.com/favicon.ico',
+  'WeWeb': 'https://www.weweb.io/favicon.ico',
+  'Zapier AI': 'https://zapier.com/favicon.ico',
+  'Make': 'https://www.make.com/favicon.ico',
+  'n8n': 'https://n8n.io/favicon.ico',
 };
 
 // Helper to guess domain from tool name
