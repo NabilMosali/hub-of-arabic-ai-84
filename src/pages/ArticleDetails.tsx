@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, ArrowRight, User, Calendar, Clock, Share2, Bookmark, Eye } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import FormattedContent from '@/components/common/FormattedContent';
 
 // Import category images
 import blogAiTech from '@/assets/blog-ai-tech.jpg';
@@ -225,22 +226,7 @@ const ArticleDetails: React.FC = () => {
             </div>
             
             {/* Article Text Content */}
-            <article 
-              className="article-content"
-              style={{
-                fontSize: '1.125rem',
-                lineHeight: '1.9',
-                color: 'hsl(var(--foreground))'
-              }}
-            >
-              <div 
-                className="space-y-6"
-                style={{
-                  fontFamily: isRTL ? "'Tajawal', 'Cairo', sans-serif" : "'Inter', sans-serif"
-                }}
-                dangerouslySetInnerHTML={{ __html: content || '' }} 
-              />
-            </article>
+            <FormattedContent content={content || ''} isRTL={isRTL} />
             
             {/* Article Footer */}
             <div className="mt-12 pt-8 border-t border-border">
