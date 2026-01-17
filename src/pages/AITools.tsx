@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Search, Crown, Clock, Smartphone, Star, TrendingUp, Layers, Sparkles, ExternalLink } from 'lucide-react';
+import VoiceSearchButton from '@/components/common/VoiceSearchButton';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -204,13 +205,17 @@ const AITools = () => {
 
           {/* Search Box */}
           <div className="max-w-2xl mx-auto mb-8">
-            <div className="relative">
-              <Search className="absolute left-4 rtl:right-4 rtl:left-auto top-1/2 -translate-y-1/2 h-5 w-5 text-gray-500" />
+            <div className="relative flex items-center">
+              <Search className="absolute left-4 rtl:right-14 rtl:left-auto top-1/2 -translate-y-1/2 h-5 w-5 text-gray-500" />
               <Input
                 placeholder={isRTL ? 'بحث...' : 'Search...'}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-14 pl-12 rtl:pr-12 rtl:pl-4 bg-[#1a1a2e] border-gray-700 text-white placeholder:text-gray-500 rounded-xl focus:border-purple-500 focus:ring-purple-500"
+                className="h-14 pl-12 pr-14 rtl:pr-12 rtl:pl-14 bg-[#1a1a2e] border-gray-700 text-white placeholder:text-gray-500 rounded-xl focus:border-purple-500 focus:ring-purple-500"
+              />
+              <VoiceSearchButton 
+                onResult={(text) => setSearchQuery(text)}
+                className="absolute right-2 rtl:left-2 rtl:right-auto"
               />
             </div>
           </div>
