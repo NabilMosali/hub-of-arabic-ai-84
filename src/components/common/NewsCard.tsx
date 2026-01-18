@@ -20,17 +20,89 @@ interface NewsCardProps {
   className?: string;
 }
 
-// صور بديلة حسب الفئة
-const getCategoryImage = (category: string): string => {
-  const categoryImages: Record<string, string> = {
-    'products': 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&q=80',
-    'models': 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=800&q=80',
-    'policies': 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&q=80',
-    'investments': 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=800&q=80',
-    'opensource': 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&q=80',
-    'research': 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=800&q=80',
-  };
-  return categoryImages[category.toLowerCase()] || 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&q=80';
+// صور Unsplash حقيقية ومتنوعة حسب الفئة
+const CATEGORY_IMAGES: Record<string, string[]> = {
+  technology: [
+    'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&q=80', // AI robot
+    'https://images.unsplash.com/photo-1555255707-c07966088b7b?w=800&q=80', // circuit board
+    'https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&q=80', // tech abstract
+    'https://images.unsplash.com/photo-1531746790731-6c087fecd65a?w=800&q=80', // AI face
+    'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=800&q=80', // robot head
+    'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=800&q=80', // white robot
+    'https://images.unsplash.com/photo-1535378620166-273708d44e4c?w=800&q=80', // AI brain
+    'https://images.unsplash.com/photo-1676299081847-c3a8e67d5617?w=800&q=80', // ChatGPT style
+    'https://images.unsplash.com/photo-1684163761882-ae3c1a020a47?w=800&q=80', // AI illustration
+  ],
+  business: [
+    'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&q=80', // analytics
+    'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&q=80', // dashboard
+    'https://images.unsplash.com/photo-1553729459-efe14ef6055d?w=800&q=80', // money growth
+    'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=800&q=80', // trading
+    'https://images.unsplash.com/photo-1559526324-593bc073d938?w=800&q=80', // startup office
+    'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=800&q=80', // team work
+    'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=800&q=80', // business tech
+  ],
+  research: [
+    'https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=800&q=80', // research lab
+    'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&q=80', // scientist woman
+    'https://images.unsplash.com/photo-1576086213369-97a306d36557?w=800&q=80', // neural network
+    'https://images.unsplash.com/photo-1580894894513-541e068a3e2b?w=800&q=80', // code screen
+    'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800&q=80', // coding laptop
+    'https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?w=800&q=80', // data center
+    'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=800&q=80', // server room
+  ],
+  updates: [
+    'https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=800&q=80', // news
+    'https://images.unsplash.com/photo-1495020689067-958852a7765e?w=800&q=80', // newspaper
+    'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=800&q=80', // mobile news
+    'https://images.unsplash.com/photo-1557804506-669a67965ba0?w=800&q=80', // presentation
+    'https://images.unsplash.com/photo-1512758017271-d7b84c2113f1?w=800&q=80', // typing
+  ],
+  products: [
+    'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&q=80',
+    'https://images.unsplash.com/photo-1696446702183-cbd5ff9c7e0e?w=800&q=80',
+    'https://images.unsplash.com/photo-1684163761882-ae3c1a020a47?w=800&q=80',
+    'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=800&q=80',
+  ],
+  models: [
+    'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=800&q=80',
+    'https://images.unsplash.com/photo-1676299081847-c3a8e67d5617?w=800&q=80',
+    'https://images.unsplash.com/photo-1535378620166-273708d44e4c?w=800&q=80',
+    'https://images.unsplash.com/photo-1531746790731-6c087fecd65a?w=800&q=80',
+  ],
+  policies: [
+    'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&q=80',
+    'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=800&q=80',
+    'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&q=80',
+  ],
+  investments: [
+    'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=800&q=80',
+    'https://images.unsplash.com/photo-1553729459-efe14ef6055d?w=800&q=80',
+    'https://images.unsplash.com/photo-1559526324-593bc073d938?w=800&q=80',
+  ],
+  opensource: [
+    'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&q=80',
+    'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800&q=80',
+    'https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=800&q=80',
+  ],
+  general: [
+    'https://images.unsplash.com/photo-1655720828018-edd2daec9349?w=800&q=80',
+    'https://images.unsplash.com/photo-1593376893114-1aed528d80cf?w=800&q=80',
+    'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=800&q=80',
+    'https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?w=800&q=80',
+    'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80',
+  ]
+};
+
+// Get random image from category with consistent seed based on title
+const getCategoryImage = (category: string, title?: string): string => {
+  const images = CATEGORY_IMAGES[category.toLowerCase()] || CATEGORY_IMAGES['general'];
+  // Use title hash for consistent image per news item
+  if (title) {
+    const hash = title.split('').reduce((a, b) => ((a << 5) - a + b.charCodeAt(0)) | 0, 0);
+    return images[Math.abs(hash) % images.length];
+  }
+  return images[Math.floor(Math.random() * images.length)];
 };
 
 // تنسيق التاريخ النسبي
@@ -64,7 +136,9 @@ const NewsCard: React.FC<NewsCardProps> = ({
   variant = 'default',
   className,
 }) => {
-  const displayImage = image && image.startsWith('http') ? image : getCategoryImage(category);
+  const displayImage = image && image.startsWith('http') && !image.includes('placeholder') 
+    ? image 
+    : getCategoryImage(category, title);
   const formattedDate = formatRelativeDate(createdAt, isRTL);
 
   if (variant === 'featured') {
@@ -81,7 +155,7 @@ const NewsCard: React.FC<NewsCardProps> = ({
               alt={title}
               className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
               onError={(e) => {
-                e.currentTarget.src = getCategoryImage(category);
+                e.currentTarget.src = getCategoryImage(category, title);
               }}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
@@ -143,7 +217,7 @@ const NewsCard: React.FC<NewsCardProps> = ({
                 alt={title}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 onError={(e) => {
-                  e.currentTarget.src = getCategoryImage(category);
+                  e.currentTarget.src = getCategoryImage(category, title);
                 }}
               />
               {(trending || urgent) && (
@@ -192,7 +266,7 @@ const NewsCard: React.FC<NewsCardProps> = ({
               alt={title}
               className="w-full h-full object-cover"
               onError={(e) => {
-                e.currentTarget.src = getCategoryImage(category);
+                e.currentTarget.src = getCategoryImage(category, title);
               }}
             />
           </div>
@@ -225,7 +299,7 @@ const NewsCard: React.FC<NewsCardProps> = ({
             alt={title}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             onError={(e) => {
-              e.currentTarget.src = getCategoryImage(category);
+              e.currentTarget.src = getCategoryImage(category, title);
             }}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
