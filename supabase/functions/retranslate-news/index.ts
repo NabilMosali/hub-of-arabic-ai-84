@@ -182,27 +182,27 @@ Deno.serve(async (req) => {
 
   try {
     console.log('Starting news re-translation and image update...')
-    
-    if (!LOVABLE_API_KEY) {
-      throw new Error('LOVABLE_API_KEY is required for translation')
-    }
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     const supabase = createClient(supabaseUrl, supabaseKey)
 
-    // Get request body for batch size control
-    let batchSize = 10
+    // Get request body for options
+    let batchSize = 20
+    let imagesOnly = false
     try {
       const body = await req.json()
       if (body.batchSize && typeof body.batchSize === 'number') {
-        batchSize = Math.min(body.batchSize, 50) // Max 50 per batch
+        batchSize = Math.min(body.batchSize, 100)
+      }
+      if (body.imagesOnly) {
+        imagesOnly = true
       }
     } catch {
       // No body or invalid JSON, use default
     }
 
-    // Get news that need translation (priority: those without proper Arabic translation)
+    // Get all news items
     const { data: newsItems, error: fetchError } = await supabase
       .from('news')
       .select('id, title, title_ar, summary, summary_ar, image, category')
@@ -223,7 +223,7 @@ Deno.serve(async (req) => {
     for (const news of newsItems || []) {
       const updates: Record<string, string> = {}
       
-      const requiresTranslation = needsTranslation(
+      const requiresTranslation = !imagesOnly && needsTranslation(
         news.title || '', 
         news.title_ar, 
         news.summary, 
@@ -236,8 +236,16 @@ Deno.serve(async (req) => {
         continue
       }
 
-      // Translate if needed
-      if (requiresTranslation) {
+      // Update image if needed (this doesn't require API credits)
+      if (needsImage) {
+        const category = news.category || 'general'
+        updates.image = getImageForNews(news.title || '', category)
+        imageUpdatedCount++
+        console.log(`Updating image for: ${news.title?.substring(0, 40)}...`)
+      }
+
+      // Translate if needed and API key available
+      if (requiresTranslation && LOVABLE_API_KEY) {
         console.log(`Translating: ${news.title?.substring(0, 50)}...`)
 
         try {
@@ -252,22 +260,19 @@ Deno.serve(async (req) => {
           processed.push(news.title?.substring(0, 30) + '...')
           
           // Small delay between translations
-          await sleep(500)
+          await sleep(800)
         } catch (translateError) {
           console.error(`Translation error for ${news.id}:`, translateError)
           errors.push(`${news.title?.substring(0, 30)}: ${translateError.message}`)
-          continue
+          // If it's a payment error, stop trying to translate
+          if (translateError.message.includes('Payment required') || translateError.message.includes('402')) {
+            console.log('Payment required - skipping remaining translations, updating images only')
+            imagesOnly = true
+          }
         }
       }
 
-      // Update image if needed
-      if (needsImage) {
-        const category = news.category || 'general'
-        updates.image = getImageForNews(news.title || '', category)
-        imageUpdatedCount++
-      }
-
-      // Apply updates
+      // Apply updates if any
       if (Object.keys(updates).length > 0) {
         const { error: updateError } = await supabase
           .from('news')
@@ -288,10 +293,11 @@ Deno.serve(async (req) => {
         success: true, 
         message: `ترجمة ${translatedCount} خبر وتحديث ${imageUpdatedCount} صورة`,
         translatedCount,
-        imageUpdatedCount,
+        imagesUpdated: imageUpdatedCount,
         totalChecked: newsItems?.length || 0,
         processed,
-        errors: errors.length > 0 ? errors : undefined
+        errors: errors.length > 0 ? errors : undefined,
+        note: imagesOnly ? 'Images only mode - translation requires Lovable AI credits' : undefined
       }),
       { 
         headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
