@@ -8,7 +8,8 @@ import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Plus, Edit, Trash2, Newspaper, TrendingUp, Zap, RefreshCw, Languages } from 'lucide-react';
+import { Progress } from '@/components/ui/progress';
+import { Plus, Edit, Trash2, Newspaper, TrendingUp, Zap, RefreshCw, Languages, CheckCircle2, AlertCircle, Clock, Image } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
@@ -30,13 +31,33 @@ interface NewsItem {
   created_at: string;
 }
 
+interface OperationStatus {
+  isRunning: boolean;
+  progress: number;
+  message: string;
+  type: 'fetch' | 'translate' | null;
+  results: {
+    total?: number;
+    success?: number;
+    errors?: number;
+    newItems?: number;
+    translated?: number;
+    imagesUpdated?: number;
+  };
+}
+
 const NewsManager = () => {
   const [news, setNews] = useState<NewsItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingNews, setEditingNews] = useState<NewsItem | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
-  const [translating, setTranslating] = useState(false);
+  const [operationStatus, setOperationStatus] = useState<OperationStatus>({
+    isRunning: false,
+    progress: 0,
+    message: '',
+    type: null,
+    results: {}
+  });
 
   const fetchNews = async () => {
     try {
@@ -59,35 +80,116 @@ const NewsManager = () => {
   }, []);
 
   const handleRefreshNews = async () => {
-    setRefreshing(true);
+    setOperationStatus({
+      isRunning: true,
+      progress: 10,
+      message: 'جاري الاتصال بالمصادر الدولية...',
+      type: 'fetch',
+      results: {}
+    });
+
     try {
+      setOperationStatus(prev => ({ ...prev, progress: 30, message: 'جاري جلب الأخبار من RSS feeds...' }));
+      
       const { data, error } = await supabase.functions.invoke('fetch-ai-news');
+      
       if (error) throw error;
-      toast.success(`تم جلب ${data.newsCount} خبر جديد`);
+      
+      setOperationStatus(prev => ({ 
+        ...prev, 
+        progress: 80, 
+        message: 'جاري حفظ الأخبار في قاعدة البيانات...' 
+      }));
+
       await fetchNews();
+
+      setOperationStatus({
+        isRunning: false,
+        progress: 100,
+        message: 'تم بنجاح!',
+        type: 'fetch',
+        results: {
+          newItems: data?.newsCount || 0,
+          total: data?.totalFetched || 0
+        }
+      });
+
+      toast.success(`تم جلب ${data?.newsCount || 0} خبر جديد`);
+
+      setTimeout(() => {
+        setOperationStatus(prev => ({ ...prev, progress: 0, type: null }));
+      }, 5000);
+
     } catch (error) {
       console.error('Error refreshing news:', error);
+      setOperationStatus({
+        isRunning: false,
+        progress: 0,
+        message: 'حدث خطأ!',
+        type: null,
+        results: { errors: 1 }
+      });
       toast.error('حدث خطأ أثناء تحديث الأخبار');
-    } finally {
-      setRefreshing(false);
     }
   };
 
   const handleRetranslateNews = async () => {
-    setTranslating(true);
+    setOperationStatus({
+      isRunning: true,
+      progress: 10,
+      message: 'جاري فحص الأخبار التي تحتاج ترجمة...',
+      type: 'translate',
+      results: {}
+    });
+
     try {
+      setOperationStatus(prev => ({ ...prev, progress: 30, message: 'جاري ترجمة العناوين والملخصات...' }));
+      
       const { data, error } = await supabase.functions.invoke('retranslate-news');
+      
       if (error) throw error;
-      toast.success(`تم ترجمة ${data.translatedCount} خبر من أصل ${data.totalChecked}`);
-      if (data.errors && data.errors.length > 0) {
+      
+      setOperationStatus(prev => ({ 
+        ...prev, 
+        progress: 80, 
+        message: 'جاري تحديث الصور...' 
+      }));
+
+      await fetchNews();
+
+      setOperationStatus({
+        isRunning: false,
+        progress: 100,
+        message: 'تم بنجاح!',
+        type: 'translate',
+        results: {
+          total: data?.totalChecked || 0,
+          translated: data?.translatedCount || 0,
+          imagesUpdated: data?.imagesUpdated || 0,
+          errors: data?.errors?.length || 0
+        }
+      });
+
+      toast.success(`تم ترجمة ${data?.translatedCount || 0} خبر من أصل ${data?.totalChecked || 0}`);
+
+      if (data?.errors && data.errors.length > 0) {
         toast.warning(`حدثت ${data.errors.length} أخطاء أثناء الترجمة`);
       }
-      await fetchNews();
+
+      setTimeout(() => {
+        setOperationStatus(prev => ({ ...prev, progress: 0, type: null }));
+      }, 5000);
+
     } catch (error) {
       console.error('Error retranslating news:', error);
+      setOperationStatus({
+        isRunning: false,
+        progress: 0,
+        message: 'حدث خطأ!',
+        type: null,
+        results: { errors: 1 }
+      });
       toast.error('حدث خطأ أثناء إعادة الترجمة');
-    } finally {
-      setTranslating(false);
     }
   };
 
@@ -165,35 +267,38 @@ const NewsManager = () => {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle className="flex items-center gap-2">
-          <Newspaper className="h-5 w-5" />
-          إدارة الأخبار
-        </CardTitle>
-        <div className="flex gap-2">
-          <Button 
-            variant="outline" 
-            onClick={handleRetranslateNews} 
-            disabled={translating}
-          >
-            <Languages className={`h-4 w-4 ml-2 ${translating ? 'animate-pulse' : ''}`} />
-            {translating ? 'جاري الترجمة...' : 'إعادة ترجمة الأخبار'}
-          </Button>
-          <Button 
-            variant="outline" 
-            onClick={handleRefreshNews} 
-            disabled={refreshing}
-          >
-            <RefreshCw className={`h-4 w-4 ml-2 ${refreshing ? 'animate-spin' : ''}`} />
-            {refreshing ? 'جاري التحديث...' : 'جلب أخبار جديدة'}
-          </Button>
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <DialogTrigger asChild>
-              <Button onClick={() => setEditingNews(null)}>
-                <Plus className="h-4 w-4 ml-2" />
-                إضافة خبر
-              </Button>
-            </DialogTrigger>
+      <CardHeader className="space-y-4">
+        <div className="flex flex-row items-center justify-between">
+          <CardTitle className="flex items-center gap-2">
+            <Newspaper className="h-5 w-5" />
+            إدارة الأخبار
+            <Badge variant="secondary" className="mr-2">{news.length} خبر</Badge>
+          </CardTitle>
+          <div className="flex gap-2">
+            <Button 
+              variant="outline" 
+              onClick={handleRetranslateNews} 
+              disabled={operationStatus.isRunning}
+              className="relative"
+            >
+              <Languages className={`h-4 w-4 ml-2 ${operationStatus.type === 'translate' && operationStatus.isRunning ? 'animate-pulse' : ''}`} />
+              {operationStatus.type === 'translate' && operationStatus.isRunning ? 'جاري الترجمة...' : 'ترجمة + صور'}
+            </Button>
+            <Button 
+              variant="outline" 
+              onClick={handleRefreshNews} 
+              disabled={operationStatus.isRunning}
+            >
+              <RefreshCw className={`h-4 w-4 ml-2 ${operationStatus.type === 'fetch' && operationStatus.isRunning ? 'animate-spin' : ''}`} />
+              {operationStatus.type === 'fetch' && operationStatus.isRunning ? 'جاري الجلب...' : 'جلب أخبار جديدة'}
+            </Button>
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button onClick={() => setEditingNews(null)}>
+                  <Plus className="h-4 w-4 ml-2" />
+                  إضافة خبر
+                </Button>
+              </DialogTrigger>
             <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>
@@ -359,7 +464,63 @@ const NewsManager = () => {
               </form>
             </DialogContent>
           </Dialog>
+          </div>
         </div>
+
+        {/* Progress Status Panel */}
+        {(operationStatus.isRunning || operationStatus.progress === 100) && (
+          <div className="bg-muted/50 rounded-lg p-4 space-y-3 border">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                {operationStatus.isRunning ? (
+                  <Clock className="h-4 w-4 text-primary animate-pulse" />
+                ) : operationStatus.results.errors ? (
+                  <AlertCircle className="h-4 w-4 text-yellow-500" />
+                ) : (
+                  <CheckCircle2 className="h-4 w-4 text-green-500" />
+                )}
+                <span className="font-medium text-sm">{operationStatus.message}</span>
+              </div>
+              <Badge variant={operationStatus.isRunning ? "secondary" : "default"}>
+                {operationStatus.progress}%
+              </Badge>
+            </div>
+            
+            <Progress value={operationStatus.progress} className="h-2" />
+            
+            {/* Results Summary */}
+            {!operationStatus.isRunning && operationStatus.progress === 100 && (
+              <div className="flex flex-wrap gap-3 text-xs">
+                {operationStatus.type === 'fetch' && (
+                  <>
+                    <Badge variant="outline" className="bg-green-500/10">
+                      <CheckCircle2 className="h-3 w-3 ml-1" />
+                      {operationStatus.results.newItems} خبر جديد
+                    </Badge>
+                  </>
+                )}
+                {operationStatus.type === 'translate' && (
+                  <>
+                    <Badge variant="outline" className="bg-blue-500/10">
+                      <Languages className="h-3 w-3 ml-1" />
+                      {operationStatus.results.translated} مترجم
+                    </Badge>
+                    <Badge variant="outline" className="bg-purple-500/10">
+                      <Image className="h-3 w-3 ml-1" />
+                      {operationStatus.results.imagesUpdated || 0} صورة محدثة
+                    </Badge>
+                    {operationStatus.results.errors ? (
+                      <Badge variant="outline" className="bg-yellow-500/10">
+                        <AlertCircle className="h-3 w-3 ml-1" />
+                        {operationStatus.results.errors} أخطاء
+                      </Badge>
+                    ) : null}
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </CardHeader>
       <CardContent>
         {loading ? (
