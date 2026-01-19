@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Calendar, ExternalLink, TrendingUp, Zap, RefreshCw, Clock, ArrowRight, Search, Filter } from 'lucide-react';
+import { TrendingUp, RefreshCw, Clock, Search, Filter } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
+import NewsCard from '@/components/common/NewsCard';
 
 const News = () => {
   const { t, isRTL } = useLanguage();
@@ -188,111 +188,39 @@ const News = () => {
               <div className="lg:col-span-2 space-y-8">
                 {/* Featured Article */}
                 {featuredNews && (
-                  <Link to={`/news/${featuredNews.id}`}>
-                    <Card className="group overflow-hidden border-0 shadow-xl hover:shadow-2xl transition-all duration-500 bg-gradient-to-br from-card to-muted/20">
-                      <div className="relative h-80 overflow-hidden">
-                        {featuredNews.image ? (
-                          <img 
-                            src={featuredNews.image} 
-                            alt={isRTL ? featuredNews.title_ar : featuredNews.title}
-                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                          />
-                        ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center">
-                            <TrendingUp className="h-20 w-20 text-primary/30" />
-                          </div>
-                        )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                        <div className="absolute top-4 right-4 rtl:left-4 rtl:right-auto flex gap-2">
-                          {featuredNews.urgent && (
-                            <Badge variant="destructive" className="animate-pulse">
-                              <Zap className="h-3 w-3 mr-1" />
-                              {isRTL ? 'عاجل' : 'Breaking'}
-                            </Badge>
-                          )}
-                          {featuredNews.trending && (
-                            <Badge className="bg-yellow-500 text-black">
-                              <TrendingUp className="h-3 w-3 mr-1" />
-                              {isRTL ? 'رائج' : 'Trending'}
-                            </Badge>
-                          )}
-                        </div>
-                        <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
-                          <Badge variant="secondary" className="mb-3 bg-white/20 text-white border-0">
-                            {featuredNews.category}
-                          </Badge>
-                          <h2 className="text-2xl md:text-3xl font-bold mb-3 group-hover:text-primary transition-colors">
-                            {isRTL ? featuredNews.title_ar : featuredNews.title}
-                          </h2>
-                          <p className="text-white/80 line-clamp-2 mb-4">
-                            {isRTL ? featuredNews.summary_ar : featuredNews.summary}
-                          </p>
-                          <div className="flex items-center gap-4 text-sm text-white/70">
-                            <span className="flex items-center gap-1">
-                              <Clock className="h-4 w-4" />
-                              {formatDate(featuredNews.created_at)}
-                            </span>
-                            <span>{featuredNews.source}</span>
-                          </div>
-                        </div>
-                      </div>
-                    </Card>
-                  </Link>
+                  <NewsCard
+                    id={featuredNews.id}
+                    title={isRTL ? featuredNews.title_ar : featuredNews.title}
+                    summary={isRTL ? featuredNews.summary_ar : featuredNews.summary}
+                    image={featuredNews.image}
+                    source={featuredNews.source}
+                    category={featuredNews.category}
+                    createdAt={featuredNews.created_at}
+                    trending={featuredNews.trending}
+                    urgent={featuredNews.urgent}
+                    isRTL={isRTL}
+                    variant="featured"
+                  />
                 )}
 
                 {/* Regular Articles Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {regularNews.map((news, index) => (
-                    <Link key={news.id} to={`/news/${news.id}`}>
-                      <Card 
-                        className="group h-full overflow-hidden hover:shadow-xl transition-all duration-300 border border-border/50 hover:border-primary/30"
-                        style={{ animationDelay: `${index * 0.1}s` }}
-                      >
-                        <div className="relative h-48 overflow-hidden">
-                          {news.image ? (
-                            <img 
-                              src={news.image} 
-                              alt={isRTL ? news.title_ar : news.title}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                            />
-                          ) : (
-                            <div className="w-full h-full bg-gradient-to-br from-muted to-muted/50 flex items-center justify-center">
-                              <TrendingUp className="h-12 w-12 text-muted-foreground/30" />
-                            </div>
-                          )}
-                          <div className="absolute top-3 right-3 rtl:left-3 rtl:right-auto flex gap-1">
-                            {news.urgent && (
-                              <Badge variant="destructive" className="text-xs">
-                                <Zap className="h-2 w-2" />
-                              </Badge>
-                            )}
-                            {news.trending && (
-                              <Badge className="text-xs bg-yellow-500 text-black">
-                                <TrendingUp className="h-2 w-2" />
-                              </Badge>
-                            )}
-                          </div>
-                        </div>
-                        <CardContent className="p-5">
-                          <Badge variant="secondary" className="mb-3 text-xs">
-                            {news.category}
-                          </Badge>
-                          <h3 className="font-bold text-lg mb-2 line-clamp-2 group-hover:text-primary transition-colors">
-                            {isRTL ? news.title_ar : news.title}
-                          </h3>
-                          <p className="text-muted-foreground text-sm line-clamp-2 mb-4">
-                            {isRTL ? news.summary_ar : news.summary}
-                          </p>
-                          <div className="flex items-center justify-between text-xs text-muted-foreground">
-                            <span className="flex items-center gap-1">
-                              <Clock className="h-3 w-3" />
-                              {formatDate(news.created_at)}
-                            </span>
-                            <span>{news.source}</span>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </Link>
+                    <NewsCard
+                      key={news.id}
+                      id={news.id}
+                      title={isRTL ? news.title_ar : news.title}
+                      summary={isRTL ? news.summary_ar : news.summary}
+                      image={news.image}
+                      source={news.source}
+                      category={news.category}
+                      createdAt={news.created_at}
+                      trending={news.trending}
+                      urgent={news.urgent}
+                      isRTL={isRTL}
+                      variant="default"
+                      className="animate-fade-in"
+                    />
                   ))}
                 </div>
               </div>
@@ -309,23 +237,19 @@ const News = () => {
                       {isRTL ? 'الأكثر رواجاً' : 'Trending Now'}
                     </CardTitle>
                   </CardHeader>
-                  <CardContent className="space-y-4">
+                  <CardContent className="space-y-2">
                     {filteredNews.filter(news => news.trending).slice(0, 5).map((news, index) => (
-                      <Link key={news.id} to={`/news/${news.id}`}>
-                        <div className="flex gap-4 p-3 rounded-xl hover:bg-muted/50 transition-colors group">
-                          <span className="text-3xl font-bold text-primary/20 group-hover:text-primary/40 transition-colors">
-                            {String(index + 1).padStart(2, '0')}
-                          </span>
-                          <div className="flex-1">
-                            <h4 className="font-medium text-sm line-clamp-2 group-hover:text-primary transition-colors">
-                              {isRTL ? news.title_ar : news.title}
-                            </h4>
-                            <p className="text-xs text-muted-foreground mt-1">
-                              {formatDate(news.created_at)}
-                            </p>
-                          </div>
-                        </div>
-                      </Link>
+                      <NewsCard
+                        key={news.id}
+                        id={news.id}
+                        title={isRTL ? news.title_ar : news.title}
+                        image={news.image}
+                        source={news.source}
+                        category={news.category}
+                        createdAt={news.created_at}
+                        isRTL={isRTL}
+                        variant="compact"
+                      />
                     ))}
                   </CardContent>
                 </Card>
@@ -340,53 +264,20 @@ const News = () => {
                       {isRTL ? 'أحدث الأخبار' : 'Latest News'}
                     </CardTitle>
                   </CardHeader>
-                  <CardContent className="space-y-4">
+                  <CardContent className="space-y-2">
                     {filteredNews.slice(0, 6).map((news) => (
-                      <Link key={news.id} to={`/news/${news.id}`}>
-                        <div className="flex gap-3 p-3 rounded-xl hover:bg-muted/50 transition-colors group">
-                          <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
-                            {news.image ? (
-                              <img 
-                                src={news.image} 
-                                alt=""
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
-                              <div className="w-full h-full bg-muted flex items-center justify-center">
-                                <TrendingUp className="h-6 w-6 text-muted-foreground/30" />
-                              </div>
-                            )}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <h4 className="font-medium text-sm line-clamp-2 group-hover:text-primary transition-colors">
-                              {isRTL ? news.title_ar : news.title}
-                            </h4>
-                            <p className="text-xs text-muted-foreground mt-1">
-                              {news.source} • {formatDate(news.created_at)}
-                            </p>
-                          </div>
-                        </div>
-                      </Link>
+                      <NewsCard
+                        key={news.id}
+                        id={news.id}
+                        title={isRTL ? news.title_ar : news.title}
+                        image={news.image}
+                        source={news.source}
+                        category={news.category}
+                        createdAt={news.created_at}
+                        isRTL={isRTL}
+                        variant="compact"
+                      />
                     ))}
-                  </CardContent>
-                </Card>
-
-                {/* Newsletter CTA */}
-                <Card className="border-0 shadow-lg bg-gradient-to-br from-primary/10 to-secondary/10">
-                  <CardContent className="p-6 text-center">
-                    <h3 className="font-bold text-lg mb-2">
-                      {isRTL ? 'اشترك في نشرتنا البريدية' : 'Subscribe to Newsletter'}
-                    </h3>
-                    <p className="text-sm text-muted-foreground mb-4">
-                      {isRTL 
-                        ? 'احصل على آخر الأخبار مباشرة في بريدك'
-                        : 'Get the latest news directly to your inbox'
-                      }
-                    </p>
-                    <Button className="w-full ai-button-primary">
-                      {isRTL ? 'اشترك الآن' : 'Subscribe Now'}
-                      <ArrowRight className="h-4 w-4 ml-2 rtl:mr-2 rtl:ml-0 rtl:rotate-180" />
-                    </Button>
                   </CardContent>
                 </Card>
               </div>

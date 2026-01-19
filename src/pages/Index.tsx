@@ -7,10 +7,11 @@ import PopulateDatabase from '@/components/PopulateDatabase';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, TrendingUp, BookOpen, Video, Zap, Newspaper, Palette, Calendar, Sparkles, Star } from 'lucide-react';
+import { ArrowRight, TrendingUp, BookOpen, Video, Zap, Newspaper, Sparkles, Star, Palette } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import NewsCard from '@/components/common/NewsCard';
 
 interface PortfolioItem {
   id: string;
@@ -374,51 +375,21 @@ const Index = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
               {newsItems.map((news, index) => (
-                <Card 
+                <NewsCard
                   key={news.id}
-                  className="ai-card overflow-hidden group hover:scale-105 transition-all duration-300 animate-fade-in"
-                  style={{ animationDelay: `${index * 0.1}s` }}
-                >
-                  {news.image && (
-                    <div className="relative h-40 overflow-hidden">
-                      <img 
-                        src={news.image} 
-                        alt={isRTL ? news.title_ar : news.title}
-                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                      />
-                      <div className="absolute top-2 right-2 flex gap-1">
-                        {news.urgent && (
-                          <Badge variant="destructive" className="text-xs">
-                            {isRTL ? 'عاجل' : 'Urgent'}
-                          </Badge>
-                        )}
-                        {news.trending && (
-                          <Badge variant="default" className="text-xs">
-                            <TrendingUp className="h-3 w-3 mr-1" />
-                            {isRTL ? 'رائج' : 'Trending'}
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                  <CardHeader className="p-4 pb-2">
-                    <CardTitle className="text-sm font-semibold line-clamp-2 group-hover:text-primary transition-colors">
-                      {isRTL ? news.title_ar : news.title}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-4 pt-0">
-                    <p className="text-xs text-muted-foreground line-clamp-2 mb-3">
-                      {isRTL ? news.summary_ar : news.summary}
-                    </p>
-                    <div className="flex items-center justify-between text-xs text-muted-foreground">
-                      <span>{news.source}</span>
-                      <div className="flex items-center gap-1">
-                        <Calendar className="h-3 w-3" />
-                        <span>{new Date(news.created_at).toLocaleDateString(isRTL ? 'ar-SA' : 'en-US')}</span>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
+                  id={news.id}
+                  title={isRTL ? news.title_ar : news.title}
+                  summary={isRTL ? news.summary_ar : news.summary}
+                  image={news.image}
+                  source={news.source}
+                  category="technology"
+                  createdAt={news.created_at}
+                  trending={news.trending}
+                  urgent={news.urgent}
+                  isRTL={isRTL}
+                  variant="default"
+                  className="animate-fade-in"
+                />
               ))}
             </div>
 
