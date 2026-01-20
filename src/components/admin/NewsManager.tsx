@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
-import { Plus, Edit, Trash2, Newspaper, TrendingUp, Zap, RefreshCw, Languages, CheckCircle2, AlertCircle, Clock, Image } from 'lucide-react';
+import { Plus, Edit, Trash2, Newspaper, TrendingUp, Zap, RefreshCw, Languages, CheckCircle2, AlertCircle, Clock, Image, Globe, Download } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
@@ -35,7 +35,7 @@ interface OperationStatus {
   isRunning: boolean;
   progress: number;
   message: string;
-  type: 'fetch' | 'translate' | null;
+  type: 'fetch' | 'translate' | 'scrape' | null;
   results: {
     total?: number;
     success?: number;
@@ -43,6 +43,7 @@ interface OperationStatus {
     newItems?: number;
     translated?: number;
     imagesUpdated?: number;
+    scraped?: number;
   };
 }
 
@@ -193,6 +194,68 @@ const NewsManager = () => {
     }
   };
 
+  const handleScrapeAINArabia = async () => {
+    setOperationStatus({
+      isRunning: true,
+      progress: 10,
+      message: 'جاري الاتصال بموقع ainewsarabia.com...',
+      type: 'scrape',
+      results: {}
+    });
+
+    try {
+      setOperationStatus(prev => ({ ...prev, progress: 30, message: 'جاري سحب الأخبار والمقالات...' }));
+      
+      const { data, error } = await supabase.functions.invoke('scrape-ainewsarabia', {
+        body: { maxArticles: 30, translate: true, uploadImages: true }
+      });
+      
+      if (error) throw error;
+      
+      setOperationStatus(prev => ({ 
+        ...prev, 
+        progress: 80, 
+        message: 'جاري حفظ الأخبار...' 
+      }));
+
+      await fetchNews();
+
+      setOperationStatus({
+        isRunning: false,
+        progress: 100,
+        message: 'تم بنجاح!',
+        type: 'scrape',
+        results: {
+          scraped: data?.scraped || 0,
+          translated: data?.translated || 0,
+          imagesUpdated: data?.imagesUploaded || 0,
+          errors: data?.errors?.length || 0
+        }
+      });
+
+      toast.success(`تم سحب ${data?.scraped || 0} خبر من ainewsarabia.com`);
+
+      if (data?.errors && data.errors.length > 0) {
+        toast.warning(`حدثت ${data.errors.length} أخطاء أثناء السحب`);
+      }
+
+      setTimeout(() => {
+        setOperationStatus(prev => ({ ...prev, progress: 0, type: null }));
+      }, 5000);
+
+    } catch (error: any) {
+      console.error('Error scraping news:', error);
+      setOperationStatus({
+        isRunning: false,
+        progress: 0,
+        message: error.message || 'حدث خطأ!',
+        type: null,
+        results: { errors: 1 }
+      });
+      toast.error('حدث خطأ أثناء سحب الأخبار');
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
@@ -274,7 +337,16 @@ const NewsManager = () => {
             إدارة الأخبار
             <Badge variant="secondary" className="mr-2">{news.length} خبر</Badge>
           </CardTitle>
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-wrap">
+            <Button 
+              variant="default" 
+              onClick={handleScrapeAINArabia} 
+              disabled={operationStatus.isRunning}
+              className="bg-gradient-to-r from-primary to-primary/80"
+            >
+              <Globe className={`h-4 w-4 ml-2 ${operationStatus.type === 'scrape' && operationStatus.isRunning ? 'animate-spin' : ''}`} />
+              {operationStatus.type === 'scrape' && operationStatus.isRunning ? 'جاري السحب...' : 'سحب من ainewsarabia'}
+            </Button>
             <Button 
               variant="outline" 
               onClick={handleRetranslateNews} 
@@ -290,7 +362,7 @@ const NewsManager = () => {
               disabled={operationStatus.isRunning}
             >
               <RefreshCw className={`h-4 w-4 ml-2 ${operationStatus.type === 'fetch' && operationStatus.isRunning ? 'animate-spin' : ''}`} />
-              {operationStatus.type === 'fetch' && operationStatus.isRunning ? 'جاري الجلب...' : 'جلب أخبار جديدة'}
+              {operationStatus.type === 'fetch' && operationStatus.isRunning ? 'جاري الجلب...' : 'جلب RSS'}
             </Button>
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
@@ -508,6 +580,28 @@ const NewsManager = () => {
                     <Badge variant="outline" className="bg-purple-500/10">
                       <Image className="h-3 w-3 ml-1" />
                       {operationStatus.results.imagesUpdated || 0} صورة محدثة
+                    </Badge>
+                    {operationStatus.results.errors ? (
+                      <Badge variant="outline" className="bg-yellow-500/10">
+                        <AlertCircle className="h-3 w-3 ml-1" />
+                        {operationStatus.results.errors} أخطاء
+                      </Badge>
+                    ) : null}
+                  </>
+                )}
+                {operationStatus.type === 'scrape' && (
+                  <>
+                    <Badge variant="outline" className="bg-green-500/10">
+                      <Download className="h-3 w-3 ml-1" />
+                      {operationStatus.results.scraped} خبر محفوظ
+                    </Badge>
+                    <Badge variant="outline" className="bg-blue-500/10">
+                      <Languages className="h-3 w-3 ml-1" />
+                      {operationStatus.results.translated} مترجم
+                    </Badge>
+                    <Badge variant="outline" className="bg-purple-500/10">
+                      <Image className="h-3 w-3 ml-1" />
+                      {operationStatus.results.imagesUpdated || 0} صورة مرفوعة
                     </Badge>
                     {operationStatus.results.errors ? (
                       <Badge variant="outline" className="bg-yellow-500/10">
