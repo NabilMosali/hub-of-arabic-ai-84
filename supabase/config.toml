@@ -79,6 +79,9 @@ verify_jwt = false
 expression = "0 6 * * *"
 body = '{"action": "auto-scrape", "limit": 20}'
 
+[functions.scrape-ainewsarabia]
+verify_jwt = false
+
 [auth]
 enabled = true
 port = 54320
