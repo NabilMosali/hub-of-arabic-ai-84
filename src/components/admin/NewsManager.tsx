@@ -194,20 +194,20 @@ const NewsManager = () => {
     }
   };
 
-  const handleScrapeAINArabia = async () => {
+  const handleFetchRSSNews = async () => {
     setOperationStatus({
       isRunning: true,
       progress: 10,
-      message: 'جاري الاتصال بموقع ainewsarabia.com...',
+      message: 'جاري جلب أخبار AI من مصادر عالمية...',
       type: 'scrape',
       results: {}
     });
 
     try {
-      setOperationStatus(prev => ({ ...prev, progress: 30, message: 'جاري سحب الأخبار والمقالات...' }));
+      setOperationStatus(prev => ({ ...prev, progress: 30, message: 'جاري سحب الأخبار وترجمتها...' }));
       
-      const { data, error } = await supabase.functions.invoke('scrape-ainewsarabia', {
-        body: { maxArticles: 30, translate: true, uploadImages: true }
+      const { data, error } = await supabase.functions.invoke('fetch-ai-news-rss', {
+        body: { maxArticles: 15, translate: true, uploadImages: true }
       });
       
       if (error) throw error;
@@ -233,18 +233,14 @@ const NewsManager = () => {
         }
       });
 
-      toast.success(`تم سحب ${data?.scraped || 0} خبر من ainewsarabia.com`);
-
-      if (data?.errors && data.errors.length > 0) {
-        toast.warning(`حدثت ${data.errors.length} أخطاء أثناء السحب`);
-      }
+      toast.success(`تم جلب ${data?.scraped || 0} خبر جديد`);
 
       setTimeout(() => {
         setOperationStatus(prev => ({ ...prev, progress: 0, type: null }));
       }, 5000);
 
     } catch (error: any) {
-      console.error('Error scraping news:', error);
+      console.error('Error fetching RSS news:', error);
       setOperationStatus({
         isRunning: false,
         progress: 0,
@@ -252,7 +248,7 @@ const NewsManager = () => {
         type: null,
         results: { errors: 1 }
       });
-      toast.error('حدث خطأ أثناء سحب الأخبار');
+      toast.error('حدث خطأ أثناء جلب الأخبار');
     }
   };
 
@@ -340,12 +336,12 @@ const NewsManager = () => {
           <div className="flex gap-2 flex-wrap">
             <Button 
               variant="default" 
-              onClick={handleScrapeAINArabia} 
+              onClick={handleFetchRSSNews} 
               disabled={operationStatus.isRunning}
-              className="bg-gradient-to-r from-primary to-primary/80"
+              className="bg-gradient-to-r from-green-600 to-green-500"
             >
-              <Globe className={`h-4 w-4 ml-2 ${operationStatus.type === 'scrape' && operationStatus.isRunning ? 'animate-spin' : ''}`} />
-              {operationStatus.type === 'scrape' && operationStatus.isRunning ? 'جاري السحب...' : 'سحب من ainewsarabia'}
+              <Download className={`h-4 w-4 ml-2 ${operationStatus.type === 'scrape' && operationStatus.isRunning ? 'animate-spin' : ''}`} />
+              {operationStatus.type === 'scrape' && operationStatus.isRunning ? 'جاري الجلب...' : 'جلب أخبار AI'}
             </Button>
             <Button 
               variant="outline" 
@@ -362,7 +358,7 @@ const NewsManager = () => {
               disabled={operationStatus.isRunning}
             >
               <RefreshCw className={`h-4 w-4 ml-2 ${operationStatus.type === 'fetch' && operationStatus.isRunning ? 'animate-spin' : ''}`} />
-              {operationStatus.type === 'fetch' && operationStatus.isRunning ? 'جاري الجلب...' : 'جلب RSS'}
+              {operationStatus.type === 'fetch' && operationStatus.isRunning ? 'جاري الجلب...' : 'جلب RSS قديم'}
             </Button>
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>

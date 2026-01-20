@@ -200,17 +200,181 @@ serve(async (req) => {
       articles: [] as string[]
     };
 
+    // Browser-like headers to bypass protection
+    const browserHeaders = {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36',
+      'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
+      'Accept-Language': 'ar-SA,ar;q=0.9,en-US;q=0.8,en;q=0.7',
+      'Accept-Encoding': 'gzip, deflate, br',
+      'Cache-Control': 'max-age=0',
+      'Sec-Ch-Ua': '"Not A(Brand";v="99", "Google Chrome";v="121", "Chromium";v="121"',
+      'Sec-Ch-Ua-Mobile': '?0',
+      'Sec-Ch-Ua-Platform': '"Windows"',
+      'Sec-Fetch-Dest': 'document',
+      'Sec-Fetch-Mode': 'navigate',
+      'Sec-Fetch-Site': 'none',
+      'Sec-Fetch-User': '?1',
+      'Upgrade-Insecure-Requests': '1',
+      'Referer': 'https://www.google.com/',
+    };
+
     // Fetch the main page
     console.log('Fetching ainewsarabia.com...');
     const mainPageResponse = await fetch('https://ainewsarabia.com/', {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-        'Accept-Language': 'ar,en;q=0.9',
-      }
+      headers: browserHeaders,
     });
 
     if (!mainPageResponse.ok) {
+      // Try with different approach - fetch RSS/sitemap
+      console.log(`Main page returned ${mainPageResponse.status}, trying alternative...`);
+      
+      // Try the feed URL
+      const feedResponse = await fetch('https://ainewsarabia.com/feed/', {
+        headers: browserHeaders,
+      });
+      
+      if (feedResponse.ok) {
+        const feedXml = await feedResponse.text();
+        console.log('Got RSS feed, parsing...');
+        
+        // Extract links from RSS feed
+        const rssLinks = new Set<string>();
+        const itemPattern = /<link>([^<]+)<\/link>/g;
+        let match;
+        while ((match = itemPattern.exec(feedXml)) !== null) {
+          const url = match[1].trim();
+          if (url.startsWith('https://ainewsarabia.com/') && 
+              !url.includes('/category/') && 
+              url !== 'https://ainewsarabia.com/') {
+            rssLinks.add(url);
+          }
+        }
+        
+        // Use RSS links instead
+        if (rssLinks.size > 0) {
+          console.log(`Found ${rssLinks.size} articles from RSS`);
+          const links = Array.from(rssLinks).slice(0, maxArticles);
+          
+          for (const articleUrl of links) {
+            try {
+              console.log(`Processing: ${articleUrl}`);
+              
+              // Check if already exists
+              const { data: existing } = await supabase
+                .from('news')
+                .select('id')
+                .eq('url', articleUrl)
+                .single();
+              
+              if (existing) {
+                console.log('Article already exists, skipping');
+                continue;
+              }
+              
+              // Fetch article
+              await sleep(500);
+              const articleResponse = await fetch(articleUrl, { headers: browserHeaders });
+              
+              if (!articleResponse.ok) {
+                console.error(`Failed to fetch article: ${articleResponse.status}`);
+                continue;
+              }
+              
+              const articleHtml = await articleResponse.text();
+              
+              // Extract title
+              let title = '';
+              const titleMatch = articleHtml.match(/<title>([^<|]+)/i) ||
+                                articleHtml.match(/<h1[^>]*>([^<]+)<\/h1>/i);
+              if (titleMatch) {
+                title = titleMatch[1].trim();
+              }
+              
+              if (!title || title.length < 5) continue;
+              
+              // Extract content
+              let content = '';
+              const contentMatch = articleHtml.match(/<div[^>]*class="[^"]*entry-content[^"]*"[^>]*>([\s\S]*?)<\/div>/i);
+              if (contentMatch) {
+                content = extractTextFromHtml(contentMatch[1]);
+              }
+              
+              // Extract image from og:image
+              let imageUrl = '';
+              const imgMatch = articleHtml.match(/<meta[^>]*property="og:image"[^>]*content="([^"]+)"/i);
+              if (imgMatch) {
+                imageUrl = imgMatch[1];
+              }
+              
+              const summary = content.substring(0, 200) + (content.length > 200 ? '...' : '');
+              const category = extractCategory(articleUrl, title);
+              const newsId = crypto.randomUUID();
+              
+              // Upload image
+              let finalImageUrl = imageUrl;
+              if (uploadImages && imageUrl) {
+                const storedUrl = await uploadImageToStorage(supabase, imageUrl, newsId);
+                if (storedUrl) {
+                  finalImageUrl = storedUrl;
+                  results.imagesUploaded++;
+                }
+              }
+              
+              // Translate
+              let title_en = '';
+              let content_en = '';
+              if (translateEnabled && LOVABLE_API_KEY) {
+                try {
+                  const translation = await translateToEnglish(title, content.substring(0, 2000));
+                  title_en = translation.title_en;
+                  content_en = translation.content_en;
+                  if (title_en) results.translated++;
+                  await sleep(500);
+                } catch {
+                  translateEnabled = false;
+                }
+              }
+              
+              // Insert
+              const { error: insertError } = await supabase
+                .from('news')
+                .insert({
+                  id: newsId,
+                  title: title_en || title,
+                  title_ar: title,
+                  summary: content_en?.substring(0, 200) || summary,
+                  summary_ar: summary,
+                  content: content_en || content,
+                  content_ar: content,
+                  source: 'ainewsarabia.com',
+                  url: articleUrl,
+                  image: finalImageUrl,
+                  category,
+                  published: true,
+                  trending: false,
+                  urgent: false
+                });
+              
+              if (!insertError) {
+                results.scraped++;
+                results.articles.push(title.substring(0, 50) + '...');
+              }
+              
+            } catch (articleError) {
+              console.error(`Error processing ${articleUrl}:`, articleError);
+            }
+          }
+          
+          return new Response(JSON.stringify({
+            success: true,
+            message: `تم سحب ${results.scraped} خبر من RSS، ترجمة ${results.translated}، رفع ${results.imagesUploaded} صورة`,
+            ...results
+          }), {
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+          });
+        }
+      }
+      
       throw new Error(`Failed to fetch main page: ${mainPageResponse.status}`);
     }
 
