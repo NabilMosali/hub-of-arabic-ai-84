@@ -6,7 +6,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
-const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY')
+const GEMINI_API_KEY = Deno.env.get('GEMINI_API_KEY')
 
 // Sleep utility
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
@@ -76,40 +76,37 @@ function isValidImageUrl(url: string | null): boolean {
   return true
 }
 
-// AI Translation using Lovable AI Gateway
+// AI Translation using Gemini API directly
 async function translateToArabic(title: string, summary: string, retries = 3): Promise<{ title_ar: string; summary_ar: string }> {
-  if (!LOVABLE_API_KEY) {
-    console.log('LOVABLE_API_KEY not found')
-    throw new Error('LOVABLE_API_KEY is required for translation')
+  if (!GEMINI_API_KEY) {
+    console.log('GEMINI_API_KEY not found')
+    throw new Error('GEMINI_API_KEY is required for translation')
   }
 
   for (let attempt = 1; attempt <= retries; attempt++) {
     try {
-      const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${LOVABLE_API_KEY}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          model: 'google/gemini-2.5-flash',
-          messages: [
-            {
-              role: 'system',
-              content: `أنت مترجم محترف متخصص في أخبار التكنولوجيا والذكاء الاصطناعي.
+          contents: [{
+            parts: [{
+              text: `أنت مترجم محترف متخصص في أخبار التكنولوجيا والذكاء الاصطناعي.
 ترجم العنوان والملخص التاليين إلى اللغة العربية الفصحى الحديثة.
 احتفظ بأسماء الشركات والمنتجات كما هي بالإنجليزية (مثل: OpenAI, ChatGPT, Google, Amazon, Apple, Microsoft, Meta, NVIDIA, Tesla).
 احتفظ بالأرقام والتواريخ كما هي.
 اجعل الترجمة سلسة وطبيعية للقارئ العربي.
-أعد فقط كائن JSON بحقلي "title_ar" و "summary_ar"، لا شيء آخر.`
-            },
-            {
-              role: 'user',
-              content: JSON.stringify({ title, summary })
-            }
-          ],
-          max_tokens: 1000,
-          temperature: 0.3
+أعد فقط كائن JSON بحقلي "title_ar" و "summary_ar"، لا شيء آخر.
+
+${JSON.stringify({ title, summary })}`
+            }]
+          }],
+          generationConfig: {
+            temperature: 0.3,
+            maxOutputTokens: 1000,
+          }
         }),
       })
 
@@ -119,18 +116,14 @@ async function translateToArabic(title: string, summary: string, retries = 3): P
         continue
       }
 
-      if (response.status === 402) {
-        throw new Error('Payment required - please add credits to your Lovable AI workspace')
-      }
-
       if (!response.ok) {
         const errorText = await response.text()
-        console.error('Lovable AI error:', response.status, errorText)
-        throw new Error(`Lovable AI error: ${response.status}`)
+        console.error('Gemini API error:', response.status, errorText)
+        throw new Error(`Gemini API error: ${response.status}`)
       }
 
       const data = await response.json()
-      const content = data.choices[0]?.message?.content
+      const content = data.candidates?.[0]?.content?.parts?.[0]?.text
 
       // Clean the response
       let cleanContent = content.trim()
@@ -245,7 +238,7 @@ Deno.serve(async (req) => {
       }
 
       // Translate if needed and API key available
-      if (requiresTranslation && LOVABLE_API_KEY) {
+      if (requiresTranslation && GEMINI_API_KEY) {
         console.log(`Translating: ${news.title?.substring(0, 50)}...`)
 
         try {
