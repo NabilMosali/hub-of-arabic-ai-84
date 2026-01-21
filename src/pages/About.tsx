@@ -119,6 +119,18 @@ const About = () => {
       email: 'nabil@aihub.com'
     },
     {
+      name: 'Mohammed Al-Makhlafi',
+      title: isRTL ? 'استشاري ذكاء الأعمال' : 'Business Intelligence Consultant',
+      description: isRTL
+        ? 'استشاري ذكاء الأعمال ومختص في بناء النماذج الربحية للمشاريع وبناء الأنظمة المبتكرة، وأتمتة العمليات وفق المنهجية التحليلية.'
+        : 'Business intelligence consultant specializing in building profitable project models, innovative systems, and process automation using analytical methodology.',
+      image: '/mohammed-almakhlafi.jpg',
+      linkedin: '',
+      twitter: '',
+      facebook: '',
+      email: 'mohammed@aihub.com'
+    },
+    {
       name: 'Omar Al-Ayoubi',
       title: isRTL ? 'استشاري تقني' : 'Technical Consultant',
       description: isRTL
