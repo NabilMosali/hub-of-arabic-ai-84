@@ -7,7 +7,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
+const GEMINI_API_KEY = Deno.env.get('GEMINI_API_KEY');
 
 // Helper function for delays
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -31,47 +31,47 @@ const RSS_FEEDS = [
   }
 ];
 
-// Translate to Arabic using AI
+// Translate to Arabic using Gemini API directly
 async function translateToArabic(title: string, content: string): Promise<{ title_ar: string; content_ar: string }> {
-  if (!LOVABLE_API_KEY) {
-    console.log('No LOVABLE_API_KEY, skipping translation');
+  if (!GEMINI_API_KEY) {
+    console.log('No GEMINI_API_KEY, skipping translation');
     return { title_ar: '', content_ar: '' };
   }
 
   try {
-    const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${LOVABLE_API_KEY}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
-        messages: [
-          {
-            role: 'system',
-            content: `You are a professional translator. Translate the following English AI news to Arabic.
+        contents: [{
+          parts: [{
+            text: `You are a professional translator. Translate the following English AI news to Arabic.
 Return ONLY valid JSON with this exact format:
 {"title_ar": "العنوان بالعربية", "content_ar": "المحتوى بالعربية"}
-Keep technical terms and company names (like OpenAI, Google, ChatGPT) in their original English form.`
-          },
-          {
-            role: 'user',
-            content: `Title: ${title}\n\nContent: ${content}`
-          }
-        ],
-        temperature: 0.3,
+Keep technical terms and company names (like OpenAI, Google, ChatGPT) in their original English form.
+
+Title: ${title}
+
+Content: ${content}`
+          }]
+        }],
+        generationConfig: {
+          temperature: 0.3,
+          maxOutputTokens: 2000,
+        }
       }),
     });
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('Translation API error:', response.status, errorText);
+      console.error('Gemini API error:', response.status, errorText);
       return { title_ar: '', content_ar: '' };
     }
 
     const data = await response.json();
-    const content_response = data.choices?.[0]?.message?.content || '';
+    const content_response = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
     
     const jsonMatch = content_response.match(/\{[\s\S]*\}/);
     if (jsonMatch) {
@@ -281,7 +281,7 @@ serve(async (req) => {
             // Translate to Arabic
             let title_ar = '';
             let content_ar = '';
-            if (translateEnabled && LOVABLE_API_KEY) {
+            if (translateEnabled && GEMINI_API_KEY) {
               try {
                 const translation = await translateToArabic(article.title, article.description);
                 title_ar = translation.title_ar;
