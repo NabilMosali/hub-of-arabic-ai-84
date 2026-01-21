@@ -1,4 +1,3 @@
-import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 const corsHeaders = {
@@ -84,31 +83,34 @@ async function translateToArabic(title: string, summary: string, retries = 3): P
   }
 
   for (let attempt = 1; attempt <= retries; attempt++) {
+    const controller = new AbortController()
+    const timeoutId = setTimeout(() => controller.abort(), 25000) // 25s timeout
+    
     try {
       const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
+        signal: controller.signal,
         body: JSON.stringify({
           contents: [{
             parts: [{
-              text: `أنت مترجم محترف متخصص في أخبار التكنولوجيا والذكاء الاصطناعي.
-ترجم العنوان والملخص التاليين إلى اللغة العربية الفصحى الحديثة.
-احتفظ بأسماء الشركات والمنتجات كما هي بالإنجليزية (مثل: OpenAI, ChatGPT, Google, Amazon, Apple, Microsoft, Meta, NVIDIA, Tesla).
-احتفظ بالأرقام والتواريخ كما هي.
-اجعل الترجمة سلسة وطبيعية للقارئ العربي.
-أعد فقط كائن JSON بحقلي "title_ar" و "summary_ar"، لا شيء آخر.
+              text: `Translate to Arabic. Return JSON only: {"title_ar": "...", "summary_ar": "..."}
+Keep company names in English.
 
-${JSON.stringify({ title, summary })}`
+Title: ${title}
+Summary: ${summary}`
             }]
           }],
           generationConfig: {
-            temperature: 0.3,
-            maxOutputTokens: 1000,
+            temperature: 0.2,
+            maxOutputTokens: 500,
           }
         }),
       })
+      
+      clearTimeout(timeoutId)
 
       if (response.status === 429) {
         console.log(`Rate limited, attempt ${attempt}/${retries}. Waiting...`)
@@ -144,11 +146,12 @@ ${JSON.stringify({ title, summary })}`
         summary_ar: parsed.summary_ar || summary
       }
     } catch (error) {
+      clearTimeout(timeoutId)
       console.error(`Translation attempt ${attempt} failed:`, error)
       if (attempt === retries) {
         throw error
       }
-      await sleep(2000 * attempt)
+      await sleep(1000 * attempt)
     }
   }
   
@@ -180,13 +183,13 @@ Deno.serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     const supabase = createClient(supabaseUrl, supabaseKey)
 
-    // Get request body for options
-    let batchSize = 20
+    // Get request body for options - reduced default batch size for performance
+    let batchSize = 5
     let imagesOnly = false
     try {
       const body = await req.json()
       if (body.batchSize && typeof body.batchSize === 'number') {
-        batchSize = Math.min(body.batchSize, 100)
+        batchSize = Math.min(body.batchSize, 10) // Max 10 items per call
       }
       if (body.imagesOnly) {
         imagesOnly = true
