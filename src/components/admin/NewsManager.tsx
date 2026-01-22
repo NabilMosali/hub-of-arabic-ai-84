@@ -35,7 +35,7 @@ interface OperationStatus {
   isRunning: boolean;
   progress: number;
   message: string;
-  type: 'fetch' | 'translate' | 'scrape' | null;
+  type: 'fetch' | 'translate' | 'scrape' | 'import' | null;
   results: {
     total?: number;
     success?: number;
@@ -44,6 +44,7 @@ interface OperationStatus {
     translated?: number;
     imagesUpdated?: number;
     scraped?: number;
+    deleted?: number;
   };
 }
 
@@ -252,6 +253,74 @@ const NewsManager = () => {
     }
   };
 
+  const handleImportAinewsarabia = async () => {
+    if (!confirm('⚠️ تحذير: سيتم حذف جميع الأخبار الحالية واستيراد الأخبار من ainewsarabia.com. هل أنت متأكد؟')) {
+      return;
+    }
+
+    setOperationStatus({
+      isRunning: true,
+      progress: 5,
+      message: 'جاري تجهيز الاستيراد من ainewsarabia.com...',
+      type: 'import',
+      results: {}
+    });
+
+    try {
+      setOperationStatus(prev => ({ ...prev, progress: 10, message: 'جاري حذف الأخبار القديمة...' }));
+      
+      const { data, error } = await supabase.functions.invoke('import-ainewsarabia', {
+        body: { 
+          deleteExisting: true, 
+          maxArticles: 100, 
+          translate: true, 
+          uploadImages: true 
+        }
+      });
+      
+      if (error) throw error;
+      
+      setOperationStatus(prev => ({ 
+        ...prev, 
+        progress: 90, 
+        message: 'جاري تحديث قاعدة البيانات...' 
+      }));
+
+      await fetchNews();
+
+      setOperationStatus({
+        isRunning: false,
+        progress: 100,
+        message: 'تم الاستيراد بنجاح!',
+        type: 'import',
+        results: {
+          deleted: data?.deleted || 0,
+          scraped: data?.scraped || 0,
+          translated: data?.translated || 0,
+          imagesUpdated: data?.imagesUploaded || 0,
+          errors: data?.errors?.length || 0
+        }
+      });
+
+      toast.success(data?.message || `تم استيراد ${data?.scraped || 0} خبر`);
+
+      setTimeout(() => {
+        setOperationStatus(prev => ({ ...prev, progress: 0, type: null }));
+      }, 10000);
+
+    } catch (error: any) {
+      console.error('Error importing from ainewsarabia:', error);
+      setOperationStatus({
+        isRunning: false,
+        progress: 0,
+        message: error.message || 'حدث خطأ!',
+        type: null,
+        results: { errors: 1 }
+      });
+      toast.error('حدث خطأ أثناء الاستيراد');
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
@@ -334,6 +403,15 @@ const NewsManager = () => {
             <Badge variant="secondary" className="mr-2">{news.length} خبر</Badge>
           </CardTitle>
           <div className="flex gap-2 flex-wrap">
+            <Button 
+              variant="destructive" 
+              onClick={handleImportAinewsarabia} 
+              disabled={operationStatus.isRunning}
+              className="bg-gradient-to-r from-red-600 to-orange-500"
+            >
+              <Globe className={`h-4 w-4 ml-2 ${operationStatus.type === 'import' && operationStatus.isRunning ? 'animate-spin' : ''}`} />
+              {operationStatus.type === 'import' && operationStatus.isRunning ? 'جاري الاستيراد...' : 'استيراد ainewsarabia'}
+            </Button>
             <Button 
               variant="default" 
               onClick={handleFetchRSSNews} 
@@ -590,6 +668,32 @@ const NewsManager = () => {
                     <Badge variant="outline" className="bg-green-500/10">
                       <Download className="h-3 w-3 ml-1" />
                       {operationStatus.results.scraped} خبر محفوظ
+                    </Badge>
+                    <Badge variant="outline" className="bg-blue-500/10">
+                      <Languages className="h-3 w-3 ml-1" />
+                      {operationStatus.results.translated} مترجم
+                    </Badge>
+                    <Badge variant="outline" className="bg-purple-500/10">
+                      <Image className="h-3 w-3 ml-1" />
+                      {operationStatus.results.imagesUpdated || 0} صورة مرفوعة
+                    </Badge>
+                    {operationStatus.results.errors ? (
+                      <Badge variant="outline" className="bg-yellow-500/10">
+                        <AlertCircle className="h-3 w-3 ml-1" />
+                        {operationStatus.results.errors} أخطاء
+                      </Badge>
+                    ) : null}
+                  </>
+                )}
+                {operationStatus.type === 'import' && (
+                  <>
+                    <Badge variant="outline" className="bg-red-500/10">
+                      <Trash2 className="h-3 w-3 ml-1" />
+                      {operationStatus.results.deleted || 0} خبر محذوف
+                    </Badge>
+                    <Badge variant="outline" className="bg-green-500/10">
+                      <Download className="h-3 w-3 ml-1" />
+                      {operationStatus.results.scraped} خبر مستورد
                     </Badge>
                     <Badge variant="outline" className="bg-blue-500/10">
                       <Languages className="h-3 w-3 ml-1" />
