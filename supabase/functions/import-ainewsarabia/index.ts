@@ -300,19 +300,38 @@ serve(async (req) => {
           }
         }
 
-        // Skip translation - we want Arabic as the main content
+        // Translate to English if enabled
+        let title_en = '';
+        let content_en = '';
+        
+        if (translateEnabled && translationErrors < maxTranslationErrors) {
+          console.log('Translating to English...');
+          try {
+            const translation = await translateToEnglish(title, summary);
+            title_en = translation.title_en;
+            content_en = translation.content_en;
+            if (title_en) {
+              results.translated++;
+              console.log(`✓ Translated: ${title_en.substring(0, 40)}...`);
+            }
+          } catch (transError) {
+            console.error('Translation error:', transError);
+            translationErrors++;
+          }
+          await sleep(500); // Delay between translations
+        }
 
-        // Insert article - Arabic as primary language
+        // Insert article - Arabic as primary language, English in _ar fields (for display flexibility)
         const { error: insertError } = await supabase
           .from('news')
           .insert({
             id: newsId,
-            title: title,
-            title_ar: title,
-            summary: summary,
-            summary_ar: summary,
-            content: content,
-            content_ar: content,
+            title: title,           // Arabic title as main
+            title_ar: title_en || title, // English if available, otherwise Arabic
+            summary: summary,       // Arabic summary as main
+            summary_ar: content_en || summary, // English if available
+            content: content,       // Arabic content as main
+            content_ar: content,    // Keep Arabic
             source: 'ainewsarabia.com',
             url: articleUrl,
             image: finalImageUrl,
