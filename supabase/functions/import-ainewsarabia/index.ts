@@ -11,8 +11,8 @@ const GEMINI_API_KEY = Deno.env.get('GEMINI_API_KEY');
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
-// Translate Arabic to English using Gemini
-async function translateToEnglish(title: string, content: string): Promise<{ title_en: string; content_en: string }> {
+// Translate Arabic to English using Gemini with retry
+async function translateToEnglish(title: string, content: string, retryCount = 0): Promise<{ title_en: string; content_en: string }> {
   if (!GEMINI_API_KEY) {
     console.log('No GEMINI_API_KEY, skipping translation');
     return { title_en: '', content_en: '' };
@@ -20,7 +20,7 @@ async function translateToEnglish(title: string, content: string): Promise<{ tit
 
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 20000);
+    const timeoutId = setTimeout(() => controller.abort(), 30000);
 
     const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`, {
       method: 'POST',
@@ -41,6 +41,16 @@ Content: ${content.substring(0, 1500)}`
     });
 
     clearTimeout(timeoutId);
+
+    if (response.status === 429) {
+      console.log('Rate limited, waiting before retry...');
+      if (retryCount < 3) {
+        await sleep(5000 * (retryCount + 1)); // Wait 5s, 10s, 15s
+        return translateToEnglish(title, content, retryCount + 1);
+      }
+      console.error('Max retries reached for translation');
+      return { title_en: '', content_en: '' };
+    }
 
     if (!response.ok) {
       console.error('Gemini API error:', response.status);
@@ -318,7 +328,7 @@ serve(async (req) => {
             console.error('Translation error:', transError);
             translationErrors++;
           }
-          await sleep(500); // Delay between translations
+          await sleep(2000); // Increased delay between translations to avoid rate limits
         }
 
         // Insert article - Arabic as primary language, English in _ar fields (for display flexibility)
