@@ -7,81 +7,161 @@ const corsHeaders = {
 };
 
 const FIRECRAWL_API_KEY = Deno.env.get('FIRECRAWL_API_KEY');
-const GEMINI_API_KEY = Deno.env.get('GEMINI_API_KEY');
+const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
-// Translate Arabic to English using Gemini with retry
-async function translateToEnglish(title: string, content: string, retryCount = 0): Promise<{ title_en: string; content_en: string }> {
-  if (!GEMINI_API_KEY) {
-    console.log('No GEMINI_API_KEY, skipping translation');
-    return { title_en: '', content_en: '' };
+interface ProcessedArticle {
+  title_ar: string;
+  title_en: string;
+  summary_ar: string;
+  summary_en: string;
+  content_ar: string;
+  content_en: string;
+  keywords: string[];
+  category: string;
+}
+
+// Use Lovable AI Gateway for smart content rewriting and translation
+async function processArticleWithAI(originalTitle: string, originalContent: string, retryCount = 0): Promise<ProcessedArticle | null> {
+  if (!LOVABLE_API_KEY) {
+    console.log('No LOVABLE_API_KEY, skipping AI processing');
+    return null;
   }
 
   try {
+    const systemPrompt = `أنت محرر تقني محترف متخصص في أخبار الذكاء الاصطناعي. مهمتك:
+
+1. إعادة صياغة الخبر بأسلوب احترافي وفريد (لا تنسخ النص حرفياً أبداً)
+2. الحفاظ على المعنى والمعلومات الأساسية مع تحسين الأسلوب
+3. كتابة بأسلوب إخباري احترافي مناسب لمحركات البحث (SEO)
+4. عدم ذكر أي إشارة للموقع المصدر داخل النص
+5. إنشاء نسخة عربية أصلية ونسخة إنجليزية احترافية مكافئة
+
+قواعد الجودة:
+- العنوان: جذاب ومختصر (10-15 كلمة)
+- الملخص: 120-160 كلمة يشرح الخبر بوضوح
+- المحتوى: إعادة صياغة كاملة بأسلوب حصري
+- الكلمات المفتاحية: 5-8 كلمات مهمة للـ SEO (عربي وإنجليزي)
+
+أعد الرد بصيغة JSON فقط بدون أي نص إضافي قبلها أو بعدها:
+{
+  "title_ar": "العنوان العربي المُعاد صياغته",
+  "title_en": "Professional Rewritten English Title",
+  "summary_ar": "ملخص عربي احترافي 120-160 كلمة",
+  "summary_en": "Professional English summary 120-160 words",
+  "content_ar": "المحتوى العربي الكامل بعد إعادة الصياغة الاحترافية",
+  "content_en": "Full professional English content rewritten exclusively",
+  "keywords": ["ذكاء اصطناعي", "AI", "تقنية", "technology", "keyword5"],
+  "category": "التصنيف المناسب"
+}`;
+
+    const contentPreview = originalContent.substring(0, 2500);
+    const userPrompt = `أعد صياغة هذا الخبر بالكامل بأسلوب احترافي وحصري:
+
+العنوان الأصلي: ${originalTitle}
+
+المحتوى الأصلي:
+${contentPreview}
+
+تذكر: لا تنسخ النص حرفياً، أعد الصياغة بأسلوبك الخاص مع الحفاظ على المعلومات.`;
+
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 30000);
+    const timeoutId = setTimeout(() => controller.abort(), 90000);
 
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`, {
+    const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: controller.signal,
+      headers: {
+        'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
       body: JSON.stringify({
-        contents: [{
-          parts: [{
-            text: `Translate this Arabic news to English. Return ONLY valid JSON:
-{"title_en": "translated title", "content_en": "translated content"}
-
-Title: ${title}
-Content: ${content.substring(0, 1500)}`
-          }]
-        }],
-        generationConfig: { temperature: 0.2, maxOutputTokens: 500 }
+        model: 'google/gemini-2.5-flash',
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt }
+        ],
+        temperature: 0.7,
+        max_tokens: 4000,
       }),
+      signal: controller.signal,
     });
 
     clearTimeout(timeoutId);
 
     if (response.status === 429) {
-      console.log('Rate limited, waiting before retry...');
+      console.log('Rate limited by Lovable AI, waiting before retry...');
       if (retryCount < 3) {
-        await sleep(5000 * (retryCount + 1)); // Wait 5s, 10s, 15s
-        return translateToEnglish(title, content, retryCount + 1);
+        await sleep(5000 * (retryCount + 1));
+        return processArticleWithAI(originalTitle, originalContent, retryCount + 1);
       }
-      console.error('Max retries reached for translation');
-      return { title_en: '', content_en: '' };
+      console.error('Max retries reached');
+      return null;
+    }
+
+    if (response.status === 402) {
+      console.error('Payment required for Lovable AI - please add credits');
+      return null;
     }
 
     if (!response.ok) {
-      console.error('Gemini API error:', response.status);
-      return { title_en: '', content_en: '' };
+      console.error('Lovable AI error:', response.status);
+      return null;
     }
 
     const data = await response.json();
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const content = data.choices?.[0]?.message?.content;
     
-    const jsonMatch = text.match(/\{[\s\S]*\}/);
-    if (jsonMatch) {
-      const parsed = JSON.parse(jsonMatch[0]);
-      return { title_en: parsed.title_en || '', content_en: parsed.content_en || '' };
+    if (!content) {
+      console.error('No content in AI response');
+      return null;
     }
-    return { title_en: '', content_en: '' };
+
+    // Parse JSON from response
+    const jsonMatch = content.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      console.error('No valid JSON found in response');
+      return null;
+    }
+
+    const parsed = JSON.parse(jsonMatch[0]);
+    
+    return {
+      title_ar: parsed.title_ar || originalTitle,
+      title_en: parsed.title_en || '',
+      summary_ar: parsed.summary_ar || '',
+      summary_en: parsed.summary_en || '',
+      content_ar: parsed.content_ar || originalContent,
+      content_en: parsed.content_en || '',
+      keywords: parsed.keywords || [],
+      category: parsed.category || 'أخبار الذكاء الاصطناعي',
+    };
   } catch (error) {
-    console.error('Translation error:', error);
-    return { title_en: '', content_en: '' };
+    console.error('AI processing error:', error);
+    if (retryCount < 2) {
+      await sleep(3000);
+      return processArticleWithAI(originalTitle, originalContent, retryCount + 1);
+    }
+    return null;
   }
 }
 
 // Upload image to Supabase Storage
 async function uploadImageToStorage(supabase: any, imageUrl: string, newsId: string): Promise<string | null> {
   try {
-    if (!imageUrl || imageUrl.includes('data:')) return null;
+    if (!imageUrl || imageUrl.includes('data:') || imageUrl.includes('placeholder')) return null;
     
-    console.log(`Downloading image: ${imageUrl}`);
+    console.log(`Downloading image: ${imageUrl.substring(0, 60)}...`);
+    
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
     
     const response = await fetch(imageUrl, {
+      signal: controller.signal,
       headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
     });
+    
+    clearTimeout(timeoutId);
     
     if (!response.ok) return null;
     
@@ -101,6 +181,7 @@ async function uploadImageToStorage(supabase: any, imageUrl: string, newsId: str
     }
     
     const { data: urlData } = supabase.storage.from('news-images').getPublicUrl(fileName);
+    console.log('✓ Image uploaded successfully');
     return urlData.publicUrl;
   } catch (error) {
     console.error('Image upload error:', error);
@@ -108,21 +189,22 @@ async function uploadImageToStorage(supabase: any, imageUrl: string, newsId: str
   }
 }
 
-// Extract category from title
-function extractCategory(title: string): string {
-  const titleLower = title.toLowerCase();
-  if (titleLower.includes('chatgpt') || titleLower.includes('شات جي بي تي')) return 'ChatGPT';
-  if (titleLower.includes('openai') || titleLower.includes('أوبن إيه آي')) return 'OpenAI';
-  if (titleLower.includes('google') || titleLower.includes('جوجل')) return 'Google';
-  if (titleLower.includes('microsoft') || titleLower.includes('مايكروسوفت')) return 'Microsoft';
-  if (titleLower.includes('meta') || titleLower.includes('فيسبوك')) return 'Meta';
-  if (titleLower.includes('apple') || titleLower.includes('آبل')) return 'Apple';
-  if (titleLower.includes('nvidia') || titleLower.includes('إنفيديا')) return 'NVIDIA';
-  if (titleLower.includes('claude') || titleLower.includes('anthropic')) return 'Anthropic';
-  if (titleLower.includes('gemini') || titleLower.includes('جيميني')) return 'Gemini';
-  if (titleLower.includes('روبوت') || titleLower.includes('robot')) return 'Robotics';
-  if (titleLower.includes('صورة') || titleLower.includes('image')) return 'Image AI';
-  return 'AI News';
+// Extract category from content
+function extractCategory(title: string, content: string): string {
+  const text = (title + ' ' + content).toLowerCase();
+  if (text.includes('chatgpt') || text.includes('شات جي بي تي') || text.includes('gpt-')) return 'ChatGPT';
+  if (text.includes('openai') || text.includes('أوبن إيه آي')) return 'OpenAI';
+  if (text.includes('google') || text.includes('جوجل') || text.includes('gemini') || text.includes('جيميني')) return 'Google AI';
+  if (text.includes('microsoft') || text.includes('مايكروسوفت') || text.includes('copilot')) return 'Microsoft';
+  if (text.includes('meta') || text.includes('فيسبوك') || text.includes('llama')) return 'Meta AI';
+  if (text.includes('apple') || text.includes('آبل') || text.includes('siri')) return 'Apple';
+  if (text.includes('nvidia') || text.includes('إنفيديا')) return 'NVIDIA';
+  if (text.includes('claude') || text.includes('anthropic') || text.includes('كلود')) return 'Anthropic';
+  if (text.includes('روبوت') || text.includes('robot') || text.includes('humanoid')) return 'الروبوتات';
+  if (text.includes('صورة') || text.includes('image') || text.includes('midjourney') || text.includes('dall-e')) return 'الذكاء الاصطناعي للصور';
+  if (text.includes('فيديو') || text.includes('video') || text.includes('sora')) return 'الذكاء الاصطناعي للفيديو';
+  if (text.includes('deepseek') || text.includes('ديب سيك')) return 'DeepSeek';
+  return 'أخبار الذكاء الاصطناعي';
 }
 
 serve(async (req) => {
@@ -131,49 +213,54 @@ serve(async (req) => {
   }
 
   try {
-    console.log('Starting ainewsarabia import with Firecrawl...');
+    console.log('=== بدء استيراد الأخبار من ainewsarabia ===');
     
     if (!FIRECRAWL_API_KEY) {
-      throw new Error('FIRECRAWL_API_KEY not configured');
+      throw new Error('FIRECRAWL_API_KEY غير مُعد');
     }
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // Get options from request
-    let deleteExisting = true;
-    let maxArticles = 100;
-    let translateEnabled = true;
-    let uploadImages = true;
+    // Parse request options
+    let options = {
+      deleteExisting: false,
+      maxArticles: 15,
+      rewriteContent: true,
+      uploadImages: true,
+    };
 
     try {
       const body = await req.json();
-      if (body.deleteExisting === false) deleteExisting = false;
-      if (body.maxArticles) maxArticles = Math.min(body.maxArticles, 200);
-      if (body.translate === false) translateEnabled = false;
-      if (body.uploadImages === false) uploadImages = false;
+      if (body.deleteExisting === true) options.deleteExisting = true;
+      if (body.maxArticles) options.maxArticles = Math.min(body.maxArticles, 50);
+      if (body.rewriteContent === false) options.rewriteContent = false;
+      if (body.uploadImages === false) options.uploadImages = false;
     } catch {}
+
+    console.log('خيارات الاستيراد:', JSON.stringify(options));
 
     const results = {
       deleted: 0,
       scraped: 0,
-      translated: 0,
+      rewritten: 0,
       imagesUploaded: 0,
       errors: [] as string[],
-      articles: [] as string[]
+      articles: [] as any[]
     };
 
-    // Step 1: Delete all existing news if requested
-    if (deleteExisting) {
-      console.log('Deleting all existing news...');
+    // Delete existing news if requested
+    if (options.deleteExisting) {
+      console.log('حذف الأخبار القديمة...');
       
-      // First delete images from storage
       const { data: existingNews } = await supabase
         .from('news')
-        .select('id, image');
+        .select('id, image')
+        .eq('source', 'ainewsarabia.com');
       
       if (existingNews && existingNews.length > 0) {
+        // Delete images from storage
         const filesToDelete = existingNews
           .filter(n => n.image && n.image.includes('news-images'))
           .map(n => {
@@ -184,86 +271,93 @@ serve(async (req) => {
         
         if (filesToDelete.length > 0) {
           await supabase.storage.from('news-images').remove(filesToDelete as string[]);
-          console.log(`Deleted ${filesToDelete.length} images from storage`);
         }
-      }
-      
-      // Delete all news records
-      const { error: deleteError, count } = await supabase
-        .from('news')
-        .delete()
-        .neq('id', '00000000-0000-0000-0000-000000000000')
-        .select('*', { count: 'exact', head: true });
-      
-      if (deleteError) {
-        console.error('Delete error:', deleteError);
-      } else {
-        // Get count of deleted
-        const { count: deletedCount } = await supabase
-          .from('news')
-          .select('*', { count: 'exact', head: true });
         
-        results.deleted = existingNews?.length || 0;
-        console.log(`Deleted ${results.deleted} existing news items`);
+        await supabase.from('news').delete().eq('source', 'ainewsarabia.com');
+        results.deleted = existingNews.length;
+        console.log(`✓ تم حذف ${results.deleted} خبر قديم`);
       }
     }
 
-    // Step 2: Use Firecrawl to map all URLs on the site
-    console.log('Mapping ainewsarabia.com with Firecrawl...');
+    // Get existing URLs to avoid duplicates
+    const { data: existingNews } = await supabase
+      .from('news')
+      .select('url')
+      .eq('source', 'ainewsarabia.com');
     
-    const mapResponse = await fetch('https://api.firecrawl.dev/v1/map', {
+    const existingUrls = new Set((existingNews || []).map(n => n.url));
+    console.log(`عدد الأخبار الموجودة: ${existingUrls.size}`);
+
+    // Scrape category page to get article links
+    console.log('جلب روابط المقالات من قسم أخبار الذكاء الاصطناعي...');
+    
+    const scrapeLinksResponse = await fetch('https://api.firecrawl.dev/v1/scrape', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${FIRECRAWL_API_KEY}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        url: 'https://ainewsarabia.com',
-        limit: 500,
-        includeSubdomains: false,
+        url: 'https://ainewsarabia.com/category/أخبار-الذكاء-الاصطناعي/',
+        formats: ['links', 'html'],
       }),
     });
 
-    if (!mapResponse.ok) {
-      const errorText = await mapResponse.text();
-      throw new Error(`Firecrawl map failed: ${mapResponse.status} - ${errorText}`);
+    if (!scrapeLinksResponse.ok) {
+      // Fallback to main page
+      console.log('جرب الصفحة الرئيسية...');
+      const mainPageResponse = await fetch('https://api.firecrawl.dev/v1/scrape', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${FIRECRAWL_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          url: 'https://ainewsarabia.com/',
+          formats: ['links', 'html'],
+        }),
+      });
+      
+      if (!mainPageResponse.ok) {
+        throw new Error(`فشل في جلب الروابط: ${mainPageResponse.status}`);
+      }
+      
+      const mainData = await mainPageResponse.json();
+      var allUrls = mainData.data?.links || mainData.links || [];
+    } else {
+      const linksData = await scrapeLinksResponse.json();
+      var allUrls = linksData.data?.links || linksData.links || [];
     }
-
-    const mapData = await mapResponse.json();
-    const allUrls = mapData.links || [];
     
-    console.log(`Found ${allUrls.length} URLs on the site`);
+    console.log(`تم العثور على ${allUrls.length} رابط`);
 
-    // Filter to only article URLs (exclude category, tag, page, etc.)
+    // Filter to article URLs only
     const articleUrls = allUrls.filter((url: string) => {
+      if (!url || typeof url !== 'string') return false;
       if (!url.startsWith('https://ainewsarabia.com/')) return false;
       if (url === 'https://ainewsarabia.com/' || url === 'https://ainewsarabia.com') return false;
-      if (url.includes('/category/')) return false;
-      if (url.includes('/tag/')) return false;
-      if (url.includes('/author/')) return false;
-      if (url.includes('/page/')) return false;
-      if (url.includes('/feed/')) return false;
-      if (url.includes('/#')) return false;
-      if (url.includes('.jpg') || url.includes('.png') || url.includes('.css') || url.includes('.js')) return false;
-      // Article URLs usually have a slug after the domain
-      const path = url.replace('https://ainewsarabia.com/', '');
-      if (!path || path.length < 5) return false;
-      return true;
-    }).slice(0, maxArticles);
+      if (url.includes('/category/') || url.includes('/tag/') || url.includes('/author/')) return false;
+      if (url.includes('/page/') || url.includes('/feed/') || url.includes('/#')) return false;
+      if (url.match(/\.(jpg|png|css|js|pdf|xml)$/i)) return false;
+      if (existingUrls.has(url)) return false;
+      // Articles have slugs like /title-of-article/
+      const path = url.replace('https://ainewsarabia.com/', '').replace(/\/$/, '');
+      return path && path.length > 5 && !path.includes('?');
+    }).slice(0, options.maxArticles);
 
-    console.log(`Filtered to ${articleUrls.length} article URLs`);
+    console.log(`تمت تصفية ${articleUrls.length} مقال جديد للمعالجة`);
 
-    // Step 3: Scrape each article
-    let translationErrors = 0;
-    const maxTranslationErrors = 3;
+    // Process each article
+    let aiErrors = 0;
+    const maxAiErrors = 5;
 
     for (let i = 0; i < articleUrls.length; i++) {
       const articleUrl = articleUrls[i];
       
       try {
-        console.log(`[${i + 1}/${articleUrls.length}] Scraping: ${articleUrl}`);
+        console.log(`\n[${i + 1}/${articleUrls.length}] معالجة: ${articleUrl.substring(0, 60)}...`);
         
-        // Use Firecrawl to scrape the article
+        // Scrape the article
         const scrapeResponse = await fetch('https://api.firecrawl.dev/v1/scrape', {
           method: 'POST',
           headers: {
@@ -278,31 +372,56 @@ serve(async (req) => {
         });
 
         if (!scrapeResponse.ok) {
-          console.error(`Scrape failed for ${articleUrl}: ${scrapeResponse.status}`);
-          results.errors.push(`Scrape failed: ${articleUrl}`);
+          console.error(`فشل في جلب المقال: ${scrapeResponse.status}`);
+          results.errors.push(`Scrape failed: ${articleUrl.substring(0, 40)}`);
           continue;
         }
 
         const scrapeData = await scrapeResponse.json();
         const data = scrapeData.data || scrapeData;
         
-        // Extract title from metadata
-        const title = data.metadata?.title || data.metadata?.ogTitle || '';
-        const content = data.markdown || '';
+        const originalTitle = data.metadata?.title || data.metadata?.ogTitle || '';
+        const originalContent = data.markdown || '';
         const imageUrl = data.metadata?.ogImage || data.metadata?.image || '';
         
-        if (!title || title.length < 5) {
-          console.log('No valid title, skipping');
+        if (!originalTitle || originalTitle.length < 5) {
+          console.log('⚠ لا يوجد عنوان صالح، تخطي...');
           continue;
         }
 
-        const summary = content.substring(0, 300).replace(/[#*\[\]]/g, '').trim();
-        const category = extractCategory(title);
+        results.scraped++;
         const newsId = crypto.randomUUID();
 
-        // Upload image if enabled
+        // Process with AI for smart rewriting
+        let processedArticle: ProcessedArticle | null = null;
+        
+        if (options.rewriteContent && aiErrors < maxAiErrors) {
+          console.log('⚙ إعادة الصياغة بالذكاء الاصطناعي...');
+          processedArticle = await processArticleWithAI(originalTitle, originalContent);
+          
+          if (processedArticle) {
+            results.rewritten++;
+            console.log(`✓ تمت إعادة الصياغة: ${processedArticle.title_ar.substring(0, 40)}...`);
+          } else {
+            aiErrors++;
+            console.log('⚠ فشلت إعادة الصياغة، استخدام المحتوى الأصلي');
+          }
+          
+          await sleep(2000); // Delay between AI calls
+        }
+
+        // Use processed or original content
+        const finalTitle = processedArticle?.title_ar || originalTitle;
+        const finalTitleEn = processedArticle?.title_en || '';
+        const finalSummary = processedArticle?.summary_ar || originalContent.substring(0, 300).replace(/[#*\[\]]/g, '').trim();
+        const finalSummaryEn = processedArticle?.summary_en || '';
+        const finalContent = processedArticle?.content_ar || originalContent;
+        const finalContentEn = processedArticle?.content_en || '';
+        const category = processedArticle?.category || extractCategory(originalTitle, originalContent);
+
+        // Upload image
         let finalImageUrl = imageUrl;
-        if (uploadImages && imageUrl) {
+        if (options.uploadImages && imageUrl) {
           const storedUrl = await uploadImageToStorage(supabase, imageUrl, newsId);
           if (storedUrl) {
             finalImageUrl = storedUrl;
@@ -310,78 +429,68 @@ serve(async (req) => {
           }
         }
 
-        // Translate to English if enabled
-        let title_en = '';
-        let content_en = '';
-        
-        if (translateEnabled && translationErrors < maxTranslationErrors) {
-          console.log('Translating to English...');
-          try {
-            const translation = await translateToEnglish(title, summary);
-            title_en = translation.title_en;
-            content_en = translation.content_en;
-            if (title_en) {
-              results.translated++;
-              console.log(`✓ Translated: ${title_en.substring(0, 40)}...`);
-            }
-          } catch (transError) {
-            console.error('Translation error:', transError);
-            translationErrors++;
-          }
-          await sleep(2000); // Increased delay between translations to avoid rate limits
-        }
-
-        // Insert article - Arabic as primary language, English in _ar fields (for display flexibility)
+        // Insert into database
+        // Schema: title/summary/content = Arabic, title_ar/summary_ar/content_ar = English (for flexibility)
         const { error: insertError } = await supabase
           .from('news')
           .insert({
             id: newsId,
-            title: title,           // Arabic title as main
-            title_ar: title_en || title, // English if available, otherwise Arabic
-            summary: summary,       // Arabic summary as main
-            summary_ar: content_en || summary, // English if available
-            content: content,       // Arabic content as main
-            content_ar: content,    // Keep Arabic
+            title: finalTitle,
+            title_ar: finalTitleEn || finalTitle,
+            summary: finalSummary,
+            summary_ar: finalSummaryEn || finalSummary,
+            content: finalContent,
+            content_ar: finalContentEn || finalContent,
             source: 'ainewsarabia.com',
             url: articleUrl,
             image: finalImageUrl,
             category,
             published: true,
             trending: false,
-            urgent: false
+            urgent: false,
+            created_at: new Date().toISOString()
           });
 
         if (insertError) {
-          console.error('Insert error:', insertError);
-          results.errors.push(`Insert failed: ${title.substring(0, 30)}`);
+          console.error('خطأ في الإدخال:', insertError.message);
+          results.errors.push(`Insert: ${finalTitle.substring(0, 30)}`);
         } else {
-          results.scraped++;
-          results.articles.push(title.substring(0, 50));
-          console.log(`✓ Added: ${title.substring(0, 50)}...`);
+          console.log(`✓ تم الإضافة: ${finalTitle.substring(0, 50)}...`);
+          results.articles.push({
+            title_ar: finalTitle,
+            title_en: finalTitleEn,
+            category,
+            source_url: articleUrl,
+            rewritten: !!processedArticle
+          });
         }
 
-        // Small delay between articles
-        await sleep(100);
+        await sleep(500);
 
       } catch (articleError) {
-        console.error(`Error processing ${articleUrl}:`, articleError);
-        results.errors.push(`Error: ${articleUrl}`);
+        console.error(`خطأ في معالجة المقال:`, articleError);
+        results.errors.push(`Error: ${articleUrl.substring(0, 40)}`);
       }
     }
 
-    console.log('Import complete!');
-    console.log(`Scraped: ${results.scraped}, Translated: ${results.translated}, Images: ${results.imagesUploaded}`);
+    console.log('\n=== اكتمل الاستيراد ===');
+    console.log(`تم جلب: ${results.scraped}, إعادة صياغة: ${results.rewritten}, صور: ${results.imagesUploaded}, أخطاء: ${results.errors.length}`);
 
     return new Response(JSON.stringify({
       success: true,
-      message: `تم حذف ${results.deleted} خبر قديم، وإضافة ${results.scraped} خبر جديد، ترجمة ${results.translated}، رفع ${results.imagesUploaded} صورة`,
-      ...results
+      message: `تم استيراد ${results.scraped} خبر، إعادة صياغة ${results.rewritten}، رفع ${results.imagesUploaded} صورة`,
+      deleted: results.deleted,
+      scraped: results.scraped,
+      rewritten: results.rewritten,
+      imagesUploaded: results.imagesUploaded,
+      errors: results.errors.slice(0, 10),
+      articles: results.articles
     }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' }
     });
 
   } catch (error) {
-    console.error('Import error:', error);
+    console.error('خطأ في الاستيراد:', error);
     return new Response(JSON.stringify({
       success: false,
       error: error.message || 'حدث خطأ أثناء الاستيراد'
