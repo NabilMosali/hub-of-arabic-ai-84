@@ -42,7 +42,7 @@ const HeroSection = () => {
           </div>
 
           {/* Main Heading */}
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-4 animate-slide-up leading-tight drop-shadow-[0_4px_8px_rgba(0,0,0,0.5)]">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 animate-slide-up leading-tight drop-shadow-[0_4px_8px_rgba(0,0,0,0.5)]">
             {isRTL ? (
               <>
                 مرحباً بكم في <span className="gradient-text">AI HUB</span>
@@ -53,14 +53,6 @@ const HeroSection = () => {
               </>
             )}
           </h1>
-
-          {/* Portfolio Button under heading */}
-          <Link to="/portfolio" className="inline-flex items-center gap-2 mb-6 animate-fade-in">
-            <Button className="bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-white px-6 py-2 rounded-full shadow-lg border border-primary/30">
-              <Briefcase className="h-4 w-4" />
-              <span>{isRTL ? 'معرض الأعمال' : 'Portfolio'}</span>
-            </Button>
-          </Link>
 
           {/* Subtitle */}
           <p className="text-xl md:text-2xl text-white mb-4 animate-slide-up font-semibold drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]" style={{ animationDelay: '0.2s' }}>
