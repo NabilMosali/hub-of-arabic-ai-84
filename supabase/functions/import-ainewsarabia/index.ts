@@ -495,6 +495,12 @@ serve(async (req) => {
             console.log(`⚠ استخدام المحتوى المتاح (${originalContent.length} حرف)`);
           }
         }
+        
+        // Extract English content from markdown (Firecrawl returns translated content)
+        const englishContent = cleanContent(markdown);
+        const englishTitle = data.metadata?.title || data.metadata?.ogTitle || '';
+        const englishSummary = englishContent.substring(0, 300).replace(/[#*\[\]!\(\)]/g, '').trim();
+        
         const imageUrl = data.metadata?.ogImage || data.metadata?.image || '';
         
         // Check if title is actually Arabic
@@ -527,14 +533,14 @@ serve(async (req) => {
           await sleep(2000); // Delay between AI calls
         }
 
-        // Use processed or original content - clean from Google Translate artifacts
+        // Use processed content OR original Arabic + English from markdown
         const finalTitle = cleanContent(processedArticle?.title_ar || originalTitle);
-        const finalTitleEn = cleanContent(processedArticle?.title_en || '');
+        const finalTitleEn = cleanContent(processedArticle?.title_en || englishTitle);
         const rawSummary = processedArticle?.summary_ar || originalContent.substring(0, 300).replace(/[#*\[\]]/g, '').trim();
         const finalSummary = cleanContent(rawSummary);
-        const finalSummaryEn = cleanContent(processedArticle?.summary_en || '');
+        const finalSummaryEn = cleanContent(processedArticle?.summary_en || englishSummary);
         const finalContent = cleanContent(processedArticle?.content_ar || originalContent);
-        const finalContentEn = cleanContent(processedArticle?.content_en || '');
+        const finalContentEn = cleanContent(processedArticle?.content_en || englishContent);
         const category = processedArticle?.category || extractCategory(originalTitle, originalContent);
 
         // Upload image
