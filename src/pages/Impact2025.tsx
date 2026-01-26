@@ -4,10 +4,13 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { 
   Rocket, Users, Building2, GraduationCap, Award, Calendar, 
   Target, TrendingUp, Briefcase, BookOpen, Presentation, Globe,
-  CheckCircle, ArrowRight
+  CheckCircle, ArrowRight, Landmark, Stethoscope, ShoppingBag,
+  Building, Laptop, Phone, Mail, Banknote, Lightbulb, Play
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 
 // Animated Counter Component
 const AnimatedCounter = ({ end, duration = 2, suffix = '' }: { end: number; duration?: number; suffix?: string }) => {
@@ -37,93 +40,200 @@ const Impact2025 = () => {
   const { isRTL } = useLanguage();
 
   const stats = [
-    { number: 5000, suffix: '+', label: isRTL ? 'متدرب' : 'Trainees', icon: Users },
+    { number: 1000, suffix: '+', label: isRTL ? 'متدرب في 2025' : 'Trainees in 2025', icon: Users },
+    { number: 37, suffix: '+', label: isRTL ? 'جهة ومؤسسة' : 'Institutions', icon: Building2 },
     { number: 15, suffix: '+', label: isRTL ? 'سنة خبرة' : 'Years Experience', icon: Award },
-    { number: 50, suffix: '+', label: isRTL ? 'مؤسسة شريكة' : 'Partner Institutions', icon: Building2 },
-    { number: 100, suffix: '+', label: isRTL ? 'ورشة عمل' : 'Workshops', icon: Presentation },
+    { number: 50, suffix: '+', label: isRTL ? 'ورشة ودورة' : 'Workshops & Courses', icon: Presentation },
   ];
 
   const strategicAchievements = [
     {
-      title: isRTL ? 'استشارات التحول الرقمي للبنوك' : 'Digital Transformation Consulting for Banks',
-      description: isRTL 
-        ? 'قدمنا استشارات متخصصة لعدة بنوك يمنية لتبني حلول الذكاء الاصطناعي'
-        : 'Provided specialized consulting for several Yemeni banks to adopt AI solutions',
-      icon: Building2,
-      date: '2025',
-    },
-    {
-      title: isRTL ? 'برنامج تدريب الجامعات' : 'University Training Program',
-      description: isRTL 
-        ? 'تدريب أكثر من 500 طالب وأستاذ جامعي على تقنيات الذكاء الاصطناعي'
-        : 'Trained over 500 students and professors on AI technologies',
-      icon: GraduationCap,
-      date: '2025',
-    },
-    {
       title: isRTL ? 'إطلاق منصة AI HUB' : 'Launch of AI HUB Platform',
       description: isRTL 
-        ? 'إطلاق أول منصة عربية متكاملة لأدوات وموارد الذكاء الاصطناعي'
-        : 'Launch of the first comprehensive Arabic platform for AI tools and resources',
+        ? 'منصة متخصصة في التدريب والاستشارات والمحتوى العلمي والتطبيقي وهندسة الأوامر والـ AI Agents'
+        : 'Platform specialized in training, consulting, scientific content, prompt engineering and AI Agents',
       icon: Globe,
-      date: '2025',
+    },
+    {
+      title: isRTL ? 'مشروع مياه مدينة سام' : 'Sam City Water Project',
+      description: isRTL 
+        ? 'تدريب 50 متدرب ومتدربة على تطبيقات الذكاء الاصطناعي عملياً'
+        : 'Training 50 trainees on practical AI applications',
+      icon: Target,
+    },
+    {
+      title: isRTL ? 'سمنار رسالة الماجستير' : 'Master\'s Thesis Seminar',
+      description: isRTL 
+        ? 'الذكاء الاصطناعي وتطبيقاته المتقدمة 🎓'
+        : 'AI and its Advanced Applications 🎓',
+      icon: GraduationCap,
     },
   ];
 
-  const timeline = [
+  const universities = [
+    { name: isRTL ? 'جامعة العلوم والتكنولوجيا' : 'University of Science & Technology', icon: '🎓' },
+    { name: isRTL ? 'الجامعة الإماراتية' : 'Emirates University', icon: '🎓' },
+    { name: isRTL ? 'جامعة الجيل الجديد' : 'New Generation University', icon: '🎓' },
+  ];
+
+  const partnerCategories = [
     {
-      month: isRTL ? 'يناير' : 'January',
-      events: [
-        isRTL ? 'ورشة عمل الذكاء الاصطناعي للتسويق - جامعة صنعاء' : 'AI Marketing Workshop - Sana\'a University',
-        isRTL ? 'استشارات لبنك اليمن الدولي' : 'Consulting for Yemen International Bank'
+      title: isRTL ? 'مؤسسات وريادة أعمال' : 'Business & Entrepreneurship',
+      icon: Briefcase,
+      partners: [
+        'نادي الأعمال اليمني',
+        'SMEPS',
+        'مؤسسة ريادة',
+        'إبداع الريادة',
+        'أسبوع ريادة الأعمال',
+        'SPEAKUP',
+        'فلوسك – الكريمي'
       ]
     },
     {
-      month: isRTL ? 'فبراير' : 'February',
-      events: [
-        isRTL ? 'دورة ChatGPT للمعلمين - 3 أسابيع' : 'ChatGPT for Teachers Course - 3 weeks',
-        isRTL ? 'مؤتمر التحول الرقمي - عدن' : 'Digital Transformation Conference - Aden'
+      title: isRTL ? 'مراكز ومعاهد تدريب' : 'Training Centers & Institutes',
+      icon: BookOpen,
+      partners: [
+        'الأكاديمية اليمنية للدراسات العليا',
+        'معهد جراد',
+        'مركز القادة للتدريب والاستشارات',
+        'الأمل هوب',
+        'نادي نهج الذكاء الاصطناعي',
+        'مركز الفتيات',
+        'أكاديمية بصمة وعي',
+        'زاد المعرفة'
       ]
     },
     {
-      month: isRTL ? 'مارس' : 'March',
-      events: [
-        isRTL ? 'برنامج تدريب المدربين TOT' : 'Train the Trainers (TOT) Program',
-        isRTL ? 'ورشة الذكاء الاصطناعي في الأعمال' : 'AI in Business Workshop'
+      title: isRTL ? 'بنوك ومعاهد مصرفية' : 'Banks & Banking Institutes',
+      icon: Banknote,
+      partners: [
+        'المعهد المصرفي',
+        'بنك اليمن والكويت',
+        'البنك التجاري',
+        'بنك اليمن والخليج',
+        'بنك التضامن',
+        'بنك اليمن الدولي',
+        'كاك بنك',
+        'بنك الإنشاء والتعمير'
       ]
     },
     {
-      month: isRTL ? 'أبريل' : 'April',
-      events: [
-        isRTL ? 'تدريب موظفي وزارة التعليم' : 'Ministry of Education Staff Training',
-        isRTL ? 'إطلاق مكتبة البرومبتات العربية' : 'Launch of Arabic Prompts Library'
+      title: isRTL ? 'شركات ومؤسسات' : 'Companies & Organizations',
+      icon: Building,
+      partners: [
+        'يمن موبايل',
+        'شركة سويد',
+        'القطرية للتأمين',
+        'الشركة الإسلامية للتأمين',
+        'APEX',
+        'الهيئة العليا للتكنولوجيا والابتكار'
       ]
     },
     {
-      month: isRTL ? 'مايو' : 'May',
-      events: [
-        isRTL ? 'ورشة الذكاء الاصطناعي للتصميم' : 'AI for Design Workshop',
-        isRTL ? 'شراكة مع المعهد التقني العالي' : 'Partnership with Higher Technical Institute'
+      title: isRTL ? 'مستشفيات ومختبرات' : 'Hospitals & Labs',
+      icon: Stethoscope,
+      partners: [
+        'مستشفى جامعة العلوم والتكنولوجيا',
+        'مختبرات الرزاي',
+        'مختبرات العولقي',
+        'مختبرات نيولاب'
       ]
     },
     {
-      month: isRTL ? 'يونيو' : 'June',
-      events: [
-        isRTL ? 'دورة الأتمتة الذكية للشركات' : 'Smart Automation Course for Businesses',
-        isRTL ? 'ندوة مستقبل العمل والذكاء الاصطناعي' : 'Future of Work and AI Seminar'
+      title: isRTL ? 'مجموعات تجارية' : 'Commercial Groups',
+      icon: ShoppingBag,
+      partners: [
+        'مجمع الشلال التجاري',
+        'فندق شهران',
+        'مجموعة الرويشان',
+        'مجموعة العالمية',
+        'هرتز يمن'
       ]
+    }
+  ];
+
+  const oneDayWorkshops = [
+    { title: isRTL ? 'ريادة الأعمال باستخدام الذكاء الاصطناعي' : 'Entrepreneurship with AI', count: 2 },
+    { title: isRTL ? 'إدارة المشاريع الصغيرة باستخدام الذكاء الاصطناعي' : 'Small Project Management with AI', count: 5 },
+    { title: isRTL ? 'إدارة المشاريع باستخدام الذكاء الاصطناعي' : 'Project Management with AI', count: 6 },
+    { title: isRTL ? 'توظيف الذكاء الاصطناعي لسيدات الأعمال' : 'AI for Women Entrepreneurs', count: 1 },
+    { title: isRTL ? 'الذكاء الاصطناعي في البحث العلمي' : 'AI in Scientific Research', count: 4 },
+    { title: isRTL ? 'دور الذكاء الاصطناعي في تطوير الموارد البشرية' : 'AI in HR Development', count: 6 },
+    { title: isRTL ? 'التخطيط الاستراتيجي باستخدام الذكاء الاصطناعي' : 'Strategic Planning with AI', count: 3 },
+    { title: isRTL ? 'الاستراتيجيات الحديثة في التسويق الرقمي' : 'Modern Digital Marketing Strategies', count: 2 },
+    { title: isRTL ? 'الذكاء الاصطناعي في العمل الإداري' : 'AI in Administrative Work', count: 3 },
+    { title: isRTL ? 'التدريب في عصر الذكاء الاصطناعي' : 'Training in the AI Era', count: 1 },
+    { title: isRTL ? 'تحليل البيانات بالذكاء الاصطناعي' : 'Data Analysis with AI', count: 1 },
+    { title: isRTL ? 'تعزيز الإنتاجية والكفاءة' : 'Productivity & Efficiency Enhancement', count: 1 },
+    { title: isRTL ? 'إدارة الأعمال الحديثة بالذكاء الاصطناعي' : 'Modern Business Management with AI', count: 1 },
+    { title: isRTL ? 'الذكاء الاصطناعي للمطورين' : 'AI for Developers', count: 1 },
+    { title: isRTL ? 'تحليل وتصميم النظم بالذكاء الاصطناعي' : 'System Analysis & Design with AI', count: 1 },
+    { title: isRTL ? 'الذكاء الاصطناعي في التعليم الطبي – AI Agents' : 'AI in Medical Education – AI Agents', count: 1 },
+    { title: isRTL ? 'الأتمتة' : 'Automation', count: 1 },
+  ];
+
+  const specializedCourses = [
+    { 
+      title: isRTL ? 'هندسة الأوامر' : 'Prompt Engineering',
+      duration: isRTL ? '3 أيام' : '3 Days',
+      inPerson: 5,
+      online: 6
+    },
+    { 
+      title: isRTL ? 'التسويق الرقمي باستخدام الذكاء الاصطناعي' : 'Digital Marketing with AI',
+      duration: isRTL ? 'أسبوع' : '1 Week',
+      inPerson: 18,
+      online: 10
+    },
+    { 
+      title: isRTL ? 'التسويق الرقمي والتصميم الإبداعي بالذكاء الاصطناعي' : 'Digital Marketing & Creative Design with AI',
+      duration: isRTL ? '8 أيام' : '8 Days',
+      inPerson: 9,
+      online: 8
+    },
+    { 
+      title: isRTL ? 'صناعة المحتوى بالذكاء الاصطناعي' : 'Content Creation with AI',
+      duration: isRTL ? '5 أيام' : '5 Days',
+      inPerson: 3,
+      online: 0
+    },
+    { 
+      title: isRTL ? 'إدارة المشاريع بالذكاء الاصطناعي' : 'Project Management with AI',
+      duration: isRTL ? '10 أيام' : '10 Days',
+      inPerson: 5,
+      online: 0
+    },
+    { 
+      title: isRTL ? 'الذكاء الاصطناعي في العمل الإداري' : 'AI in Administrative Work',
+      duration: isRTL ? '6 أيام' : '6 Days',
+      inPerson: 8,
+      online: 0
+    },
+    { 
+      title: isRTL ? 'الذكاء الاصطناعي في البحث العلمي' : 'AI in Scientific Research',
+      duration: isRTL ? '10 أيام' : '10 Days',
+      inPerson: 2,
+      online: 0
+    },
+    { 
+      title: isRTL ? 'الذكاء الاصطناعي في التعليم الطبي' : 'AI in Medical Education',
+      duration: isRTL ? 'أسبوع' : '1 Week',
+      inPerson: 1,
+      online: 0
+    },
+    { 
+      title: isRTL ? 'تقنيات المستقبل' : 'Future Technologies',
+      duration: isRTL ? '10 أيام - أونلاين' : '10 Days - Online',
+      inPerson: 0,
+      online: 1,
+      topics: 'AI – Drones – 3D Printing – Robotics – VR & AR – Blockchain'
     },
   ];
 
-  const partners = [
-    { name: 'Yemen International Bank', logo: '🏦' },
-    { name: 'Sana\'a University', logo: '🎓' },
-    { name: 'Ministry of Education', logo: '🏛️' },
-    { name: 'Yemen Mobile', logo: '📱' },
-    { name: 'CAC Bank', logo: '🏦' },
-    { name: 'Technical Institute', logo: '🔧' },
-    { name: 'Aden University', logo: '🎓' },
-    { name: 'Yemen Airways', logo: '✈️' },
+  const conferences = [
+    isRTL ? 'المشاركة في مؤتمر الموارد البشرية' : 'Participation in HR Conference',
+    isRTL ? 'المشاركة في ملتقى الموارد البشرية الثاني' : 'Participation in 2nd HR Forum',
   ];
 
   return (
@@ -142,17 +252,19 @@ const Impact2025 = () => {
           >
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6">
               <Rocket className="h-5 w-5 text-primary" />
-              <span className="text-sm font-semibold text-primary">2025</span>
+              <span className="text-sm font-semibold text-primary">
+                🚀 {isRTL ? 'حصاد 2025' : '2025 Harvest'}
+              </span>
             </div>
             
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 bg-gradient-to-r from-primary via-purple-500 to-secondary bg-clip-text text-transparent">
-              {isRTL ? 'تحويل الذكاء الاصطناعي إلى ممارسة' : 'Turning AI into Practice'}
+              {isRTL ? 'عام التحول الحقيقي بالذكاء الاصطناعي' : 'The Year of Real AI Transformation'}
             </h1>
             
-            <p className="text-xl text-muted-foreground mb-10">
+            <p className="text-xl text-muted-foreground mb-4">
               {isRTL 
-                ? 'ملخص إنجازاتنا وتأثيرنا في عام 2025 - من الاستشارات إلى التدريب إلى التحول الرقمي'
-                : 'Summary of our achievements and impact in 2025 - from consulting to training to digital transformation'
+                ? '2025 ما كان مجرد سنة تدريب... كان سنة بناء، تأثير، وشراكات حقيقية في مجال الذكاء الاصطناعي داخل اليمن 🇾🇪'
+                : '2025 wasn\'t just a training year... It was a year of building, impact, and real partnerships in AI within Yemen 🇾🇪'
               }
             </p>
           </motion.div>
@@ -185,11 +297,11 @@ const Impact2025 = () => {
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-4">
               <Target className="h-4 w-4 text-primary" />
               <span className="text-sm font-medium text-primary">
-                {isRTL ? 'الإنجازات الاستراتيجية' : 'Strategic Achievements'}
+                🧠 {isRTL ? 'إنجازات استراتيجية' : 'Strategic Achievements'}
               </span>
             </div>
             <h2 className="heading-lg mb-4">
-              {isRTL ? 'أبرز إنجازات 2025' : 'Key 2025 Achievements'}
+              {isRTL ? 'الإنجازات الاستراتيجية' : 'Strategic Achievements'}
             </h2>
           </div>
 
@@ -206,7 +318,6 @@ const Impact2025 = () => {
                 <div className="w-14 h-14 bg-primary/10 rounded-xl flex items-center justify-center mb-4">
                   <achievement.icon className="h-7 w-7 text-primary" />
                 </div>
-                <span className="text-xs text-primary font-medium">{achievement.date}</span>
                 <h3 className="text-lg font-semibold mt-2 mb-3">{achievement.title}</h3>
                 <p className="text-muted-foreground text-sm">{achievement.description}</p>
               </motion.div>
@@ -215,56 +326,32 @@ const Impact2025 = () => {
         </div>
       </section>
 
-      {/* Interactive Timeline */}
+      {/* University Lecturer Section */}
       <section className="py-16">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-4">
-              <Calendar className="h-4 w-4 text-primary" />
+              <GraduationCap className="h-4 w-4 text-primary" />
               <span className="text-sm font-medium text-primary">
-                {isRTL ? 'الجدول الزمني' : 'Timeline'}
+                🎓 {isRTL ? 'محاضر ذكاء اصطناعي في الجامعات' : 'AI Lecturer in Universities'}
               </span>
             </div>
-            <h2 className="heading-lg mb-4">
-              {isRTL ? 'رحلة 2025' : '2025 Journey'}
-            </h2>
           </div>
 
-          <div className="max-w-4xl mx-auto">
-            <div className="relative">
-              {/* Timeline Line */}
-              <div className="absolute left-1/2 transform -translate-x-1/2 w-1 h-full bg-gradient-to-b from-primary via-purple-500 to-secondary rounded-full" />
-              
-              {timeline.map((item, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, x: index % 2 === 0 ? -50 : 50 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                  className={`relative flex items-center mb-8 ${index % 2 === 0 ? 'flex-row' : 'flex-row-reverse'}`}
-                >
-                  <div className={`w-5/12 ${index % 2 === 0 ? 'text-right pr-8' : 'text-left pl-8'}`}>
-                    <div className="bg-card border border-border/50 rounded-xl p-4 hover:shadow-lg hover:border-primary/30 transition-all">
-                      <h3 className="font-bold text-primary mb-2">{item.month}</h3>
-                      <ul className="space-y-2">
-                        {item.events.map((event, i) => (
-                          <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
-                            <CheckCircle className={`h-4 w-4 text-green-500 mt-0.5 flex-shrink-0 ${index % 2 === 0 ? 'order-last' : ''}`} />
-                            <span>{event}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                  
-                  {/* Center dot */}
-                  <div className="absolute left-1/2 transform -translate-x-1/2 w-4 h-4 bg-primary rounded-full border-4 border-background shadow-lg" />
-                  
-                  <div className="w-5/12" />
-                </motion.div>
-              ))}
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+            {universities.map((uni, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, scale: 0.9 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.3, delay: index * 0.1 }}
+                className="bg-card border border-border/50 rounded-xl p-6 text-center hover:shadow-lg hover:border-primary/30 transition-all"
+              >
+                <div className="text-4xl mb-3">{uni.icon}</div>
+                <p className="font-semibold">{uni.name}</p>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
@@ -276,28 +363,209 @@ const Impact2025 = () => {
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-4">
               <Building2 className="h-4 w-4 text-primary" />
               <span className="text-sm font-medium text-primary">
-                {isRTL ? 'شركاء النجاح' : 'Success Partners'}
+                🤝 {isRTL ? 'الجهات والمؤسسات' : 'Partners & Institutions'}
               </span>
             </div>
             <h2 className="heading-lg mb-4">
-              {isRTL ? 'المؤسسات الشريكة' : 'Partner Institutions'}
+              {isRTL ? 'الجهات والمؤسسات التي تشرفت بالتدريب معها' : 'Institutions I Had the Honor to Train With'}
             </h2>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
-            {partners.map((partner, index) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+            {partnerCategories.map((category, index) => (
               <motion.div
                 key={index}
-                initial={{ opacity: 0, scale: 0.8 }}
-                whileInView={{ opacity: 1, scale: 1 }}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.3, delay: index * 0.05 }}
-                className="bg-card border border-border/50 rounded-xl p-6 text-center hover:shadow-lg hover:border-primary/30 transition-all"
+                transition={{ duration: 0.5, delay: index * 0.1 }}
               >
-                <div className="text-4xl mb-3">{partner.logo}</div>
-                <p className="text-sm font-medium text-muted-foreground">{partner.name}</p>
+                <Card className="h-full hover:border-primary/30 transition-all">
+                  <CardContent className="p-6">
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
+                        <category.icon className="h-5 w-5 text-primary" />
+                      </div>
+                      <h3 className="font-bold">{category.title}</h3>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {category.partners.map((partner, i) => (
+                        <Badge key={i} variant="outline" className="text-xs">
+                          {partner}
+                        </Badge>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
               </motion.div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Conferences Section */}
+      <section className="py-16">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-4">
+              <Landmark className="h-4 w-4 text-primary" />
+              <span className="text-sm font-medium text-primary">
+                🏛️ {isRTL ? 'مشاركات علمية ومؤتمرات' : 'Scientific Participations & Conferences'}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap justify-center gap-4 max-w-3xl mx-auto">
+            {conferences.map((conf, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, scale: 0.9 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.3, delay: index * 0.1 }}
+                className="flex items-center gap-3 px-6 py-4 bg-card border border-border rounded-xl"
+              >
+                <CheckCircle className="h-5 w-5 text-green-500" />
+                <span className="font-medium">{conf}</span>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* One-Day Workshops Section */}
+      <section className="py-16 bg-muted/30">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-4">
+              <Play className="h-4 w-4 text-primary" />
+              <span className="text-sm font-medium text-primary">
+                🧩 {isRTL ? 'الورش التدريبية (يوم واحد)' : 'One-Day Workshops'}
+              </span>
+            </div>
+            <h2 className="heading-lg mb-4">
+              {isRTL ? 'الورش التدريبية' : 'Training Workshops'}
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-6xl mx-auto">
+            {oneDayWorkshops.map((workshop, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, x: isRTL ? 20 : -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.3, delay: index * 0.05 }}
+                className="flex items-center justify-between gap-3 px-4 py-3 bg-card border border-border rounded-xl hover:border-primary/30 transition-all"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="text-primary">🔹</span>
+                  <span className="text-sm">{workshop.title}</span>
+                </div>
+                <Badge variant="secondary" className="shrink-0">
+                  {workshop.count} {isRTL ? 'ورشة' : 'workshop'}
+                </Badge>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Specialized Courses Section */}
+      <section className="py-16">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-4">
+              <BookOpen className="h-4 w-4 text-primary" />
+              <span className="text-sm font-medium text-primary">
+                🎯 {isRTL ? 'الدورات التدريبية المتخصصة' : 'Specialized Training Courses'}
+              </span>
+            </div>
+            <h2 className="heading-lg mb-4">
+              {isRTL ? 'الدورات التدريبية المتخصصة' : 'Specialized Training Courses'}
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+            {specializedCourses.map((course, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: index * 0.1 }}
+              >
+                <Card className="h-full hover:border-primary/30 transition-all hover:-translate-y-1">
+                  <CardContent className="p-6">
+                    <div className="flex items-center gap-2 mb-3">
+                      <span className="text-primary">🔹</span>
+                      <Badge variant="outline">{course.duration}</Badge>
+                    </div>
+                    <h3 className="font-bold text-lg mb-4">{course.title}</h3>
+                    {course.topics && (
+                      <p className="text-xs text-muted-foreground mb-4 bg-muted/50 p-2 rounded">
+                        {course.topics}
+                      </p>
+                    )}
+                    <div className="space-y-2">
+                      {course.inPerson > 0 && (
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-muted-foreground">{isRTL ? 'حضوري:' : 'In-Person:'}</span>
+                          <Badge className="bg-green-500/10 text-green-600 border-green-500/30">
+                            {course.inPerson} {isRTL ? 'مرة' : 'times'}
+                          </Badge>
+                        </div>
+                      )}
+                      {course.online > 0 && (
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-muted-foreground">{isRTL ? 'أونلاين:' : 'Online:'}</span>
+                          <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/30">
+                            {course.online} {isRTL ? 'مرة' : 'times'}
+                          </Badge>
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Summary Section */}
+      <section className="py-16 bg-gradient-to-br from-primary/10 via-background to-secondary/10">
+        <div className="container mx-auto px-4">
+          <div className="max-w-3xl mx-auto text-center">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6">
+              <Lightbulb className="h-5 w-5 text-primary" />
+              <span className="text-sm font-semibold text-primary">
+                ✨ {isRTL ? 'الخلاصة' : 'Summary'}
+              </span>
+            </div>
+            
+            <h2 className="text-2xl md:text-3xl font-bold mb-6">
+              {isRTL 
+                ? '2025 كانت سنة تحويل الذكاء الاصطناعي من مفهوم... إلى ممارسة حقيقية'
+                : '2025 was the year of transforming AI from a concept... to real practice'
+              }
+            </h2>
+            
+            <p className="text-lg text-muted-foreground mb-8">
+              {isRTL 
+                ? 'وسنة شراكات، تدريب، وتمكين حقيقي للأفراد والمؤسسات.'
+                : 'A year of partnerships, training, and real empowerment for individuals and institutions.'
+              }
+            </p>
+
+            <div className="flex flex-col items-center gap-4">
+              <p className="text-xl font-bold text-primary">
+                📌 {isRTL ? 'القادم أقوى...' : 'The future is stronger...'}
+              </p>
+              <p className="text-xl font-bold gradient-text">
+                📌 {isRTL ? 'AI HUB مجرد البداية.' : 'AI HUB is just the beginning.'}
+              </p>
+            </div>
           </div>
         </div>
       </section>
@@ -305,7 +573,7 @@ const Impact2025 = () => {
       {/* CTA Section */}
       <section className="py-16">
         <div className="container mx-auto px-4">
-          <div className="max-w-3xl mx-auto text-center bg-gradient-to-br from-primary/10 to-secondary/10 rounded-3xl p-10 border border-primary/20">
+          <div className="max-w-3xl mx-auto text-center bg-card rounded-3xl p-10 border border-primary/20">
             <h2 className="heading-md mb-4">
               {isRTL ? 'هل تريد أن تكون جزءاً من رحلة 2026؟' : 'Want to be part of the 2026 journey?'}
             </h2>
@@ -315,7 +583,7 @@ const Impact2025 = () => {
                 : 'Contact us for consulting, training, and AI solutions'
               }
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
               <Link to="/contact">
                 <Button className="ai-button-primary group">
                   {isRTL ? 'تواصل معنا' : 'Contact Us'}
@@ -327,6 +595,18 @@ const Impact2025 = () => {
                   {isRTL ? 'عرض Portfolio' : 'View Portfolio'}
                 </Button>
               </Link>
+            </div>
+            
+            {/* Contact Info */}
+            <div className="flex flex-wrap justify-center gap-6 pt-6 border-t border-border">
+              <a href="tel:+967770336665" className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors">
+                <Phone className="w-5 h-5" />
+                <span dir="ltr">+967-770336665</span>
+              </a>
+              <a href="mailto:info@aihubnm.com" className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors">
+                <Mail className="w-5 h-5" />
+                <span>info@aihubnm.com</span>
+              </a>
             </div>
           </div>
         </div>
