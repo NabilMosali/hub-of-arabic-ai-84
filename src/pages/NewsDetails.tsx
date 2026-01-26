@@ -93,9 +93,38 @@ const NewsDetails: React.FC = () => {
     </div>
   );
 
-  const title = isRTL ? news.title_ar || news.title : news.title;
-  const summary = isRTL ? news.summary_ar || news.summary : news.summary;
-  const content = isRTL ? news.content_ar || news.content : news.content;
+  const title = isRTL ? (news.title_ar || news.title) : (news.title || news.title_ar);
+  const summary = isRTL ? (news.summary_ar || news.summary) : (news.summary || news.summary_ar);
+  const content = isRTL ? (news.content_ar || news.content) : (news.content || news.content_ar);
+  
+  // تنظيف الملخص من النصوص غير المطلوبة حسب اللغة
+  const cleanSummary = (text: string | undefined): string => {
+    if (!text) return '';
+    // إزالة روابط الصور markdown
+    let cleaned = text.replace(/!\[[^\]]*\]\([^)]+\)/g, '');
+    
+    if (isRTL) {
+      // للعربية: احتفظ فقط بالنص العربي
+      const lines = cleaned.split('\n').filter(line => {
+        const trimmed = line.trim();
+        return !trimmed || /[\u0600-\u06FF]/.test(trimmed);
+      });
+      cleaned = lines.join('\n');
+    } else {
+      // للإنجليزية: أزل الأسطر العربية البحتة
+      const lines = cleaned.split('\n').filter(line => {
+        const trimmed = line.trim();
+        if (!trimmed) return true;
+        const hasArabic = /[\u0600-\u06FF]/.test(trimmed);
+        const hasLatin = /[a-zA-Z]{3,}/.test(trimmed);
+        return hasLatin || !hasArabic;
+      });
+      cleaned = lines.join('\n');
+    }
+    return cleaned.trim();
+  };
+  
+  const displaySummary = cleanSummary(summary);
   const displayImage = news.image && news.image.startsWith('http') ? news.image : getCategoryImage(news.category);
   const BackArrow = isRTL ? ArrowRight : ArrowLeft;
 
@@ -168,9 +197,9 @@ const NewsDetails: React.FC = () => {
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto">
             {/* Summary */}
-            {summary && (
+            {displaySummary && (
               <div className="mb-10 p-6 bg-muted/50 rounded-2xl border-r-4 rtl:border-r-0 rtl:border-l-4 border-primary">
-                <p className="text-lg text-foreground/90 leading-relaxed font-medium">{summary}</p>
+                <p className="text-lg text-foreground/90 leading-relaxed font-medium">{displaySummary}</p>
               </div>
             )}
             
