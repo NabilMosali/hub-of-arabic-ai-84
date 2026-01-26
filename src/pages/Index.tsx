@@ -7,11 +7,12 @@ import PopulateDatabase from '@/components/PopulateDatabase';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, TrendingUp, BookOpen, Video, Zap, Newspaper, Sparkles, Star, Palette } from 'lucide-react';
+import { ArrowRight, TrendingUp, BookOpen, Video, Zap, Newspaper, Sparkles, Star, Palette, Phone, Mail, Briefcase } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import NewsCard from '@/components/common/NewsCard';
+import TestimonialsSection from '@/components/home/TestimonialsSection';
 
 interface PortfolioItem {
   id: string;
@@ -406,8 +407,53 @@ const Index = () => {
       )}
 
 
+      {/* Goal Section with Contact Info */}
+      <section className="py-12 bg-gradient-to-br from-primary/5 to-secondary/5">
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-6 bg-card/80 backdrop-blur-sm border border-primary/10 rounded-2xl p-6 md:p-8">
+              {/* Goal Text */}
+              <div className="flex-1 text-center md:text-right">
+                <p className="text-lg md:text-xl font-semibold text-foreground">
+                  <span className="text-primary">{isRTL ? 'هدفنا:' : 'Our Goal:'}</span>{' '}
+                  {isRTL 
+                    ? 'نساعدك تختصر الوقت والجهد، وتحقق أقصى استفادة من أدوات الذكاء الاصطناعي.'
+                    : 'We help you save time and effort, and get the most out of AI tools.'
+                  }
+                </p>
+              </div>
+              
+              {/* Contact & Portfolio Links */}
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <Link 
+                  to="/portfolio"
+                  className="flex items-center gap-2 px-5 py-3 bg-primary/10 hover:bg-primary/20 border border-primary/30 rounded-full transition-all group"
+                >
+                  <Briefcase className="h-5 w-5 text-primary" />
+                  <span className="text-sm font-medium text-foreground">Portfolio</span>
+                </Link>
+                <a 
+                  href="tel:+967770336665"
+                  className="flex items-center gap-2 px-5 py-3 bg-green-500/10 hover:bg-green-500/20 border border-green-500/30 rounded-full transition-all"
+                >
+                  <Phone className="h-5 w-5 text-green-500" />
+                  <span className="text-sm font-medium text-foreground" dir="ltr">+967-770336665</span>
+                </a>
+                <a 
+                  href="mailto:info@aihubnm.com"
+                  className="flex items-center gap-2 px-5 py-3 bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 rounded-full transition-all"
+                >
+                  <Mail className="h-5 w-5 text-blue-500" />
+                  <span className="text-sm font-medium text-foreground">info@aihubnm.com</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Vision & Mission Section */}
-      <section className="py-16 bg-gradient-to-br from-primary/5 to-secondary/5">
+      <section className="py-16">
         <div className="container mx-auto px-4">
           <div className="max-w-6xl mx-auto">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
@@ -783,6 +829,9 @@ const Index = () => {
           </div>
         </div>
       </section>
+
+      {/* Testimonials Section */}
+      <TestimonialsSection />
     </div>
   );
 };

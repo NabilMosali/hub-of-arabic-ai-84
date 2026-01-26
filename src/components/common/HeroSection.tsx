@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Sparkles, Bot, Mail, Phone, Briefcase } from 'lucide-react';
+import { ArrowRight, Sparkles, Bot, Mail, Phone, Briefcase, Rocket } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Link } from 'react-router-dom';
@@ -80,28 +80,16 @@ const HeroSection = () => {
               </Button>
             </Link>
             
-            <Link to="/portfolio">
+            <Link to="/impact-2025">
               <Button variant="outline" className="text-lg px-8 py-6 group min-w-[200px] bg-white/10 border-white/40 text-white hover:bg-white/20 hover:text-white backdrop-blur-md shadow-xl">
-                <Briefcase className="h-5 w-5 mr-2 rtl:ml-2 rtl:mr-0" />
-                Portfolio
+                <Rocket className="h-5 w-5 mr-2 rtl:ml-2 rtl:mr-0" />
+                {isRTL ? 'إنجازات 2025' : '2025 Impact'}
               </Button>
             </Link>
           </div>
 
-          {/* Contact Info Row */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-14 animate-slide-up" style={{ animationDelay: '0.7s' }}>
-            <a href="tel:+967770336665" className="flex items-center gap-3 px-6 py-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-full hover:bg-white/20 transition-colors group">
-              <Phone className="h-5 w-5 text-green-400" />
-              <span className="text-white font-medium" dir="ltr">+967-770336665</span>
-            </a>
-            <a href="mailto:info@aihubnm.com" className="flex items-center gap-3 px-6 py-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-full hover:bg-white/20 transition-colors group">
-              <Mail className="h-5 w-5 text-blue-400" />
-              <span className="text-white font-medium">info@aihubnm.com</span>
-            </a>
-          </div>
-
           {/* Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 animate-slide-up" style={{ animationDelay: '0.8s' }}>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 animate-slide-up" style={{ animationDelay: '0.7s' }}>
             {stats.map((stat, index) => (
               <div key={index} className="text-center bg-black/30 backdrop-blur-md rounded-2xl p-5 border border-white/20 shadow-xl">
                 <div className="text-3xl md:text-4xl font-bold gradient-text mb-2 drop-shadow-md">
