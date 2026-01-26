@@ -3,13 +3,12 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { 
   Award, 
   Briefcase, 
   Calendar, 
-  ChevronRight, 
   Download, 
   GraduationCap, 
   Linkedin, 
@@ -18,17 +17,20 @@ import {
   MessageSquare, 
   Phone, 
   Rocket, 
-  Star, 
   Target, 
   TrendingUp, 
   Users,
   Building2,
   BookOpen,
   Lightbulb,
-  CheckCircle2,
   ArrowRight,
-  Play,
-  Sparkles
+  Sparkles,
+  CheckCircle,
+  Banknote,
+  Building,
+  Stethoscope,
+  ShoppingBag,
+  Play
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -45,7 +47,6 @@ interface PortfolioItem {
 const Portfolio = () => {
   const { isRTL } = useLanguage();
   const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>([]);
-  const [activeSection, setActiveSection] = useState('about');
   const [selectedCategory, setSelectedCategory] = useState('all');
 
   useEffect(() => {
@@ -67,69 +68,85 @@ const Portfolio = () => {
   const services = [
     {
       icon: Lightbulb,
-      title: isRTL ? 'استشارات الذكاء الاصطناعي' : 'AI Consulting',
+      title: isRTL ? 'استشارات الذكاء الاصطناعي والتحول الرقمي' : 'AI Consulting & Digital Transformation',
       problem: isRTL ? 'صعوبة فهم وتطبيق الذكاء الاصطناعي' : 'Difficulty understanding and applying AI',
       solution: isRTL ? 'استراتيجية شاملة مخصصة لأعمالك' : 'Comprehensive strategy customized for your business',
       outcome: isRTL ? 'تحول رقمي ناجح وقابل للقياس' : 'Successful and measurable digital transformation'
     },
     {
       icon: GraduationCap,
-      title: isRTL ? 'برامج التدريب' : 'Training Programs',
+      title: isRTL ? 'برامج التدريب على الذكاء الاصطناعي' : 'AI Training Programs',
       problem: isRTL ? 'نقص المهارات في فريق العمل' : 'Skill gaps in your team',
       solution: isRTL ? 'برامج تدريبية عملية ومكثفة' : 'Practical and intensive training programs',
       outcome: isRTL ? 'فريق مؤهل قادر على استخدام الذكاء الاصطناعي' : 'Qualified team capable of using AI'
     },
     {
       icon: TrendingUp,
-      title: isRTL ? 'الذكاء الاصطناعي للتسويق' : 'AI for Marketing',
+      title: isRTL ? 'الذكاء الاصطناعي للتسويق والأعمال' : 'AI for Marketing & Business',
       problem: isRTL ? 'حملات تسويقية غير فعالة' : 'Ineffective marketing campaigns',
       solution: isRTL ? 'أدوات ذكية لتحليل وتحسين التسويق' : 'Smart tools for marketing analysis and optimization',
       outcome: isRTL ? 'زيادة العائد على الاستثمار التسويقي' : 'Increased marketing ROI'
     },
     {
       icon: BookOpen,
-      title: isRTL ? 'الذكاء الاصطناعي في التعليم' : 'AI in Education',
+      title: isRTL ? 'الذكاء الاصطناعي في التعليم والبحث العلمي' : 'AI in Education & Research',
       problem: isRTL ? 'طرق تدريس تقليدية غير فعالة' : 'Ineffective traditional teaching methods',
       solution: isRTL ? 'تقنيات تعليمية مبتكرة بالذكاء الاصطناعي' : 'Innovative educational AI technologies',
       outcome: isRTL ? 'تجربة تعليمية محسنة وشخصية' : 'Enhanced and personalized learning experience'
     },
     {
       icon: Rocket,
-      title: isRTL ? 'الأتمتة والوكلاء الذكيين' : 'Automation & AI Agents',
+      title: isRTL ? 'الأتمتة والوكلاء الذكيين (AI Agents)' : 'Automation & AI Agents',
       problem: isRTL ? 'مهام متكررة تستهلك الوقت' : 'Repetitive tasks consuming time',
       solution: isRTL ? 'أتمتة ذكية للعمليات' : 'Intelligent process automation',
       outcome: isRTL ? 'توفير الوقت وزيادة الإنتاجية' : 'Time savings and increased productivity'
     }
   ];
 
-  const achievements2025 = {
-    strategic: [
-      { icon: Target, text: isRTL ? 'إطلاق منصة AI HUB كأول منصة عربية متكاملة للذكاء الاصطناعي' : 'Launch of AI HUB as the first integrated Arabic AI platform' },
-      { icon: Building2, text: isRTL ? 'شراكات استراتيجية مع أكثر من 20 مؤسسة' : 'Strategic partnerships with 20+ institutions' },
-      { icon: Users, text: isRTL ? 'تدريب أكثر من 5000 متدرب في مختلف القطاعات' : 'Training 5000+ trainees across various sectors' },
-      { icon: Award, text: isRTL ? 'تنفيذ أكثر من 50 مشروع تحول رقمي' : 'Executing 50+ digital transformation projects' }
-    ],
-    academic: [
-      { institution: isRTL ? 'جامعة صنعاء' : 'Sana\'a University', program: isRTL ? 'برنامج الذكاء الاصطناعي التطبيقي' : 'Applied AI Program', trainees: 500 },
-      { institution: isRTL ? 'جامعة العلوم والتكنولوجيا' : 'University of Science & Technology', program: isRTL ? 'التسويق الرقمي بالذكاء الاصطناعي' : 'AI Digital Marketing', trainees: 300 },
-      { institution: isRTL ? 'الأكاديمية العربية للعلوم والتكنولوجيا' : 'Arab Academy for Science & Technology', program: isRTL ? 'تحليل البيانات' : 'Data Analytics', trainees: 200 }
-    ],
-    workshops: [
-      { title: isRTL ? 'ورشة ChatGPT للأعمال' : 'ChatGPT for Business Workshop', attendees: 150, duration: isRTL ? 'يوم واحد' : '1 Day' },
-      { title: isRTL ? 'ورشة الأتمتة الذكية' : 'Smart Automation Workshop', attendees: 100, duration: isRTL ? 'يوم واحد' : '1 Day' },
-      { title: isRTL ? 'ورشة تحليل البيانات' : 'Data Analytics Workshop', attendees: 120, duration: isRTL ? 'يوم واحد' : '1 Day' }
-    ],
-    partners: [
-      'Yemen Bank', 'CAC Bank', 'MTN Yemen', 'Yemen Mobile', 'Sabafon', 
-      'UNDP Yemen', 'GIZ', 'WHO Yemen', 'UNICEF', 'World Bank Yemen'
-    ]
-  };
+  const partnerCategories = [
+    {
+      title: isRTL ? 'مؤسسات وريادة أعمال' : 'Business & Entrepreneurship',
+      icon: Briefcase,
+      partners: ['نادي الأعمال اليمني', 'SMEPS', 'مؤسسة ريادة', 'إبداع الريادة', 'أسبوع ريادة الأعمال', 'SPEAKUP', 'فلوسك – الكريمي']
+    },
+    {
+      title: isRTL ? 'مراكز ومعاهد تدريب' : 'Training Centers',
+      icon: BookOpen,
+      partners: ['الأكاديمية اليمنية للدراسات العليا', 'معهد جراد', 'مركز القادة', 'الأمل هوب', 'نادي نهج الذكاء الاصطناعي', 'مركز الفتيات', 'أكاديمية بصمة وعي', 'زاد المعرفة']
+    },
+    {
+      title: isRTL ? 'بنوك ومعاهد مصرفية' : 'Banks',
+      icon: Banknote,
+      partners: ['المعهد المصرفي', 'بنك اليمن والكويت', 'البنك التجاري', 'بنك اليمن والخليج', 'بنك التضامن', 'بنك اليمن الدولي', 'كاك بنك', 'بنك الإنشاء والتعمير']
+    },
+    {
+      title: isRTL ? 'شركات ومؤسسات' : 'Companies',
+      icon: Building,
+      partners: ['يمن موبايل', 'شركة سويد', 'القطرية للتأمين', 'الشركة الإسلامية للتأمين', 'APEX', 'الهيئة العليا للتكنولوجيا والابتكار']
+    },
+    {
+      title: isRTL ? 'مستشفيات ومختبرات' : 'Healthcare',
+      icon: Stethoscope,
+      partners: ['مستشفى جامعة العلوم والتكنولوجيا', 'مختبرات الرزاي', 'مختبرات العولقي', 'مختبرات نيولاب']
+    },
+    {
+      title: isRTL ? 'مجموعات تجارية' : 'Commercial',
+      icon: ShoppingBag,
+      partners: ['مجمع الشلال التجاري', 'فندق شهران', 'مجموعة الرويشان', 'مجموعة العالمية', 'هرتز يمن']
+    }
+  ];
 
   const stats = [
-    { number: '15+', label: isRTL ? 'سنوات خبرة' : 'Years Experience', icon: Calendar },
-    { number: '5000+', label: isRTL ? 'متدرب' : 'Trainees', icon: Users },
-    { number: '50+', label: isRTL ? 'مشروع' : 'Projects', icon: Briefcase },
-    { number: '20+', label: isRTL ? 'شريك' : 'Partners', icon: Building2 }
+    { number: '1000+', label: isRTL ? 'متدرب في 2025' : 'Trainees in 2025', icon: Users },
+    { number: '37+', label: isRTL ? 'جهة ومؤسسة' : 'Institutions', icon: Building2 },
+    { number: '15+', label: isRTL ? 'سنة خبرة' : 'Years Experience', icon: Calendar },
+    { number: '50+', label: isRTL ? 'ورشة ودورة' : 'Workshops & Courses', icon: Briefcase }
+  ];
+
+  const universities = [
+    { name: isRTL ? 'جامعة العلوم والتكنولوجيا' : 'University of Science & Technology' },
+    { name: isRTL ? 'الجامعة الإماراتية' : 'Emirates University' },
+    { name: isRTL ? 'جامعة الجيل الجديد' : 'New Generation University' },
   ];
 
   const categories = [
@@ -147,7 +164,6 @@ const Portfolio = () => {
     <div className="min-h-screen bg-background">
       {/* Hero Section */}
       <section className="relative py-20 md:py-32 overflow-hidden">
-        {/* Background */}
         <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background to-secondary/10" />
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiMyMjIiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMiIvPjwvZz48L2c+PC9zdmc+')] opacity-50" />
         
@@ -187,10 +203,12 @@ const Portfolio = () => {
                     {isRTL ? 'احجز استشارة' : 'Book Consultation'}
                   </Button>
                 </Link>
-                <Button variant="outline" className="px-8 py-6 text-lg group">
-                  <Download className="w-5 h-5 mr-2 rtl:ml-2 rtl:mr-0" />
-                  {isRTL ? 'تحميل الملف التعريفي' : 'Download Portfolio'}
-                </Button>
+                <Link to="/impact-2025">
+                  <Button variant="outline" className="px-8 py-6 text-lg group border-primary/50">
+                    <Rocket className="w-5 h-5 mr-2 rtl:ml-2 rtl:mr-0" />
+                    {isRTL ? 'إنجازات 2025' : '2025 Impact'}
+                  </Button>
+                </Link>
               </div>
               
               {/* Contact Info */}
@@ -227,19 +245,19 @@ const Portfolio = () => {
                       <Users className="w-6 h-6 text-primary" />
                     </div>
                     <div>
-                      <div className="text-2xl font-bold text-foreground">5000+</div>
-                      <div className="text-sm text-muted-foreground">{isRTL ? 'متدرب' : 'Trainees'}</div>
+                      <div className="text-2xl font-bold text-foreground">1000+</div>
+                      <div className="text-sm text-muted-foreground">{isRTL ? 'متدرب 2025' : 'Trainees 2025'}</div>
                     </div>
                   </div>
                 </div>
                 <div className="absolute -top-6 -right-6 rtl:-left-6 rtl:right-auto bg-card border border-border rounded-2xl p-4 shadow-xl z-20">
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 bg-green-500/20 rounded-full flex items-center justify-center">
-                      <Award className="w-6 h-6 text-green-500" />
+                      <Building2 className="w-6 h-6 text-green-500" />
                     </div>
                     <div>
-                      <div className="text-2xl font-bold text-foreground">15+</div>
-                      <div className="text-sm text-muted-foreground">{isRTL ? 'سنة' : 'Years'}</div>
+                      <div className="text-2xl font-bold text-foreground">37+</div>
+                      <div className="text-sm text-muted-foreground">{isRTL ? 'مؤسسة' : 'Institutions'}</div>
                     </div>
                   </div>
                 </div>
@@ -308,8 +326,36 @@ const Portfolio = () => {
         </div>
       </section>
 
+      {/* University Lecturer Section */}
+      <section className="py-16 bg-muted/30">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <Badge className="mb-4">
+              <GraduationCap className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0" />
+              {isRTL ? 'محاضر ذكاء اصطناعي في الجامعات' : 'AI Lecturer in Universities'}
+            </Badge>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+            {universities.map((uni, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, scale: 0.9 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.3, delay: index * 0.1 }}
+                className="bg-card border border-border rounded-xl p-6 text-center hover:shadow-lg hover:border-primary/30 transition-all"
+              >
+                <div className="text-4xl mb-3">🎓</div>
+                <p className="font-semibold">{uni.name}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Services Section */}
-      <section className="py-20 bg-muted/30">
+      <section className="py-20">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
             <Badge className="mb-4">{isRTL ? 'الخدمات' : 'Services'}</Badge>
@@ -342,15 +388,15 @@ const Portfolio = () => {
                     
                     <div className="space-y-3">
                       <div className="flex items-start gap-2">
-                        <span className="text-destructive font-medium text-sm">{isRTL ? 'المشكلة:' : 'Problem:'}</span>
+                        <span className="text-destructive font-medium text-sm shrink-0">{isRTL ? 'المشكلة:' : 'Problem:'}</span>
                         <span className="text-muted-foreground text-sm">{service.problem}</span>
                       </div>
                       <div className="flex items-start gap-2">
-                        <span className="text-primary font-medium text-sm">{isRTL ? 'الحل:' : 'Solution:'}</span>
+                        <span className="text-primary font-medium text-sm shrink-0">{isRTL ? 'الحل:' : 'Solution:'}</span>
                         <span className="text-muted-foreground text-sm">{service.solution}</span>
                       </div>
                       <div className="flex items-start gap-2">
-                        <span className="text-green-500 font-medium text-sm">{isRTL ? 'النتيجة:' : 'Outcome:'}</span>
+                        <span className="text-green-500 font-medium text-sm shrink-0">{isRTL ? 'النتيجة:' : 'Outcome:'}</span>
                         <span className="text-muted-foreground text-sm">{service.outcome}</span>
                       </div>
                     </div>
@@ -362,110 +408,54 @@ const Portfolio = () => {
         </div>
       </section>
 
-      {/* 2025 Impact Section */}
-      <section className="py-20">
+      {/* Partners Section */}
+      <section className="py-20 bg-muted/30">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <Badge className="mb-4 bg-gradient-to-r from-primary to-secondary text-white border-0">
-              <Rocket className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0" />
-              {isRTL ? 'إنجازات 2025' : '2025 Impact'}
+            <Badge className="mb-4">
+              <Building2 className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0" />
+              {isRTL ? 'الشركاء والمؤسسات' : 'Partners & Institutions'}
             </Badge>
             <h2 className="text-3xl md:text-4xl font-bold mb-4">
-              {isRTL ? 'تحويل الذكاء الاصطناعي إلى ممارسة' : 'Turning AI into Practice'}
+              {isRTL ? '37+ جهة تعليمية، مصرفية، تجارية، طبية، وريادية' : '37+ Educational, Banking, Commercial, Medical & Entrepreneurial Institutions'}
             </h2>
           </div>
 
-          {/* Strategic Achievements */}
-          <div className="mb-16">
-            <h3 className="text-2xl font-bold mb-8 text-center">
-              {isRTL ? 'الإنجازات الاستراتيجية' : 'Strategic Achievements'}
-            </h3>
-            <div className="grid md:grid-cols-2 gap-4 max-w-4xl mx-auto">
-              {achievements2025.strategic.map((item, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, x: isRTL ? 20 : -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.1 }}
-                  viewport={{ once: true }}
-                  className="flex items-center gap-4 p-4 bg-card rounded-xl border border-border hover:border-primary/50 transition-colors"
-                >
-                  <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <item.icon className="w-6 h-6 text-primary" />
-                  </div>
-                  <p className="text-foreground">{item.text}</p>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-
-          {/* Academic Training */}
-          <div className="mb-16">
-            <h3 className="text-2xl font-bold mb-8 text-center">
-              {isRTL ? 'التدريب الأكاديمي والجامعي' : 'Academic & University Training'}
-            </h3>
-            <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-              {achievements2025.academic.map((item, index) => (
-                <Card key={index} className="text-center hover:border-primary/50 transition-colors">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+            {partnerCategories.map((category, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: index * 0.1 }}
+              >
+                <Card className="h-full hover:border-primary/30 transition-all">
                   <CardContent className="p-6">
-                    <GraduationCap className="w-12 h-12 text-primary mx-auto mb-4" />
-                    <h4 className="font-bold text-lg mb-2">{item.institution}</h4>
-                    <p className="text-muted-foreground text-sm mb-4">{item.program}</p>
-                    <div className="text-2xl font-bold gradient-text">{item.trainees}+</div>
-                    <div className="text-sm text-muted-foreground">{isRTL ? 'متدرب' : 'Trainees'}</div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </div>
-
-          {/* Workshops */}
-          <div className="mb-16">
-            <h3 className="text-2xl font-bold mb-8 text-center">
-              {isRTL ? 'ورش العمل المتخصصة' : 'Specialized Workshops'}
-            </h3>
-            <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-              {achievements2025.workshops.map((workshop, index) => (
-                <Card key={index} className="hover:border-primary/50 transition-colors">
-                  <CardContent className="p-6">
-                    <div className="flex items-center gap-2 mb-4">
-                      <Play className="w-5 h-5 text-primary" />
-                      <Badge variant="outline">{workshop.duration}</Badge>
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
+                        <category.icon className="h-5 w-5 text-primary" />
+                      </div>
+                      <h3 className="font-bold">{category.title}</h3>
                     </div>
-                    <h4 className="font-bold text-lg mb-4">{workshop.title}</h4>
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <Users className="w-4 h-4" />
-                      <span>{workshop.attendees} {isRTL ? 'مشارك' : 'Attendees'}</span>
+                    <div className="flex flex-wrap gap-2">
+                      {category.partners.map((partner, i) => (
+                        <Badge key={i} variant="outline" className="text-xs">
+                          {partner}
+                        </Badge>
+                      ))}
                     </div>
                   </CardContent>
                 </Card>
-              ))}
-            </div>
-          </div>
-
-          {/* Partners */}
-          <div>
-            <h3 className="text-2xl font-bold mb-8 text-center">
-              {isRTL ? 'الشركاء والمؤسسات' : 'Partners & Institutions'}
-            </h3>
-            <div className="flex flex-wrap justify-center gap-3 max-w-4xl mx-auto">
-              {achievements2025.partners.map((partner, index) => (
-                <Badge 
-                  key={index} 
-                  variant="outline" 
-                  className="px-4 py-2 text-sm hover:bg-primary/10 transition-colors cursor-default"
-                >
-                  {partner}
-                </Badge>
-              ))}
-            </div>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* Portfolio/Case Studies Section */}
       {portfolioItems.length > 0 && (
-        <section className="py-20 bg-muted/30">
+        <section className="py-20">
           <div className="container mx-auto px-4">
             <div className="text-center mb-12">
               <Badge className="mb-4">{isRTL ? 'معرض الأعمال' : 'Portfolio'}</Badge>
@@ -524,7 +514,7 @@ const Portfolio = () => {
       )}
 
       {/* CTA Section */}
-      <section className="py-20">
+      <section className="py-20 bg-muted/30">
         <div className="container mx-auto px-4">
           <Card className="max-w-4xl mx-auto bg-gradient-to-br from-primary/10 via-card to-secondary/10 border-primary/20">
             <CardContent className="p-10 text-center">
