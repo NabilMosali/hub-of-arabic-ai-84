@@ -14,6 +14,12 @@ const TestimonialsSection = () => {
     '/testimonials/testimonial-3.jpg',
     '/testimonials/testimonial-4.jpg',
     '/testimonials/testimonial-5.jpg',
+    '/testimonials/testimonial-6.jpg',
+    '/testimonials/testimonial-7.jpg',
+    '/testimonials/testimonial-8.jpg',
+    '/testimonials/testimonial-9.jpg',
+    '/testimonials/testimonial-10.jpg',
+    '/testimonials/testimonial-11.jpg',
   ];
 
   const testimonials = [
