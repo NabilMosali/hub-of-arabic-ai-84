@@ -227,30 +227,7 @@ const BusinessSolutions = () => {
   ];
 
   return (
-    <div className="min-h-screen relative">
-      {/* Coming Soon Overlay */}
-      <div className="absolute inset-0 z-50 bg-background/95 backdrop-blur-sm flex items-center justify-center">
-        <div className="text-center px-4">
-          <div className="w-24 h-24 mx-auto mb-8 rounded-full bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center animate-pulse">
-            <Rocket className="h-12 w-12 text-white" />
-          </div>
-          <h1 className="text-5xl md:text-7xl font-bold mb-6 gradient-text">
-            {isRTL ? 'قريباً' : 'Coming Soon'}
-          </h1>
-          <p className="text-xl md:text-2xl text-muted-foreground max-w-xl mx-auto mb-8">
-            {isRTL 
-              ? 'نعمل على تجهيز حلول مبتكرة للأعمال. ترقبوا الإطلاق!'
-              : 'We are preparing innovative business solutions. Stay tuned!'}
-          </p>
-          <Link to="/">
-            <Button size="lg" className="ai-button-primary px-8">
-              {isRTL ? 'العودة للرئيسية' : 'Back to Home'}
-              <ArrowRight className="h-5 w-5 ml-2 rtl:mr-2 rtl:ml-0" />
-            </Button>
-          </Link>
-        </div>
-      </div>
-
+    <div className="min-h-screen">
       {/* Hero Section */}
       <section className="relative py-24 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-purple-500/10 to-blue-500/20" />
