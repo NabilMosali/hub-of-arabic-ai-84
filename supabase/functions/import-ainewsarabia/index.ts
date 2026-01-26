@@ -11,6 +11,40 @@ const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
+// Clean content from Google Translate artifacts and unwanted markdown
+function cleanContent(text: string): string {
+  if (!text) return '';
+  
+  let cleaned = text;
+  
+  // Remove Google Translate widget/banner patterns (multi-line tables with Google Translate)
+  cleaned = cleaned.replace(/\|[\s\S]*?Google\s*Translate[\s\S]*?(?=\n[^|]|\n\n|$)/gi, '');
+  
+  // Remove image references to Google Translate
+  cleaned = cleaned.replace(/!\[?Google\s*Translate\]?\([^)]*\)/gi, '');
+  cleaned = cleaned.replace(/!The content of this secure page[^\n]*/gi, '');
+  
+  // Remove empty markdown table rows
+  cleaned = cleaned.replace(/^\|[\s\-|]+\|$/gm, '');
+  cleaned = cleaned.replace(/^\s*\|\s*---[\s\-|]*\|?\s*$/gm, '');
+  
+  // Remove lines that are just pipes, dashes, and spaces
+  cleaned = cleaned.replace(/^[\|\-\s]{3,}$/gm, '');
+  
+  // Clean up gstatic references
+  cleaned = cleaned.replace(/\([^)]*gstatic\.com[^)]*\)/gi, '');
+  cleaned = cleaned.replace(/https?:\/\/[^\s]*gstatic\.com[^\s]*/gi, '');
+  cleaned = cleaned.replace(/https?:\/\/translate\.google\.com[^\s]*/gi, '');
+  
+  // Clean excessive newlines
+  cleaned = cleaned.replace(/\n{3,}/g, '\n\n');
+  
+  // Trim
+  cleaned = cleaned.trim();
+  
+  return cleaned;
+}
+
 interface ProcessedArticle {
   title_ar: string;
   title_en: string;
@@ -423,7 +457,44 @@ serve(async (req) => {
           originalTitle = data.metadata?.title || data.metadata?.ogTitle || '';
         }
         
-        const originalContent = markdown;
+        // Extract Arabic content from HTML paragraphs (not markdown which may be translated)
+        let originalContent = '';
+        
+        // Try to extract Arabic text from article content in HTML
+        const articleContentMatch = rawHtml.match(/<article[^>]*>([\s\S]*?)<\/article>/i) ||
+                                   rawHtml.match(/<div[^>]*class="[^"]*entry-content[^"]*"[^>]*>([\s\S]*?)<\/div>/i) ||
+                                   rawHtml.match(/<div[^>]*class="[^"]*post-content[^"]*"[^>]*>([\s\S]*?)<\/div>/i);
+        
+        if (articleContentMatch && articleContentMatch[1]) {
+          // Extract text from paragraphs
+          const paragraphs = articleContentMatch[1].match(/<p[^>]*>([\s\S]*?)<\/p>/gi) || [];
+          const textContent = paragraphs
+            .map(p => p.replace(/<[^>]+>/g, '').trim())
+            .filter(text => text.length > 20 && /[\u0600-\u06FF]/.test(text)) // Only Arabic text
+            .join('\n\n');
+          
+          if (textContent.length > 100) {
+            originalContent = textContent;
+            console.log(`✓ تم استخراج المحتوى العربي (${textContent.length} حرف)`);
+          }
+        }
+        
+        // Fallback to markdown if no Arabic content found in HTML
+        if (!originalContent || originalContent.length < 100) {
+          // Try to extract only Arabic lines from markdown
+          const arabicLines = markdown.split('\n')
+            .filter(line => /[\u0600-\u06FF]/.test(line) && line.trim().length > 20)
+            .join('\n\n');
+          
+          if (arabicLines.length > 100) {
+            originalContent = arabicLines;
+            console.log(`✓ تم استخراج المحتوى العربي من markdown (${arabicLines.length} حرف)`);
+          } else {
+            // Last resort: use markdown and clean it
+            originalContent = cleanContent(markdown);
+            console.log(`⚠ استخدام المحتوى المتاح (${originalContent.length} حرف)`);
+          }
+        }
         const imageUrl = data.metadata?.ogImage || data.metadata?.image || '';
         
         // Check if title is actually Arabic
@@ -456,13 +527,14 @@ serve(async (req) => {
           await sleep(2000); // Delay between AI calls
         }
 
-        // Use processed or original content
-        const finalTitle = processedArticle?.title_ar || originalTitle;
-        const finalTitleEn = processedArticle?.title_en || '';
-        const finalSummary = processedArticle?.summary_ar || originalContent.substring(0, 300).replace(/[#*\[\]]/g, '').trim();
-        const finalSummaryEn = processedArticle?.summary_en || '';
-        const finalContent = processedArticle?.content_ar || originalContent;
-        const finalContentEn = processedArticle?.content_en || '';
+        // Use processed or original content - clean from Google Translate artifacts
+        const finalTitle = cleanContent(processedArticle?.title_ar || originalTitle);
+        const finalTitleEn = cleanContent(processedArticle?.title_en || '');
+        const rawSummary = processedArticle?.summary_ar || originalContent.substring(0, 300).replace(/[#*\[\]]/g, '').trim();
+        const finalSummary = cleanContent(rawSummary);
+        const finalSummaryEn = cleanContent(processedArticle?.summary_en || '');
+        const finalContent = cleanContent(processedArticle?.content_ar || originalContent);
+        const finalContentEn = cleanContent(processedArticle?.content_en || '');
         const category = processedArticle?.category || extractCategory(originalTitle, originalContent);
 
         // Upload image
