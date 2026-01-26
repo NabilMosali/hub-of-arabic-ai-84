@@ -357,7 +357,7 @@ serve(async (req) => {
       try {
         console.log(`\n[${i + 1}/${articleUrls.length}] معالجة: ${articleUrl.substring(0, 60)}...`);
         
-        // Scrape the article
+        // Scrape the article - request HTML to extract Arabic title
         const scrapeResponse = await fetch('https://api.firecrawl.dev/v1/scrape', {
           method: 'POST',
           headers: {
@@ -366,7 +366,7 @@ serve(async (req) => {
           },
           body: JSON.stringify({
             url: articleUrl,
-            formats: ['markdown', 'html'],
+            formats: ['markdown', 'html', 'rawHtml'],
             onlyMainContent: true,
           }),
         });
@@ -380,9 +380,55 @@ serve(async (req) => {
         const scrapeData = await scrapeResponse.json();
         const data = scrapeData.data || scrapeData;
         
-        const originalTitle = data.metadata?.title || data.metadata?.ogTitle || '';
-        const originalContent = data.markdown || '';
+        // Extract Arabic title from HTML or markdown (not metadata which may be translated)
+        const rawHtml = data.rawHtml || data.html || '';
+        const markdown = data.markdown || '';
+        
+        // Try to extract Arabic title from different sources
+        let originalTitle = '';
+        
+        // 1. Try to get from <title> tag in HTML
+        const titleMatch = rawHtml.match(/<title[^>]*>([^<]+)<\/title>/i);
+        if (titleMatch && titleMatch[1]) {
+          originalTitle = titleMatch[1].replace(/\s*[-–|]\s*.*$/, '').trim();
+        }
+        
+        // 2. Try to get from <h1> tag
+        if (!originalTitle || !/[\u0600-\u06FF]/.test(originalTitle)) {
+          const h1Match = rawHtml.match(/<h1[^>]*>([^<]+)<\/h1>/i);
+          if (h1Match && h1Match[1]) {
+            originalTitle = h1Match[1].trim();
+          }
+        }
+        
+        // 3. Try to get from og:title in Arabic
+        if (!originalTitle || !/[\u0600-\u06FF]/.test(originalTitle)) {
+          const ogTitleMatch = rawHtml.match(/property=["']og:title["'][^>]*content=["']([^"']+)["']/i) ||
+                              rawHtml.match(/content=["']([^"']+)["'][^>]*property=["']og:title["']/i);
+          if (ogTitleMatch && ogTitleMatch[1]) {
+            originalTitle = ogTitleMatch[1].replace(/\s*[-–|]\s*.*$/, '').trim();
+          }
+        }
+        
+        // 4. Try to get first heading from markdown
+        if (!originalTitle || !/[\u0600-\u06FF]/.test(originalTitle)) {
+          const mdTitleMatch = markdown.match(/^#\s+(.+)$/m);
+          if (mdTitleMatch && mdTitleMatch[1]) {
+            originalTitle = mdTitleMatch[1].trim();
+          }
+        }
+        
+        // 5. Fallback to metadata title
+        if (!originalTitle) {
+          originalTitle = data.metadata?.title || data.metadata?.ogTitle || '';
+        }
+        
+        const originalContent = markdown;
         const imageUrl = data.metadata?.ogImage || data.metadata?.image || '';
+        
+        // Check if title is actually Arabic
+        const hasArabic = /[\u0600-\u06FF]/.test(originalTitle);
+        console.log(`العنوان: ${originalTitle.substring(0, 60)}... (عربي: ${hasArabic ? 'نعم' : 'لا'})`);
         
         if (!originalTitle || originalTitle.length < 5) {
           console.log('⚠ لا يوجد عنوان صالح، تخطي...');
@@ -430,17 +476,17 @@ serve(async (req) => {
         }
 
         // Insert into database
-        // Schema: title/summary/content = Arabic, title_ar/summary_ar/content_ar = English (for flexibility)
+        // Schema: title_ar/summary_ar/content_ar = Arabic (primary), title/summary/content = English (secondary)
         const { error: insertError } = await supabase
           .from('news')
           .insert({
             id: newsId,
-            title: finalTitle,
-            title_ar: finalTitleEn || finalTitle,
-            summary: finalSummary,
-            summary_ar: finalSummaryEn || finalSummary,
-            content: finalContent,
-            content_ar: finalContentEn || finalContent,
+            title_ar: finalTitle,                    // العربي - الحقل الأساسي
+            title: finalTitleEn || finalTitle,       // الإنجليزي أو fallback للعربي
+            summary_ar: finalSummary,                // الملخص العربي
+            summary: finalSummaryEn || finalSummary, // الملخص الإنجليزي
+            content_ar: finalContent,                // المحتوى العربي
+            content: finalContentEn || finalContent, // المحتوى الإنجليزي
             source: 'ainewsarabia.com',
             url: articleUrl,
             image: finalImageUrl,
