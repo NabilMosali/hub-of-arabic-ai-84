@@ -140,6 +140,42 @@ export type Database = {
         }
         Relationships: []
       }
+      automation_activity_logs: {
+        Row: {
+          action_type: string
+          created_at: string
+          details: Json | null
+          entity_id: string | null
+          entity_type: string
+          id: string
+          ip_address: string | null
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          action_type: string
+          created_at?: string
+          details?: Json | null
+          entity_id?: string | null
+          entity_type: string
+          id?: string
+          ip_address?: string | null
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          action_type?: string
+          created_at?: string
+          details?: Json | null
+          entity_id?: string | null
+          entity_type?: string
+          id?: string
+          ip_address?: string | null
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       automation_templates: {
         Row: {
           author: string | null
@@ -196,6 +232,77 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      campaign_rules: {
+        Row: {
+          action_tags: string[] | null
+          ai_prompt: string | null
+          campaign_id: string
+          created_at: string
+          id: string
+          is_active: boolean | null
+          keywords: string[] | null
+          match_case_sensitive: boolean | null
+          priority: number | null
+          private_reply_template: string | null
+          private_reply_template_ar: string | null
+          public_reply_template: string | null
+          public_reply_template_ar: string | null
+          reply_variations: string[] | null
+          rule_name: string
+          rule_type: string
+          updated_at: string
+          use_ai_response: boolean | null
+        }
+        Insert: {
+          action_tags?: string[] | null
+          ai_prompt?: string | null
+          campaign_id: string
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          keywords?: string[] | null
+          match_case_sensitive?: boolean | null
+          priority?: number | null
+          private_reply_template?: string | null
+          private_reply_template_ar?: string | null
+          public_reply_template?: string | null
+          public_reply_template_ar?: string | null
+          reply_variations?: string[] | null
+          rule_name: string
+          rule_type?: string
+          updated_at?: string
+          use_ai_response?: boolean | null
+        }
+        Update: {
+          action_tags?: string[] | null
+          ai_prompt?: string | null
+          campaign_id?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          keywords?: string[] | null
+          match_case_sensitive?: boolean | null
+          priority?: number | null
+          private_reply_template?: string | null
+          private_reply_template_ar?: string | null
+          public_reply_template?: string | null
+          public_reply_template_ar?: string | null
+          reply_variations?: string[] | null
+          rule_name?: string
+          rule_type?: string
+          updated_at?: string
+          use_ai_response?: boolean | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaign_rules_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "comment_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       chatbot_auto_replies: {
         Row: {
@@ -420,6 +527,153 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      comment_campaigns: {
+        Row: {
+          campaign_type: string
+          created_at: string
+          description: string | null
+          end_date: string | null
+          id: string
+          name: string
+          name_ar: string | null
+          settings: Json | null
+          social_account_id: string | null
+          start_date: string | null
+          stats: Json | null
+          status: string
+          target_posts: string[] | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          campaign_type?: string
+          created_at?: string
+          description?: string | null
+          end_date?: string | null
+          id?: string
+          name: string
+          name_ar?: string | null
+          settings?: Json | null
+          social_account_id?: string | null
+          start_date?: string | null
+          stats?: Json | null
+          status?: string
+          target_posts?: string[] | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          campaign_type?: string
+          created_at?: string
+          description?: string | null
+          end_date?: string | null
+          id?: string
+          name?: string
+          name_ar?: string | null
+          settings?: Json | null
+          social_account_id?: string | null
+          start_date?: string | null
+          stats?: Json | null
+          status?: string
+          target_posts?: string[] | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comment_campaigns_social_account_id_fkey"
+            columns: ["social_account_id"]
+            isOneToOne: false
+            referencedRelation: "social_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      comment_logs: {
+        Row: {
+          action_taken: string | null
+          campaign_id: string | null
+          comment_id: string
+          comment_sentiment: string | null
+          comment_text: string | null
+          commenter_id: string | null
+          commenter_name: string | null
+          created_at: string
+          error_message: string | null
+          id: string
+          matched_keywords: string[] | null
+          post_id: string | null
+          private_reply_text: string | null
+          processing_time_ms: number | null
+          public_reply_text: string | null
+          reply_sent_at: string | null
+          rule_id: string | null
+          social_account_id: string | null
+        }
+        Insert: {
+          action_taken?: string | null
+          campaign_id?: string | null
+          comment_id: string
+          comment_sentiment?: string | null
+          comment_text?: string | null
+          commenter_id?: string | null
+          commenter_name?: string | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          matched_keywords?: string[] | null
+          post_id?: string | null
+          private_reply_text?: string | null
+          processing_time_ms?: number | null
+          public_reply_text?: string | null
+          reply_sent_at?: string | null
+          rule_id?: string | null
+          social_account_id?: string | null
+        }
+        Update: {
+          action_taken?: string | null
+          campaign_id?: string | null
+          comment_id?: string
+          comment_sentiment?: string | null
+          comment_text?: string | null
+          commenter_id?: string | null
+          commenter_name?: string | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          matched_keywords?: string[] | null
+          post_id?: string | null
+          private_reply_text?: string | null
+          processing_time_ms?: number | null
+          public_reply_text?: string | null
+          reply_sent_at?: string | null
+          rule_id?: string | null
+          social_account_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comment_logs_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "comment_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comment_logs_rule_id_fkey"
+            columns: ["rule_id"]
+            isOneToOne: false
+            referencedRelation: "campaign_rules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comment_logs_social_account_id_fkey"
+            columns: ["social_account_id"]
+            isOneToOne: false
+            referencedRelation: "social_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       contact_messages: {
         Row: {
@@ -1002,6 +1256,77 @@ export type Database = {
         }
         Relationships: []
       }
+      rss_feeds: {
+        Row: {
+          auto_post: boolean | null
+          check_interval_minutes: number | null
+          created_at: string
+          feed_name: string
+          feed_name_ar: string | null
+          feed_url: string
+          filters: Json | null
+          hashtags: string[] | null
+          id: string
+          include_image: boolean | null
+          is_active: boolean | null
+          last_checked_at: string | null
+          last_item_published_at: string | null
+          post_template: string | null
+          social_account_id: string | null
+          stats: Json | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          auto_post?: boolean | null
+          check_interval_minutes?: number | null
+          created_at?: string
+          feed_name: string
+          feed_name_ar?: string | null
+          feed_url: string
+          filters?: Json | null
+          hashtags?: string[] | null
+          id?: string
+          include_image?: boolean | null
+          is_active?: boolean | null
+          last_checked_at?: string | null
+          last_item_published_at?: string | null
+          post_template?: string | null
+          social_account_id?: string | null
+          stats?: Json | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          auto_post?: boolean | null
+          check_interval_minutes?: number | null
+          created_at?: string
+          feed_name?: string
+          feed_name_ar?: string | null
+          feed_url?: string
+          filters?: Json | null
+          hashtags?: string[] | null
+          id?: string
+          include_image?: boolean | null
+          is_active?: boolean | null
+          last_checked_at?: string | null
+          last_item_published_at?: string | null
+          post_template?: string | null
+          social_account_id?: string | null
+          stats?: Json | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rss_feeds_social_account_id_fkey"
+            columns: ["social_account_id"]
+            isOneToOne: false
+            referencedRelation: "social_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       saved_prompts: {
         Row: {
           created_at: string
@@ -1045,6 +1370,155 @@ export type Database = {
           share_id?: string | null
           title?: string
           tool_type?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      scheduled_posts: {
+        Row: {
+          content: string
+          content_ar: string | null
+          created_at: string
+          engagement_stats: Json | null
+          error_message: string | null
+          id: string
+          is_recurring: boolean | null
+          link_preview: Json | null
+          link_url: string | null
+          max_retries: number | null
+          media_type: string | null
+          media_urls: string[] | null
+          post_id: string | null
+          post_url: string | null
+          publish_result: Json | null
+          recurrence_rule: Json | null
+          retry_count: number | null
+          scheduled_for: string
+          social_account_id: string | null
+          source: string | null
+          source_reference: string | null
+          status: string
+          timezone: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          content_ar?: string | null
+          created_at?: string
+          engagement_stats?: Json | null
+          error_message?: string | null
+          id?: string
+          is_recurring?: boolean | null
+          link_preview?: Json | null
+          link_url?: string | null
+          max_retries?: number | null
+          media_type?: string | null
+          media_urls?: string[] | null
+          post_id?: string | null
+          post_url?: string | null
+          publish_result?: Json | null
+          recurrence_rule?: Json | null
+          retry_count?: number | null
+          scheduled_for: string
+          social_account_id?: string | null
+          source?: string | null
+          source_reference?: string | null
+          status?: string
+          timezone?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          content_ar?: string | null
+          created_at?: string
+          engagement_stats?: Json | null
+          error_message?: string | null
+          id?: string
+          is_recurring?: boolean | null
+          link_preview?: Json | null
+          link_url?: string | null
+          max_retries?: number | null
+          media_type?: string | null
+          media_urls?: string[] | null
+          post_id?: string | null
+          post_url?: string | null
+          publish_result?: Json | null
+          recurrence_rule?: Json | null
+          retry_count?: number | null
+          scheduled_for?: string
+          social_account_id?: string | null
+          source?: string | null
+          source_reference?: string | null
+          status?: string
+          timezone?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scheduled_posts_social_account_id_fkey"
+            columns: ["social_account_id"]
+            isOneToOne: false
+            referencedRelation: "social_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      social_accounts: {
+        Row: {
+          access_token: string | null
+          account_id: string
+          account_name: string
+          account_type: string
+          created_at: string
+          followers_count: number | null
+          id: string
+          is_active: boolean | null
+          last_synced_at: string | null
+          metadata: Json | null
+          permissions: string[] | null
+          platform: string
+          profile_picture: string | null
+          token_expires_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          access_token?: string | null
+          account_id: string
+          account_name: string
+          account_type?: string
+          created_at?: string
+          followers_count?: number | null
+          id?: string
+          is_active?: boolean | null
+          last_synced_at?: string | null
+          metadata?: Json | null
+          permissions?: string[] | null
+          platform: string
+          profile_picture?: string | null
+          token_expires_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          access_token?: string | null
+          account_id?: string
+          account_name?: string
+          account_type?: string
+          created_at?: string
+          followers_count?: number | null
+          id?: string
+          is_active?: boolean | null
+          last_synced_at?: string | null
+          metadata?: Json | null
+          permissions?: string[] | null
+          platform?: string
+          profile_picture?: string | null
+          token_expires_at?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -1210,6 +1684,63 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_quotas: {
+        Row: {
+          created_at: string
+          current_campaigns: number | null
+          current_month_posts: number | null
+          current_month_replies: number | null
+          current_social_accounts: number | null
+          features: Json | null
+          id: string
+          max_auto_replies_per_month: number | null
+          max_campaigns: number | null
+          max_rss_feeds: number | null
+          max_scheduled_posts_per_month: number | null
+          max_social_accounts: number | null
+          plan_type: string
+          quota_reset_date: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          current_campaigns?: number | null
+          current_month_posts?: number | null
+          current_month_replies?: number | null
+          current_social_accounts?: number | null
+          features?: Json | null
+          id?: string
+          max_auto_replies_per_month?: number | null
+          max_campaigns?: number | null
+          max_rss_feeds?: number | null
+          max_scheduled_posts_per_month?: number | null
+          max_social_accounts?: number | null
+          plan_type?: string
+          quota_reset_date?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          current_campaigns?: number | null
+          current_month_posts?: number | null
+          current_month_replies?: number | null
+          current_social_accounts?: number | null
+          features?: Json | null
+          id?: string
+          max_auto_replies_per_month?: number | null
+          max_campaigns?: number | null
+          max_rss_feeds?: number | null
+          max_scheduled_posts_per_month?: number | null
+          max_social_accounts?: number | null
+          plan_type?: string
+          quota_reset_date?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       user_roles: {
         Row: {
