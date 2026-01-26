@@ -276,28 +276,6 @@ const AITools = () => {
       {/* Tools Sections */}
       <section className="py-12 px-4 bg-[#0a0a0f]">
         <div className="container mx-auto max-w-7xl">
-          {/* Latest Tools Section */}
-          {!searchQuery && activeSection === 'all' && displayLatestTools.length > 0 && (
-            <div className="mb-16">
-              <h2 className="text-3xl md:text-4xl font-bold text-white text-center mb-10">
-                {isRTL ? 'أحدث الأدوات' : 'Latest Tools'}
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {displayLatestTools.slice(0, 12).map((tool) => (
-                  <AIToolCard key={tool.id} tool={tool} />
-                ))}
-              </div>
-              <div className="text-center mt-8">
-                <Button
-                  variant="outline"
-                  onClick={() => handleSectionChange('latest')}
-                  className="border-gray-700 text-gray-300 hover:bg-gray-800"
-                >
-                  {isRTL ? 'عرض المزيد' : 'View More'}
-                </Button>
-              </div>
-            </div>
-          )}
 
           {/* Featured Tools Section */}
           {!searchQuery && activeSection === 'all' && displayFeaturedTools.length > 0 && (
