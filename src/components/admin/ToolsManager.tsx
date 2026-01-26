@@ -64,29 +64,29 @@ const ToolsManager = () => {
   const handleScrapeTools = async (limit: number = 10) => {
     setScraping(true);
     setScrapeProgress(0);
-    setScrapeStatus('جاري بدء سحب التفاصيل...');
+    setScrapeStatus('جاري بدء سحب الأدوات الجديدة...');
 
     try {
       const { data, error } = await supabase.functions.invoke('scrape-aitoolsbot', {
-        body: { limit }
+        body: { action: 'auto-scrape', limit }
       });
 
       if (error) throw error;
 
       if (data?.success) {
-        const successCount = data.results?.filter((r: any) => r.status === 'success').length || 0;
+        const results = data.data || {};
         toast({ 
-          title: 'تم سحب التفاصيل بنجاح',
-          description: `تم تحديث ${successCount} أداة من أصل ${data.processed}`
+          title: 'تم سحب الأدوات بنجاح',
+          description: `تم إضافة ${results.saved || 0} أداة جديدة`
         });
         fetchTools();
       } else {
-        throw new Error(data?.error || 'فشل في سحب التفاصيل');
+        throw new Error(data?.error || 'فشل في سحب الأدوات');
       }
     } catch (error: any) {
       console.error('Error scraping tools:', error);
       toast({ 
-        title: 'خطأ في سحب التفاصيل', 
+        title: 'خطأ في سحب الأدوات', 
         description: error.message,
         variant: 'destructive' 
       });
