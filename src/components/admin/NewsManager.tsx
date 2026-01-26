@@ -271,330 +271,315 @@ const NewsManager = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header Section */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-primary/10">
-              <Newspaper className="h-6 w-6 text-primary" />
-            </div>
-            إدارة الأخبار
-          </h2>
-          <p className="text-muted-foreground mt-1">
-            استورد الأخبار من المصادر العربية أو أضف أخباراً يدوياً
-          </p>
-        </div>
-        
-        <div className="flex gap-3">
-          {/* Import Button */}
-          <Dialog open={isImportDialogOpen} onOpenChange={setIsImportDialogOpen}>
-            <DialogTrigger asChild>
-              <Button 
-                size="lg"
-                disabled={operationStatus.isRunning}
-                className="bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 shadow-lg"
-              >
-                <Globe className={`h-5 w-5 ml-2 ${operationStatus.isRunning ? 'animate-spin' : ''}`} />
+      {/* Action Buttons Only */}
+      <div className="flex flex-wrap gap-3">
+        {/* Import Button */}
+        <Dialog open={isImportDialogOpen} onOpenChange={setIsImportDialogOpen}>
+          <DialogTrigger asChild>
+            <Button 
+              size="lg"
+              disabled={operationStatus.isRunning}
+              className="bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 shadow-lg"
+            >
+              <Globe className={`h-5 w-5 ml-2 ${operationStatus.isRunning ? 'animate-spin' : ''}`} />
+              استيراد الأخبار العربية
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-lg">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2 text-xl">
+                <Globe className="h-6 w-6 text-primary" />
                 استيراد الأخبار العربية
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-lg">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2 text-xl">
-                  <Globe className="h-6 w-6 text-primary" />
-                  استيراد الأخبار العربية
-                </DialogTitle>
-                <DialogDescription>
-                  استيراد أحدث أخبار الذكاء الاصطناعي من المصادر العربية
-                </DialogDescription>
-              </DialogHeader>
-              
-              <div className="space-y-5 py-4">
-                {/* Smart Rewrite Option */}
-                <div className="flex items-start gap-3 p-3 rounded-lg border bg-muted/30 hover:bg-muted/50 transition-colors">
-                  <Checkbox 
-                    id="smartRewrite" 
-                    checked={importOptions.smartRewrite}
-                    onCheckedChange={(checked) => 
-                      setImportOptions(prev => ({ ...prev, smartRewrite: checked as boolean }))
-                    }
-                  />
-                  <div className="flex-1">
-                    <label htmlFor="smartRewrite" className="text-sm font-medium cursor-pointer flex items-center gap-2">
-                      <Sparkles className="h-4 w-4 text-yellow-500" />
-                      إعادة الصياغة الذكية
-                    </label>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      إنشاء محتوى حصري باستخدام الذكاء الاصطناعي
-                    </p>
-                  </div>
+              </DialogTitle>
+              <DialogDescription>
+                استيراد أحدث أخبار الذكاء الاصطناعي من المصادر العربية
+              </DialogDescription>
+            </DialogHeader>
+            
+            <div className="space-y-5 py-4">
+              {/* Smart Rewrite Option */}
+              <div className="flex items-start gap-3 p-3 rounded-lg border bg-muted/30 hover:bg-muted/50 transition-colors">
+                <Checkbox 
+                  id="smartRewrite" 
+                  checked={importOptions.smartRewrite}
+                  onCheckedChange={(checked) => 
+                    setImportOptions(prev => ({ ...prev, smartRewrite: checked as boolean }))
+                  }
+                />
+                <div className="flex-1">
+                  <label htmlFor="smartRewrite" className="text-sm font-medium cursor-pointer flex items-center gap-2">
+                    <Sparkles className="h-4 w-4 text-yellow-500" />
+                    إعادة الصياغة الذكية
+                  </label>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    إنشاء محتوى حصري باستخدام الذكاء الاصطناعي
+                  </p>
                 </div>
-
-                {/* Translate to English Option */}
-                <div className="flex items-start gap-3 p-3 rounded-lg border bg-muted/30 hover:bg-muted/50 transition-colors">
-                  <Checkbox 
-                    id="translateToEnglish" 
-                    checked={importOptions.translateToEnglish}
-                    onCheckedChange={(checked) => 
-                      setImportOptions(prev => ({ ...prev, translateToEnglish: checked as boolean }))
-                    }
-                  />
-                  <div className="flex-1">
-                    <label htmlFor="translateToEnglish" className="text-sm font-medium cursor-pointer flex items-center gap-2">
-                      <Languages className="h-4 w-4 text-blue-500" />
-                      الترجمة للإنجليزية
-                    </label>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      إنشاء نسخة إنجليزية لكل خبر
-                    </p>
-                  </div>
-                </div>
-
-                {/* Upload Images Option */}
-                <div className="flex items-start gap-3 p-3 rounded-lg border bg-muted/30 hover:bg-muted/50 transition-colors">
-                  <Checkbox 
-                    id="uploadImages" 
-                    checked={importOptions.uploadImages}
-                    onCheckedChange={(checked) => 
-                      setImportOptions(prev => ({ ...prev, uploadImages: checked as boolean }))
-                    }
-                  />
-                  <div className="flex-1">
-                    <label htmlFor="uploadImages" className="text-sm font-medium cursor-pointer flex items-center gap-2">
-                      <Image className="h-4 w-4 text-purple-500" />
-                      رفع الصور محلياً
-                    </label>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      حفظ الصور في السيرفر لضمان الاستقرار
-                    </p>
-                  </div>
-                </div>
-
-                {/* Delete Existing Option */}
-                <div className="flex items-start gap-3 p-3 rounded-lg border border-destructive/30 bg-destructive/5 hover:bg-destructive/10 transition-colors">
-                  <Checkbox 
-                    id="deleteExisting" 
-                    checked={importOptions.deleteExisting}
-                    onCheckedChange={(checked) => 
-                      setImportOptions(prev => ({ ...prev, deleteExisting: checked as boolean }))
-                    }
-                  />
-                  <div className="flex-1">
-                    <label htmlFor="deleteExisting" className="text-sm font-medium cursor-pointer flex items-center gap-2 text-destructive">
-                      <Trash2 className="h-4 w-4" />
-                      حذف الأخبار القديمة أولاً
-                    </label>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      حذف جميع الأخبار الحالية قبل الاستيراد
-                    </p>
-                  </div>
-                </div>
-
-                {/* Max Articles Input */}
-                <div className="space-y-2">
-                  <Label htmlFor="maxArticles" className="flex items-center gap-2">
-                    <Download className="h-4 w-4 text-muted-foreground" />
-                    عدد المقالات للاستيراد
-                  </Label>
-                  <Input 
-                    id="maxArticles"
-                    type="number"
-                    min={1}
-                    max={100}
-                    value={importOptions.maxArticles}
-                    onChange={(e) => 
-                      setImportOptions(prev => ({ ...prev, maxArticles: parseInt(e.target.value) || 20 }))
-                    }
-                    className="text-center text-lg font-semibold"
-                  />
-                </div>
-
-                <Button 
-                  onClick={handleImportNews} 
-                  className="w-full h-12 text-lg bg-gradient-to-r from-primary to-primary/80 shadow-lg"
-                  disabled={operationStatus.isRunning}
-                >
-                  <Globe className="h-5 w-5 ml-2" />
-                  بدء استيراد الأخبار
-                </Button>
               </div>
-            </DialogContent>
-          </Dialog>
 
-          {/* Add News Button */}
-          <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-            <DialogTrigger asChild>
+              {/* Translate to English Option */}
+              <div className="flex items-start gap-3 p-3 rounded-lg border bg-muted/30 hover:bg-muted/50 transition-colors">
+                <Checkbox 
+                  id="translateToEnglish" 
+                  checked={importOptions.translateToEnglish}
+                  onCheckedChange={(checked) => 
+                    setImportOptions(prev => ({ ...prev, translateToEnglish: checked as boolean }))
+                  }
+                />
+                <div className="flex-1">
+                  <label htmlFor="translateToEnglish" className="text-sm font-medium cursor-pointer flex items-center gap-2">
+                    <Languages className="h-4 w-4 text-blue-500" />
+                    الترجمة للإنجليزية
+                  </label>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    إنشاء نسخة إنجليزية لكل خبر
+                  </p>
+                </div>
+              </div>
+
+              {/* Upload Images Option */}
+              <div className="flex items-start gap-3 p-3 rounded-lg border bg-muted/30 hover:bg-muted/50 transition-colors">
+                <Checkbox 
+                  id="uploadImages" 
+                  checked={importOptions.uploadImages}
+                  onCheckedChange={(checked) => 
+                    setImportOptions(prev => ({ ...prev, uploadImages: checked as boolean }))
+                  }
+                />
+                <div className="flex-1">
+                  <label htmlFor="uploadImages" className="text-sm font-medium cursor-pointer flex items-center gap-2">
+                    <Image className="h-4 w-4 text-purple-500" />
+                    رفع الصور محلياً
+                  </label>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    حفظ الصور في السيرفر لضمان الاستقرار
+                  </p>
+                </div>
+              </div>
+
+              {/* Delete Existing Option */}
+              <div className="flex items-start gap-3 p-3 rounded-lg border border-destructive/30 bg-destructive/5 hover:bg-destructive/10 transition-colors">
+                <Checkbox 
+                  id="deleteExisting" 
+                  checked={importOptions.deleteExisting}
+                  onCheckedChange={(checked) => 
+                    setImportOptions(prev => ({ ...prev, deleteExisting: checked as boolean }))
+                  }
+                />
+                <div className="flex-1">
+                  <label htmlFor="deleteExisting" className="text-sm font-medium cursor-pointer flex items-center gap-2 text-destructive">
+                    <Trash2 className="h-4 w-4" />
+                    حذف الأخبار القديمة أولاً
+                  </label>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    حذف جميع الأخبار الحالية قبل الاستيراد
+                  </p>
+                </div>
+              </div>
+
+              {/* Max Articles Input */}
+              <div className="space-y-2">
+                <Label htmlFor="maxArticles" className="flex items-center gap-2">
+                  <Download className="h-4 w-4 text-muted-foreground" />
+                  عدد المقالات للاستيراد
+                </Label>
+                <Input 
+                  id="maxArticles"
+                  type="number"
+                  min={1}
+                  max={100}
+                  value={importOptions.maxArticles}
+                  onChange={(e) => 
+                    setImportOptions(prev => ({ ...prev, maxArticles: parseInt(e.target.value) || 20 }))
+                  }
+                  className="text-center text-lg font-semibold"
+                />
+              </div>
+
               <Button 
-                size="lg" 
-                variant="outline"
-                onClick={() => setEditingNews(null)}
+                onClick={handleImportNews} 
+                className="w-full h-12 text-lg bg-gradient-to-r from-primary to-primary/80 shadow-lg"
+                disabled={operationStatus.isRunning}
               >
-                <Plus className="h-5 w-5 ml-2" />
-                إضافة خبر
+                <Globe className="h-5 w-5 ml-2" />
+                بدء استيراد الأخبار
               </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-3xl max-h-[90vh]">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2">
-                  <FileText className="h-5 w-5 text-primary" />
-                  {editingNews ? 'تعديل الخبر' : 'إضافة خبر جديد'}
-                </DialogTitle>
-              </DialogHeader>
-              <ScrollArea className="max-h-[70vh] pr-4">
-                <form onSubmit={handleSubmit} className="space-y-4 pb-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="title_ar">العنوان (عربي) *</Label>
-                      <Input 
-                        id="title_ar" 
-                        name="title_ar" 
-                        defaultValue={editingNews?.title_ar || ''} 
-                        required 
-                        dir="rtl"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="title">العنوان (English)</Label>
-                      <Input 
-                        id="title" 
-                        name="title" 
-                        defaultValue={editingNews?.title || ''} 
-                      />
-                    </div>
-                  </div>
+            </div>
+          </DialogContent>
+        </Dialog>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="summary_ar">الملخص (عربي)</Label>
-                      <Textarea 
-                        id="summary_ar" 
-                        name="summary_ar" 
-                        defaultValue={editingNews?.summary_ar || ''} 
-                        rows={3}
-                        dir="rtl"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="summary">الملخص (English)</Label>
-                      <Textarea 
-                        id="summary" 
-                        name="summary" 
-                        defaultValue={editingNews?.summary || ''} 
-                        rows={3}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="content_ar">المحتوى (عربي)</Label>
-                      <Textarea 
-                        id="content_ar" 
-                        name="content_ar" 
-                        defaultValue={editingNews?.content_ar || ''} 
-                        rows={5}
-                        dir="rtl"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="content">المحتوى (English)</Label>
-                      <Textarea 
-                        id="content" 
-                        name="content" 
-                        defaultValue={editingNews?.content || ''} 
-                        rows={5}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="category">التصنيف</Label>
-                      <Input 
-                        id="category" 
-                        name="category" 
-                        defaultValue={editingNews?.category || 'general'} 
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="source">المصدر</Label>
-                      <Input 
-                        id="source" 
-                        name="source" 
-                        defaultValue={editingNews?.source || 'manual'} 
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="url">رابط المصدر</Label>
-                      <Input 
-                        id="url" 
-                        name="url" 
-                        type="url"
-                        defaultValue={editingNews?.url || ''} 
-                      />
-                    </div>
-                  </div>
-
+        {/* Add News Button */}
+        <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+          <DialogTrigger asChild>
+            <Button 
+              size="lg" 
+              variant="outline"
+              onClick={() => setEditingNews(null)}
+            >
+              <Plus className="h-5 w-5 ml-2" />
+              إضافة خبر
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-3xl max-h-[90vh]">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <FileText className="h-5 w-5 text-primary" />
+                {editingNews ? 'تعديل الخبر' : 'إضافة خبر جديد'}
+              </DialogTitle>
+            </DialogHeader>
+            <ScrollArea className="max-h-[70vh] pr-4">
+              <form onSubmit={handleSubmit} className="space-y-4 pb-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="image">رابط الصورة</Label>
+                    <Label htmlFor="title_ar">العنوان (عربي) *</Label>
                     <Input 
-                      id="image" 
-                      name="image" 
-                      type="url"
-                      defaultValue={editingNews?.image || ''} 
+                      id="title_ar" 
+                      name="title_ar" 
+                      defaultValue={editingNews?.title_ar || ''} 
+                      required 
+                      dir="rtl"
                     />
                   </div>
-
-                  <div className="flex flex-wrap gap-6 pt-2">
-                    <div className="flex items-center gap-2">
-                      <Switch 
-                        id="published" 
-                        name="published" 
-                        defaultChecked={editingNews?.published ?? true} 
-                        value="true"
-                      />
-                      <Label htmlFor="published" className="cursor-pointer">منشور</Label>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Switch 
-                        id="trending" 
-                        name="trending" 
-                        defaultChecked={editingNews?.trending ?? false} 
-                        value="true"
-                      />
-                      <Label htmlFor="trending" className="cursor-pointer">رائج</Label>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Switch 
-                        id="urgent" 
-                        name="urgent" 
-                        defaultChecked={editingNews?.urgent ?? false} 
-                        value="true"
-                      />
-                      <Label htmlFor="urgent" className="cursor-pointer">عاجل</Label>
-                    </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="title">العنوان (English)</Label>
+                    <Input 
+                      id="title" 
+                      name="title" 
+                      defaultValue={editingNews?.title || ''} 
+                    />
                   </div>
+                </div>
 
-                  <div className="flex gap-3 pt-4">
-                    <Button type="submit" className="flex-1">
-                      <CheckCircle2 className="h-4 w-4 ml-2" />
-                      {editingNews ? 'تحديث الخبر' : 'إضافة الخبر'}
-                    </Button>
-                    <Button 
-                      type="button" 
-                      variant="outline" 
-                      onClick={() => setIsAddDialogOpen(false)}
-                    >
-                      إلغاء
-                    </Button>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="summary_ar">الملخص (عربي)</Label>
+                    <Textarea 
+                      id="summary_ar" 
+                      name="summary_ar" 
+                      defaultValue={editingNews?.summary_ar || ''} 
+                      rows={3}
+                      dir="rtl"
+                    />
                   </div>
-                </form>
-              </ScrollArea>
-            </DialogContent>
-          </Dialog>
-        </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="summary">الملخص (English)</Label>
+                    <Textarea 
+                      id="summary" 
+                      name="summary" 
+                      defaultValue={editingNews?.summary || ''} 
+                      rows={3}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="content_ar">المحتوى (عربي)</Label>
+                    <Textarea 
+                      id="content_ar" 
+                      name="content_ar" 
+                      defaultValue={editingNews?.content_ar || ''} 
+                      rows={5}
+                      dir="rtl"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="content">المحتوى (English)</Label>
+                    <Textarea 
+                      id="content" 
+                      name="content" 
+                      defaultValue={editingNews?.content || ''} 
+                      rows={5}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="category">التصنيف</Label>
+                    <Input 
+                      id="category" 
+                      name="category" 
+                      defaultValue={editingNews?.category || 'general'} 
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="source">المصدر</Label>
+                    <Input 
+                      id="source" 
+                      name="source" 
+                      defaultValue={editingNews?.source || 'manual'} 
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="url">رابط المصدر</Label>
+                    <Input 
+                      id="url" 
+                      name="url" 
+                      type="url"
+                      defaultValue={editingNews?.url || ''} 
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="image">رابط الصورة</Label>
+                  <Input 
+                    id="image" 
+                    name="image" 
+                    type="url"
+                    defaultValue={editingNews?.image || ''} 
+                  />
+                </div>
+
+                <div className="flex flex-wrap gap-6 pt-2">
+                  <div className="flex items-center gap-2">
+                    <Switch 
+                      id="published" 
+                      name="published" 
+                      defaultChecked={editingNews?.published ?? true} 
+                      value="true"
+                    />
+                    <Label htmlFor="published" className="cursor-pointer">منشور</Label>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Switch 
+                      id="trending" 
+                      name="trending" 
+                      defaultChecked={editingNews?.trending ?? false} 
+                      value="true"
+                    />
+                    <Label htmlFor="trending" className="cursor-pointer">رائج</Label>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Switch 
+                      id="urgent" 
+                      name="urgent" 
+                      defaultChecked={editingNews?.urgent ?? false} 
+                      value="true"
+                    />
+                    <Label htmlFor="urgent" className="cursor-pointer">عاجل</Label>
+                  </div>
+                </div>
+
+                <div className="flex gap-3 pt-4">
+                  <Button type="submit" className="flex-1">
+                    <CheckCircle2 className="h-4 w-4 ml-2" />
+                    {editingNews ? 'تحديث الخبر' : 'إضافة الخبر'}
+                  </Button>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    onClick={() => setIsAddDialogOpen(false)}
+                  >
+                    إلغاء
+                  </Button>
+                </div>
+              </form>
+            </ScrollArea>
+          </DialogContent>
+        </Dialog>
       </div>
-
       {/* Operation Status */}
       {operationStatus.progress > 0 && (
         <Card className="border-primary/30 bg-primary/5">
