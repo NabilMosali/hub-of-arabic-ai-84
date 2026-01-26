@@ -86,39 +86,114 @@ const BusinessSolutions = () => {
     }
   ];
 
-  const pricingPlans = [
+  // Free trial features for all users
+  const freeTrialFeatures = isRTL 
+    ? [
+        '1 صفحة فيسبوك',
+        '1 حساب انستغرام',
+        '50 تعليق تلقائي / شهر',
+        '20 رد خاص',
+        '5 منشورات مجدولة',
+        'تقارير أساسية',
+        'دعم فني كامل'
+      ]
+    : [
+        '1 Facebook Page',
+        '1 Instagram Account',
+        '50 Auto Comments / month',
+        '20 Private Replies',
+        '5 Scheduled Posts',
+        'Basic Reports',
+        'Full Technical Support'
+      ];
+
+  const commentGrowthFeatures = [
     {
-      name: isRTL ? 'المبتدئ' : 'Starter',
-      price: '$15',
-      period: isRTL ? '/ شهرياً' : '/ month',
-      description: isRTL ? 'مثالي للمشاريع الصغيرة' : 'Perfect for small businesses',
-      features: isRTL 
-        ? ['500 محادثة شهرياً', 'ردود أساسية', 'دعم البريد الإلكتروني', 'تقارير أساسية']
-        : ['500 conversations/month', 'Basic responses', 'Email support', 'Basic reports'],
-      color: 'from-blue-500 to-cyan-500',
-      popular: false
+      icon: MessageCircle,
+      title: isRTL ? 'قوالب التعليقات التلقائية' : 'Auto Comment Templates',
+      description: isRTL 
+        ? 'إنشاء وإدارة قوالب ردود جاهزة للتفاعل السريع'
+        : 'Create and manage ready response templates for quick interaction'
     },
     {
-      name: isRTL ? 'الأعمال' : 'Business',
-      price: '$35',
-      period: isRTL ? '/ شهرياً' : '/ month',
-      description: isRTL ? 'للشركات المتوسطة' : 'For medium businesses',
-      features: isRTL 
-        ? ['2000 محادثة شهرياً', 'جمع العملاء المحتملين', 'تكامل WhatsApp', 'دعم فني مباشر', 'تحليلات متقدمة']
-        : ['2000 conversations/month', 'Lead generation', 'WhatsApp integration', 'Direct support', 'Advanced analytics'],
-      color: 'from-purple-500 to-pink-500',
-      popular: true
+      icon: Send,
+      title: isRTL ? 'ردود عامة وخاصة' : 'Public & Private Replies',
+      description: isRTL 
+        ? 'رد تلقائي على التعليقات بشكل عام أو عبر الرسائل الخاصة'
+        : 'Auto-reply to comments publicly or via private messages'
     },
     {
-      name: isRTL ? 'المؤسسات' : 'Pro',
-      price: '$60',
-      period: isRTL ? '/ شهرياً' : '/ month',
-      description: isRTL ? 'للمؤسسات الكبيرة' : 'For large enterprises',
-      features: isRTL 
-        ? ['محادثات غير محدودة', 'تخصيص كامل', 'تكامل API', 'مدير حساب مخصص', 'تقارير مخصصة', 'تدريب الفريق']
-        : ['Unlimited conversations', 'Full customization', 'API integration', 'Dedicated account manager', 'Custom reports', 'Team training'],
-      color: 'from-orange-500 to-red-500',
-      popular: false
+      icon: Target,
+      title: isRTL ? 'فلترة بالكلمات المفتاحية' : 'Keyword Filtering',
+      description: isRTL 
+        ? 'تحديد كلمات مفتاحية لتفعيل الردود التلقائية'
+        : 'Set keywords to trigger automatic responses'
+    },
+    {
+      icon: BarChart3,
+      title: isRTL ? 'إدارة الحملات' : 'Campaign Management',
+      description: isRTL 
+        ? 'إنشاء وإدارة حملات متعددة مع تقارير مفصلة'
+        : 'Create and manage multiple campaigns with detailed reports'
+    },
+    {
+      icon: Cog,
+      title: isRTL ? 'تحكم لكل منشور' : 'Per-Post Control',
+      description: isRTL 
+        ? 'تفعيل/إيقاف الردود التلقائية لكل منشور'
+        : 'Enable/disable auto-replies per post'
+    },
+    {
+      icon: TrendingUp,
+      title: isRTL ? 'تصدير التقارير CSV' : 'CSV Report Export',
+      description: isRTL 
+        ? 'تصدير تقارير مفصلة بصيغة CSV للتحليل'
+        : 'Export detailed reports in CSV format for analysis'
+    }
+  ];
+
+  const socialPostingFeatures = [
+    {
+      icon: Clock,
+      title: isRTL ? 'جدولة المنشورات' : 'Post Scheduling',
+      description: isRTL 
+        ? 'جدولة المنشورات مع دعم المناطق الزمنية المختلفة'
+        : 'Schedule posts with timezone support'
+    },
+    {
+      icon: Workflow,
+      title: isRTL ? 'إعادة النشر التلقائي' : 'Auto Reposting',
+      description: isRTL 
+        ? 'إعادة نشر المحتوى الناجح تلقائياً'
+        : 'Automatically repost successful content'
+    },
+    {
+      icon: Globe,
+      title: isRTL ? 'نشر جماعي CSV' : 'Bulk CSV Scheduler',
+      description: isRTL 
+        ? 'جدولة منشورات متعددة عبر ملف CSV'
+        : 'Schedule multiple posts via CSV file'
+    },
+    {
+      icon: Zap,
+      title: isRTL ? 'نشر تلقائي RSS' : 'RSS Auto-posting',
+      description: isRTL 
+        ? 'نشر تلقائي من مصادر RSS المفضلة'
+        : 'Auto-post from favorite RSS sources'
+    },
+    {
+      icon: Play,
+      title: isRTL ? 'مشاركة فيديوهات YouTube' : 'YouTube Video Sharing',
+      description: isRTL 
+        ? 'مشاركة فيديوهات يوتيوب تلقائياً'
+        : 'Automatically share YouTube videos'
+    },
+    {
+      icon: Users,
+      title: isRTL ? 'إدارة متعددة الحسابات' : 'Multi-Account Management',
+      description: isRTL 
+        ? 'إدارة جميع حساباتك من لوحة تحكم واحدة'
+        : 'Manage all your accounts from one dashboard'
     }
   ];
   const solutions = [
@@ -354,84 +429,106 @@ const BusinessSolutions = () => {
             </div>
           </div>
 
-          {/* Pricing Plans */}
+          {/* Comment Growth Tools Section */}
           <div className="mb-16">
-            <h3 className="text-2xl font-bold text-center mb-4">
-              {isRTL ? 'باقات الأسعار' : 'Pricing Plans'}
-            </h3>
-            <p className="text-muted-foreground text-center mb-8 max-w-2xl mx-auto">
-              {isRTL 
-                ? 'اختر الباقة المناسبة لحجم عملك واحتياجاتك'
-                : 'Choose the plan that fits your business size and needs'}
-            </p>
+            <div className="text-center mb-12">
+              <Badge className="mb-4 px-4 py-2 bg-green-500/10 text-green-600 border-green-500/20">
+                <MessageCircle className="h-4 w-4 mr-2" />
+                {isRTL ? 'أدوات نمو التعليقات' : 'Comment Growth Tools'}
+              </Badge>
+              <h3 className="text-2xl md:text-3xl font-bold mb-4">
+                {isRTL ? 'حوّل التفاعل إلى عملاء محتملين تلقائياً' : 'Turn Engagement into Leads Automatically'}
+              </h3>
+              <p className="text-muted-foreground max-w-2xl mx-auto">
+                {isRTL 
+                  ? 'دع نظامنا يتكفل بالرد، التفاعل، وتصنيف العملاء... 24/7 بدون تدخل منك، وبدون مخالفة سياسات فيسبوك'
+                  : 'Let our system handle replies, engagement, and lead classification... 24/7 without your intervention, and without violating Facebook policies'}
+              </p>
+            </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-              {pricingPlans.map((plan, index) => (
-                <Card 
-                  key={index} 
-                  className={`relative overflow-hidden transition-all hover:shadow-xl ${
-                    plan.popular ? 'border-2 border-primary scale-105 shadow-lg' : 'hover:border-primary/30'
-                  }`}
-                >
-                  {plan.popular && (
-                    <div className="absolute top-0 right-0 bg-primary text-primary-foreground px-4 py-1 text-sm font-medium rounded-bl-lg">
-                      {isRTL ? 'الأكثر طلباً' : 'Most Popular'}
-                    </div>
-                  )}
-                  <div className={`h-2 bg-gradient-to-r ${plan.color}`} />
-                  <CardHeader className="text-center pb-2">
-                    <CardTitle className="text-xl">{plan.name}</CardTitle>
-                    <CardDescription>{plan.description}</CardDescription>
-                    <div className="mt-4">
-                      <span className="text-4xl font-bold gradient-text">{plan.price}</span>
-                      <span className="text-muted-foreground">{plan.period}</span>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <ul className="space-y-3 mb-6">
-                      {plan.features.map((feature, idx) => (
-                        <li key={idx} className="flex items-center gap-2 text-sm">
-                          <CheckCircle className="h-4 w-4 text-green-500 shrink-0" />
-                          {feature}
-                        </li>
-                      ))}
-                    </ul>
-                    <Button 
-                      className={`w-full ${plan.popular ? 'ai-button-primary' : ''}`}
-                      variant={plan.popular ? 'default' : 'outline'}
-                      onClick={() => setShowTrialModal(true)}
-                    >
-                      {isRTL ? 'ابدأ التجربة المجانية' : 'Start Free Trial'}
-                    </Button>
-                  </CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {commentGrowthFeatures.map((feature, index) => (
+                <Card key={index} className="p-6 hover:shadow-lg transition-all border-2 hover:border-green-500/30">
+                  <div className="w-12 h-12 rounded-xl bg-green-500/10 flex items-center justify-center mb-4">
+                    <feature.icon className="h-6 w-6 text-green-600" />
+                  </div>
+                  <h4 className="font-semibold text-lg mb-2">{feature.title}</h4>
+                  <p className="text-muted-foreground text-sm">{feature.description}</p>
                 </Card>
               ))}
             </div>
           </div>
 
-          {/* CTA */}
-          <div className="text-center">
-            <Card className="max-w-3xl mx-auto p-8 bg-gradient-to-r from-primary/10 to-purple-500/10 border-primary/20">
-              <div className="flex items-center justify-center gap-2 mb-4">
-                <Rocket className="h-8 w-8 text-primary" />
-                <h3 className="text-2xl font-bold">
-                  {isRTL ? 'جرب الآن مجاناً لمدة 60 يوم!' : 'Try Now Free for 60 Days!'}
-                </h3>
-              </div>
-              <p className="text-muted-foreground mb-6">
+          {/* Social Posting Section */}
+          <div className="mb-16">
+            <div className="text-center mb-12">
+              <Badge className="mb-4 px-4 py-2 bg-blue-500/10 text-blue-600 border-blue-500/20">
+                <Send className="h-4 w-4 mr-2" />
+                {isRTL ? 'النشر الاجتماعي' : 'Social Posting'}
+              </Badge>
+              <h3 className="text-2xl md:text-3xl font-bold mb-4">
+                {isRTL ? 'انشر مرة واحدة... ودع النظام يتكفل بالباقي' : 'Post Once... Let the System Handle the Rest'}
+              </h3>
+              <p className="text-muted-foreground max-w-2xl mx-auto">
                 {isRTL 
-                  ? 'لا تحتاج بطاقة ائتمان • إعداد سريع خلال دقائق • دعم فني كامل'
-                  : 'No credit card required • Quick setup in minutes • Full technical support'}
+                  ? 'جدولة، إعادة نشر، حملات جماعية، وRSS - كل شيء من لوحة تحكم واحدة'
+                  : 'Scheduling, reposting, bulk campaigns, and RSS - all from one dashboard'}
               </p>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {socialPostingFeatures.map((feature, index) => (
+                <Card key={index} className="p-6 hover:shadow-lg transition-all border-2 hover:border-blue-500/30">
+                  <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center mb-4">
+                    <feature.icon className="h-6 w-6 text-blue-600" />
+                  </div>
+                  <h4 className="font-semibold text-lg mb-2">{feature.title}</h4>
+                  <p className="text-muted-foreground text-sm">{feature.description}</p>
+                </Card>
+              ))}
+            </div>
+          </div>
+
+          {/* Free Trial CTA */}
+          <div className="text-center">
+            <Card className="max-w-4xl mx-auto p-8 bg-gradient-to-r from-green-500/10 via-primary/10 to-blue-500/10 border-2 border-primary/20">
+              <div className="flex items-center justify-center gap-2 mb-4">
+                <Gift className="h-8 w-8 text-green-600" />
+                <h3 className="text-2xl md:text-3xl font-bold gradient-text">
+                  {isRTL ? 'مجاناً 100%' : '100% FREE'}
+                </h3>
+                <Sparkles className="h-8 w-8 text-primary" />
+              </div>
+              <p className="text-xl text-muted-foreground mb-6">
+                {isRTL 
+                  ? 'جميع الخدمات متاحة مجاناً للتجربة • لا تحتاج بطاقة ائتمان'
+                  : 'All services available for free trial • No credit card required'}
+              </p>
+              
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                {freeTrialFeatures.slice(0, 4).map((feature, idx) => (
+                  <div key={idx} className="flex items-center gap-2 text-sm bg-background/50 rounded-lg p-3">
+                    <CheckCircle className="h-5 w-5 text-green-500 shrink-0" />
+                    <span>{feature}</span>
+                  </div>
+                ))}
+              </div>
+              
               <Button 
                 size="lg" 
-                className="ai-button-primary px-8"
+                className="ai-button-primary px-12 text-lg"
                 onClick={() => setShowTrialModal(true)}
               >
-                <Gift className="h-5 w-5 mr-2" />
-                {isRTL ? 'ابدأ التجربة المجانية' : 'Start Free Trial'}
+                <Rocket className="h-5 w-5 mr-2" />
+                {isRTL ? 'ابدأ التجربة المجانية الآن' : 'Start Free Trial Now'}
                 <ArrowRight className="h-5 w-5 ml-2" />
               </Button>
+              
+              <p className="text-sm text-muted-foreground mt-4">
+                {isRTL 
+                  ? '✓ إعداد سريع خلال دقائق • ✓ دعم فني كامل • ✓ متوافق مع سياسات Meta'
+                  : '✓ Quick setup in minutes • ✓ Full technical support • ✓ Meta policy compliant'}
+              </p>
             </Card>
           </div>
         </div>
