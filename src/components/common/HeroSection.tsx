@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Sparkles, Bot, Zap } from 'lucide-react';
+import { ArrowRight, Sparkles, Bot, Mail, Phone, Briefcase } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Link } from 'react-router-dom';
@@ -71,7 +71,7 @@ const HeroSection = () => {
           </p>
 
           {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-14 animate-slide-up" style={{ animationDelay: '0.6s' }}>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8 animate-slide-up" style={{ animationDelay: '0.6s' }}>
             <Link to="/tools">
               <Button className="ai-button-primary text-lg px-8 py-6 group min-w-[200px] shadow-xl">
                 <Bot className="h-5 w-5 mr-2 rtl:ml-2 rtl:mr-0" />
@@ -80,19 +80,24 @@ const HeroSection = () => {
               </Button>
             </Link>
             
-            <Link to="/about">
+            <Link to="/portfolio">
               <Button variant="outline" className="text-lg px-8 py-6 group min-w-[200px] bg-white/10 border-white/40 text-white hover:bg-white/20 hover:text-white backdrop-blur-md shadow-xl">
-                <Zap className="h-5 w-5 mr-2 rtl:ml-2 rtl:mr-0" />
-                {isRTL ? 'تعلم المزيد' : 'Learn More'}
+                <Briefcase className="h-5 w-5 mr-2 rtl:ml-2 rtl:mr-0" />
+                Portfolio
               </Button>
             </Link>
-            
-            <Link to="/solutions">
-              <Button variant="secondary" className="text-lg px-8 py-6 group min-w-[200px] shadow-xl">
-                <Sparkles className="h-5 w-5 mr-2 rtl:ml-2 rtl:mr-0" />
-                {isRTL ? 'حلول الذكاء الاصطناعي' : 'AI Solutions'}
-              </Button>
-            </Link>
+          </div>
+
+          {/* Contact Info Row */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-14 animate-slide-up" style={{ animationDelay: '0.7s' }}>
+            <a href="tel:+967770336665" className="flex items-center gap-3 px-6 py-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-full hover:bg-white/20 transition-colors group">
+              <Phone className="h-5 w-5 text-green-400" />
+              <span className="text-white font-medium" dir="ltr">+967-770336665</span>
+            </a>
+            <a href="mailto:info@aihubnm.com" className="flex items-center gap-3 px-6 py-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-full hover:bg-white/20 transition-colors group">
+              <Mail className="h-5 w-5 text-blue-400" />
+              <span className="text-white font-medium">info@aihubnm.com</span>
+            </a>
           </div>
 
           {/* Stats */}

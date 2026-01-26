@@ -25,6 +25,7 @@ import Articles from "./pages/Articles";
 import Auth from "./pages/Auth";
 import Services from "./pages/Services";
 import Gallery from "./pages/Gallery";
+import Portfolio from "./pages/Portfolio";
 import ProtectedRoute from "./components/ProtectedRoute";
 import NotFound from "./pages/NotFound";
 import ToolDetails from "./pages/ToolDetails";
@@ -74,6 +75,7 @@ const App = () => (
                   <Route path="/agents" element={<Agents />} />
                   <Route path="/services" element={<Services />} />
                   <Route path="/gallery" element={<Gallery />} />
+                  <Route path="/portfolio" element={<Portfolio />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/contact" element={<Contact />} />
                   <Route path="/courses" element={<Courses />} />
