@@ -388,14 +388,23 @@ const BusinessSolutions = () => {
               </Badge>
             </div>
             
-            {/* Dashboard Access Button */}
-            <Link to="/chatbot-dashboard">
-              <Button size="lg" className="ai-button-primary px-8 gap-2">
-                <BarChart3 className="h-5 w-5" />
-                {isRTL ? 'الدخول إلى لوحة التحكم' : 'Access Dashboard'}
-                <ArrowRight className="h-5 w-5" />
-              </Button>
-            </Link>
+            {/* Dashboard Access Buttons */}
+            <div className="flex flex-wrap justify-center gap-4">
+              <Link to="/chatbot-dashboard">
+                <Button size="lg" className="ai-button-primary px-8 gap-2">
+                  <BarChart3 className="h-5 w-5" />
+                  {isRTL ? 'لوحة تحكم الشات بوت' : 'Chatbot Dashboard'}
+                  <ArrowRight className="h-5 w-5" />
+                </Button>
+              </Link>
+              <Link to="/automation-dashboard">
+                <Button size="lg" variant="outline" className="px-8 gap-2 border-primary text-primary hover:bg-primary hover:text-white">
+                  <Workflow className="h-5 w-5" />
+                  {isRTL ? 'لوحة تحكم الأتمتة' : 'Automation Dashboard'}
+                  <ArrowRight className="h-5 w-5" />
+                </Button>
+              </Link>
+            </div>
           </div>
 
           {/* Interactive Demo */}
