@@ -7,6 +7,51 @@ interface FormattedContentProps {
   isRTL?: boolean;
 }
 
+// تنظيف المحتوى من النصوص غير المطلوبة حسب اللغة
+const cleanContentByLanguage = (content: string, isRTL: boolean): string => {
+  if (!content) return '';
+  
+  // إزالة روابط الصور markdown
+  let cleaned = content.replace(/!\[[^\]]*\]\([^)]+\)/g, '');
+  
+  // إزالة روابط markdown الفارغة
+  cleaned = cleaned.replace(/\[[^\]]*\]\([^)]+\)/g, (match) => {
+    const textMatch = match.match(/\[([^\]]*)\]/);
+    return textMatch ? textMatch[1] : '';
+  });
+  
+  if (isRTL) {
+    // للغة العربية: احتفظ فقط بالنصوص العربية
+    // إزالة السطور التي تبدأ بنص إنجليزي طويل (أكثر من 20 حرف متتالي بدون عربي)
+    const lines = cleaned.split('\n');
+    const arabicLines = lines.filter(line => {
+      const trimmed = line.trim();
+      if (!trimmed) return true; // احتفظ بالأسطر الفارغة
+      // احتفظ بالسطر إذا كان يحتوي على نص عربي
+      return /[\u0600-\u06FF]/.test(trimmed);
+    });
+    cleaned = arabicLines.join('\n');
+  } else {
+    // للغة الإنجليزية: احتفظ فقط بالنصوص الإنجليزية
+    const lines = cleaned.split('\n');
+    const englishLines = lines.filter(line => {
+      const trimmed = line.trim();
+      if (!trimmed) return true; // احتفظ بالأسطر الفارغة
+      // إزالة السطور العربية البحتة
+      const hasArabic = /[\u0600-\u06FF]/.test(trimmed);
+      const hasLatin = /[a-zA-Z]{3,}/.test(trimmed);
+      // احتفظ بالسطر إذا كان يحتوي على نص إنجليزي أو لا يحتوي على عربي
+      return hasLatin || !hasArabic;
+    });
+    cleaned = englishLines.join('\n');
+  }
+  
+  // تنظيف الأسطر الفارغة المتكررة
+  cleaned = cleaned.replace(/\n{3,}/g, '\n\n').trim();
+  
+  return cleaned;
+};
+
 // تحويل النص العادي إلى HTML منسق باحترافية
 const formatContent = (content: string): string => {
   if (!content) return '';
@@ -94,7 +139,9 @@ const enhanceHTML = (html: string): string => {
 };
 
 const FormattedContent: React.FC<FormattedContentProps> = ({ content, className, isRTL = false }) => {
-  const formattedHTML = formatContent(content);
+  // تنظيف المحتوى حسب اللغة ثم تنسيقه
+  const cleanedContent = cleanContentByLanguage(content, isRTL);
+  const formattedHTML = formatContent(cleanedContent);
   
   return (
     <div 
