@@ -411,11 +411,11 @@ const Index = () => {
       <section className="py-12 bg-gradient-to-br from-primary/5 to-secondary/5">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-6 bg-card/80 backdrop-blur-sm border border-primary/10 rounded-2xl p-6 md:p-8">
+            <div className="flex flex-col items-center gap-6 bg-card/80 backdrop-blur-sm border border-primary/10 rounded-2xl p-6 md:p-8">
               {/* Goal Text */}
-              <div className="flex-1 text-center md:text-right">
+              <div className="text-center">
                 <p className="text-lg md:text-xl font-semibold text-foreground">
-                  <span className="text-primary">{isRTL ? 'هدفنا:' : 'Our Goal:'}</span>{' '}
+                  <span className="text-primary">{isRTL ? '💡 هدفنا:' : '💡 Our Goal:'}</span>{' '}
                   {isRTL 
                     ? 'نساعدك تختصر الوقت والجهد، وتحقق أقصى استفادة من أدوات الذكاء الاصطناعي.'
                     : 'We help you save time and effort, and get the most out of AI tools.'
@@ -427,10 +427,10 @@ const Index = () => {
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <Link 
                   to="/portfolio"
-                  className="flex items-center gap-2 px-5 py-3 bg-primary/10 hover:bg-primary/20 border border-primary/30 rounded-full transition-all group"
+                  className="flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-white rounded-full transition-all shadow-lg"
                 >
-                  <Briefcase className="h-5 w-5 text-primary" />
-                  <span className="text-sm font-medium text-foreground">Portfolio</span>
+                  <Briefcase className="h-5 w-5" />
+                  <span className="text-sm font-medium">Portfolio</span>
                 </Link>
                 <a 
                   href="tel:+967770336665"
