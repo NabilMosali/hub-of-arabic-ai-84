@@ -71,7 +71,7 @@ const Categories = () => {
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
-  const [hasSearched, setHasSearched] = useState(false);
+  const [hasSearched, setHasSearched] = useState(true); // Default to true to show all tools
   
   const [suggestDialogOpen, setSuggestDialogOpen] = useState(false);
   const [suggestion, setSuggestion] = useState({ name: '', website: '', description: '' });

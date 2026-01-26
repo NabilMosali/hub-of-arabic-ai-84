@@ -7,7 +7,7 @@ import PopulateDatabase from '@/components/PopulateDatabase';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, TrendingUp, BookOpen, Video, Zap, Newspaper, Sparkles, Star, Palette, Phone, Mail, Briefcase } from 'lucide-react';
+import { ArrowRight, TrendingUp, BookOpen, Video, Zap, Newspaper, Sparkles, Star, Palette, Phone, Mail, Briefcase, Bot, Image as ImageIcon, Code, Music } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -36,10 +36,23 @@ interface NewsItem {
   urgent: boolean;
 }
 
+interface FeaturedTool {
+  id: string;
+  name: string;
+  name_ar: string;
+  description_ar: string;
+  category: string;
+  image: string | null;
+  website: string;
+  pricing: string;
+  rating: number | null;
+}
+
 const Index = () => {
   const { t, isRTL } = useLanguage();
   const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>([]);
   const [newsItems, setNewsItems] = useState<NewsItem[]>([]);
+  const [featuredTools, setFeaturedTools] = useState<FeaturedTool[]>([]);
 
   useEffect(() => {
     const fetchPortfolio = async () => {
@@ -69,111 +82,47 @@ const Index = () => {
       }
     };
 
+    const fetchFeaturedTools = async () => {
+      const { data } = await supabase
+        .from('ai_tools')
+        .select('id, name, name_ar, description_ar, category, image, website, pricing, rating')
+        .eq('featured', true)
+        .limit(6);
+      
+      if (data) {
+        setFeaturedTools(data);
+      }
+    };
+
     fetchPortfolio();
     fetchNews();
+    fetchFeaturedTools();
   }, []);
 
-  // Sample featured tools - 6 tools with compact design
-  const featuredTools = [
-    {
-      id: '1',
-      name: 'ChatGPT',
-      description: isRTL 
-        ? 'نموذج ذكي للمحادثة من OpenAI'
-        : 'AI conversational model from OpenAI',
-      category: 'chatbot',
-      pricing: 'freemium' as const,
-      website: 'https://chat.openai.com',
-      logo: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=64&h=64&fit=crop&crop=center',
-      rating: 4.8,
-      users: '100M',
-      supportedLanguages: ['English', 'Arabic'],
-      features: ['Text Generation', 'Code Writing'],
-      country: 'US',
-      addedDate: '2024-01-01'
-    },
-    {
-      id: '2',
-      name: 'Midjourney',
-      description: isRTL
-        ? 'أداة توليد الصور الفنية بالذكاء الاصطناعي'
-        : 'AI artistic image generation tool',
-      category: 'image',
-      pricing: 'paid' as const,
-      website: 'https://midjourney.com',
-      logo: 'https://images.unsplash.com/photo-1633356122102-3fe601e05bd2?w=64&h=64&fit=crop&crop=center',
-      rating: 4.7,
-      users: '20M',
-      supportedLanguages: ['English'],
-      features: ['Image Generation', 'Art Creation'],
-      country: 'US',
-      addedDate: '2024-01-02'
-    },
-    {
-      id: '3',
-      name: 'Claude',
-      description: isRTL
-        ? 'مساعد ذكي من Anthropic للمحادثة والتحليل'
-        : 'AI assistant from Anthropic for conversation and analysis',
-      category: 'chatbot',
-      pricing: 'freemium' as const,
-      website: 'https://claude.ai',
-      rating: 4.9,
-      users: '50M',
-      supportedLanguages: ['English', 'Arabic'],
-      features: ['Text Analysis', 'Code Review'],
-      country: 'US',
-      addedDate: '2024-01-03'
-    },
-    {
-      id: '4',
-      name: 'Runway ML',
-      description: isRTL
-        ? 'منصة إنتاج الفيديو بالذكاء الاصطناعي'
-        : 'AI video production platform',
-      category: 'video',
-      pricing: 'freemium' as const,
-      website: 'https://runwayml.com',
-      rating: 4.6,
-      users: '5M',
-      supportedLanguages: ['English'],
-      features: ['Video Generation', 'AI Editing'],
-      country: 'US',
-      addedDate: '2024-01-04'
-    },
-    {
-      id: '5',
-      name: 'Gemini',
-      description: isRTL
-        ? 'نموذج ذكاء اصطناعي متعدد الوسائط من Google'
-        : 'Multimodal AI model from Google',
-      category: 'chatbot',
-      pricing: 'freemium' as const,
-      website: 'https://gemini.google.com',
-      rating: 4.7,
-      users: '80M',
-      supportedLanguages: ['English', 'Arabic'],
-      features: ['Multimodal', 'Code Generation'],
-      country: 'US',
-      addedDate: '2024-01-05'
-    },
-    {
-      id: '6',
-      name: 'DALL-E 3',
-      description: isRTL
-        ? 'أداة توليد الصور من OpenAI'
-        : 'Image generation tool from OpenAI',
-      category: 'image',
-      pricing: 'paid' as const,
-      website: 'https://openai.com/dall-e-3',
-      rating: 4.8,
-      users: '30M',
-      supportedLanguages: ['English'],
-      features: ['Image Generation', 'Text-to-Image'],
-      country: 'US',
-      addedDate: '2024-01-06'
+  // Get tool logo from website or image
+  const getToolLogo = (tool: FeaturedTool) => {
+    if (tool.image && tool.image !== '/placeholder.svg') {
+      return tool.image;
     }
-  ];
+    try {
+      const domain = new URL(tool.website).hostname;
+      return `https://logo.clearbit.com/${domain}`;
+    } catch {
+      return `https://www.google.com/s2/favicons?domain=${tool.website}&sz=128`;
+    }
+  };
+
+  // Get category icon based on category
+  const getCategoryIcon = (category: string) => {
+    const lowerCat = category.toLowerCase();
+    if (lowerCat.includes('chatbot') || lowerCat.includes('محادثة') || lowerCat.includes('روبوت')) return Bot;
+    if (lowerCat.includes('image') || lowerCat.includes('صور')) return ImageIcon;
+    if (lowerCat.includes('video') || lowerCat.includes('فيديو')) return Video;
+    if (lowerCat.includes('code') || lowerCat.includes('برمجة')) return Code;
+    if (lowerCat.includes('audio') || lowerCat.includes('صوت') || lowerCat.includes('موسيقى')) return Music;
+    if (lowerCat.includes('design') || lowerCat.includes('تصميم')) return Palette;
+    return Zap;
+  };
 
   const quickLinks = [
     {
@@ -247,15 +196,8 @@ const Index = () => {
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 md:gap-4 mb-12">
             {featuredTools.map((tool, index) => {
-              // Tool category icons
-              const getCategoryIcon = (category: string) => {
-                switch (category) {
-                  case 'chatbot': return '💬';
-                  case 'image': return '🎨';
-                  case 'video': return '🎬';
-                  default: return '🤖';
-                }
-              };
+              const CategoryIcon = getCategoryIcon(tool.category);
+              const toolLogo = getToolLogo(tool);
               
               return (
                 <Link 
@@ -268,34 +210,43 @@ const Index = () => {
                   <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/0 to-secondary/0 group-hover:from-primary/5 group-hover:to-secondary/5 transition-all duration-300" />
                   
                   <div className="relative z-10">
-                    {/* Icon with gradient background */}
-                    <div className="w-14 h-14 mx-auto mb-3 rounded-xl bg-gradient-to-br from-primary/20 via-accent/15 to-secondary/20 flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 shadow-sm">
-                      <span className="text-2xl">{getCategoryIcon(tool.category)}</span>
+                    {/* Tool logo */}
+                    <div className="w-14 h-14 mx-auto mb-3 rounded-xl bg-gradient-to-br from-primary/10 via-accent/5 to-secondary/10 flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 shadow-sm overflow-hidden">
+                      <img 
+                        src={toolLogo} 
+                        alt={tool.name}
+                        className="w-10 h-10 object-contain"
+                        onError={(e) => {
+                          const target = e.target as HTMLImageElement;
+                          target.style.display = 'none';
+                          target.parentElement!.innerHTML = `<span class="text-primary"><svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></span>`;
+                        }}
+                      />
                     </div>
                     
                     {/* Tool name */}
                     <h3 className="font-bold text-sm mb-1.5 text-center group-hover:text-primary transition-colors line-clamp-1">
-                      {tool.name}
+                      {isRTL ? tool.name_ar : tool.name}
                     </h3>
                     
                     {/* Short description */}
                     <p className="text-xs text-muted-foreground text-center line-clamp-2 mb-3 min-h-[32px]">
-                      {tool.description}
+                      {tool.description_ar}
                     </p>
                     
                     {/* Rating and pricing */}
                     <div className="flex items-center justify-between text-xs">
                       <div className="flex items-center gap-1 px-2 py-1 rounded-full bg-yellow-500/10">
                         <Star className="h-3 w-3 fill-yellow-500 text-yellow-500" />
-                        <span className="font-medium text-yellow-600 dark:text-yellow-400">{tool.rating}</span>
+                        <span className="font-medium text-yellow-600 dark:text-yellow-400">{tool.rating || 4.5}</span>
                       </div>
                       <span className={`px-2 py-1 rounded-full text-[10px] font-medium ${
-                        tool.pricing === 'freemium'
+                        tool.pricing?.toLowerCase().includes('free')
                           ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
                           : 'bg-orange-500/10 text-orange-600 dark:text-orange-400'
                       }`}>
                         {isRTL 
-                          ? tool.pricing === 'freemium' ? 'فريميوم' : 'مدفوع'
+                          ? tool.pricing?.toLowerCase().includes('free') ? 'فريميوم' : 'مدفوع'
                           : tool.pricing
                         }
                       </span>
