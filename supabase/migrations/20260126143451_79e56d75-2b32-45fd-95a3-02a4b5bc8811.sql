@@ -1,0 +1,15 @@
+UPDATE courses SET image = CASE 
+  WHEN category IN ('AI Fundamentals', 'AI Tools', 'Chatbots') THEN 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=400&h=300&fit=crop'
+  WHEN category IN ('تصميم', 'Design', 'Images') THEN 'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=400&h=300&fit=crop'
+  WHEN category IN ('برمجة', 'تطوير') THEN 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=400&h=300&fit=crop'
+  WHEN category IN ('إدارة أعمال', 'إدارة', 'Business') THEN 'https://images.unsplash.com/photo-1552664730-d307ca884978?w=400&h=300&fit=crop'
+  WHEN category IN ('أتمتة', 'إنتاجية') THEN 'https://images.unsplash.com/photo-1518186285589-2f7649de83e0?w=400&h=300&fit=crop'
+  WHEN category = 'Video' THEN 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=400&h=300&fit=crop'
+  WHEN category = 'موارد بشرية' THEN 'https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=400&h=300&fit=crop'
+  WHEN category = 'وكلاء AI' THEN 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=400&h=300&fit=crop'
+  WHEN category IN ('تدريب', 'تعليم') THEN 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=400&h=300&fit=crop'
+  WHEN category = 'استراتيجية' THEN 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=400&h=300&fit=crop'
+  WHEN category = 'تسويق' THEN 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400&h=300&fit=crop'
+  WHEN category = 'طب' THEN 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1f?w=400&h=300&fit=crop'
+  ELSE 'https://images.unsplash.com/photo-1531746790731-6c087fecd65a?w=400&h=300&fit=crop'
+END;
