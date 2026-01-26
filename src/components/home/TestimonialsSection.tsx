@@ -1,10 +1,20 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { Quote, Star, MessageCircle, Building2, GraduationCap, Landmark } from 'lucide-react';
+import { Quote, Star, MessageCircle, Building2, GraduationCap, Landmark, X, ChevronLeft, ChevronRight, Image } from 'lucide-react';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 
 const TestimonialsSection = () => {
   const { isRTL } = useLanguage();
+  const [selectedImage, setSelectedImage] = useState<number | null>(null);
+
+  const testimonialImages = [
+    '/testimonials/testimonial-1.jpg',
+    '/testimonials/testimonial-2.jpg',
+    '/testimonials/testimonial-3.jpg',
+    '/testimonials/testimonial-4.jpg',
+    '/testimonials/testimonial-5.jpg',
+  ];
 
   const testimonials = [
     {
@@ -80,6 +90,15 @@ const TestimonialsSection = () => {
     { name: isRTL ? 'الجامعة الإماراتية' : 'Emirates University', icon: GraduationCap },
   ];
 
+  const navigateImage = (direction: 'prev' | 'next') => {
+    if (selectedImage === null) return;
+    if (direction === 'prev') {
+      setSelectedImage(selectedImage === 0 ? testimonialImages.length - 1 : selectedImage - 1);
+    } else {
+      setSelectedImage(selectedImage === testimonialImages.length - 1 ? 0 : selectedImage + 1);
+    }
+  };
+
   return (
     <section className="py-16 bg-muted/30">
       <div className="container mx-auto px-4">
@@ -101,6 +120,85 @@ const TestimonialsSection = () => {
             }
           </p>
         </div>
+
+        {/* Testimonial Images Gallery */}
+        <div className="mb-12">
+          <div className="flex items-center justify-center gap-2 mb-6">
+            <Image className="h-5 w-5 text-primary" />
+            <h3 className="text-lg font-semibold text-foreground">
+              {isRTL ? 'رسائل المتدربين' : 'Trainee Messages'}
+            </h3>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 max-w-5xl mx-auto">
+            {testimonialImages.map((image, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, scale: 0.9 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.3, delay: index * 0.1 }}
+                className="cursor-pointer group"
+                onClick={() => setSelectedImage(index)}
+              >
+                <div className="aspect-square rounded-xl overflow-hidden border-2 border-border/50 hover:border-primary/50 transition-all shadow-lg hover:shadow-xl hover:shadow-primary/10">
+                  <img
+                    src={image}
+                    alt={`Testimonial ${index + 1}`}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+
+        {/* Image Lightbox */}
+        <Dialog open={selectedImage !== null} onOpenChange={() => setSelectedImage(null)}>
+          <DialogContent className="max-w-4xl p-0 bg-black/95 border-none">
+            <div className="relative">
+              <button
+                onClick={() => setSelectedImage(null)}
+                className="absolute top-4 right-4 z-10 p-2 bg-white/10 hover:bg-white/20 rounded-full transition-colors"
+              >
+                <X className="h-6 w-6 text-white" />
+              </button>
+              
+              {/* Navigation Arrows */}
+              <button
+                onClick={() => navigateImage('prev')}
+                className="absolute left-4 top-1/2 -translate-y-1/2 z-10 p-2 bg-white/10 hover:bg-white/20 rounded-full transition-colors"
+              >
+                <ChevronLeft className="h-6 w-6 text-white" />
+              </button>
+              <button
+                onClick={() => navigateImage('next')}
+                className="absolute right-4 top-1/2 -translate-y-1/2 z-10 p-2 bg-white/10 hover:bg-white/20 rounded-full transition-colors"
+              >
+                <ChevronRight className="h-6 w-6 text-white" />
+              </button>
+
+              <AnimatePresence mode="wait">
+                {selectedImage !== null && (
+                  <motion.img
+                    key={selectedImage}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.9 }}
+                    transition={{ duration: 0.2 }}
+                    src={testimonialImages[selectedImage]}
+                    alt={`Testimonial ${selectedImage + 1}`}
+                    className="w-full h-auto max-h-[80vh] object-contain"
+                  />
+                )}
+              </AnimatePresence>
+
+              {/* Image Counter */}
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 bg-white/10 rounded-full text-white text-sm">
+                {selectedImage !== null ? `${selectedImage + 1} / ${testimonialImages.length}` : ''}
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
 
         {/* Testimonials Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto mb-16">
