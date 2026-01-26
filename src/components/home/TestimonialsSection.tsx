@@ -83,7 +83,6 @@ const TestimonialsSection = () => {
 
   const partners = [
     { name: isRTL ? 'كاك بنك' : 'CAC Bank', icon: Landmark },
-    { name: isRTL ? 'بنك اليمن الدولي' : 'Yemen International Bank', icon: Building2 },
     { name: isRTL ? 'يمن موبايل' : 'Yemen Mobile', icon: Building2 },
     { name: isRTL ? 'جامعة العلوم والتكنولوجيا' : "UST University", icon: GraduationCap },
     { name: isRTL ? 'المعهد المصرفي' : 'Banking Institute', icon: Landmark },
