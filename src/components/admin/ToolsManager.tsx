@@ -97,6 +97,42 @@ const ToolsManager = () => {
     }
   };
 
+  const handleScrapeDetails = async (limit: number = 10) => {
+    setScraping(true);
+    setScrapeProgress(0);
+    setScrapeStatus('جاري سحب تفاصيل الأدوات...');
+
+    try {
+      const { data, error } = await supabase.functions.invoke('scrape-aitoolsbot', {
+        body: { action: 'batch-scrape-details', limit, offset: 0 }
+      });
+
+      if (error) throw error;
+
+      if (data?.success) {
+        const results = data.data || {};
+        toast({ 
+          title: 'تم سحب التفاصيل بنجاح',
+          description: `تم معالجة ${results.processed || 0} أداة، FAQ: ${results.faqAdded || 0}، خطوات: ${results.howItWorksAdded || 0}`
+        });
+        fetchTools();
+      } else {
+        throw new Error(data?.error || 'فشل في سحب التفاصيل');
+      }
+    } catch (error: any) {
+      console.error('Error scraping details:', error);
+      toast({ 
+        title: 'خطأ في سحب التفاصيل', 
+        description: error.message,
+        variant: 'destructive' 
+      });
+    } finally {
+      setScraping(false);
+      setScrapeProgress(100);
+      setScrapeStatus('');
+    }
+  };
+
   useEffect(() => {
     fetchTools();
   }, []);
@@ -242,7 +278,7 @@ const ToolsManager = () => {
             <Bot className="h-5 w-5" />
             إدارة أدوات الذكاء الاصطناعي ({tools.length})
           </CardTitle>
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-wrap">
             <Button
               variant="outline"
               onClick={() => handleScrapeTools(10)}
@@ -257,13 +293,13 @@ const ToolsManager = () => {
               ) : (
                 <>
                   <Download className="h-4 w-4" />
-                  سحب التفاصيل (10)
+                  سحب أدوات جديدة
                 </>
               )}
             </Button>
             <Button
               variant="outline"
-              onClick={() => handleScrapeTools(50)}
+              onClick={() => handleScrapeDetails(10)}
               disabled={scraping}
               className="gap-2"
             >
@@ -271,8 +307,23 @@ const ToolsManager = () => {
                 <RefreshCw className="h-4 w-4 animate-spin" />
               ) : (
                 <>
-                  <Download className="h-4 w-4" />
-                  سحب 50 أداة
+                  <RefreshCw className="h-4 w-4" />
+                  سحب التفاصيل (10)
+                </>
+              )}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => handleScrapeDetails(30)}
+              disabled={scraping}
+              className="gap-2"
+            >
+              {scraping ? (
+                <RefreshCw className="h-4 w-4 animate-spin" />
+              ) : (
+                <>
+                  <RefreshCw className="h-4 w-4" />
+                  سحب التفاصيل (30)
                 </>
               )}
             </Button>
