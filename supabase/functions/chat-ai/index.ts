@@ -1,9 +1,8 @@
-import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 };
 
 serve(async (req) => {
@@ -15,15 +14,15 @@ serve(async (req) => {
   try {
     console.log('=== Chat AI function called ===');
     
-    // Get Gemini API key
-    const geminiApiKey = Deno.env.get('GEMINI_API_KEY');
+    // Get Lovable API key (auto-provisioned)
+    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
     console.log('API Key check:', {
-      hasKey: !!geminiApiKey,
-      keyLength: geminiApiKey?.length || 0
+      hasKey: !!LOVABLE_API_KEY,
+      keyLength: LOVABLE_API_KEY?.length || 0
     });
 
-    if (!geminiApiKey) {
-      console.error('GEMINI_API_KEY is missing from environment');
+    if (!LOVABLE_API_KEY) {
+      console.error('LOVABLE_API_KEY is missing from environment');
       return new Response(JSON.stringify({ 
         error: 'مفتاح API غير متوفر. يرجى التحقق من الإعدادات.' 
       }), {
@@ -65,8 +64,8 @@ serve(async (req) => {
       });
     }
 
-    // Prepare system instruction and conversation for Gemini
-    const systemInstruction = `أنت مساعد ذكي للمركز العربي للذكاء الاصطناعي AI HUB. مهمتك هي مساعدة الزوار والعملاء بالإجابة على استفساراتهم حول:
+    // System prompt for the chatbot
+    const systemPrompt = `أنت مساعد ذكي للمركز العربي للذكاء الاصطناعي AI HUB. مهمتك هي مساعدة الزوار والعملاء بالإجابة على استفساراتهم حول:
 
 - خدماتنا الاستشارية في الذكاء الاصطناعي
 - الدورات التدريبية المتاحة (التسويق الرقمي، التصميم، تحليل النظم، البرمجة، إدارة المشاريع، العمل الإداري، الإنتاجية، الأتمتة، وكلاء الذكاء الاصطناعي، إدارة الأعمال، التخطيط الاستراتيجي، الموارد البشرية، التدريب، التعليم، الطب والمجال الصحي)
@@ -78,59 +77,48 @@ serve(async (req) => {
 
 كن ودود ومفيد واجعل إجاباتك باللغة العربية واجعلها مختصرة ومفيدة. إذا سأل عن شيء خارج نطاق عملنا، وجههم بلطف إلى خدماتنا المتاحة.`;
 
-    // Format conversation history for Gemini
-    const contents = [];
+    // Format messages for Lovable AI Gateway (OpenAI compatible format)
+    const messages = [
+      { role: 'system', content: systemPrompt },
+    ];
     
-    // Add conversation history
+    // Add conversation history (last 8 messages)
     conversationHistory.slice(-8).forEach((msg: any) => {
-      if (msg.role === 'user') {
-        contents.push({
-          role: 'user',
-          parts: [{ text: msg.content }]
-        });
-      } else if (msg.role === 'assistant') {
-        contents.push({
-          role: 'model',
-          parts: [{ text: msg.content }]
+      if (msg.role === 'user' || msg.role === 'assistant') {
+        messages.push({
+          role: msg.role,
+          content: msg.content
         });
       }
     });
 
     // Add current user message
-    contents.push({
+    messages.push({
       role: 'user',
-      parts: [{ text: message.trim() }]
+      content: message.trim()
     });
 
-    console.log('Prepared contents for Gemini API:', { 
-      totalContents: contents.length,
-      hasSystemInstruction: !!systemInstruction
+    console.log('Prepared messages for Lovable AI:', { 
+      totalMessages: messages.length
     });
 
-    // Call Gemini API
-    console.log('Calling Gemini API...');
+    // Call Lovable AI Gateway
+    console.log('Calling Lovable AI Gateway...');
     
-    const apiResponse = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiApiKey}`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          system_instruction: {
-            parts: [{ text: systemInstruction }]
-          },
-          contents: contents,
-          generationConfig: {
-            temperature: 0.7,
-            maxOutputTokens: 500,
-          }
-        }),
-      }
-    );
+    const apiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'google/gemini-3-flash-preview',
+        messages: messages,
+        stream: false,
+      }),
+    });
 
-    console.log('Gemini API response received:', {
+    console.log('Lovable AI response received:', {
       status: apiResponse.status,
       statusText: apiResponse.statusText,
       ok: apiResponse.ok
@@ -140,13 +128,31 @@ serve(async (req) => {
       let errorText = '';
       try {
         errorText = await apiResponse.text();
-        console.error('Gemini API error details:', {
+        console.error('Lovable AI error details:', {
           status: apiResponse.status,
           statusText: apiResponse.statusText,
           errorText: errorText.substring(0, 300)
         });
       } catch (e) {
         console.error('Could not read error response:', e.message);
+      }
+      
+      if (apiResponse.status === 429) {
+        return new Response(JSON.stringify({ 
+          error: 'تم تجاوز حد الطلبات. يرجى المحاولة لاحقاً.' 
+        }), {
+          status: 429,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      
+      if (apiResponse.status === 402) {
+        return new Response(JSON.stringify({ 
+          error: 'يرجى إضافة رصيد للمتابعة.' 
+        }), {
+          status: 402,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
       }
       
       return new Response(JSON.stringify({ 
@@ -162,11 +168,8 @@ serve(async (req) => {
     try {
       responseData = await apiResponse.json();
       console.log('Response parsed successfully:', {
-        hasCandidates: !!responseData.candidates,
-        candidatesCount: responseData.candidates?.length || 0,
-        hasFirstCandidate: !!responseData.candidates?.[0],
-        hasContent: !!responseData.candidates?.[0]?.content,
-        hasParts: !!responseData.candidates?.[0]?.content?.parts
+        hasChoices: !!responseData.choices,
+        choicesCount: responseData.choices?.length || 0
       });
     } catch (jsonError) {
       console.error('Failed to parse API response as JSON:', jsonError.message);
@@ -178,18 +181,11 @@ serve(async (req) => {
       });
     }
 
-    // Validate response structure
-    if (!responseData.candidates || 
-        !Array.isArray(responseData.candidates) || 
-        responseData.candidates.length === 0 ||
-        !responseData.candidates[0]?.content?.parts?.[0]?.text) {
-      console.error('Invalid API response structure:', {
-        hasCandidates: !!responseData.candidates,
-        isArray: Array.isArray(responseData.candidates),
-        length: responseData.candidates?.length,
-        firstCandidate: responseData.candidates?.[0]
-      });
-      
+    // Extract AI response (OpenAI format)
+    const aiResponse = responseData.choices?.[0]?.message?.content;
+    
+    if (!aiResponse) {
+      console.error('Invalid API response structure:', responseData);
       return new Response(JSON.stringify({ 
         error: 'رد غير صالح من خدمة الذكاء الاصطناعي. يرجى المحاولة مرة أخرى.' 
       }), {
@@ -198,10 +194,8 @@ serve(async (req) => {
       });
     }
 
-    const aiResponse = responseData.candidates[0].content.parts[0].text;
     console.log('AI response extracted successfully:', {
-      contentLength: aiResponse?.length || 0,
-      hasContent: !!aiResponse
+      contentLength: aiResponse?.length || 0
     });
 
     // Prepare final response
