@@ -86,6 +86,13 @@ const HeroSection = () => {
                 {isRTL ? 'إنجازات 2025' : '2025 Impact'}
               </Button>
             </Link>
+            
+            <Link to="/ai-agents">
+              <Button variant="outline" className="text-lg px-8 py-6 group min-w-[200px] bg-purple-500/20 border-purple-400/40 text-white hover:bg-purple-500/30 hover:text-white backdrop-blur-md shadow-xl">
+                <Bot className="h-5 w-5 mr-2 rtl:ml-2 rtl:mr-0" />
+                {isRTL ? 'وكلاء الذكاء الاصطناعي' : 'AI Agents'}
+              </Button>
+            </Link>
           </div>
 
           {/* Stats */}

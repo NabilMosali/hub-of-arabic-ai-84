@@ -33,7 +33,7 @@ const CourseRegistrationsManager = () => {
 
   const fetchRegistrations = async () => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('course_registrations')
         .select('*')
         .order('created_at', { ascending: false });
@@ -69,7 +69,7 @@ const CourseRegistrationsManager = () => {
 
   const handleStatusChange = async (id: string, newStatus: string) => {
     try {
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('course_registrations')
         .update({ status: newStatus })
         .eq('id', id);
@@ -87,7 +87,7 @@ const CourseRegistrationsManager = () => {
     if (!confirm('هل أنت متأكد من حذف هذا التسجيل؟')) return;
 
     try {
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('course_registrations')
         .delete()
         .eq('id', id);
@@ -128,7 +128,6 @@ const CourseRegistrationsManager = () => {
     ? registrations 
     : registrations.filter(r => r.course_id === selectedCourse);
 
-  // Stats
   const pendingCount = registrations.filter(r => r.status === 'pending').length;
   const confirmedCount = registrations.filter(r => r.status === 'confirmed').length;
   const completedCount = registrations.filter(r => r.status === 'completed').length;
@@ -143,7 +142,6 @@ const CourseRegistrationsManager = () => {
 
   return (
     <div className="space-y-6">
-      {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card>
           <CardContent className="p-4">
@@ -191,7 +189,6 @@ const CourseRegistrationsManager = () => {
         </Card>
       </div>
 
-      {/* Filter */}
       <div className="flex items-center gap-4">
         <label className="text-sm font-medium">تصفية حسب الدورة:</label>
         <Select value={selectedCourse} onValueChange={setSelectedCourse}>
@@ -209,7 +206,6 @@ const CourseRegistrationsManager = () => {
         </Select>
       </div>
 
-      {/* Registrations Table */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
