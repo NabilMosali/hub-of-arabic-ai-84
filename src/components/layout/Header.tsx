@@ -148,18 +148,11 @@ const Header = () => {
                 </Button>
               </div>
             ) : (
-              <div className="flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
-                <Link to="/auth">
-                  <Button variant="ghost" size="sm" className="hidden md:inline-flex text-xs md:text-sm px-2 md:px-4">
-                    {t('nav.login')}
-                  </Button>
-                </Link>
-                <Link to="/join">
-                  <Button className="ai-button-primary hidden sm:inline-flex text-xs md:text-sm px-3 md:px-4 py-1.5 md:py-2">
-                    {t('nav.join')}
-                  </Button>
-                </Link>
-              </div>
+              <Link to="/join">
+                <Button className="ai-button-primary hidden sm:inline-flex text-xs md:text-sm px-3 md:px-4 py-1.5 md:py-2">
+                  {t('nav.join')}
+                </Button>
+              </Link>
             )}
 
             {/* Mobile Menu Toggle */}
@@ -212,18 +205,11 @@ const Header = () => {
                     </Button>
                   </>
                 ) : (
-                  <>
-                    <Link to="/auth" onClick={() => setIsMenuOpen(false)}>
-                      <Button variant="ghost" className="w-full text-sm h-9">
-                        {t('nav.login')}
-                      </Button>
-                    </Link>
-                    <Link to="/join" onClick={() => setIsMenuOpen(false)}>
-                      <Button className="ai-button-primary w-full text-sm h-9">
-                        {t('nav.join')}
-                      </Button>
-                    </Link>
-                  </>
+                  <Link to="/join" onClick={() => setIsMenuOpen(false)}>
+                    <Button className="ai-button-primary w-full text-sm h-9">
+                      {t('nav.join')}
+                    </Button>
+                  </Link>
                 )}
               </div>
             </nav>
