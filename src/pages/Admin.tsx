@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { JoinApplication, NewsletterSubscription } from '@/hooks/useSupabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import { Eye, FileText, Video, Mail, Users, Trash2, Shield, UserCheck, Plus, Edit, Newspaper, Bot, Check, X, Send, Loader2, Sparkles, BookOpen, Package, Globe, Rocket } from 'lucide-react';
+import { Eye, FileText, Video, Mail, Users, Trash2, Shield, UserCheck, Plus, Edit, Newspaper, Bot, Check, X, Send, Loader2, Sparkles, BookOpen, Package, Globe, Rocket, MessageSquare, GraduationCap } from 'lucide-react';
 import ToolsScraper from '@/components/admin/ToolsScraper';
 import UpdateToolImages from '@/components/admin/UpdateToolImages';
 import GenerateToolDetails from '@/components/admin/GenerateToolDetails';
@@ -24,6 +24,8 @@ import CoursesManager from '@/components/admin/CoursesManager';
 import ToolsManager from '@/components/admin/ToolsManager';
 import PromptPacksManager from '@/components/admin/PromptPacksManager';
 import TrialRequestsManager from '@/components/admin/TrialRequestsManager';
+import ContactMessagesManager from '@/components/admin/ContactMessagesManager';
+import CourseRegistrationsManager from '@/components/admin/CourseRegistrationsManager';
 import { useToast } from '@/hooks/use-toast';
 
 type UserProfile = {
@@ -297,7 +299,7 @@ const Admin = () => {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-6 lg:grid-cols-12 mb-8 h-auto gap-1">
+          <TabsList className="grid w-full grid-cols-6 lg:grid-cols-14 mb-8 h-auto gap-1">
             <TabsTrigger value="overview" className="flex items-center gap-1 text-xs lg:text-sm py-2">
               <Eye className="h-4 w-4" />
               <span className="hidden lg:inline">نظرة عامة</span>
@@ -318,6 +320,10 @@ const Admin = () => {
               <BookOpen className="h-4 w-4" />
               <span className="hidden lg:inline">الدورات</span>
             </TabsTrigger>
+            <TabsTrigger value="course-registrations" className="flex items-center gap-1 text-xs lg:text-sm py-2">
+              <GraduationCap className="h-4 w-4" />
+              <span className="hidden lg:inline">المسجلين</span>
+            </TabsTrigger>
             <TabsTrigger value="videos" className="flex items-center gap-1 text-xs lg:text-sm py-2">
               <Video className="h-4 w-4" />
               <span className="hidden lg:inline">الفيديوهات</span>
@@ -337,6 +343,10 @@ const Admin = () => {
             <TabsTrigger value="prompt-packs" className="flex items-center gap-1 text-xs lg:text-sm py-2">
               <Package className="h-4 w-4" />
               <span className="hidden lg:inline">Packs</span>
+            </TabsTrigger>
+            <TabsTrigger value="contact-messages" className="flex items-center gap-1 text-xs lg:text-sm py-2">
+              <MessageSquare className="h-4 w-4" />
+              <span className="hidden lg:inline">الرسائل</span>
             </TabsTrigger>
             <TabsTrigger value="applications" className="flex items-center gap-1 text-xs lg:text-sm py-2">
               <UserCheck className="h-4 w-4" />
@@ -667,6 +677,14 @@ const Admin = () => {
 
           <TabsContent value="courses">
             <CoursesManager />
+          </TabsContent>
+
+          <TabsContent value="course-registrations">
+            <CourseRegistrationsManager />
+          </TabsContent>
+
+          <TabsContent value="contact-messages">
+            <ContactMessagesManager />
           </TabsContent>
 
           <TabsContent value="news">

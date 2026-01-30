@@ -1,9 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Clock, Users, BookOpen, Trophy } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Clock, Users, BookOpen, Trophy, Loader2, CheckCircle } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 interface Course {
   id: string;
@@ -25,6 +30,43 @@ interface CourseCardProps {
 
 const CourseCard: React.FC<CourseCardProps> = ({ course }) => {
   const { isRTL } = useLanguage();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [formData, setFormData] = useState({
+    fullName: '',
+    email: '',
+    phone: ''
+  });
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+
+    try {
+      // Using type assertion since table was just created
+      const { error } = await (supabase as any)
+        .from('course_registrations')
+        .insert({
+          full_name: formData.fullName,
+          email: formData.email,
+          phone: formData.phone || null,
+          course_id: course.id,
+          course_title: course.title,
+          status: 'pending'
+        });
+
+      if (error) throw error;
+
+      setSubmitted(true);
+      toast.success('تم التسجيل بنجاح! سنتواصل معك قريباً');
+    } catch (error) {
+      console.error('Error registering:', error);
+      toast.error('حدث خطأ أثناء التسجيل. يرجى المحاولة مرة أخرى.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <Card className="group hover:shadow-lg transition-all duration-300 overflow-hidden">
@@ -84,9 +126,98 @@ const CourseCard: React.FC<CourseCardProps> = ({ course }) => {
           </div>
         </div>
 
-        <Button className="ai-button-primary w-full">
-          {isRTL ? 'التسجيل الآن' : 'Enroll Now'}
-        </Button>
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <DialogTrigger asChild>
+            <Button className="ai-button-primary w-full">
+              {isRTL ? 'التسجيل الآن' : 'Enroll Now'}
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <BookOpen className="h-5 w-5 text-primary" />
+                {isRTL ? 'التسجيل في الدورة' : 'Enroll in Course'}
+              </DialogTitle>
+            </DialogHeader>
+            
+            {submitted ? (
+              <div className="text-center py-8">
+                <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
+                <h3 className="text-xl font-semibold text-green-600 mb-2">
+                  {isRTL ? 'تم التسجيل بنجاح!' : 'Registration Successful!'}
+                </h3>
+                <p className="text-muted-foreground mb-4">
+                  {isRTL 
+                    ? 'شكراً لتسجيلك. سنتواصل معك قريباً لتأكيد التسجيل.'
+                    : 'Thank you for registering. We will contact you soon to confirm.'
+                  }
+                </p>
+                <Button 
+                  variant="outline" 
+                  onClick={() => {
+                    setSubmitted(false);
+                    setIsDialogOpen(false);
+                    setFormData({ fullName: '', email: '', phone: '' });
+                  }}
+                >
+                  {isRTL ? 'إغلاق' : 'Close'}
+                </Button>
+              </div>
+            ) : (
+              <form onSubmit={handleRegister} className="space-y-4">
+                <div className="p-3 bg-primary/10 rounded-lg mb-4">
+                  <p className="text-sm font-medium">{course.title}</p>
+                  <p className="text-xs text-muted-foreground">{course.duration} • {course.level}</p>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="fullName">{isRTL ? 'الاسم الكامل' : 'Full Name'} *</Label>
+                  <Input
+                    id="fullName"
+                    value={formData.fullName}
+                    onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                    placeholder={isRTL ? 'أدخل اسمك الكامل' : 'Enter your full name'}
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="email">{isRTL ? 'البريد الإلكتروني' : 'Email'} *</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    placeholder={isRTL ? 'أدخل بريدك الإلكتروني' : 'Enter your email'}
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="phone">{isRTL ? 'رقم الهاتف' : 'Phone Number'}</Label>
+                  <Input
+                    id="phone"
+                    type="tel"
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    placeholder={isRTL ? 'أدخل رقم هاتفك' : 'Enter your phone number'}
+                  />
+                </div>
+
+                <Button type="submit" className="w-full ai-button-primary" disabled={loading}>
+                  {loading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      {isRTL ? 'جاري التسجيل...' : 'Registering...'}
+                    </>
+                  ) : (
+                    isRTL ? 'تأكيد التسجيل' : 'Confirm Registration'
+                  )}
+                </Button>
+              </form>
+            )}
+          </DialogContent>
+        </Dialog>
       </CardContent>
     </Card>
   );
