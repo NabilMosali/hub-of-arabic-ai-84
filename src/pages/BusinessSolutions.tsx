@@ -37,6 +37,7 @@ const BusinessSolutions = () => {
     setIsSubmitting(true);
     
     try {
+      // Save to database
       const { error } = await supabase
         .from('free_trial_requests')
         .insert({
@@ -48,6 +49,22 @@ const BusinessSolutions = () => {
         });
 
       if (error) throw error;
+
+      // Send email notifications
+      try {
+        await supabase.functions.invoke('notify-trial-request', {
+          body: {
+            businessName: trialForm.businessName,
+            businessType: trialForm.businessType,
+            email: trialForm.email,
+            phone: trialForm.phone,
+            description: trialForm.description
+          }
+        });
+      } catch (emailError) {
+        console.error('Error sending email notification:', emailError);
+        // Don't fail the submission if email fails
+      }
 
       toast({
         title: isRTL ? 'تم إرسال طلبك بنجاح!' : 'Request submitted successfully!',

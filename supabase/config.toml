@@ -85,6 +85,9 @@ verify_jwt = false
 [functions.import-ainewsarabia]
 verify_jwt = false
 
+[functions.notify-trial-request]
+verify_jwt = false
+
 [functions.fetch-ai-news-rss]
 verify_jwt = false
 
