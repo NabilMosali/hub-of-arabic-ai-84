@@ -122,8 +122,8 @@ const ChatbotDemo = () => {
       ? `مرحباً، أود متابعة المحادثة التالية:\n\n${conversationText}\n\n---\nأريد التحدث مع شخص من الفريق.`
       : `Hello, I'd like to continue the following conversation:\n\n${conversationText}\n\n---\nI'd like to speak with someone from the team.`;
     
-    // WhatsApp number - replace with actual business number
-    const whatsappNumber = '966500000000';
+    // WhatsApp number
+    const whatsappNumber = '967770336665';
     const encodedMessage = encodeURIComponent(whatsappMessage);
     const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
     
