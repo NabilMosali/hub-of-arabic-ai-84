@@ -13,7 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import NewsCard from '@/components/common/NewsCard';
 import TestimonialsSection from '@/components/home/TestimonialsSection';
-import SocialFeedsSection from '@/components/home/SocialFeedsSection';
+
 
 interface PortfolioItem {
   id: string;
@@ -782,8 +782,6 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Social Media Feeds Section */}
-      <SocialFeedsSection />
 
       {/* Testimonials Section */}
       <TestimonialsSection />

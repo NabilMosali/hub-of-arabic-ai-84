@@ -3,7 +3,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { TrendingUp, RefreshCw, Clock, Search, Filter } from 'lucide-react';
+import { TrendingUp, Clock, Search, Filter } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
@@ -127,17 +127,6 @@ const News = () => {
               />
             </div>
 
-            <Button 
-              onClick={handleRefreshNews} 
-              disabled={refreshing}
-              className="ai-button-primary"
-            >
-              <RefreshCw className={`h-4 w-4 ml-2 rtl:mr-2 rtl:ml-0 ${refreshing ? 'animate-spin' : ''}`} />
-              {refreshing 
-                ? (isRTL ? 'جاري التحديث...' : 'Refreshing...') 
-                : (isRTL ? 'تحديث الأخبار' : 'Refresh News')
-              }
-            </Button>
           </div>
         </div>
       </section>
@@ -190,8 +179,8 @@ const News = () => {
                 {featuredNews && (
                   <NewsCard
                     id={featuredNews.id}
-                    title={isRTL ? featuredNews.title_ar : featuredNews.title}
-                    summary={isRTL ? featuredNews.summary_ar : featuredNews.summary}
+                    title={featuredNews.title_ar}
+                    summary={featuredNews.summary_ar}
                     image={featuredNews.image}
                     source={featuredNews.source}
                     category={featuredNews.category}
@@ -209,8 +198,8 @@ const News = () => {
                     <NewsCard
                       key={news.id}
                       id={news.id}
-                      title={isRTL ? news.title_ar : news.title}
-                      summary={isRTL ? news.summary_ar : news.summary}
+                      title={news.title_ar}
+                      summary={news.summary_ar}
                       image={news.image}
                       source={news.source}
                       category={news.category}
@@ -242,7 +231,7 @@ const News = () => {
                       <NewsCard
                         key={news.id}
                         id={news.id}
-                        title={isRTL ? news.title_ar : news.title}
+                        title={news.title_ar}
                         image={news.image}
                         source={news.source}
                         category={news.category}
@@ -269,7 +258,7 @@ const News = () => {
                       <NewsCard
                         key={news.id}
                         id={news.id}
-                        title={isRTL ? news.title_ar : news.title}
+                        title={news.title_ar}
                         image={news.image}
                         source={news.source}
                         category={news.category}

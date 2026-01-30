@@ -9,6 +9,7 @@ import { Mail, Phone, MapPin, MessageSquare, Send, Clock, Users, Loader2, CheckC
 import { useContactMessages } from '@/hooks/useContactMessages';
 import { useToast } from '@/components/ui/use-toast';
 import SocialMediaSection from '@/components/common/SocialMediaSection';
+import SocialFeedsSection from '@/components/home/SocialFeedsSection';
 
 const Contact = () => {
   const { t } = useLanguage();
@@ -373,6 +374,9 @@ const Contact = () => {
           </Card>
         </div>
       </section>
+
+      {/* Social Feeds Section - From Home Page */}
+      <SocialFeedsSection />
 
       {/* Social Media Section */}
       <SocialMediaSection />
