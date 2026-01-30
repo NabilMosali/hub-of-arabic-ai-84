@@ -4,13 +4,28 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Star, Zap, Brain, Code, MessageSquare, Image, Music, ExternalLink, Play, Video, Sparkles, X } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Star, Zap, Brain, Code, MessageSquare, Image, Music, ExternalLink, Play, Video, Sparkles } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 const Models = () => {
   const { t, isRTL } = useLanguage();
+  const { toast } = useToast();
   const [selectedModel, setSelectedModel] = useState<any>(null);
-  const [showDemo, setShowDemo] = useState(false);
+
+  const handleTryModel = (model: any) => {
+    // Open in new window to avoid iframe blocking
+    const newWindow = window.open(model.demoUrl, '_blank', 'noopener,noreferrer');
+    if (!newWindow) {
+      toast({
+        title: isRTL ? 'تم حظر النافذة المنبثقة' : 'Popup Blocked',
+        description: isRTL 
+          ? 'يرجى السماح بالنوافذ المنبثقة لفتح موقع النموذج، أو انسخ الرابط: ' + model.demoUrl
+          : 'Please allow popups to open the model site, or copy this link: ' + model.demoUrl,
+        variant: 'destructive'
+      });
+    }
+  };
 
   const models = [
     {
@@ -301,10 +316,6 @@ const Models = () => {
       default:
         return 'text-gray-600';
     }
-  };
-
-  const handleTryModel = (model: any) => {
-    window.open(model.demoUrl, '_blank');
   };
 
   const handleViewDetails = (model: any) => {

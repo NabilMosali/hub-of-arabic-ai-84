@@ -95,6 +95,66 @@ export type Database = {
         }
         Relationships: []
       }
+      announcements: {
+        Row: {
+          button_text: string | null
+          button_text_ar: string | null
+          created_at: string
+          description: string | null
+          description_ar: string | null
+          end_date: string | null
+          featured: boolean | null
+          id: string
+          image: string | null
+          link: string | null
+          priority: number | null
+          published: boolean | null
+          start_date: string | null
+          title: string
+          title_ar: string
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          button_text?: string | null
+          button_text_ar?: string | null
+          created_at?: string
+          description?: string | null
+          description_ar?: string | null
+          end_date?: string | null
+          featured?: boolean | null
+          id?: string
+          image?: string | null
+          link?: string | null
+          priority?: number | null
+          published?: boolean | null
+          start_date?: string | null
+          title: string
+          title_ar: string
+          type?: string
+          updated_at?: string
+        }
+        Update: {
+          button_text?: string | null
+          button_text_ar?: string | null
+          created_at?: string
+          description?: string | null
+          description_ar?: string | null
+          end_date?: string | null
+          featured?: boolean | null
+          id?: string
+          image?: string | null
+          link?: string | null
+          priority?: number | null
+          published?: boolean | null
+          start_date?: string | null
+          title?: string
+          title_ar?: string
+          type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       articles: {
         Row: {
           author: string

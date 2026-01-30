@@ -13,7 +13,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import NewsCard from '@/components/common/NewsCard';
 import TestimonialsSection from '@/components/home/TestimonialsSection';
-
+import VideoShowcase from '@/components/home/VideoShowcase';
+import AnnouncementsSection from '@/components/home/AnnouncementsSection';
 
 interface PortfolioItem {
   id: string;
@@ -358,6 +359,11 @@ const Index = () => {
         </section>
       )}
 
+      {/* Video Showcase Section */}
+      <VideoShowcase />
+
+      {/* Announcements Section - Courses & Workshops */}
+      <AnnouncementsSection />
 
       {/* Goal Section with Contact Info */}
       <section className="py-12 bg-gradient-to-br from-primary/5 to-secondary/5">
