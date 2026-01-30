@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { JoinApplication, NewsletterSubscription } from '@/hooks/useSupabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import { Eye, FileText, Video, Mail, Users, Trash2, Shield, UserCheck, Plus, Edit, Newspaper, Bot, Check, X, Send, Loader2, Sparkles, BookOpen, Package, Globe } from 'lucide-react';
+import { Eye, FileText, Video, Mail, Users, Trash2, Shield, UserCheck, Plus, Edit, Newspaper, Bot, Check, X, Send, Loader2, Sparkles, BookOpen, Package, Globe, Rocket } from 'lucide-react';
 import ToolsScraper from '@/components/admin/ToolsScraper';
 import UpdateToolImages from '@/components/admin/UpdateToolImages';
 import GenerateToolDetails from '@/components/admin/GenerateToolDetails';
@@ -23,6 +23,7 @@ import VideosManager from '@/components/admin/VideosManager';
 import CoursesManager from '@/components/admin/CoursesManager';
 import ToolsManager from '@/components/admin/ToolsManager';
 import PromptPacksManager from '@/components/admin/PromptPacksManager';
+import TrialRequestsManager from '@/components/admin/TrialRequestsManager';
 import { useToast } from '@/hooks/use-toast';
 
 type UserProfile = {
@@ -340,6 +341,10 @@ const Admin = () => {
             <TabsTrigger value="applications" className="flex items-center gap-1 text-xs lg:text-sm py-2">
               <UserCheck className="h-4 w-4" />
               <span className="hidden lg:inline">الطلبات</span>
+            </TabsTrigger>
+            <TabsTrigger value="trial-requests" className="flex items-center gap-1 text-xs lg:text-sm py-2">
+              <Rocket className="h-4 w-4" />
+              <span className="hidden lg:inline">التجربة</span>
             </TabsTrigger>
             <TabsTrigger value="newsletter" className="flex items-center gap-1 text-xs lg:text-sm py-2">
               <Mail className="h-4 w-4" />
@@ -875,6 +880,11 @@ const Admin = () => {
           {/* Newsletter Tab */}
           <TabsContent value="newsletter">
             <NewsletterManager />
+          </TabsContent>
+
+          {/* Trial Requests Tab */}
+          <TabsContent value="trial-requests">
+            <TrialRequestsManager />
           </TabsContent>
 
         </Tabs>
