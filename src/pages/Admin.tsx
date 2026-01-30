@@ -26,6 +26,7 @@ import PromptPacksManager from '@/components/admin/PromptPacksManager';
 import TrialRequestsManager from '@/components/admin/TrialRequestsManager';
 import ContactMessagesManager from '@/components/admin/ContactMessagesManager';
 import CourseRegistrationsManager from '@/components/admin/CourseRegistrationsManager';
+import JoinApplicationsManager from '@/components/admin/JoinApplicationsManager';
 import { useToast } from '@/hooks/use-toast';
 
 type UserProfile = {
@@ -517,84 +518,7 @@ const Admin = () => {
           </TabsContent>
 
           <TabsContent value="applications">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <UserCheck className="h-5 w-5" />
-                  طلبات الانضمام
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>الاسم</TableHead>
-                        <TableHead>البريد الإلكتروني</TableHead>
-                        <TableHead>الهاتف</TableHead>
-                        <TableHead>الدور</TableHead>
-                        <TableHead>الحالة</TableHead>
-                        <TableHead>تاريخ التقديم</TableHead>
-                        <TableHead>إجراءات</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {joinApplications.length === 0 ? (
-                        <TableRow>
-                          <TableCell colSpan={7} className="text-center py-8">
-                            لا توجد طلبات انضمام
-                          </TableCell>
-                        </TableRow>
-                      ) : (
-                        joinApplications.map((application) => (
-                          <TableRow key={application.id}>
-                            <TableCell className="font-medium">
-                              {application.full_name}
-                            </TableCell>
-                            <TableCell>{application.email}</TableCell>
-                            <TableCell>{application.phone || 'غير محدد'}</TableCell>
-                            <TableCell>{application.role}</TableCell>
-                            <TableCell>
-                              <Badge variant={getStatusBadgeVariant(application.status)}>
-                                {getStatusLabel(application.status)}
-                              </Badge>
-                            </TableCell>
-                            <TableCell>
-                              {formatDate(application.created_at)}
-                            </TableCell>
-                            <TableCell>
-                              <div className="flex gap-2">
-                                {application.status !== 'approved' && (
-                                  <Button
-                                    size="sm"
-                                    variant="default"
-                                    onClick={() => handleApplicationStatusChange(application.id, 'approved')}
-                                    className="bg-green-600 hover:bg-green-700"
-                                  >
-                                    <Check className="h-4 w-4 ml-1" />
-                                    قبول
-                                  </Button>
-                                )}
-                                {application.status !== 'rejected' && (
-                                  <Button
-                                    size="sm"
-                                    variant="destructive"
-                                    onClick={() => handleApplicationStatusChange(application.id, 'rejected')}
-                                  >
-                                    <X className="h-4 w-4 ml-1" />
-                                    رفض
-                                  </Button>
-                                )}
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        ))
-                      )}
-                    </TableBody>
-                  </Table>
-                </div>
-              </CardContent>
-            </Card>
+            <JoinApplicationsManager />
           </TabsContent>
 
           <TabsContent value="articles">
