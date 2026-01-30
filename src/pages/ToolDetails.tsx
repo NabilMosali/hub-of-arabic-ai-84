@@ -9,6 +9,8 @@ import { ExternalLink, Star, CheckCircle2, Globe, Users, Zap, Target, Award, Sha
 import { useLanguage } from '@/contexts/LanguageContext';
 import { ReviewSection } from '@/components/tools/ReviewSection';
 import { ScreenshotGallery } from '@/components/tools/ScreenshotGallery';
+import { ToolVideo } from '@/components/tools/ToolVideo';
+import { ToolComparison } from '@/components/tools/ToolComparison';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 
@@ -34,6 +36,7 @@ interface Tool {
   use_cases_ar?: string[];
   advantages?: string[];
   advantages_ar?: string[];
+  video_url?: string;
 }
 
 interface SimilarTool {
@@ -44,6 +47,9 @@ interface SimilarTool {
   description_ar?: string;
   image?: string;
   pricing: string;
+  rating?: number;
+  features?: string[];
+  website: string;
   category: string;
 }
 
@@ -90,7 +96,7 @@ const ToolDetails: React.FC = () => {
         // Fetch similar tools from same category
         const { data: similar } = await supabase
           .from('ai_tools')
-          .select('id, name, name_ar, description, description_ar, image, pricing, category')
+          .select('id, name, name_ar, description, description_ar, image, pricing, rating, features, website, category')
           .eq('category', data.category)
           .neq('id', id)
           .limit(12);
@@ -400,6 +406,26 @@ const ToolDetails: React.FC = () => {
                 </CardContent>
               </Card>
             </motion.div>
+
+            {/* Introduction Video */}
+            {tool.video_url && (
+              <ToolVideo videoUrl={tool.video_url} toolName={tool.name} />
+            )}
+
+            {/* Tool Comparison */}
+            <ToolComparison 
+              currentTool={{
+                id: tool.id,
+                name: tool.name,
+                name_ar: tool.name_ar,
+                pricing: tool.pricing,
+                rating: tool.rating,
+                features: tool.features,
+                website: tool.website,
+                image: tool.image,
+              }}
+              competitors={similarTools}
+            />
 
             {/* Advantages Section */}
             {advantages.length > 0 && (
