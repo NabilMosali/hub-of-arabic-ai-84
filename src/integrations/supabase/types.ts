@@ -852,6 +852,42 @@ export type Database = {
         }
         Relationships: []
       }
+      free_trial_requests: {
+        Row: {
+          business_name: string
+          business_type: string | null
+          created_at: string
+          description: string | null
+          email: string
+          id: string
+          phone: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          business_name: string
+          business_type?: string | null
+          created_at?: string
+          description?: string | null
+          email: string
+          id?: string
+          phone?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          business_name?: string
+          business_type?: string | null
+          created_at?: string
+          description?: string | null
+          email?: string
+          id?: string
+          phone?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       gallery: {
         Row: {
           category: string

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import ChatbotDemo from '@/components/business/ChatbotDemo';
+import { supabase } from '@/integrations/supabase/client';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -29,16 +30,45 @@ const BusinessSolutions = () => {
     description: ''
   });
 
-  const handleTrialSubmit = (e: React.FormEvent) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleTrialSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    toast({
-      title: isRTL ? 'تم إرسال طلبك بنجاح!' : 'Request submitted successfully!',
-      description: isRTL 
-        ? 'سنتواصل معك خلال 24 ساعة لتفعيل التجربة المجانية'
-        : 'We will contact you within 24 hours to activate your free trial'
-    });
-    setShowTrialModal(false);
-    setTrialForm({ businessName: '', businessType: '', email: '', phone: '', description: '' });
+    setIsSubmitting(true);
+    
+    try {
+      const { error } = await supabase
+        .from('free_trial_requests')
+        .insert({
+          business_name: trialForm.businessName,
+          business_type: trialForm.businessType,
+          email: trialForm.email,
+          phone: trialForm.phone,
+          description: trialForm.description
+        });
+
+      if (error) throw error;
+
+      toast({
+        title: isRTL ? 'تم إرسال طلبك بنجاح!' : 'Request submitted successfully!',
+        description: isRTL 
+          ? 'سنتواصل معك خلال 24 ساعة لتفعيل التجربة المجانية'
+          : 'We will contact you within 24 hours to activate your free trial'
+      });
+      setShowTrialModal(false);
+      setTrialForm({ businessName: '', businessType: '', email: '', phone: '', description: '' });
+    } catch (error) {
+      console.error('Error submitting trial request:', error);
+      toast({
+        title: isRTL ? 'حدث خطأ' : 'Error occurred',
+        description: isRTL 
+          ? 'لم نتمكن من إرسال طلبك. يرجى المحاولة مرة أخرى.'
+          : 'Could not submit your request. Please try again.',
+        variant: 'destructive'
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const chatbotFeatures = [
@@ -610,9 +640,18 @@ const BusinessSolutions = () => {
               />
             </div>
             
-            <Button type="submit" className="w-full ai-button-primary">
-              <Send className="h-4 w-4 mr-2" />
-              {isRTL ? 'إرسال الطلب' : 'Submit Request'}
+            <Button type="submit" className="w-full ai-button-primary" disabled={isSubmitting}>
+              {isSubmitting ? (
+                <>
+                  <span className="animate-spin mr-2">⏳</span>
+                  {isRTL ? 'جاري الإرسال...' : 'Submitting...'}
+                </>
+              ) : (
+                <>
+                  <Send className="h-4 w-4 mr-2" />
+                  {isRTL ? 'إرسال الطلب' : 'Submit Request'}
+                </>
+              )}
             </Button>
           </form>
         </DialogContent>
