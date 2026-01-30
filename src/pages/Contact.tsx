@@ -37,14 +37,14 @@ const Contact = () => {
       icon: <MessageSquare className="h-6 w-6" />,
       title: t('contact.whatsapp'),
       description: t('contact.whatsappDesc'),
-      contact: '+967-770 336 665',
+      contact: '+967-770336665',
       action: t('contact.whatsappAction')
     },
     {
       icon: <Phone className="h-6 w-6" />,
       title: t('contact.phone'),
       description: t('contact.phoneDesc'),
-      contact: '+967-770 336 665',
+      contact: '+967-770336665',
       action: t('contact.phoneAction')
     }
   ];
