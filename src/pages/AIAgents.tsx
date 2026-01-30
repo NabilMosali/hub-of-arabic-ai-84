@@ -1,9 +1,10 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowRight, Bot, MessageSquare, Zap, Shield, Cpu, Network, TrendingUp, Sparkles, Search, Code, Monitor, Mic, Link2, Brain } from 'lucide-react';
+import { ArrowRight, Bot, MessageSquare, Zap, Shield, Cpu, Network, TrendingUp, Sparkles, Search, Code, Monitor, Mic, Link2, Brain, Star, CheckCircle, Users, BarChart3, Clock, Globe, Send, Instagram, Facebook } from 'lucide-react';
 
 const AIAgents = () => {
   const agentTypes = [
@@ -142,6 +143,61 @@ const AIAgents = () => {
     }
   ];
 
+  // MoltBot information
+  const moltbotFeatures = [
+    {
+      icon: <MessageSquare className="w-6 h-6" />,
+      title: "الرد التلقائي على الرسائل",
+      description: "رد فوري وذكي على رسائل العملاء الخاصة"
+    },
+    {
+      icon: <Send className="w-6 h-6" />,
+      title: "الرد على التعليقات",
+      description: "ردود تلقائية ومخصصة على تعليقات المنشورات"
+    },
+    {
+      icon: <Users className="w-6 h-6" />,
+      title: "جمع بيانات العملاء",
+      description: "بناء قاعدة بيانات العملاء المحتملين (Leads)"
+    },
+    {
+      icon: <BarChart3 className="w-6 h-6" />,
+      title: "التحليل والتقارير",
+      description: "إحصائيات شاملة عن المحادثات والأداء"
+    }
+  ];
+
+  const moltbotWorkflow = [
+    {
+      step: 1,
+      title: "الربط بالمنصات",
+      description: "ربط صفحة فيسبوك أو حساب إنستغرام بالمنصة وإعطاء الصلاحيات اللازمة"
+    },
+    {
+      step: 2,
+      title: "إعداد سيناريوهات المحادثة",
+      description: "أسئلة وأجوبة جاهزة (FAQ)، كلمات مفتاحية، وتدفق محادثة ذكي"
+    },
+    {
+      step: 3,
+      title: "الذكاء الاصطناعي والتخصيص",
+      description: "فهم نية المستخدم وتخصيص الردود حسب نوع العميل ووقت الرسالة"
+    },
+    {
+      step: 4,
+      title: "التحليل والتقارير",
+      description: "متابعة عدد المحادثات ومعدل الاستجابة وأداء الحملات"
+    }
+  ];
+
+  const moltbotUseCases = [
+    "حملات Comment to DM",
+    "الرد على رسائل واتساب",
+    "تسجيل الطلاب في الدورات",
+    "استقبال طلبات الشراء",
+    "دعم العملاء الفوري"
+  ];
+
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
@@ -171,10 +227,14 @@ const AIAgents = () => {
       <section className="py-8">
         <div className="container mx-auto px-4">
           <Tabs defaultValue="overview" className="w-full">
-            <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-12">
+            <TabsList className="grid w-full max-w-2xl mx-auto grid-cols-3 mb-12">
               <TabsTrigger value="overview" className="text-base">
                 <Sparkles className="w-4 h-4 ml-2" />
                 نظرة عامة
+              </TabsTrigger>
+              <TabsTrigger value="moltbot" className="text-base">
+                <Bot className="w-4 h-4 ml-2" />
+                MoltBot
               </TabsTrigger>
               <TabsTrigger value="trends" className="text-base">
                 <TrendingUp className="w-4 h-4 ml-2" />
@@ -333,6 +393,157 @@ const AIAgents = () => {
           </div>
         </div>
       </section>
+            </TabsContent>
+
+            {/* MoltBot Tab Content */}
+            <TabsContent value="moltbot" className="space-y-16">
+              {/* MoltBot Hero */}
+              <section>
+                <div className="max-w-6xl mx-auto">
+                  <Card className="ai-card p-8 md:p-12 bg-gradient-to-br from-blue-500/10 via-purple-500/10 to-pink-500/10">
+                    <div className="grid lg:grid-cols-2 gap-8 items-center">
+                      <div>
+                        <Badge className="mb-4 bg-blue-500 text-white">
+                          <Bot className="w-4 h-4 ml-2" />
+                          بوت المحادثة الذكي
+                        </Badge>
+                        <h2 className="text-3xl md:text-4xl font-bold mb-4">
+                          MoltBot
+                        </h2>
+                        <p className="text-xl text-muted-foreground mb-6 leading-relaxed">
+                          بوت ذكي (Chatbot) مخصص لمنصات التواصل الاجتماعي، يركّز على أتمتة التفاعل مع العملاء وتحسين تجربة التواصل عبر الرسائل والتعليقات على فيسبوك وإنستغرام
+                        </p>
+                        <div className="flex flex-wrap gap-3">
+                          <Badge variant="outline" className="text-base px-4 py-2">
+                            <Facebook className="w-4 h-4 ml-2" />
+                            فيسبوك
+                          </Badge>
+                          <Badge variant="outline" className="text-base px-4 py-2">
+                            <Instagram className="w-4 h-4 ml-2" />
+                            إنستغرام
+                          </Badge>
+                          <Badge variant="outline" className="text-base px-4 py-2">
+                            <MessageSquare className="w-4 h-4 ml-2" />
+                            واتساب
+                          </Badge>
+                        </div>
+                      </div>
+                      <div className="flex justify-center">
+                        <div className="w-48 h-48 md:w-64 md:h-64 bg-gradient-to-br from-blue-500 to-purple-600 rounded-3xl flex items-center justify-center shadow-2xl">
+                          <Bot className="w-24 h-24 md:w-32 md:h-32 text-white" />
+                        </div>
+                      </div>
+                    </div>
+                  </Card>
+                </div>
+              </section>
+
+              {/* MoltBot Features */}
+              <section>
+                <div className="max-w-6xl mx-auto">
+                  <div className="text-center mb-12">
+                    <h2 className="text-3xl font-bold mb-4">ماذا يفعل MoltBot؟</h2>
+                    <p className="text-muted-foreground text-lg">
+                      منصة تعتمد على الذكاء الاصطناعي والأتمتة لإنشاء بوتات محادثة متقدمة
+                    </p>
+                  </div>
+                  
+                  <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {moltbotFeatures.map((feature, index) => (
+                      <Card key={index} className="ai-card p-6 text-center hover-lift">
+                        <div className="w-14 h-14 bg-gradient-ai rounded-xl flex items-center justify-center mx-auto mb-4">
+                          {feature.icon}
+                        </div>
+                        <h3 className="font-semibold mb-2">{feature.title}</h3>
+                        <p className="text-sm text-muted-foreground">{feature.description}</p>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              </section>
+
+              {/* How MoltBot Works */}
+              <section className="bg-muted/30 py-16 -mx-4 px-4">
+                <div className="max-w-6xl mx-auto">
+                  <div className="text-center mb-12">
+                    <h2 className="text-3xl font-bold mb-4">كيف يعمل MoltBot؟</h2>
+                    <p className="text-muted-foreground text-lg">4 مراحل أساسية للأتمتة الكاملة</p>
+                  </div>
+                  
+                  <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {moltbotWorkflow.map((item, index) => (
+                      <div key={index} className="relative">
+                        <Card className="ai-card p-6 h-full">
+                          <div className="w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center font-bold text-lg mb-4">
+                            {item.step}
+                          </div>
+                          <h3 className="font-semibold mb-2">{item.title}</h3>
+                          <p className="text-sm text-muted-foreground">{item.description}</p>
+                        </Card>
+                        {index < moltbotWorkflow.length - 1 && (
+                          <div className="hidden lg:block absolute top-1/2 -left-3 transform -translate-y-1/2">
+                            <ArrowRight className="w-6 h-6 text-primary" />
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+
+              {/* MoltBot Advantages */}
+              <section>
+                <div className="max-w-6xl mx-auto">
+                  <div className="grid lg:grid-cols-2 gap-8">
+                    {/* Advantages Card */}
+                    <Card className="ai-card p-8">
+                      <h3 className="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <Star className="w-6 h-6 text-yellow-500" />
+                        ما يميز MoltBot؟
+                      </h3>
+                      <div className="space-y-4">
+                        {[
+                          { text: "أتمتة كاملة 24/7", icon: <Clock className="w-5 h-5" /> },
+                          { text: "تقليل الضغط على فريق الدعم", icon: <Users className="w-5 h-5" /> },
+                          { text: "زيادة سرعة الرد", icon: <Zap className="w-5 h-5" /> },
+                          { text: "تحسين معدل التحويل (Conversion)", icon: <TrendingUp className="w-5 h-5" /> },
+                          { text: "قابل للتكامل مع أدوات تسويقية أخرى", icon: <Link2 className="w-5 h-5" /> }
+                        ].map((item, index) => (
+                          <div key={index} className="flex items-center gap-3 p-3 bg-green-500/10 rounded-lg">
+                            <div className="text-green-500">{item.icon}</div>
+                            <span>{item.text}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </Card>
+
+                    {/* Use Cases Card */}
+                    <Card className="ai-card p-8">
+                      <h3 className="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <Globe className="w-6 h-6 text-blue-500" />
+                        استخداماته العملية
+                      </h3>
+                      <div className="space-y-3">
+                        {moltbotUseCases.map((useCase, index) => (
+                          <div key={index} className="flex items-center gap-3 p-3 bg-blue-500/10 rounded-lg">
+                            <CheckCircle className="w-5 h-5 text-blue-500" />
+                            <span>{useCase}</span>
+                          </div>
+                        ))}
+                      </div>
+                      
+                      <div className="mt-8 p-4 bg-muted/50 rounded-lg">
+                        <p className="text-sm text-muted-foreground mb-2">
+                          <strong>هل MoltBot بديل للموظف؟</strong>
+                        </p>
+                        <p className="text-sm text-muted-foreground">
+                          ❌ لا - ✅ هو مساعد ذكي يتولى 70-80% من الأسئلة المتكررة ويترك الحالات المعقدة للبشر
+                        </p>
+                      </div>
+                    </Card>
+                  </div>
+                </div>
+              </section>
             </TabsContent>
 
             {/* Trends Tab Content */}
@@ -595,9 +806,11 @@ const AIAgents = () => {
                   ابدأ مشروعك الآن
                   <ArrowRight className="w-5 h-5 mr-2" />
                 </Button>
-                <Button variant="outline" className="text-lg px-8 py-4">
-                  جدولة مكالمة استشارية
-                </Button>
+                <Link to="/contact">
+                  <Button variant="outline" className="text-lg px-8 py-4 w-full sm:w-auto">
+                    جدولة مكالمة استشارية
+                  </Button>
+                </Link>
               </div>
             </div>
           </div>
