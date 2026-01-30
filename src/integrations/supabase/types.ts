@@ -38,6 +38,7 @@ export type Database = {
           use_cases: string[] | null
           use_cases_ar: string[] | null
           users: string | null
+          video_url: string | null
           website: string
         }
         Insert: {
@@ -63,6 +64,7 @@ export type Database = {
           use_cases?: string[] | null
           use_cases_ar?: string[] | null
           users?: string | null
+          video_url?: string | null
           website: string
         }
         Update: {
@@ -88,6 +90,7 @@ export type Database = {
           use_cases?: string[] | null
           use_cases_ar?: string[] | null
           users?: string | null
+          video_url?: string | null
           website?: string
         }
         Relationships: []
