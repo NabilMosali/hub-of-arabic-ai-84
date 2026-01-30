@@ -162,52 +162,41 @@ export const ReviewSection: React.FC<ReviewSectionProps> = ({ toolId }) => {
         </CardTitle>
       </CardHeader>
       <CardContent className="pt-6 space-y-6">
-        {/* Add Review Form */}
-        {user ? (
-          !userReview || showForm ? (
-            <div className="bg-muted/30 rounded-xl p-4 space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="font-medium">
-                  {isRTL ? 'أضف تقييمك' : 'Add your rating'}
-                </span>
-                <StarRating rating={rating} onRate={setRating} interactive size="lg" />
-              </div>
-              <Textarea
-                placeholder={isRTL ? 'اكتب مراجعتك هنا... (اختياري)' : 'Write your review here... (optional)'}
-                value={reviewText}
-                onChange={(e) => setReviewText(e.target.value)}
-                rows={3}
-              />
-              <div className="flex gap-2 justify-end">
-                {showForm && userReview && (
-                  <Button variant="ghost" onClick={() => setShowForm(false)}>
-                    {isRTL ? 'إلغاء' : 'Cancel'}
-                  </Button>
-                )}
-                <Button 
-                  onClick={handleSubmit} 
-                  disabled={rating === 0 || submitting}
-                  className="ai-button-primary"
-                >
-                  <Send className="h-4 w-4 mr-2 rtl:ml-2 rtl:mr-0" />
-                  {submitting 
-                    ? (isRTL ? 'جارٍ الإرسال...' : 'Submitting...') 
-                    : (isRTL ? 'إرسال المراجعة' : 'Submit Review')
-                  }
-                </Button>
-              </div>
+        {/* Add Review Form - Available for everyone */}
+        {!userReview || showForm ? (
+          <div className="bg-muted/30 rounded-xl p-4 space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="font-medium">
+                {isRTL ? 'أضف تقييمك' : 'Add your rating'}
+              </span>
+              <StarRating rating={rating} onRate={setRating} interactive size="lg" />
             </div>
-          ) : null
-        ) : (
-          <div className="bg-muted/30 rounded-xl p-6 text-center">
-            <p className="text-muted-foreground mb-3">
-              {isRTL ? 'سجل دخولك لإضافة مراجعة' : 'Sign in to add a review'}
-            </p>
-            <Button asChild>
-              <Link to="/auth">{isRTL ? 'تسجيل الدخول' : 'Sign In'}</Link>
-            </Button>
+            <Textarea
+              placeholder={isRTL ? 'اكتب مراجعتك هنا... (اختياري)' : 'Write your review here... (optional)'}
+              value={reviewText}
+              onChange={(e) => setReviewText(e.target.value)}
+              rows={3}
+            />
+            <div className="flex gap-2 justify-end">
+              {showForm && userReview && (
+                <Button variant="ghost" onClick={() => setShowForm(false)}>
+                  {isRTL ? 'إلغاء' : 'Cancel'}
+                </Button>
+              )}
+              <Button 
+                onClick={handleSubmit} 
+                disabled={rating === 0 || submitting}
+                className="ai-button-primary"
+              >
+                <Send className="h-4 w-4 mr-2 rtl:ml-2 rtl:mr-0" />
+                {submitting 
+                  ? (isRTL ? 'جارٍ الإرسال...' : 'Submitting...') 
+                  : (isRTL ? 'إرسال المراجعة' : 'Submit Review')
+                }
+              </Button>
+            </div>
           </div>
-        )}
+        ) : null}
 
         {/* Reviews List */}
         {loading ? (
