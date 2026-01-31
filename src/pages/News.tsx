@@ -179,8 +179,8 @@ const News = () => {
                 {featuredNews && (
                   <NewsCard
                     id={featuredNews.id}
-                    title={featuredNews.title_ar}
-                    summary={featuredNews.summary_ar}
+                    title={isRTL ? featuredNews.title_ar : featuredNews.title}
+                    summary={isRTL ? featuredNews.summary_ar : featuredNews.summary}
                     image={featuredNews.image}
                     source={featuredNews.source}
                     category={featuredNews.category}
@@ -198,8 +198,8 @@ const News = () => {
                     <NewsCard
                       key={news.id}
                       id={news.id}
-                      title={news.title_ar}
-                      summary={news.summary_ar}
+                      title={isRTL ? news.title_ar : news.title}
+                      summary={isRTL ? news.summary_ar : news.summary}
                       image={news.image}
                       source={news.source}
                       category={news.category}
@@ -231,7 +231,7 @@ const News = () => {
                       <NewsCard
                         key={news.id}
                         id={news.id}
-                        title={news.title_ar}
+                        title={isRTL ? news.title_ar : news.title}
                         image={news.image}
                         source={news.source}
                         category={news.category}
@@ -258,7 +258,7 @@ const News = () => {
                       <NewsCard
                         key={news.id}
                         id={news.id}
-                        title={news.title_ar}
+                        title={isRTL ? news.title_ar : news.title}
                         image={news.image}
                         source={news.source}
                         category={news.category}

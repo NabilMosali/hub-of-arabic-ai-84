@@ -4,8 +4,8 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Link } from 'react-router-dom';
-import { ArrowRight, Calendar, Megaphone, BookOpen, Users, Sparkles, Clock, MapPin, GraduationCap } from 'lucide-react';
+import { ArrowRight, Calendar, Megaphone, Users, Sparkles, GraduationCap } from 'lucide-react';
+import CourseRegistrationDialog from '@/components/announcements/CourseRegistrationDialog';
 
 interface Announcement {
   id: string;
@@ -24,11 +24,31 @@ interface Announcement {
   created_at: string;
 }
 
+// Default first announcement
+const defaultAnnouncement: Announcement = {
+  id: 'default-1',
+  title: 'Digital Marketing Diploma with AI',
+  title_ar: 'دبلوم التسويق الرقمي بالذكاء الاصطناعي',
+  description: 'Learn how to use AI in: Content writing, Planning, Idea generation, and Campaign execution. With trainer Nabil Mosali.',
+  description_ar: 'اللي يعرف يستخدم الذكاء الاصطناعي… يسبق السوق بخطوات. في هذا الكورس حتتعلم كيف تستخدم AI في: كتابة المحتوى، التخطيط، صناعة الأفكار، وتنفيذ الحملات. مع المدرب نبيل مصلي ضمن دبلوم التسويق الرقمي. مش بس عشان تواكب… عشان تتصدر.',
+  type: 'course',
+  image: '/announcements/ai-marketing-course.jpg',
+  link: null,
+  button_text: 'Register Now',
+  button_text_ar: 'سجل الآن',
+  start_date: null,
+  end_date: null,
+  featured: true,
+  created_at: new Date().toISOString()
+};
+
 const Announcements = () => {
   const { isRTL } = useLanguage();
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<string>('all');
+  const [registrationOpen, setRegistrationOpen] = useState(false);
+  const [selectedAnnouncement, setSelectedAnnouncement] = useState<Announcement | null>(null);
 
   useEffect(() => {
     const fetchAnnouncements = async () => {
@@ -45,14 +65,22 @@ const Announcements = () => {
 
       const { data, error } = await query;
 
-      if (!error && data) {
+      if (!error && data && data.length > 0) {
         setAnnouncements(data);
+      } else {
+        // Use default announcement if no data
+        setAnnouncements([defaultAnnouncement]);
       }
       setLoading(false);
     };
 
     fetchAnnouncements();
   }, [filter]);
+
+  const handleRegisterClick = (announcement: Announcement) => {
+    setSelectedAnnouncement(announcement);
+    setRegistrationOpen(true);
+  };
 
   const getTypeIcon = (type: string) => {
     switch (type) {
@@ -245,18 +273,27 @@ const Announcements = () => {
                     )}
 
                     {/* CTA Button */}
-                    {announcement.link && (
-                      <Link to={announcement.link}>
-                        <Button className="w-full ai-button-primary group/btn">
-                          {isRTL ? announcement.button_text_ar || 'سجل الآن' : announcement.button_text || 'Register Now'}
-                          <ArrowRight className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 group-hover/btn:translate-x-1 rtl:group-hover/btn:-translate-x-1 transition-transform" />
-                        </Button>
-                      </Link>
-                    )}
+                    <Button 
+                      className="w-full ai-button-primary group/btn"
+                      onClick={() => handleRegisterClick(announcement)}
+                    >
+                      {isRTL ? announcement.button_text_ar || 'سجل الآن' : announcement.button_text || 'Register Now'}
+                      <ArrowRight className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 group-hover/btn:translate-x-1 rtl:group-hover/btn:-translate-x-1 transition-transform" />
+                    </Button>
                   </CardContent>
                 </Card>
               ))}
             </div>
+          )}
+
+          {/* Registration Dialog */}
+          {selectedAnnouncement && (
+            <CourseRegistrationDialog
+              open={registrationOpen}
+              onOpenChange={setRegistrationOpen}
+              courseTitle={selectedAnnouncement.title}
+              courseTitleAr={selectedAnnouncement.title_ar}
+            />
           )}
         </div>
       </section>
