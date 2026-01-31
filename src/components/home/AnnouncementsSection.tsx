@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Calendar, Megaphone, BookOpen, Users, Sparkles } from 'lucide-react';
+import CourseRegistrationDialog from '@/components/announcements/CourseRegistrationDialog';
 
 interface Announcement {
   id: string;
@@ -27,6 +28,13 @@ const AnnouncementsSection = () => {
   const { isRTL } = useLanguage();
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [loading, setLoading] = useState(true);
+  const [registrationOpen, setRegistrationOpen] = useState(false);
+  const [selectedAnnouncement, setSelectedAnnouncement] = useState<Announcement | null>(null);
+
+  const handleRegisterClick = (announcement: Announcement) => {
+    setSelectedAnnouncement(announcement);
+    setRegistrationOpen(true);
+  };
 
   // Default first announcement if database is empty
   const defaultAnnouncement: Announcement = {
@@ -204,18 +212,27 @@ const AnnouncementsSection = () => {
                 )}
 
                 {/* CTA Button */}
-                {announcement.link && (
-                  <Link to={announcement.link}>
-                    <Button className="w-full ai-button-primary group/btn">
-                      {isRTL ? announcement.button_text_ar : announcement.button_text}
-                      <ArrowRight className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 group-hover/btn:translate-x-1 rtl:group-hover/btn:-translate-x-1 transition-transform" />
-                    </Button>
-                  </Link>
-                )}
+                <Button 
+                  className="w-full ai-button-primary group/btn"
+                  onClick={() => handleRegisterClick(announcement)}
+                >
+                  {isRTL ? announcement.button_text_ar || 'سجل الآن' : announcement.button_text || 'Register Now'}
+                  <ArrowRight className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 group-hover/btn:translate-x-1 rtl:group-hover/btn:-translate-x-1 transition-transform" />
+                </Button>
               </CardContent>
             </Card>
           ))}
         </div>
+
+        {/* Registration Dialog */}
+        {selectedAnnouncement && (
+          <CourseRegistrationDialog
+            open={registrationOpen}
+            onOpenChange={setRegistrationOpen}
+            courseTitle={selectedAnnouncement.title}
+            courseTitleAr={selectedAnnouncement.title_ar}
+          />
+        )}
 
         <div className="text-center">
           <Link to="/announcements">
