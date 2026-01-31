@@ -47,6 +47,7 @@ import AIImageStudio from "./pages/AIImageStudio";
 import PromptPacks from "./pages/PromptPacks";
 import ChatbotDashboard from "./pages/ChatbotDashboard";
 import AutomationDashboard from "./pages/AutomationDashboard";
+import Announcements from "./pages/Announcements";
 import ChatAssistant from "./components/common/ChatAssistant";
 
 const queryClient = new QueryClient();
@@ -82,6 +83,7 @@ const App = () => (
                   <Route path="/about" element={<About />} />
                   <Route path="/contact" element={<Contact />} />
                   <Route path="/courses" element={<Courses />} />
+                  <Route path="/announcements" element={<Announcements />} />
                   <Route path="/prompts" element={<EngineeringPrompts />} />
                   <Route path="/prompt-services" element={<PromptServices />} />
                   <Route path="/image-tools" element={<ImageTools />} />

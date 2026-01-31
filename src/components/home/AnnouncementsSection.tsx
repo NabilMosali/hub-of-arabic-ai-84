@@ -28,6 +28,23 @@ const AnnouncementsSection = () => {
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // Default first announcement if database is empty
+  const defaultAnnouncement: Announcement = {
+    id: 'default-1',
+    title: 'Digital Marketing Diploma with AI',
+    title_ar: 'دبلوم التسويق الرقمي بالذكاء الاصطناعي',
+    description: 'Learn how to use AI in: Content writing, Planning, Idea generation, and Campaign execution. With trainer Nabil Mosali.',
+    description_ar: 'اللي يعرف يستخدم الذكاء الاصطناعي… يسبق السوق بخطوات. في هذا الكورس حتتعلم كيف تستخدم AI في: كتابة المحتوى، التخطيط، صناعة الأفكار، وتنفيذ الحملات. مع المدرب نبيل مصلي ضمن دبلوم التسويق الرقمي. مش بس عشان تواكب… عشان تتصدر.',
+    type: 'course',
+    image: '/announcements/ai-marketing-course.jpg',
+    link: '/courses',
+    button_text: 'Register Now',
+    button_text_ar: 'سجل الآن',
+    start_date: null,
+    end_date: null,
+    featured: true
+  };
+
   useEffect(() => {
     const fetchAnnouncements = async () => {
       const { data, error } = await supabase
@@ -38,8 +55,11 @@ const AnnouncementsSection = () => {
         .order('created_at', { ascending: false })
         .limit(3);
 
-      if (!error && data) {
+      if (!error && data && data.length > 0) {
         setAnnouncements(data);
+      } else {
+        // Use default announcement if no data
+        setAnnouncements([defaultAnnouncement]);
       }
       setLoading(false);
     };
@@ -90,7 +110,8 @@ const AnnouncementsSection = () => {
     });
   };
 
-  if (loading || announcements.length === 0) return null;
+  if (loading) return null;
+  if (announcements.length === 0) return null;
 
   return (
     <section className="py-16 bg-gradient-to-br from-primary/5 via-secondary/5 to-primary/5">
@@ -197,9 +218,9 @@ const AnnouncementsSection = () => {
         </div>
 
         <div className="text-center">
-          <Link to="/courses">
+          <Link to="/announcements">
             <Button variant="outline" className="group text-lg px-8 py-4">
-              {isRTL ? 'عرض جميع الدورات' : 'View All Courses'}
+              {isRTL ? 'عرض جميع الإعلانات' : 'View All Announcements'}
               <ArrowRight className="h-5 w-5 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
             </Button>
           </Link>
