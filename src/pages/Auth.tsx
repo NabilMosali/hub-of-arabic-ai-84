@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,10 +17,12 @@ const Auth = () => {
   const [signUpForm, setSignUpForm] = useState({ email: '', password: '', fullName: '' });
   const { signIn, signUp, resetPassword, user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = (location.state as any)?.from || '/';
 
   useEffect(() => {
     if (user) {
-      navigate('/');
+      navigate(from);
     }
   }, [user, navigate]);
 
@@ -31,7 +33,7 @@ const Auth = () => {
     const { error } = await signIn(signInForm.email, signInForm.password);
     
     if (!error) {
-      navigate('/');
+      navigate(from);
     }
     
     setIsLoading(false);
