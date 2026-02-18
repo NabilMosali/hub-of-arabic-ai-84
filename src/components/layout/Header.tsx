@@ -137,6 +137,13 @@ const Header = () => {
             {/* Auth Section */}
             {user ? (
               <div className="flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
+                {isAdmin && (
+                  <Link to="/control-hub-2024">
+                    <Button variant="outline" size="sm" className="hidden sm:inline-flex text-xs md:text-sm px-3 md:px-4">
+                      {isRTL ? 'لوحة التحكم' : 'Dashboard'}
+                    </Button>
+                  </Link>
+                )}
                 <Button
                   variant="ghost"
                   size="sm"
@@ -148,11 +155,18 @@ const Header = () => {
                 </Button>
               </div>
             ) : (
-              <Link to="/join">
-                <Button className="ai-button-primary hidden sm:inline-flex text-xs md:text-sm px-3 md:px-4 py-1.5 md:py-2">
-                  {t('nav.join')}
-                </Button>
-              </Link>
+              <div className="hidden sm:flex items-center space-x-2 rtl:space-x-reverse">
+                <Link to="/control-hub-2024">
+                  <Button variant="outline" size="sm" className="text-xs md:text-sm px-3 md:px-4">
+                    {isRTL ? 'لوحة التحكم' : 'Dashboard'}
+                  </Button>
+                </Link>
+                <Link to="/join">
+                  <Button className="ai-button-primary text-xs md:text-sm px-3 md:px-4 py-1.5 md:py-2">
+                    {t('nav.join')}
+                  </Button>
+                </Link>
+              </div>
             )}
 
             {/* Mobile Menu Toggle */}
