@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
 import { Plus, Edit, Trash2, Eye, EyeOff, Megaphone, Calendar, Link as LinkIcon } from 'lucide-react';
+import ImageUploader from './ImageUploader';
 
 interface Announcement {
   id: string;
@@ -372,14 +373,12 @@ const AnnouncementsManager = () => {
                 </div>
               </div>
 
-              <div>
-                <Label>رابط الصورة</Label>
-                <Input
-                  value={formData.image}
-                  onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-                  placeholder="https://..."
-                />
-              </div>
+              <ImageUploader
+                label="صورة الإعلان"
+                value={formData.image}
+                onChange={(url) => setFormData({ ...formData, image: url })}
+                folder="announcements"
+              />
 
               <div>
                 <Label>رابط الإعلان</Label>

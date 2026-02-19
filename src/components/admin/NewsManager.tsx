@@ -16,6 +16,7 @@ import {
   Image, Download, CheckCircle2, AlertCircle, Clock, Eye, 
   TrendingUp, Zap, FileText, Calendar, ExternalLink
 } from 'lucide-react';
+import ImageUploader from './ImageUploader';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
@@ -68,6 +69,7 @@ const NewsManager = () => {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
   const [editingNews, setEditingNews] = useState<NewsItem | null>(null);
+  const [newsImage, setNewsImage] = useState('');
   const [importOptions, setImportOptions] = useState<ImportOptions>({
     smartRewrite: true,
     translateToEnglish: true,
@@ -205,7 +207,7 @@ const NewsManager = () => {
       summary_ar: formData.get('summary_ar') as string,
       source: formData.get('source') as string || 'manual',
       url: formData.get('url') as string,
-      image: formData.get('image') as string,
+      image: newsImage || null,
       category: formData.get('category') as string || 'general',
       published: formData.get('published') === 'true',
       trending: formData.get('trending') === 'true',
@@ -230,6 +232,7 @@ const NewsManager = () => {
       
       setIsAddDialogOpen(false);
       setEditingNews(null);
+      setNewsImage('');
       fetchNews();
     } catch (error) {
       console.error('Error saving news:', error);
@@ -253,6 +256,7 @@ const NewsManager = () => {
 
   const handleEdit = (item: NewsItem) => {
     setEditingNews(item);
+    setNewsImage(item.image || '');
     setIsAddDialogOpen(true);
   };
 
@@ -522,15 +526,12 @@ const NewsManager = () => {
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="image">رابط الصورة</Label>
-                  <Input 
-                    id="image" 
-                    name="image" 
-                    type="url"
-                    defaultValue={editingNews?.image || ''} 
-                  />
-                </div>
+                <ImageUploader
+                  label="صورة الخبر"
+                  value={newsImage}
+                  onChange={setNewsImage}
+                  folder="news"
+                />
 
                 <div className="flex flex-wrap gap-6 pt-2">
                   <div className="flex items-center gap-2">
