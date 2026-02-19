@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Plus, Edit, Trash2, BookOpen, Loader2, Clock, Users } from 'lucide-react';
+import ImageUploader from './ImageUploader';
 
 interface Course {
   id: string;
@@ -303,14 +304,12 @@ const CoursesManager = () => {
                 </div>
               </div>
 
-              <div>
-                <Label>صورة الدورة</Label>
-                <Input
-                  value={formData.image}
-                  onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-                  placeholder="https://..."
-                />
-              </div>
+              <ImageUploader
+                label="صورة الدورة"
+                value={formData.image}
+                onChange={(url) => setFormData({ ...formData, image: url })}
+                folder="courses"
+              />
 
               <div className="flex items-center gap-6">
                 <div className="flex items-center gap-2">

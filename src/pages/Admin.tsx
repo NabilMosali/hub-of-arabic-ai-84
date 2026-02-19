@@ -13,6 +13,7 @@ import { JoinApplication, NewsletterSubscription } from '@/hooks/useSupabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { Eye, FileText, Video, Mail, Users, Trash2, Shield, UserCheck, Plus, Edit, Newspaper, Bot, Check, X, Send, Loader2, Sparkles, BookOpen, Package, Globe, Rocket, MessageSquare, GraduationCap, Megaphone } from 'lucide-react';
+import ImageUploader from '@/components/admin/ImageUploader';
 import ToolsScraper from '@/components/admin/ToolsScraper';
 import UpdateToolImages from '@/components/admin/UpdateToolImages';
 import GenerateToolDetails from '@/components/admin/GenerateToolDetails';
@@ -52,6 +53,7 @@ const Admin = () => {
   const [news, setNews] = useState<any[]>([]);
   const [editingItem, setEditingItem] = useState<any>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [articleImage, setArticleImage] = useState('');
 
   const fetchJoinApplications = async () => {
     const { data } = await supabase.from('join_applications').select('*');
@@ -258,11 +260,13 @@ const Admin = () => {
 
   const openCreateDialog = (table: string) => {
     setEditingItem({ table, isNew: true });
+    setArticleImage('');
     setIsDialogOpen(true);
   };
 
   const openEditDialog = (table: string, item: any) => {
     setEditingItem({ ...item, table, isNew: false });
+    if (table === 'articles') setArticleImage(item.image || '');
     setIsDialogOpen(true);
   };
 
@@ -281,11 +285,17 @@ const Admin = () => {
       }
     });
 
+    // Inject uploaded image for articles
+    if (editingItem.table === 'articles' && articleImage) {
+      data.image = articleImage;
+    }
+
     if (editingItem.isNew) {
       handleCreate(editingItem.table, data);
     } else {
       handleUpdate(editingItem.table, editingItem.id, data);
     }
+    setArticleImage('');
   };
 
   return (
@@ -892,11 +902,13 @@ const Admin = () => {
                         <label className="block text-sm font-medium mb-1">القسم</label>
                         <Input name="category" defaultValue={editingItem.category || ''} required />
                       </div>
-                      <div>
-                        <label className="block text-sm font-medium mb-1">رابط الصورة</label>
-                        <Input name="image" defaultValue={editingItem.image || ''} />
-                      </div>
                     </div>
+                    <ImageUploader
+                      label="صورة المقال"
+                      value={articleImage}
+                      onChange={setArticleImage}
+                      folder="articles"
+                    />
                     <div>
                       <label className="flex items-center gap-2">
                         <input 

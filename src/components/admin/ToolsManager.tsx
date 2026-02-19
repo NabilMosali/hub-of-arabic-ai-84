@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Plus, Edit, Trash2, Bot, Loader2, Star, Globe, Download, RefreshCw } from 'lucide-react';
+import ImageUploader from './ImageUploader';
 import { Progress } from '@/components/ui/progress';
 
 interface AITool {
@@ -435,25 +436,22 @@ const ToolsManager = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label>الموقع الإلكتروني</Label>
-                  <Input
-                    value={formData.website}
-                    onChange={(e) => setFormData({ ...formData, website: e.target.value })}
-                    placeholder="https://..."
-                    required
-                  />
-                </div>
-                <div>
-                  <Label>صورة الأداة</Label>
-                  <Input
-                    value={formData.image}
-                    onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-                    placeholder="https://..."
-                  />
-                </div>
+              <div>
+                <Label>الموقع الإلكتروني</Label>
+                <Input
+                  value={formData.website}
+                  onChange={(e) => setFormData({ ...formData, website: e.target.value })}
+                  placeholder="https://..."
+                  required
+                />
               </div>
+
+              <ImageUploader
+                label="صورة الأداة"
+                value={formData.image}
+                onChange={(url) => setFormData({ ...formData, image: url })}
+                folder="tools"
+              />
 
               <div className="grid grid-cols-3 gap-4">
                 <div>
