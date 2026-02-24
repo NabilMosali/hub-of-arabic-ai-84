@@ -171,6 +171,72 @@ Deno.serve(async (req) => {
       );
     }
 
+    // Handle bulk insert of articles from external source
+    if (body.action === 'bulk_insert' && body.articles) {
+      const results = { imported: 0, skipped: 0, errors: 0, titles: [] as string[] };
+      for (const article of body.articles) {
+        // Check if already exists
+        const { data: existing } = await supabase
+          .from('articles')
+          .select('id')
+          .eq('title_ar', article.title_ar)
+          .maybeSingle();
+        if (existing) { results.skipped++; continue; }
+
+        const { error } = await supabase.from('articles').insert({
+          title: article.title,
+          title_ar: article.title_ar,
+          category: article.category || 'الذكاء الاصطناعي',
+          author: article.author || 'Netcare',
+          image: article.image || null,
+          excerpt: article.excerpt,
+          excerpt_ar: article.excerpt_ar,
+          content: article.content,
+          content_ar: article.content_ar,
+          published: true,
+        });
+        if (error) { results.errors++; console.error('Insert error:', error); }
+        else { results.imported++; results.titles.push(article.title_ar); }
+      }
+      return new Response(
+        JSON.stringify({ success: true, ...results }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Handle news bulk insert
+    if (body.action === 'bulk_insert_news' && body.news) {
+      const results = { imported: 0, skipped: 0, errors: 0, titles: [] as string[] };
+      for (const item of body.news) {
+        const { data: existing } = await supabase
+          .from('news')
+          .select('id')
+          .eq('title_ar', item.title_ar)
+          .maybeSingle();
+        if (existing) { results.skipped++; continue; }
+
+        const { error } = await supabase.from('news').insert({
+          title: item.title,
+          title_ar: item.title_ar,
+          category: item.category || 'تكنولوجيا',
+          source: item.source || 'Netcare',
+          image: item.image || null,
+          summary: item.summary,
+          summary_ar: item.summary_ar,
+          content: item.content,
+          content_ar: item.content_ar,
+          url: item.url,
+          published: true,
+        });
+        if (error) { results.errors++; console.error('Insert error:', error); }
+        else { results.imported++; results.titles.push(item.title_ar); }
+      }
+      return new Response(
+        JSON.stringify({ success: true, ...results }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     // First, try to discover more articles from the blog page
     let articleUrls = [...ARTICLE_URLS];
     
@@ -179,12 +245,10 @@ Deno.serve(async (req) => {
       const blogResponse = await fetch(BLOG_URL);
       if (blogResponse.ok) {
         const blogHtml = await blogResponse.text();
-        // Extract all article links from the blog page
         const linkRegex = /href="(https:\/\/fikrai\.net\/[^"]*\/)"[^>]*>/g;
         let match;
         while ((match = linkRegex.exec(blogHtml)) !== null) {
           const link = match[1];
-          // Filter out non-article links
           if (!link.includes('/category/') && 
               !link.includes('/author/') && 
               !link.includes('/tag/') &&
@@ -200,7 +264,6 @@ Deno.serve(async (req) => {
       console.log('Could not fetch blog listing, using known URLs:', e);
     }
 
-    // Remove duplicates
     articleUrls = [...new Set(articleUrls)];
     console.log(`Found ${articleUrls.length} article URLs to process`);
 
@@ -214,25 +277,15 @@ Deno.serve(async (req) => {
 
     for (const url of articleUrls) {
       const article = await fetchArticleContent(url);
-      if (!article) {
-        results.errors++;
-        continue;
-      }
+      if (!article) { results.errors++; continue; }
 
-      // Check if article already exists by title
       const { data: existing } = await supabase
         .from('articles')
         .select('id')
         .eq('title_ar', article.title_ar)
         .maybeSingle();
+      if (existing) { results.skipped++; continue; }
 
-      if (existing) {
-        console.log(`Article already exists: ${article.title}`);
-        results.skipped++;
-        continue;
-      }
-
-      // Insert article
       const { error: insertError } = await supabase
         .from('articles')
         .insert({
@@ -248,14 +301,8 @@ Deno.serve(async (req) => {
           published: true,
         });
 
-      if (insertError) {
-        console.error(`Error inserting article "${article.title}":`, insertError);
-        results.errors++;
-      } else {
-        console.log(`Imported: ${article.title}`);
-        results.imported++;
-        results.articles.push(article.title);
-      }
+      if (insertError) { results.errors++; }
+      else { results.imported++; results.articles.push(article.title); }
     }
 
     return new Response(
