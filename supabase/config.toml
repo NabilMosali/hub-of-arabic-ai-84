@@ -91,6 +91,9 @@ verify_jwt = false
 [functions.fetch-ai-news-rss]
 verify_jwt = false
 
+[functions.scrape-fikrai]
+verify_jwt = false
+
 [auth]
 enabled = true
 port = 54320
