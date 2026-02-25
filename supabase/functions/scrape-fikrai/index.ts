@@ -148,6 +148,27 @@ Deno.serve(async (req) => {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
+    // Handle agent_resources bulk insert
+    if (body.action === 'bulk_insert_agents' && body.resources) {
+      const results = { imported: 0, skipped: 0, errors: 0 };
+      for (const item of body.resources) {
+        const { data: existing } = await supabase
+          .from('agent_resources')
+          .select('id')
+          .eq('title_ar', item.title_ar)
+          .eq('type', item.type)
+          .maybeSingle();
+        if (existing) { results.skipped++; continue; }
+        const { error } = await supabase.from('agent_resources').insert(item);
+        if (error) { results.errors++; console.error('Insert error:', error); }
+        else { results.imported++; }
+      }
+      return new Response(
+        JSON.stringify({ success: true, ...results }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     // Handle cleanup action
     if (body.action === 'cleanup' && body.ids) {
       const { error } = await supabase.from('articles').delete().in('id', body.ids);

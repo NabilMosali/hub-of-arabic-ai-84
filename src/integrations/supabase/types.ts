@@ -14,6 +14,90 @@ export type Database = {
   }
   public: {
     Tables: {
+      agent_resources: {
+        Row: {
+          category: string | null
+          category_ar: string | null
+          created_at: string
+          description: string | null
+          description_ar: string | null
+          display_order: number | null
+          downloads: string | null
+          duration: string | null
+          featured: boolean
+          features: string[] | null
+          features_ar: string[] | null
+          id: string
+          image: string | null
+          language: string | null
+          level: string | null
+          published: boolean
+          rating: number | null
+          title: string
+          title_ar: string
+          tool_type: string | null
+          tool_type_ar: string | null
+          tools_used: string[] | null
+          type: string
+          updated_at: string
+          url: string | null
+        }
+        Insert: {
+          category?: string | null
+          category_ar?: string | null
+          created_at?: string
+          description?: string | null
+          description_ar?: string | null
+          display_order?: number | null
+          downloads?: string | null
+          duration?: string | null
+          featured?: boolean
+          features?: string[] | null
+          features_ar?: string[] | null
+          id?: string
+          image?: string | null
+          language?: string | null
+          level?: string | null
+          published?: boolean
+          rating?: number | null
+          title: string
+          title_ar: string
+          tool_type?: string | null
+          tool_type_ar?: string | null
+          tools_used?: string[] | null
+          type?: string
+          updated_at?: string
+          url?: string | null
+        }
+        Update: {
+          category?: string | null
+          category_ar?: string | null
+          created_at?: string
+          description?: string | null
+          description_ar?: string | null
+          display_order?: number | null
+          downloads?: string | null
+          duration?: string | null
+          featured?: boolean
+          features?: string[] | null
+          features_ar?: string[] | null
+          id?: string
+          image?: string | null
+          language?: string | null
+          level?: string | null
+          published?: boolean
+          rating?: number | null
+          title?: string
+          title_ar?: string
+          tool_type?: string | null
+          tool_type_ar?: string | null
+          tools_used?: string[] | null
+          type?: string
+          updated_at?: string
+          url?: string | null
+        }
+        Relationships: []
+      }
       ai_tools: {
         Row: {
           advantages: string[] | null
