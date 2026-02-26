@@ -1,17 +1,24 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Bot, Code, Workflow, Zap, Clock, Star, Download, ExternalLink, BookOpen, Play } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
+import { Bot, Code, Workflow, Zap, Clock, Star, Download, ExternalLink, BookOpen, Play, Eye, MessageSquare, Send, Copy, Check } from 'lucide-react';
 import { useAgentResources, AgentResource } from '@/hooks/useAgentResources';
 import { toast } from 'sonner';
 
 const Agents = () => {
   const { t } = useLanguage();
   const { tutorials, tools, templates, loading } = useAgentResources();
+  const [tryTemplate, setTryTemplate] = useState<AgentResource | null>(null);
+  const [userInput, setUserInput] = useState('');
+  const [simulationResult, setSimulationResult] = useState('');
+  const [isSimulating, setIsSimulating] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const getLevelColor = (level: string | null) => {
     switch (level) {
@@ -47,12 +54,46 @@ const Agents = () => {
     }
   };
 
-  const handleTemplateDownload = (template: AgentResource) => {
-    if (template.url) {
-      window.open(template.url, '_blank');
-    } else {
-      toast.info('سيتم إضافة رابط التحميل قريباً');
+  const handleTryTemplate = (template: AgentResource) => {
+    setTryTemplate(template);
+    setUserInput('');
+    setSimulationResult('');
+    setIsSimulating(false);
+  };
+
+  const simulateAgent = async () => {
+    if (!userInput.trim()) {
+      toast.error('يرجى كتابة رسالة أو طلب للتجربة');
+      return;
     }
+    setIsSimulating(true);
+    setSimulationResult('');
+
+    // Simulate agent response based on template type
+    const features = tryTemplate?.features_ar || [];
+    const category = tryTemplate?.category_ar || '';
+    
+    await new Promise(resolve => setTimeout(resolve, 1500));
+
+    const responses: Record<string, string> = {
+      'تجارة إلكترونية': `🤖 عميل التجارة الإلكترونية يعالج طلبك...\n\n📋 تحليل الطلب: "${userInput}"\n\n✅ النتائج:\n• تم تحليل المنتجات ذات الصلة\n• تم فحص المخزون المتاح\n• تم إعداد توصيات مخصصة\n\n📊 إحصائيات:\n- المنتجات المتطابقة: 12\n- معدل رضا العملاء: 94%\n- وقت المعالجة: 0.8 ثانية\n\n💡 التوصيات:\n${features.map((f, i) => `${i + 1}. ${f}: جاهز للعمل`).join('\n')}`,
+      'تسويق': `🤖 عميل إدارة المحتوى يعالج طلبك...\n\n📋 تحليل: "${userInput}"\n\n✅ المحتوى المُنشأ:\n• عنوان جذاب مُقترح\n• 3 نسخ إعلانية مختلفة\n• هاشتاقات مستهدفة\n\n📅 الجدولة المقترحة:\n- الأحد 10:00 ص - Instagram\n- الإثنين 2:00 م - Twitter\n- الثلاثاء 6:00 م - LinkedIn\n\n${features.map((f, i) => `✨ ${f}: فعّال`).join('\n')}`,
+      'بيانات': `🤖 عميل تحليل البيانات يعالج طلبك...\n\n📋 تحليل: "${userInput}"\n\n📊 النتائج:\n• تم تحليل 1,250 نقطة بيانات\n• اكتشاف 3 أنماط رئيسية\n• دقة التنبؤ: 87%\n\n📈 التوقعات:\n- نمو متوقع: +15% خلال الربع القادم\n- مؤشر الثقة: عالي\n\n${features.map((f, i) => `📌 ${f}: مُكتمل`).join('\n')}`,
+      'تواصل اجتماعي': `🤖 عميل وسائل التواصل يعالج طلبك...\n\n📋 تحليل: "${userInput}"\n\n✅ الإجراءات:\n• تحليل المشاعر: إيجابي 78%\n• الردود التلقائية: 5 ردود مُعدّة\n• تتبع التفاعل: نشط\n\n📊 إحصائيات اليوم:\n- التعليقات المُعالجة: 45\n- الرسائل المُجابة: 23\n- معدل الاستجابة: < 2 دقيقة\n\n${features.map((f, i) => `🔄 ${f}: يعمل`).join('\n')}`,
+      'بحث': `🤖 مساعد البحث يعالج طلبك...\n\n📋 بحث عن: "${userInput}"\n\n🔍 النتائج:\n• تم فحص 500+ مصدر\n• 15 نتيجة عالية الصلة\n• 3 تقارير مُلخّصة\n\n📑 الملخص:\nتم العثور على معلومات شاملة حول الموضوع مع مراجع موثوقة.\n\n${features.map((f, i) => `📎 ${f}: جاهز`).join('\n')}`,
+    };
+
+    const result = responses[category] || `🤖 العميل الذكي يعالج طلبك...\n\n📋 "${userInput}"\n\n✅ تم المعالجة بنجاح!\n\nهذا القالب يتضمن:\n${features.map((f, i) => `• ${f}`).join('\n')}\n\n💡 للحصول على نتائج حقيقية، يمكنك نشر هذا العميل في بيئة الإنتاج.`;
+
+    setSimulationResult(result);
+    setIsSimulating(false);
+  };
+
+  const copyResult = () => {
+    navigator.clipboard.writeText(simulationResult);
+    setCopied(true);
+    toast.success('تم النسخ!');
+    setTimeout(() => setCopied(false), 2000);
   };
 
   const LoadingSkeleton = () => (
@@ -213,7 +254,7 @@ const Agents = () => {
               {loading ? <LoadingSkeleton /> : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {templates.map((template) => (
-                    <Card key={template.id} className="ai-card group cursor-pointer">
+                    <Card key={template.id} className="ai-card group">
                       <CardHeader>
                         <div className="flex items-center justify-between mb-2">
                           <CardTitle className="group-hover:text-primary transition-colors">
@@ -234,18 +275,13 @@ const Agents = () => {
                             </div>
                           </div>
                           <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                            <Download className="h-4 w-4" />
-                            <span>{template.downloads} تحميل</span>
+                            <Eye className="h-4 w-4" />
+                            <span>{template.downloads} تجربة</span>
                           </div>
-                          <div className="flex gap-2">
-                            <Button className="flex-1 ai-button-primary" onClick={() => handleTemplateDownload(template)}>
-                              <Download className="h-4 w-4 mr-2" />
-                              تحميل
-                            </Button>
-                            <Button variant="outline" size="icon" onClick={() => handleTemplateDownload(template)}>
-                              <ExternalLink className="h-4 w-4" />
-                            </Button>
-                          </div>
+                          <Button className="w-full ai-button-primary" onClick={() => handleTryTemplate(template)}>
+                            <Play className="h-4 w-4 mr-2" />
+                            جرّب الآن
+                          </Button>
                         </div>
                       </CardContent>
                     </Card>
@@ -272,6 +308,79 @@ const Agents = () => {
           </Button>
         </div>
       </section>
+
+      {/* Template Try Dialog */}
+      <Dialog open={!!tryTemplate} onOpenChange={(open) => !open && setTryTemplate(null)}>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Bot className="h-5 w-5" />
+              تجربة: {tryTemplate?.title_ar}
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            {/* Template Info */}
+            <div className="p-4 rounded-lg bg-muted/50 border">
+              <p className="text-sm text-muted-foreground mb-2">{tryTemplate?.description_ar}</p>
+              <div className="flex flex-wrap gap-1">
+                {(tryTemplate?.features_ar || []).map((f, i) => (
+                  <Badge key={i} variant="outline" className="text-xs">{f}</Badge>
+                ))}
+              </div>
+            </div>
+
+            {/* Chat Input */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium">أدخل طلبك أو رسالتك:</label>
+              <div className="flex gap-2">
+                <Textarea
+                  value={userInput}
+                  onChange={(e) => setUserInput(e.target.value)}
+                  placeholder="مثال: أريد تحليل مبيعات الشهر الماضي..."
+                  className="flex-1 min-h-[80px]"
+                  dir="rtl"
+                  onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); simulateAgent(); } }}
+                />
+              </div>
+              <Button onClick={simulateAgent} disabled={isSimulating} className="w-full ai-button-primary">
+                {isSimulating ? (
+                  <>
+                    <div className="h-4 w-4 border-2 border-current border-t-transparent rounded-full animate-spin mr-2" />
+                    جاري المعالجة...
+                  </>
+                ) : (
+                  <>
+                    <Send className="h-4 w-4 mr-2" />
+                    أرسل للعميل الذكي
+                  </>
+                )}
+              </Button>
+            </div>
+
+            {/* Result */}
+            {simulationResult && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-sm font-medium">نتيجة العميل الذكي:</label>
+                  <Button variant="ghost" size="sm" onClick={copyResult}>
+                    {copied ? <Check className="h-4 w-4 ml-1" /> : <Copy className="h-4 w-4 ml-1" />}
+                    {copied ? 'تم النسخ' : 'نسخ'}
+                  </Button>
+                </div>
+                <div className="p-4 rounded-lg bg-primary/5 border border-primary/20 whitespace-pre-wrap text-sm leading-relaxed" dir="rtl">
+                  {simulationResult}
+                </div>
+              </div>
+            )}
+
+            {/* Disclaimer */}
+            <p className="text-xs text-muted-foreground text-center">
+              ⚡ هذه تجربة محاكاة لإظهار قدرات القالب. للحصول على نتائج حقيقية، تواصل معنا لنشر العميل في بيئة الإنتاج.
+            </p>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

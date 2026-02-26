@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { JoinApplication, NewsletterSubscription } from '@/hooks/useSupabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import { Eye, FileText, Video, Mail, Users, Trash2, Shield, UserCheck, Plus, Edit, Newspaper, Bot, Check, X, Send, Loader2, Sparkles, BookOpen, Package, Globe, Rocket, MessageSquare, GraduationCap, Megaphone } from 'lucide-react';
+import { Eye, FileText, Video, Mail, Users, Trash2, Shield, UserCheck, Plus, Edit, Newspaper, Bot, Check, X, Send, Loader2, Sparkles, BookOpen, Package, Globe, Rocket, MessageSquare, GraduationCap, Megaphone, Cpu } from 'lucide-react';
 import ImageUploader from '@/components/admin/ImageUploader';
 import ToolsScraper from '@/components/admin/ToolsScraper';
 import UpdateToolImages from '@/components/admin/UpdateToolImages';
@@ -29,6 +29,7 @@ import ContactMessagesManager from '@/components/admin/ContactMessagesManager';
 import CourseRegistrationsManager from '@/components/admin/CourseRegistrationsManager';
 import JoinApplicationsManager from '@/components/admin/JoinApplicationsManager';
 import AnnouncementsManager from '@/components/admin/AnnouncementsManager';
+import AgentResourcesManager from '@/components/admin/AgentResourcesManager';
 import { useToast } from '@/hooks/use-toast';
 
 type UserProfile = {
@@ -376,6 +377,10 @@ const Admin = () => {
               <Rocket className="h-4 w-4" />
               <span className="hidden lg:inline">التجربة</span>
             </TabsTrigger>
+            <TabsTrigger value="agent-resources" className="flex items-center gap-1 text-xs lg:text-sm py-2">
+              <Cpu className="h-4 w-4" />
+              <span className="hidden lg:inline">الوكلاء</span>
+            </TabsTrigger>
             <TabsTrigger value="newsletter" className="flex items-center gap-1 text-xs lg:text-sm py-2">
               <Mail className="h-4 w-4" />
               <span className="hidden lg:inline">النشرة</span>
@@ -438,6 +443,10 @@ const Admin = () => {
 
           <TabsContent value="announcements">
             <AnnouncementsManager />
+          </TabsContent>
+
+          <TabsContent value="agent-resources">
+            <AgentResourcesManager />
           </TabsContent>
 
           <TabsContent value="users">
