@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -7,18 +7,25 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
-import { Bot, Code, Workflow, Zap, Clock, Star, Download, ExternalLink, BookOpen, Play, Eye, MessageSquare, Send, Copy, Check } from 'lucide-react';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Bot, Code, Workflow, Zap, Clock, Star, Download, ExternalLink, BookOpen, Play, Eye, MessageSquare, Send, Copy, Check, User, RotateCcw } from 'lucide-react';
 import { useAgentResources, AgentResource } from '@/hooks/useAgentResources';
 import { toast } from 'sonner';
+
+type ChatMessage = { role: 'user' | 'assistant'; content: string };
+
+const AGENT_CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/agent-chat`;
 
 const Agents = () => {
   const { t } = useLanguage();
   const { tutorials, tools, templates, loading } = useAgentResources();
   const [tryTemplate, setTryTemplate] = useState<AgentResource | null>(null);
   const [userInput, setUserInput] = useState('');
-  const [simulationResult, setSimulationResult] = useState('');
-  const [isSimulating, setIsSimulating] = useState(false);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [isStreaming, setIsStreaming] = useState(false);
   const [copied, setCopied] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   const getLevelColor = (level: string | null) => {
     switch (level) {
@@ -57,43 +64,118 @@ const Agents = () => {
   const handleTryTemplate = (template: AgentResource) => {
     setTryTemplate(template);
     setUserInput('');
-    setSimulationResult('');
-    setIsSimulating(false);
+    setChatMessages([]);
+    setIsStreaming(false);
   };
 
-  const simulateAgent = async () => {
-    if (!userInput.trim()) {
-      toast.error('يرجى كتابة رسالة أو طلب للتجربة');
-      return;
+  const sendMessage = useCallback(async () => {
+    if (!userInput.trim() || isStreaming) return;
+
+    const userMsg: ChatMessage = { role: 'user', content: userInput.trim() };
+    const updatedMessages = [...chatMessages, userMsg];
+    setChatMessages(updatedMessages);
+    setUserInput('');
+    setIsStreaming(true);
+
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    let assistantContent = '';
+
+    try {
+      const resp = await fetch(AGENT_CHAT_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        },
+        body: JSON.stringify({
+          messages: updatedMessages,
+          category: tryTemplate?.category_ar || '',
+          templateTitle: tryTemplate?.title_ar || '',
+        }),
+        signal: controller.signal,
+      });
+
+      if (!resp.ok) {
+        const errorData = await resp.json().catch(() => ({}));
+        throw new Error(errorData.error || `خطأ: ${resp.status}`);
+      }
+
+      if (!resp.body) throw new Error('لا يوجد استجابة');
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let textBuffer = '';
+
+      // Add empty assistant message
+      setChatMessages(prev => [...prev, { role: 'assistant', content: '' }]);
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        textBuffer += decoder.decode(value, { stream: true });
+
+        let newlineIndex: number;
+        while ((newlineIndex = textBuffer.indexOf('\n')) !== -1) {
+          let line = textBuffer.slice(0, newlineIndex);
+          textBuffer = textBuffer.slice(newlineIndex + 1);
+
+          if (line.endsWith('\r')) line = line.slice(0, -1);
+          if (line.startsWith(':') || line.trim() === '') continue;
+          if (!line.startsWith('data: ')) continue;
+
+          const jsonStr = line.slice(6).trim();
+          if (jsonStr === '[DONE]') break;
+
+          try {
+            const parsed = JSON.parse(jsonStr);
+            const content = parsed.choices?.[0]?.delta?.content;
+            if (content) {
+              assistantContent += content;
+              const finalContent = assistantContent;
+              setChatMessages(prev => {
+                const newMsgs = [...prev];
+                newMsgs[newMsgs.length - 1] = { role: 'assistant', content: finalContent };
+                return newMsgs;
+              });
+              // Auto-scroll
+              setTimeout(() => scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' }), 50);
+            }
+          } catch {
+            textBuffer = line + '\n' + textBuffer;
+            break;
+          }
+        }
+      }
+    } catch (error: any) {
+      if (error.name === 'AbortError') return;
+      console.error('Agent chat error:', error);
+      toast.error(error.message || 'حدث خطأ أثناء الاتصال بالعميل الذكي');
+      // Remove empty assistant message if error
+      if (!assistantContent) {
+        setChatMessages(prev => prev.filter((_, i) => i !== prev.length - 1));
+      }
+    } finally {
+      setIsStreaming(false);
+      abortControllerRef.current = null;
     }
-    setIsSimulating(true);
-    setSimulationResult('');
+  }, [userInput, chatMessages, isStreaming, tryTemplate]);
 
-    // Simulate agent response based on template type
-    const features = tryTemplate?.features_ar || [];
-    const category = tryTemplate?.category_ar || '';
-    
-    await new Promise(resolve => setTimeout(resolve, 1500));
-
-    const responses: Record<string, string> = {
-      'تجارة إلكترونية': `🤖 عميل التجارة الإلكترونية يعالج طلبك...\n\n📋 تحليل الطلب: "${userInput}"\n\n✅ النتائج:\n• تم تحليل المنتجات ذات الصلة\n• تم فحص المخزون المتاح\n• تم إعداد توصيات مخصصة\n\n📊 إحصائيات:\n- المنتجات المتطابقة: 12\n- معدل رضا العملاء: 94%\n- وقت المعالجة: 0.8 ثانية\n\n💡 التوصيات:\n${features.map((f, i) => `${i + 1}. ${f}: جاهز للعمل`).join('\n')}`,
-      'تسويق': `🤖 عميل إدارة المحتوى يعالج طلبك...\n\n📋 تحليل: "${userInput}"\n\n✅ المحتوى المُنشأ:\n• عنوان جذاب مُقترح\n• 3 نسخ إعلانية مختلفة\n• هاشتاقات مستهدفة\n\n📅 الجدولة المقترحة:\n- الأحد 10:00 ص - Instagram\n- الإثنين 2:00 م - Twitter\n- الثلاثاء 6:00 م - LinkedIn\n\n${features.map((f, i) => `✨ ${f}: فعّال`).join('\n')}`,
-      'بيانات': `🤖 عميل تحليل البيانات يعالج طلبك...\n\n📋 تحليل: "${userInput}"\n\n📊 النتائج:\n• تم تحليل 1,250 نقطة بيانات\n• اكتشاف 3 أنماط رئيسية\n• دقة التنبؤ: 87%\n\n📈 التوقعات:\n- نمو متوقع: +15% خلال الربع القادم\n- مؤشر الثقة: عالي\n\n${features.map((f, i) => `📌 ${f}: مُكتمل`).join('\n')}`,
-      'تواصل اجتماعي': `🤖 عميل وسائل التواصل يعالج طلبك...\n\n📋 تحليل: "${userInput}"\n\n✅ الإجراءات:\n• تحليل المشاعر: إيجابي 78%\n• الردود التلقائية: 5 ردود مُعدّة\n• تتبع التفاعل: نشط\n\n📊 إحصائيات اليوم:\n- التعليقات المُعالجة: 45\n- الرسائل المُجابة: 23\n- معدل الاستجابة: < 2 دقيقة\n\n${features.map((f, i) => `🔄 ${f}: يعمل`).join('\n')}`,
-      'بحث': `🤖 مساعد البحث يعالج طلبك...\n\n📋 بحث عن: "${userInput}"\n\n🔍 النتائج:\n• تم فحص 500+ مصدر\n• 15 نتيجة عالية الصلة\n• 3 تقارير مُلخّصة\n\n📑 الملخص:\nتم العثور على معلومات شاملة حول الموضوع مع مراجع موثوقة.\n\n${features.map((f, i) => `📎 ${f}: جاهز`).join('\n')}`,
-    };
-
-    const result = responses[category] || `🤖 العميل الذكي يعالج طلبك...\n\n📋 "${userInput}"\n\n✅ تم المعالجة بنجاح!\n\nهذا القالب يتضمن:\n${features.map((f, i) => `• ${f}`).join('\n')}\n\n💡 للحصول على نتائج حقيقية، يمكنك نشر هذا العميل في بيئة الإنتاج.`;
-
-    setSimulationResult(result);
-    setIsSimulating(false);
+  const resetChat = () => {
+    abortControllerRef.current?.abort();
+    setChatMessages([]);
+    setIsStreaming(false);
   };
 
-  const copyResult = () => {
-    navigator.clipboard.writeText(simulationResult);
-    setCopied(true);
-    toast.success('تم النسخ!');
-    setTimeout(() => setCopied(false), 2000);
+  const copyLastResponse = () => {
+    const lastAssistant = [...chatMessages].reverse().find(m => m.role === 'assistant');
+    if (lastAssistant) {
+      navigator.clipboard.writeText(lastAssistant.content);
+      setCopied(true);
+      toast.success('تم النسخ!');
+      setTimeout(() => setCopied(false), 2000);
+    }
   };
 
   const LoadingSkeleton = () => (
@@ -310,8 +392,8 @@ const Agents = () => {
       </section>
 
       {/* Template Try Dialog */}
-      <Dialog open={!!tryTemplate} onOpenChange={(open) => !open && setTryTemplate(null)}>
-        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+      <Dialog open={!!tryTemplate} onOpenChange={(open) => { if (!open) { abortControllerRef.current?.abort(); setTryTemplate(null); } }}>
+        <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Bot className="h-5 w-5" />
@@ -319,9 +401,9 @@ const Agents = () => {
             </DialogTitle>
           </DialogHeader>
 
-          <div className="space-y-4">
+          <div className="flex flex-col flex-1 min-h-0 space-y-3">
             {/* Template Info */}
-            <div className="p-4 rounded-lg bg-muted/50 border">
+            <div className="p-3 rounded-lg bg-muted/50 border">
               <p className="text-sm text-muted-foreground mb-2">{tryTemplate?.description_ar}</p>
               <div className="flex flex-wrap gap-1">
                 {(tryTemplate?.features_ar || []).map((f, i) => (
@@ -330,53 +412,67 @@ const Agents = () => {
               </div>
             </div>
 
-            {/* Chat Input */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium">أدخل طلبك أو رسالتك:</label>
-              <div className="flex gap-2">
-                <Textarea
-                  value={userInput}
-                  onChange={(e) => setUserInput(e.target.value)}
-                  placeholder="مثال: أريد تحليل مبيعات الشهر الماضي..."
-                  className="flex-1 min-h-[80px]"
-                  dir="rtl"
-                  onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); simulateAgent(); } }}
-                />
+            {/* Chat Messages */}
+            <div ref={scrollRef} className="flex-1 min-h-[250px] max-h-[400px] overflow-y-auto space-y-3 p-2">
+              {chatMessages.length === 0 && (
+                <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
+                  <div className="text-center space-y-2">
+                    <Bot className="h-10 w-10 mx-auto opacity-30" />
+                    <p>أرسل رسالة لبدء المحادثة مع العميل الذكي</p>
+                  </div>
+                </div>
+              )}
+              {chatMessages.map((msg, i) => (
+                <div key={i} className={`flex gap-2 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
+                  <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
+                    {msg.role === 'user' ? <User className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
+                  </div>
+                  <div className={`max-w-[80%] p-3 rounded-lg text-sm leading-relaxed whitespace-pre-wrap ${msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted/70 border'}`} dir="rtl">
+                    {msg.content}
+                    {msg.role === 'assistant' && msg.content === '' && isStreaming && (
+                      <span className="inline-block w-2 h-4 bg-foreground/50 animate-pulse" />
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Actions Bar */}
+            {chatMessages.length > 0 && (
+              <div className="flex gap-2 justify-end">
+                <Button variant="ghost" size="sm" onClick={resetChat} disabled={isStreaming}>
+                  <RotateCcw className="h-3 w-3 ml-1" />
+                  محادثة جديدة
+                </Button>
+                <Button variant="ghost" size="sm" onClick={copyLastResponse}>
+                  {copied ? <Check className="h-3 w-3 ml-1" /> : <Copy className="h-3 w-3 ml-1" />}
+                  {copied ? 'تم النسخ' : 'نسخ آخر رد'}
+                </Button>
               </div>
-              <Button onClick={simulateAgent} disabled={isSimulating} className="w-full ai-button-primary">
-                {isSimulating ? (
-                  <>
-                    <div className="h-4 w-4 border-2 border-current border-t-transparent rounded-full animate-spin mr-2" />
-                    جاري المعالجة...
-                  </>
+            )}
+
+            {/* Chat Input */}
+            <div className="flex gap-2">
+              <Textarea
+                value={userInput}
+                onChange={(e) => setUserInput(e.target.value)}
+                placeholder="مثال: أريد تحليل مبيعات الشهر الماضي..."
+                className="flex-1 min-h-[60px] max-h-[100px]"
+                dir="rtl"
+                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
+                disabled={isStreaming}
+              />
+              <Button onClick={sendMessage} disabled={isStreaming || !userInput.trim()} className="self-end ai-button-primary px-4">
+                {isStreaming ? (
+                  <div className="h-4 w-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
                 ) : (
-                  <>
-                    <Send className="h-4 w-4 mr-2" />
-                    أرسل للعميل الذكي
-                  </>
+                  <Send className="h-4 w-4" />
                 )}
               </Button>
             </div>
 
-            {/* Result */}
-            {simulationResult && (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="text-sm font-medium">نتيجة العميل الذكي:</label>
-                  <Button variant="ghost" size="sm" onClick={copyResult}>
-                    {copied ? <Check className="h-4 w-4 ml-1" /> : <Copy className="h-4 w-4 ml-1" />}
-                    {copied ? 'تم النسخ' : 'نسخ'}
-                  </Button>
-                </div>
-                <div className="p-4 rounded-lg bg-primary/5 border border-primary/20 whitespace-pre-wrap text-sm leading-relaxed" dir="rtl">
-                  {simulationResult}
-                </div>
-              </div>
-            )}
-
-            {/* Disclaimer */}
             <p className="text-xs text-muted-foreground text-center">
-              ⚡ هذه تجربة محاكاة لإظهار قدرات القالب. للحصول على نتائج حقيقية، تواصل معنا لنشر العميل في بيئة الإنتاج.
+              🤖 هذا عميل ذكي حقيقي يعمل بتقنية الذكاء الاصطناعي — جرّبه الآن!
             </p>
           </div>
         </DialogContent>
