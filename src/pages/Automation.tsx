@@ -7,6 +7,7 @@ import { ArrowRight, Zap, Brain, Cog, Clock, Target, TrendingUp, Search, Externa
 import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import { Loader2 } from 'lucide-react';
+import N8NLessonsSection from '@/components/automation/N8NLessonsSection';
 
 interface AutomationTemplate {
   id: string;
@@ -280,6 +281,8 @@ const Automation = () => {
           </div>
         </div>
       </section>
+
+      <N8NLessonsSection />
 
       {/* Benefits Section */}
       <section className="py-16">

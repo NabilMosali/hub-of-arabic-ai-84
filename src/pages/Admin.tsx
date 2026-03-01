@@ -30,6 +30,7 @@ import CourseRegistrationsManager from '@/components/admin/CourseRegistrationsMa
 import JoinApplicationsManager from '@/components/admin/JoinApplicationsManager';
 import AnnouncementsManager from '@/components/admin/AnnouncementsManager';
 import AgentResourcesManager from '@/components/admin/AgentResourcesManager';
+import N8NLessonsManager from '@/components/admin/N8NLessonsManager';
 import { useToast } from '@/hooks/use-toast';
 
 type UserProfile = {
@@ -384,6 +385,10 @@ const Admin = () => {
             <TabsTrigger value="newsletter" className="flex items-center gap-1 text-xs lg:text-sm py-2">
               <Mail className="h-4 w-4" />
               <span className="hidden lg:inline">النشرة</span>
+            </TabsTrigger>
+            <TabsTrigger value="n8n-lessons" className="flex items-center gap-1 text-xs lg:text-sm py-2">
+              <BookOpen className="h-4 w-4" />
+              <span className="hidden lg:inline">دروس n8n</span>
             </TabsTrigger>
           </TabsList>
 
@@ -854,6 +859,10 @@ const Admin = () => {
           {/* Newsletter Tab */}
           <TabsContent value="newsletter">
             <NewsletterManager />
+          </TabsContent>
+
+          <TabsContent value="n8n-lessons">
+            <N8NLessonsManager />
           </TabsContent>
 
           {/* Trial Requests Tab */}
