@@ -7,7 +7,7 @@ import PopulateDatabase from '@/components/PopulateDatabase';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, TrendingUp, BookOpen, Video, Zap, Newspaper, Sparkles, Star, Palette, Phone, Mail, Briefcase, Bot, Image as ImageIcon, Code, Music, GraduationCap } from 'lucide-react';
+import { ArrowRight, TrendingUp, BookOpen, Video, Zap, Newspaper, Sparkles, Star, Palette, Phone, Mail, Briefcase, Bot, Image as ImageIcon, Code, Music, GraduationCap, Download } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -55,6 +55,7 @@ const Index = () => {
   const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>([]);
   const [newsItems, setNewsItems] = useState<NewsItem[]>([]);
   const [featuredTools, setFeaturedTools] = useState<FeaturedTool[]>([]);
+  const [lessons, setLessons] = useState<any[]>([]);
 
   useEffect(() => {
     const fetchPortfolio = async () => {
@@ -96,9 +97,19 @@ const Index = () => {
       }
     };
 
+    const fetchLessons = async () => {
+      const { data } = await supabase
+        .from('n8n_lessons')
+        .select('*')
+        .order('display_order', { ascending: true })
+        .limit(4);
+      if (data) setLessons(data);
+    };
+
     fetchPortfolio();
     fetchNews();
     fetchFeaturedTools();
+    fetchLessons();
   }, []);
 
   // Get tool logo from website or image
@@ -314,6 +325,74 @@ const Index = () => {
           </div>
         </div>
       </section>
+
+      {/* Lessons & Tutorials Section */}
+      {lessons.length > 0 && (
+        <section className="py-16 bg-muted/30">
+          <div className="container mx-auto px-4">
+            <div className="text-center mb-12">
+              <div className="inline-flex items-center justify-center p-2 bg-amber-500/10 rounded-full mb-4">
+                <GraduationCap className="w-6 h-6 text-amber-500" />
+              </div>
+              <h2 className="heading-lg mb-4">
+                {isRTL ? 'دروس وشروحات' : 'Tutorials & Guides'}
+              </h2>
+              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+                {isRTL 
+                  ? 'دروس تعليمية شاملة في الذكاء الاصطناعي والأتمتة لتطوير مهاراتك'
+                  : 'Comprehensive AI & automation tutorials to develop your skills'
+                }
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+              {lessons.map((lesson, index) => (
+                <Card key={lesson.id} className="overflow-hidden hover:shadow-lg transition-shadow duration-300 animate-fade-in" style={{ animationDelay: `${index * 0.1}s` }}>
+                  <div className="aspect-video relative overflow-hidden bg-muted">
+                    {lesson.image_url ? (
+                      <img 
+                        src={lesson.image_url} 
+                        alt={lesson.title}
+                        className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <BookOpen className="w-12 h-12 text-muted-foreground/30" />
+                      </div>
+                    )}
+                  </div>
+                  <CardContent className="p-4">
+                    <h3 className="font-bold text-sm mb-2 line-clamp-2">{lesson.title}</h3>
+                    <p className="text-muted-foreground text-xs mb-3 line-clamp-2">
+                      {lesson.description || (isRTL ? 'درس تعليمي' : 'Tutorial')}
+                    </p>
+                    {lesson.file_url && (
+                      <Button 
+                        size="sm"
+                        className="w-full gap-2 text-xs" 
+                        onClick={() => window.open(lesson.file_url, '_blank')}
+                      >
+                        <Download className="w-3 h-3" />
+                        {isRTL ? 'تحميل الدرس' : 'Download'}
+                      </Button>
+                    )}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
+            <div className="text-center">
+              <Link to="/blog#lessons">
+                <Button className="ai-button-primary group">
+                  {isRTL ? 'عرض جميع الدروس' : 'View All Tutorials'}
+                  <ArrowRight className="h-4 w-4 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* AI News Section */}
       {newsItems.length > 0 && (
