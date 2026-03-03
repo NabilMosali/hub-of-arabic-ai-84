@@ -388,7 +388,7 @@ const Admin = () => {
             </TabsTrigger>
             <TabsTrigger value="n8n-lessons" className="flex items-center gap-1 text-xs lg:text-sm py-2">
               <BookOpen className="h-4 w-4" />
-              <span className="hidden lg:inline">دروس n8n</span>
+              <span className="hidden lg:inline">دروس وشروحات</span>
             </TabsTrigger>
           </TabsList>
 

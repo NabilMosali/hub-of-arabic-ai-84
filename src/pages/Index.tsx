@@ -7,7 +7,7 @@ import PopulateDatabase from '@/components/PopulateDatabase';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, TrendingUp, BookOpen, Video, Zap, Newspaper, Sparkles, Star, Palette, Phone, Mail, Briefcase, Bot, Image as ImageIcon, Code, Music } from 'lucide-react';
+import { ArrowRight, TrendingUp, BookOpen, Video, Zap, Newspaper, Sparkles, Star, Palette, Phone, Mail, Briefcase, Bot, Image as ImageIcon, Code, Music, GraduationCap } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -140,6 +140,13 @@ const Index = () => {
       icon: BookOpen,
       href: '/blog',
       color: 'bg-green-500'
+    },
+    {
+      title: isRTL ? 'دروس وشروحات' : 'Tutorials & Guides',
+      description: isRTL ? 'دروس تعليمية شاملة في الذكاء الاصطناعي والأتمتة' : 'Comprehensive AI & automation tutorials',
+      icon: GraduationCap,
+      href: '/blog#lessons',
+      color: 'bg-amber-500'
     },
     {
       title: isRTL ? 'مركز الفيديو' : 'Video Hub',
@@ -285,7 +292,7 @@ const Index = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6">
             {quickLinks.map((link, index) => (
               <Link 
                 key={link.href} 

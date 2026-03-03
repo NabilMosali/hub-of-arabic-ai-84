@@ -33,9 +33,9 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
       return;
     }
 
-    // Validate file size (max 5MB)
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('حجم الصورة يجب أن يكون أقل من 5 ميجابايت');
+    // Validate file size (max 10MB)
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error('حجم الصورة يجب أن يكون أقل من 10 ميجابايت');
       return;
     }
 
@@ -122,7 +122,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
               <div className="flex flex-col items-center gap-2 py-4">
                 <Image className="h-10 w-10 text-muted-foreground/50" />
                 <p className="text-sm font-medium">انقر لاختيار صورة</p>
-                <p className="text-xs text-muted-foreground">PNG, JPG, WEBP حتى 5MB</p>
+                <p className="text-xs text-muted-foreground">PNG, JPG, WEBP حتى 10MB</p>
               </div>
             )}
           </div>

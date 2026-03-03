@@ -8,6 +8,7 @@ import { Calendar, Clock, User, ArrowRight, Loader2, BookOpen, TrendingUp, Chevr
 import { supabase } from '@/integrations/supabase/client';
 import { Link } from 'react-router-dom';
 import blogHero from '@/assets/blog-hero.jpg';
+import N8NLessonsSection from '@/components/automation/N8NLessonsSection';
 
 const ARTICLES_PER_PAGE = 9;
 
@@ -179,6 +180,9 @@ const Blog = () => {
           />
         </div>
       </section>
+
+      {/* Lessons Section */}
+      <N8NLessonsSection />
 
       {/* Categories Filter */}
       <section className="py-12 bg-gradient-to-b from-muted/50 to-background">

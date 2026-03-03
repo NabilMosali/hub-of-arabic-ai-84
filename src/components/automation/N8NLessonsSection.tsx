@@ -52,15 +52,15 @@ const N8NLessonsSection = () => {
   }
 
   return (
-    <section className="py-16 bg-muted/30">
+    <section id="lessons" className="py-16 bg-muted/30 scroll-mt-20">
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
           <div className="inline-flex items-center justify-center p-2 bg-primary/10 rounded-full mb-4">
             <BookOpen className="w-6 h-6 text-primary" />
           </div>
-          <h2 className="text-3xl font-bold mb-4">دروس وشروحات n8n</h2>
+          <h2 className="text-3xl font-bold mb-4">دروس وشروحات</h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            مجموعة من الدروس والملفات التعليمية لمساعدتك في احتراف أتمتة المهام باستخدام n8n
+            مجموعة من الدروس والملفات التعليمية لمساعدتك في احتراف الذكاء الاصطناعي والأتمتة
           </p>
         </div>
 
