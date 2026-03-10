@@ -326,7 +326,106 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Lessons & Tutorials Section */}
+      {/* Website Analyzer CTA Section */}
+      <section className="py-16 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-accent/5" />
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="max-w-5xl mx-auto">
+            <div className="grid md:grid-cols-2 gap-8 items-center">
+              {/* Text Content */}
+              <div className={`space-y-6 ${isRTL ? 'text-right' : 'text-left'}`}>
+                <Badge className="bg-primary/10 text-primary border-primary/20 text-sm px-3 py-1">
+                  <Sparkles className="h-3 w-3 ml-1" />
+                  {isRTL ? 'أداة مجانية' : 'Free Tool'}
+                </Badge>
+                <h2 className="text-3xl md:text-4xl font-bold leading-tight">
+                  {isRTL ? (
+                    <>
+                      حلّل ظهور موقعك في
+                      <span className="text-primary"> محركات الذكاء الاصطناعي</span>
+                    </>
+                  ) : (
+                    <>
+                      Analyze Your Website's
+                      <span className="text-primary"> AI Visibility</span>
+                    </>
+                  )}
+                </h2>
+                <p className="text-muted-foreground text-lg leading-relaxed">
+                  {isRTL
+                    ? 'اكتشف مدى جاهزية موقعك للظهور في ChatGPT وGemini وPerplexity. تقرير شامل يغطي SEO وAEO وGEO وE-E-A-T مع توصيات عملية فورية.'
+                    : 'Discover how ready your website is to appear in ChatGPT, Gemini & Perplexity. Comprehensive SEO, AEO, GEO & E-E-A-T report with actionable recommendations.'}
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  {[
+                    { icon: Search, text: isRTL ? 'تحليل SEO' : 'SEO Analysis' },
+                    { icon: Bot, text: isRTL ? 'ظهور AI' : 'AI Visibility' },
+                    { icon: Shield, text: isRTL ? 'تقييم E-E-A-T' : 'E-E-A-T Score' },
+                    { icon: Eye, text: isRTL ? 'توصيات فورية' : 'Instant Tips' },
+                  ].map((item, i) => (
+                    <div key={i} className="flex items-center gap-1.5 text-sm text-muted-foreground bg-muted/50 rounded-full px-3 py-1">
+                      <item.icon className="h-3.5 w-3.5 text-primary" />
+                      <span>{item.text}</span>
+                    </div>
+                  ))}
+                </div>
+                <Link to="/website-analyzer">
+                  <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg group mt-2">
+                    <Globe className={`h-5 w-5 ${isRTL ? 'ml-2' : 'mr-2'}`} />
+                    {isRTL ? 'جرّب الأداة مجاناً' : 'Try It Free'}
+                    <ArrowRight className={`h-4 w-4 ${isRTL ? 'mr-2 rotate-180' : 'ml-2'} group-hover:translate-x-1 transition-transform`} />
+                  </Button>
+                </Link>
+              </div>
+
+              {/* Visual Card */}
+              <div className="relative">
+                <div className="bg-card border border-border/50 rounded-2xl p-6 shadow-xl">
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                      <Globe className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold">{isRTL ? 'AI Visibility Analyzer' : 'AI Visibility Analyzer'}</h3>
+                      <p className="text-xs text-muted-foreground">SEO • AEO • GEO • E-E-A-T</p>
+                    </div>
+                  </div>
+                  {/* Mock scores */}
+                  <div className="space-y-4">
+                    {[
+                      { label: 'SEO Score', value: 85, color: 'bg-green-500' },
+                      { label: 'AI Visibility', value: 72, color: 'bg-yellow-500' },
+                      { label: 'E-E-A-T Score', value: 78, color: 'bg-blue-500' },
+                      { label: 'GEO Score', value: 65, color: 'bg-orange-500' },
+                    ].map((item, i) => (
+                      <div key={i} className="space-y-1.5">
+                        <div className="flex justify-between text-sm">
+                          <span className="text-muted-foreground">{item.label}</span>
+                          <span className="font-semibold">{item.value}/100</span>
+                        </div>
+                        <div className="h-2 bg-muted rounded-full overflow-hidden">
+                          <div
+                            className={`h-full ${item.color} rounded-full transition-all duration-1000`}
+                            style={{ width: `${item.value}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-4 pt-4 border-t border-border/50 flex items-center justify-between text-xs text-muted-foreground">
+                    <span>{isRTL ? 'نتائج فورية' : 'Instant Results'}</span>
+                    <span className="flex items-center gap-1">
+                      <Zap className="h-3 w-3 text-primary" />
+                      {isRTL ? 'مدعوم بالذكاء الاصطناعي' : 'AI-Powered'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {lessons.length > 0 && (
         <section className="py-16 bg-muted/30">
           <div className="container mx-auto px-4">
