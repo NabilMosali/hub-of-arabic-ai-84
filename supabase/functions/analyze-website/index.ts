@@ -19,11 +19,17 @@ Deno.serve(async (req) => {
     }
 
     const firecrawlKey = Deno.env.get('FIRECRAWL_API_KEY');
-    const openaiKey = Deno.env.get('OPENAI_API_KEY');
+    const lovableKey = Deno.env.get('LOVABLE_API_KEY');
 
-    if (!firecrawlKey || !openaiKey) {
+    if (!firecrawlKey) {
       return new Response(
-        JSON.stringify({ success: false, error: 'Service not configured' }),
+        JSON.stringify({ success: false, error: 'Firecrawl not configured' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    if (!lovableKey) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'LOVABLE_API_KEY not configured' }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -180,14 +186,14 @@ Provide analysis as JSON with this exact structure:
 
 IMPORTANT: Respond ONLY with valid JSON, no markdown formatting or code blocks. Be thorough and specific. All text should be in Arabic.`;
 
-    const aiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
+    const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${openaiKey}`,
+        'Authorization': `Bearer ${lovableKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4o-mini',
+        model: 'google/gemini-2.5-flash',
         messages: [{ role: 'user', content: analysisPrompt }],
         temperature: 0.3,
         max_tokens: 4000,
@@ -197,10 +203,12 @@ IMPORTANT: Respond ONLY with valid JSON, no markdown formatting or code blocks. 
     const aiData = await aiResponse.json();
 
     if (!aiResponse.ok) {
-      console.error('OpenAI error:', aiData);
+      console.error('AI Gateway error:', aiResponse.status, JSON.stringify(aiData));
+      const errMsg = aiResponse.status === 429 ? 'Rate limit exceeded, try again later' :
+                     aiResponse.status === 402 ? 'AI credits exhausted' : 'AI analysis failed';
       return new Response(
-        JSON.stringify({ success: false, error: 'AI analysis failed' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        JSON.stringify({ success: false, error: errMsg }),
+        { status: aiResponse.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
