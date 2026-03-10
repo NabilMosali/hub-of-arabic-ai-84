@@ -19,11 +19,17 @@ Deno.serve(async (req) => {
     }
 
     const firecrawlKey = Deno.env.get('FIRECRAWL_API_KEY');
-    const openaiKey = Deno.env.get('OPENAI_API_KEY');
+    const lovableKey = Deno.env.get('LOVABLE_API_KEY');
 
-    if (!firecrawlKey || !openaiKey) {
+    if (!firecrawlKey) {
       return new Response(
-        JSON.stringify({ success: false, error: 'Service not configured' }),
+        JSON.stringify({ success: false, error: 'Firecrawl not configured' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    if (!lovableKey) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'LOVABLE_API_KEY not configured' }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
