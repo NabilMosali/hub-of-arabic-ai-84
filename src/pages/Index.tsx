@@ -7,7 +7,7 @@ import PopulateDatabase from '@/components/PopulateDatabase';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, TrendingUp, BookOpen, Video, Zap, Newspaper, Sparkles, Star, Palette, Phone, Mail, Briefcase, Bot, Image as ImageIcon, Code, Music, GraduationCap, Download } from 'lucide-react';
+import { ArrowRight, TrendingUp, BookOpen, Video, Zap, Newspaper, Sparkles, Star, Palette, Phone, Mail, Briefcase, Bot, Image as ImageIcon, Code, Music, GraduationCap, Download, Globe, Shield, Search, Eye } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
