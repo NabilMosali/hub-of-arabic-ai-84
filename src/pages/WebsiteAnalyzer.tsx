@@ -184,7 +184,7 @@ const WebsiteAnalyzer = () => {
             </p>
 
             {/* Trust Badges */}
-            <div className="flex flex-wrap justify-center gap-4 mb-8">
+            <div className="flex flex-wrap justify-center gap-4 mb-4">
               {[
                 { icon: Zap, text: 'تحليل فوري' },
                 { icon: Shield, text: 'تقرير احترافي' },
@@ -196,6 +196,15 @@ const WebsiteAnalyzer = () => {
                   <span>{item.text}</span>
                 </div>
               ))}
+            </div>
+
+            {/* Usage Counter */}
+            <div className="flex items-center justify-center gap-2 mb-8">
+              <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur-sm rounded-full px-4 py-1.5 border border-white/20">
+                <Users className="h-4 w-4 text-yellow-300" />
+                <span className="text-white/90 text-sm font-medium">{usageCount.toLocaleString('ar-EG')}</span>
+                <span className="text-white/60 text-sm">تحليل تم إجراؤه</span>
+              </div>
             </div>
 
             {/* Main Input Form */}
