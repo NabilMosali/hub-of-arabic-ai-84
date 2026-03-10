@@ -226,6 +226,23 @@ IMPORTANT: Respond ONLY with valid JSON, no markdown formatting or code blocks. 
       );
     }
 
+    // Log usage
+    try {
+      const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+      const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+      await fetch(`${supabaseUrl}/rest/v1/website_analyzer_usage`, {
+        method: 'POST',
+        headers: {
+          'apikey': supabaseKey,
+          'Authorization': `Bearer ${supabaseKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ url: formattedUrl }),
+      });
+    } catch (e) {
+      console.error('Failed to log usage:', e);
+    }
+
     console.log('Analysis complete');
 
     return new Response(

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -16,7 +16,7 @@ import {
   Search, Globe, Shield, Brain, Zap, Target, BarChart3, Eye,
   CheckCircle, AlertTriangle, XCircle, Info, ArrowRight,
   Sparkles, TrendingUp, FileText, Bot, Lock, Star, Award,
-  Loader2, ExternalLink, ChevronRight, Lightbulb, Rocket
+  Loader2, ExternalLink, ChevronRight, Lightbulb, Rocket, Users
 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 
@@ -97,6 +97,17 @@ const WebsiteAnalyzer = () => {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [results, setResults] = useState<any>(null);
   const [progress, setProgress] = useState(0);
+  const [usageCount, setUsageCount] = useState(0);
+
+  useEffect(() => {
+    const fetchUsageCount = async () => {
+      const { count } = await supabase
+        .from('website_analyzer_usage' as any)
+        .select('*', { count: 'exact', head: true });
+      if (count !== null) setUsageCount(count);
+    };
+    fetchUsageCount();
+  }, [results]);
 
   const handleAnalyze = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -173,7 +184,7 @@ const WebsiteAnalyzer = () => {
             </p>
 
             {/* Trust Badges */}
-            <div className="flex flex-wrap justify-center gap-4 mb-8">
+            <div className="flex flex-wrap justify-center gap-4 mb-4">
               {[
                 { icon: Zap, text: 'تحليل فوري' },
                 { icon: Shield, text: 'تقرير احترافي' },
@@ -185,6 +196,15 @@ const WebsiteAnalyzer = () => {
                   <span>{item.text}</span>
                 </div>
               ))}
+            </div>
+
+            {/* Usage Counter */}
+            <div className="flex items-center justify-center gap-2 mb-8">
+              <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur-sm rounded-full px-4 py-1.5 border border-white/20">
+                <Users className="h-4 w-4 text-yellow-300" />
+                <span className="text-white/90 text-sm font-medium">{usageCount.toLocaleString('ar-EG')}</span>
+                <span className="text-white/60 text-sm">تحليل تم إجراؤه</span>
+              </div>
             </div>
 
             {/* Main Input Form */}
