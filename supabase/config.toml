@@ -97,6 +97,9 @@ verify_jwt = false
 [functions.agent-chat]
 verify_jwt = false
 
+[functions.analyze-website]
+verify_jwt = false
+
 [auth]
 enabled = true
 port = 54320
