@@ -16,7 +16,7 @@ import {
   Search, Globe, Shield, Brain, Zap, Target, BarChart3, Eye,
   CheckCircle, AlertTriangle, XCircle, Info, ArrowRight,
   Sparkles, TrendingUp, FileText, Bot, Lock, Star, Award,
-  Loader2, ExternalLink, ChevronRight, Lightbulb, Rocket
+  Loader2, ExternalLink, ChevronRight, Lightbulb, Rocket, Users
 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 
