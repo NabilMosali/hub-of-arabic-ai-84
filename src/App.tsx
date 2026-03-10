@@ -96,6 +96,7 @@ const App = () => (
                   <Route path="/shared/:shareId" element={<SharedPrompt />} />
                   <Route path="/image-studio" element={<AIImageStudio />} />
                   <Route path="/solutions" element={<BusinessSolutions />} />
+                  <Route path="/website-analyzer" element={<WebsiteAnalyzer />} />
                   <Route path="/chatbot-dashboard" element={<ChatbotDashboard />} />
                   <Route path="/automation-dashboard" element={<AutomationDashboard />} />
                   <Route path="/join" element={<Join />} />
