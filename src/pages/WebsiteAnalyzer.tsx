@@ -97,6 +97,17 @@ const WebsiteAnalyzer = () => {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [results, setResults] = useState<any>(null);
   const [progress, setProgress] = useState(0);
+  const [usageCount, setUsageCount] = useState(0);
+
+  useEffect(() => {
+    const fetchUsageCount = async () => {
+      const { count } = await supabase
+        .from('website_analyzer_usage' as any)
+        .select('*', { count: 'exact', head: true });
+      if (count !== null) setUsageCount(count);
+    };
+    fetchUsageCount();
+  }, [results]);
 
   const handleAnalyze = async (e: React.FormEvent) => {
     e.preventDefault();
