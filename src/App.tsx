@@ -48,6 +48,7 @@ import PromptPacks from "./pages/PromptPacks";
 import ChatbotDashboard from "./pages/ChatbotDashboard";
 import AutomationDashboard from "./pages/AutomationDashboard";
 import Announcements from "./pages/Announcements";
+import WebsiteAnalyzer from "./pages/WebsiteAnalyzer";
 import ChatAssistant from "./components/common/ChatAssistant";
 
 const queryClient = new QueryClient();
