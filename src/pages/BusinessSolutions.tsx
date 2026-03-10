@@ -719,6 +719,40 @@ const BusinessSolutions = () => {
               </Card>
             ))}
           </div>
+
+          {/* Website Analyzer CTA */}
+          <div className="mt-12">
+            <Card className="border-2 border-primary/30 bg-gradient-to-l from-primary/5 to-purple-500/10 overflow-hidden">
+              <div className="h-2 bg-gradient-to-r from-yellow-500 to-orange-500" />
+              <CardContent className="p-8 flex flex-col md:flex-row items-center gap-6">
+                <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center shrink-0">
+                  <Globe className="h-8 w-8 text-white" />
+                </div>
+                <div className="flex-1 text-center md:text-right">
+                  <h3 className="text-xl font-bold mb-1">
+                    {isRTL ? '🔍 أداة تحليل ظهور الموقع في أنظمة الذكاء الاصطناعي' : '🔍 AI Visibility Analyzer'}
+                  </h3>
+                  <p className="text-muted-foreground text-sm mb-2">
+                    {isRTL 
+                      ? 'حلل موقعك الآن واكتشف درجة ظهورك في SEO • AEO • GEO • E-E-A-T مع توصيات عملية مفصلة'
+                      : 'Analyze your website and discover your visibility score across SEO • AEO • GEO • E-E-A-T'}
+                  </p>
+                  <div className="flex flex-wrap gap-2 justify-center md:justify-start">
+                    <Badge variant="outline" className="text-xs">SEO Score</Badge>
+                    <Badge variant="outline" className="text-xs">AI Visibility</Badge>
+                    <Badge variant="outline" className="text-xs">E-E-A-T</Badge>
+                    <Badge variant="outline" className="text-xs">Trust Signals</Badge>
+                  </div>
+                </div>
+                <Link to="/website-analyzer">
+                  <Button className="bg-gradient-to-l from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-black font-bold px-6">
+                    {isRTL ? 'جرّب الأداة مجاناً' : 'Try It Free'}
+                    <ArrowRight className="h-4 w-4 mr-2" />
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </section>
 
