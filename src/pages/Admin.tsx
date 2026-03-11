@@ -391,6 +391,10 @@ const Admin = () => {
               <BookOpen className="h-4 w-4" />
               <span className="hidden lg:inline">دروس وشروحات</span>
             </TabsTrigger>
+            <TabsTrigger value="analyzer-leads" className="flex items-center gap-1 text-xs lg:text-sm py-2">
+              <Globe className="h-4 w-4" />
+              <span className="hidden lg:inline">محلل المواقع</span>
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview">
