@@ -455,6 +455,7 @@ const WebsiteAnalyzer = () => {
                 )}
               </AnimatePresence>
             </form>
+            )}
 
             {/* Progress Bar */}
             {isAnalyzing && (
