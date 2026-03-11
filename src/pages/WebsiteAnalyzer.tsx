@@ -245,7 +245,79 @@ const WebsiteAnalyzer = () => {
               </div>
             </div>
 
-            {/* Main Input Form */}
+            {/* Lead Capture Gate */}
+            {!isLeadSubmitted ? (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="max-w-lg mx-auto"
+              >
+                <Card className="bg-white/10 backdrop-blur-md border-white/20 text-white">
+                  <CardHeader className="text-center pb-2">
+                    <CardTitle className="text-xl text-white">سجّل بياناتك لتجربة الأداة مجاناً</CardTitle>
+                    <CardDescription className="text-white/60">أدخل معلوماتك للحصول على تقرير تحليل شامل لموقعك</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <form onSubmit={handleLeadSubmit} className="space-y-3">
+                      <div>
+                        <Label className="text-white/80 text-sm">الاسم الكامل *</Label>
+                        <Input
+                          placeholder="مثال: أحمد محمد"
+                          value={leadForm.fullName}
+                          onChange={(e) => setLeadForm(p => ({ ...p, fullName: e.target.value }))}
+                          className="bg-white/10 border-white/20 text-white placeholder:text-white/40 mt-1"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-white/80 text-sm">رقم الموبايل *</Label>
+                        <Input
+                          type="tel"
+                          placeholder="مثال: +966500000000"
+                          value={leadForm.phone}
+                          onChange={(e) => setLeadForm(p => ({ ...p, phone: e.target.value }))}
+                          className="bg-white/10 border-white/20 text-white placeholder:text-white/40 mt-1"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-white/80 text-sm">البريد الإلكتروني *</Label>
+                        <Input
+                          type="email"
+                          placeholder="مثال: ahmed@company.com"
+                          value={leadForm.email}
+                          onChange={(e) => setLeadForm(p => ({ ...p, email: e.target.value }))}
+                          className="bg-white/10 border-white/20 text-white placeholder:text-white/40 mt-1"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-white/80 text-sm">اسم الشركة *</Label>
+                        <Input
+                          placeholder="مثال: شركة التقنية المتقدمة"
+                          value={leadForm.companyName}
+                          onChange={(e) => setLeadForm(p => ({ ...p, companyName: e.target.value }))}
+                          className="bg-white/10 border-white/20 text-white placeholder:text-white/40 mt-1"
+                          required
+                        />
+                      </div>
+                      <Button
+                        type="submit"
+                        disabled={isSubmittingLead}
+                        className="w-full h-12 bg-gradient-to-l from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-black font-bold text-base mt-2"
+                      >
+                        {isSubmittingLead ? (
+                          <><Loader2 className="h-4 w-4 animate-spin ml-2" /> جاري الحفظ...</>
+                        ) : (
+                          <><Lock className="h-4 w-4 ml-2" /> ابدأ التجربة المجانية</>
+                        )}
+                      </Button>
+                    </form>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ) : (
+            /* Main Input Form */
             <form onSubmit={handleAnalyze} className="max-w-2xl mx-auto">
               <div className="flex gap-2 bg-white/10 backdrop-blur-md rounded-xl p-2 border border-white/20">
                 <div className="flex-1 relative">
