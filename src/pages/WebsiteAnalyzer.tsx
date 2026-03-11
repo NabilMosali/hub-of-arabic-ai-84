@@ -99,6 +99,44 @@ const WebsiteAnalyzer = () => {
   const [progress, setProgress] = useState(0);
   const [usageCount, setUsageCount] = useState(0);
 
+  // Lead capture gate
+  const [isLeadSubmitted, setIsLeadSubmitted] = useState(() => {
+    return localStorage.getItem('analyzer_lead_submitted') === 'true';
+  });
+  const [leadForm, setLeadForm] = useState({ fullName: '', phone: '', email: '', companyName: '' });
+  const [isSubmittingLead, setIsSubmittingLead] = useState(false);
+
+  const handleLeadSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const { fullName, phone, email, companyName } = leadForm;
+    if (!fullName.trim() || !phone.trim() || !email.trim() || !companyName.trim()) {
+      toast({ title: 'خطأ', description: 'يرجى ملء جميع الحقول', variant: 'destructive' });
+      return;
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      toast({ title: 'خطأ', description: 'يرجى إدخال بريد إلكتروني صحيح', variant: 'destructive' });
+      return;
+    }
+    setIsSubmittingLead(true);
+    try {
+      const { error } = await supabase.from('analyzer_leads' as any).insert({
+        full_name: fullName.trim(),
+        phone: phone.trim(),
+        email: email.trim(),
+        company_name: companyName.trim(),
+      });
+      if (error) throw error;
+      localStorage.setItem('analyzer_lead_submitted', 'true');
+      setIsLeadSubmitted(true);
+      toast({ title: 'تم بنجاح', description: 'يمكنك الآن استخدام أداة التحليل' });
+    } catch (err: any) {
+      toast({ title: 'خطأ', description: err.message || 'حدث خطأ', variant: 'destructive' });
+    } finally {
+      setIsSubmittingLead(false);
+    }
+  };
+
   useEffect(() => {
     const fetchUsageCount = async () => {
       const { count } = await supabase
