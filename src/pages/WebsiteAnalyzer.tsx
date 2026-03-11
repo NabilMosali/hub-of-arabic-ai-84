@@ -99,6 +99,44 @@ const WebsiteAnalyzer = () => {
   const [progress, setProgress] = useState(0);
   const [usageCount, setUsageCount] = useState(0);
 
+  // Lead capture gate
+  const [isLeadSubmitted, setIsLeadSubmitted] = useState(() => {
+    return localStorage.getItem('analyzer_lead_submitted') === 'true';
+  });
+  const [leadForm, setLeadForm] = useState({ fullName: '', phone: '', email: '', companyName: '' });
+  const [isSubmittingLead, setIsSubmittingLead] = useState(false);
+
+  const handleLeadSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const { fullName, phone, email, companyName } = leadForm;
+    if (!fullName.trim() || !phone.trim() || !email.trim() || !companyName.trim()) {
+      toast({ title: 'خطأ', description: 'يرجى ملء جميع الحقول', variant: 'destructive' });
+      return;
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      toast({ title: 'خطأ', description: 'يرجى إدخال بريد إلكتروني صحيح', variant: 'destructive' });
+      return;
+    }
+    setIsSubmittingLead(true);
+    try {
+      const { error } = await supabase.from('analyzer_leads' as any).insert({
+        full_name: fullName.trim(),
+        phone: phone.trim(),
+        email: email.trim(),
+        company_name: companyName.trim(),
+      });
+      if (error) throw error;
+      localStorage.setItem('analyzer_lead_submitted', 'true');
+      setIsLeadSubmitted(true);
+      toast({ title: 'تم بنجاح', description: 'يمكنك الآن استخدام أداة التحليل' });
+    } catch (err: any) {
+      toast({ title: 'خطأ', description: err.message || 'حدث خطأ', variant: 'destructive' });
+    } finally {
+      setIsSubmittingLead(false);
+    }
+  };
+
   useEffect(() => {
     const fetchUsageCount = async () => {
       const { count } = await supabase
@@ -207,7 +245,79 @@ const WebsiteAnalyzer = () => {
               </div>
             </div>
 
-            {/* Main Input Form */}
+            {/* Lead Capture Gate */}
+            {!isLeadSubmitted ? (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="max-w-lg mx-auto"
+              >
+                <Card className="bg-white/10 backdrop-blur-md border-white/20 text-white">
+                  <CardHeader className="text-center pb-2">
+                    <CardTitle className="text-xl text-white">سجّل بياناتك لتجربة الأداة مجاناً</CardTitle>
+                    <CardDescription className="text-white/60">أدخل معلوماتك للحصول على تقرير تحليل شامل لموقعك</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <form onSubmit={handleLeadSubmit} className="space-y-3">
+                      <div>
+                        <Label className="text-white/80 text-sm">الاسم الكامل *</Label>
+                        <Input
+                          placeholder="مثال: أحمد محمد"
+                          value={leadForm.fullName}
+                          onChange={(e) => setLeadForm(p => ({ ...p, fullName: e.target.value }))}
+                          className="bg-white/10 border-white/20 text-white placeholder:text-white/40 mt-1"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-white/80 text-sm">رقم الموبايل *</Label>
+                        <Input
+                          type="tel"
+                          placeholder="مثال: +966500000000"
+                          value={leadForm.phone}
+                          onChange={(e) => setLeadForm(p => ({ ...p, phone: e.target.value }))}
+                          className="bg-white/10 border-white/20 text-white placeholder:text-white/40 mt-1"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-white/80 text-sm">البريد الإلكتروني *</Label>
+                        <Input
+                          type="email"
+                          placeholder="مثال: ahmed@company.com"
+                          value={leadForm.email}
+                          onChange={(e) => setLeadForm(p => ({ ...p, email: e.target.value }))}
+                          className="bg-white/10 border-white/20 text-white placeholder:text-white/40 mt-1"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-white/80 text-sm">اسم الشركة *</Label>
+                        <Input
+                          placeholder="مثال: شركة التقنية المتقدمة"
+                          value={leadForm.companyName}
+                          onChange={(e) => setLeadForm(p => ({ ...p, companyName: e.target.value }))}
+                          className="bg-white/10 border-white/20 text-white placeholder:text-white/40 mt-1"
+                          required
+                        />
+                      </div>
+                      <Button
+                        type="submit"
+                        disabled={isSubmittingLead}
+                        className="w-full h-12 bg-gradient-to-l from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-black font-bold text-base mt-2"
+                      >
+                        {isSubmittingLead ? (
+                          <><Loader2 className="h-4 w-4 animate-spin ml-2" /> جاري الحفظ...</>
+                        ) : (
+                          <><Lock className="h-4 w-4 ml-2" /> ابدأ التجربة المجانية</>
+                        )}
+                      </Button>
+                    </form>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ) : (
+            /* Main Input Form */
             <form onSubmit={handleAnalyze} className="max-w-2xl mx-auto">
               <div className="flex gap-2 bg-white/10 backdrop-blur-md rounded-xl p-2 border border-white/20">
                 <div className="flex-1 relative">
@@ -345,6 +455,7 @@ const WebsiteAnalyzer = () => {
                 )}
               </AnimatePresence>
             </form>
+            )}
 
             {/* Progress Bar */}
             {isAnalyzing && (
