@@ -870,6 +870,10 @@ const Admin = () => {
             <N8NLessonsManager />
           </TabsContent>
 
+          <TabsContent value="analyzer-leads">
+            <AnalyzerLeadsManager />
+          </TabsContent>
+
           {/* Trial Requests Tab */}
           <TabsContent value="trial-requests">
             <TrialRequestsManager />
