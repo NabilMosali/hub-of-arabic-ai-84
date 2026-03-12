@@ -82,7 +82,7 @@ const AllAnalyzerLeadsManager = () => {
     if (websiteRes.error) toast({ title: 'خطأ', description: websiteRes.error.message, variant: 'destructive' });
     else setWebsiteLeads(websiteRes.data || []);
     if (socialRes.error) toast({ title: 'خطأ', description: socialRes.error.message, variant: 'destructive' });
-    else setSocialLeads((socialRes.data as Lead[]) || []);
+    else setSocialLeads((socialRes.data as unknown as Lead[]) || []);
     setLoading(false);
   };
 
