@@ -1817,6 +1817,57 @@ export type Database = {
         }
         Relationships: []
       }
+      social_analyzer_leads: {
+        Row: {
+          company_name: string
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          industry: string | null
+          phone: string
+        }
+        Insert: {
+          company_name: string
+          created_at?: string
+          email: string
+          full_name: string
+          id?: string
+          industry?: string | null
+          phone: string
+        }
+        Update: {
+          company_name?: string
+          created_at?: string
+          email?: string
+          full_name?: string
+          id?: string
+          industry?: string | null
+          phone?: string
+        }
+        Relationships: []
+      }
+      social_analyzer_usage: {
+        Row: {
+          created_at: string
+          id: string
+          platform: string | null
+          url: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          platform?: string | null
+          url: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          platform?: string | null
+          url?: string
+        }
+        Relationships: []
+      }
       tool_faqs: {
         Row: {
           answer: string
