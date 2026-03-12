@@ -100,6 +100,9 @@ verify_jwt = false
 [functions.analyze-website]
 verify_jwt = false
 
+[functions.analyze-social-media]
+verify_jwt = false
+
 [auth]
 enabled = true
 port = 54320

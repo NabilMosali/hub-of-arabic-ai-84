@@ -32,6 +32,7 @@ import AnnouncementsManager from '@/components/admin/AnnouncementsManager';
 import AgentResourcesManager from '@/components/admin/AgentResourcesManager';
 import N8NLessonsManager from '@/components/admin/N8NLessonsManager';
 import AnalyzerLeadsManager from '@/components/admin/AnalyzerLeadsManager';
+import AllAnalyzerLeadsManager from '@/components/admin/AllAnalyzerLeadsManager';
 import { useToast } from '@/hooks/use-toast';
 
 type UserProfile = {
@@ -871,7 +872,7 @@ const Admin = () => {
           </TabsContent>
 
           <TabsContent value="analyzer-leads">
-            <AnalyzerLeadsManager />
+            <AllAnalyzerLeadsManager />
           </TabsContent>
 
           {/* Trial Requests Tab */}

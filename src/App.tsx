@@ -49,6 +49,7 @@ import ChatbotDashboard from "./pages/ChatbotDashboard";
 import AutomationDashboard from "./pages/AutomationDashboard";
 import Announcements from "./pages/Announcements";
 import WebsiteAnalyzer from "./pages/WebsiteAnalyzer";
+import SocialMediaAnalyzer from "./pages/SocialMediaAnalyzer";
 import ChatAssistant from "./components/common/ChatAssistant";
 
 const queryClient = new QueryClient();
@@ -97,6 +98,7 @@ const App = () => (
                   <Route path="/image-studio" element={<AIImageStudio />} />
                   <Route path="/solutions" element={<BusinessSolutions />} />
                   <Route path="/website-analyzer" element={<WebsiteAnalyzer />} />
+                  <Route path="/social-media-analyzer" element={<SocialMediaAnalyzer />} />
                   <Route path="/chatbot-dashboard" element={<ChatbotDashboard />} />
                   <Route path="/automation-dashboard" element={<AutomationDashboard />} />
                   <Route path="/join" element={<Join />} />
