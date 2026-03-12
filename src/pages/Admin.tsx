@@ -872,7 +872,7 @@ const Admin = () => {
           </TabsContent>
 
           <TabsContent value="analyzer-leads">
-            <AnalyzerLeadsManager />
+            <AllAnalyzerLeadsManager />
           </TabsContent>
 
           {/* Trial Requests Tab */}
