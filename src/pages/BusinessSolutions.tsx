@@ -318,6 +318,31 @@ const BusinessSolutions = () => {
     }
   ];
 
+  const analyzerTools = [
+    {
+      icon: Globe,
+      title: isRTL ? 'محلل ظهور الموقع في AI' : 'AI Visibility Analyzer',
+      description: isRTL 
+        ? 'تحليل شامل لموقعك في محركات البحث وأنظمة الذكاء الاصطناعي - SEO, AEO, GEO, E-E-A-T'
+        : 'Comprehensive website analysis for search engines and AI systems',
+      link: '/website-analyzer',
+      badge: isRTL ? 'أداة مجانية' : 'Free Tool',
+      color: 'from-emerald-500 to-teal-500',
+      features: isRTL ? ['تحليل SEO', 'تحليل AEO', 'تحليل GEO', 'معايير E-E-A-T'] : ['SEO Analysis', 'AEO Analysis', 'GEO Analysis', 'E-E-A-T Standards']
+    },
+    {
+      icon: BarChart3,
+      title: isRTL ? 'محلل السوشيال ميديا الذكي' : 'Social Media Intelligence',
+      description: isRTL 
+        ? 'تحليل احترافي لأداء حسابات السوشيال ميديا - التفاعل، الجمهور، المحتوى، المنافسة'
+        : 'Professional social media performance analysis - engagement, audience, content, competition',
+      link: '/social-media-analyzer',
+      badge: isRTL ? 'جديد 🔥' : 'New 🔥',
+      color: 'from-pink-500 to-rose-500',
+      features: isRTL ? ['تحليل التفاعل', 'تحليل الجمهور', 'تحليل المحتوى', 'تحليل المنافسين'] : ['Engagement Analysis', 'Audience Analysis', 'Content Analysis', 'Competitor Analysis']
+    }
+  ];
+
   const benefits = [
     {
       icon: Zap,

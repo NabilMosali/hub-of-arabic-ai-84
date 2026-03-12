@@ -98,6 +98,7 @@ const App = () => (
                   <Route path="/image-studio" element={<AIImageStudio />} />
                   <Route path="/solutions" element={<BusinessSolutions />} />
                   <Route path="/website-analyzer" element={<WebsiteAnalyzer />} />
+                  <Route path="/social-media-analyzer" element={<SocialMediaAnalyzer />} />
                   <Route path="/chatbot-dashboard" element={<ChatbotDashboard />} />
                   <Route path="/automation-dashboard" element={<AutomationDashboard />} />
                   <Route path="/join" element={<Join />} />
