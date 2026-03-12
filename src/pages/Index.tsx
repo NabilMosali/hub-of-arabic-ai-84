@@ -595,6 +595,38 @@ const Index = () => {
         </div>
       </section>
 
+      {/* Social Media Analyzer CTA */}
+      <section className="py-16 bg-gradient-to-br from-pink-500/5 via-purple-500/5 to-primary/5">
+        <div className="container mx-auto px-4">
+          <div className="max-w-5xl mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Link to="/website-analyzer" className="block">
+                <Card className="h-full p-6 border-2 hover:border-primary/40 transition-all group cursor-pointer">
+                  <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <Globe className="h-7 w-7 text-white" />
+                  </div>
+                  <Badge className="mb-2 bg-primary/10 text-primary">{isRTL ? 'أداة مجانية' : 'Free Tool'}</Badge>
+                  <h3 className="text-xl font-bold mb-2">{isRTL ? 'محلل ظهور الموقع في AI' : 'AI Visibility Analyzer'}</h3>
+                  <p className="text-muted-foreground text-sm mb-4">{isRTL ? 'تحليل SEO • AEO • GEO • E-E-A-T' : 'SEO • AEO • GEO • E-E-A-T Analysis'}</p>
+                  <Button className="ai-button-primary w-full">{isRTL ? 'جرّب الآن' : 'Try Now'} <ArrowRight className="h-4 w-4 mr-2" /></Button>
+                </Card>
+              </Link>
+              <Link to="/social-media-analyzer" className="block">
+                <Card className="h-full p-6 border-2 hover:border-pink-500/40 transition-all group cursor-pointer">
+                  <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <TrendingUp className="h-7 w-7 text-white" />
+                  </div>
+                  <Badge className="mb-2 bg-pink-500/10 text-pink-600">{isRTL ? 'جديد 🔥' : 'New 🔥'}</Badge>
+                  <h3 className="text-xl font-bold mb-2">{isRTL ? 'محلل السوشيال ميديا الذكي' : 'Social Media Intelligence'}</h3>
+                  <p className="text-muted-foreground text-sm mb-4">{isRTL ? 'تحليل التفاعل • الجمهور • المحتوى • المنافسة' : 'Engagement • Audience • Content • Competition'}</p>
+                  <Button className="w-full bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white">{isRTL ? 'جرّب الآن' : 'Try Now'} <ArrowRight className="h-4 w-4 mr-2" /></Button>
+                </Card>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Vision & Mission Section */}
       <section className="py-16">
         <div className="container mx-auto px-4">
