@@ -139,6 +139,7 @@ Industry: ${industry || 'غير محدد'}
 Target Country: ${country || 'عالمي'}
 Competitors: ${competitors || 'غير محدد'}
 
+Data Collection Note: ${dataCollectionNote}
 Page Title: ${metadata.title || 'N/A'}
 Page Description: ${metadata.description || 'N/A'}
 
