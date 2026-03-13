@@ -329,6 +329,7 @@ ${truncatedHtml}
         metadata: {
           title: metadata.title,
           description: metadata.description,
+          dataCollectionNote,
         },
         analysis,
       }),
