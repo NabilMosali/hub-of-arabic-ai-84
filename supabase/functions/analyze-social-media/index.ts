@@ -41,34 +41,90 @@ Deno.serve(async (req) => {
 
     console.log('Scraping social profile:', formattedUrl, 'Platform:', platform);
 
-    // Scrape with Firecrawl
-    const scrapeResponse = await fetch('https://api.firecrawl.dev/v1/scrape', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${firecrawlKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        url: formattedUrl,
-        formats: ['markdown', 'html', 'links'],
-        onlyMainContent: false,
-        waitFor: 3000,
-      }),
-    });
+    let pageContent = '';
+    let pageHtml = '';
+    let metadata: Record<string, string> = {};
+    let dataCollectionNote = 'تم جمع بيانات مباشرة من الصفحة.';
 
-    const scrapeData = await scrapeResponse.json();
+    try {
+      // محاولة السحب المباشر للحساب
+      const scrapeResponse = await fetch('https://api.firecrawl.dev/v1/scrape', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${firecrawlKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          url: formattedUrl,
+          formats: ['markdown', 'html', 'links'],
+          onlyMainContent: false,
+          waitFor: 3000,
+        }),
+      });
 
-    if (!scrapeResponse.ok) {
-      console.error('Firecrawl error:', scrapeData);
-      return new Response(
-        JSON.stringify({ success: false, error: scrapeData.error || 'Failed to scrape profile' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      const scrapeData = await scrapeResponse.json();
+
+      if (!scrapeResponse.ok) {
+        const scrapeError = scrapeData?.error || 'Failed to scrape profile';
+        const isUnsupportedSite = /do not support this site|unsupported/i.test(scrapeError);
+
+        if (!isUnsupportedSite) {
+          console.error('Firecrawl error:', scrapeData);
+          return new Response(
+            JSON.stringify({ success: false, error: scrapeError }),
+            { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+
+        console.warn('Direct scrape unsupported. Falling back to search context.');
+        dataCollectionNote = 'تعذر الوصول المباشر للحساب من المصدر، وتم الاعتماد على سياق بحث عام وتحليل تقديري.';
+
+        const searchResponse = await fetch('https://api.firecrawl.dev/v1/search', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${firecrawlKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            query: `${platform} profile ${formattedUrl}`,
+            limit: 5,
+          }),
+        });
+
+        const searchData = await searchResponse.json();
+        const results = Array.isArray(searchData?.data) ? searchData.data : [];
+
+        if (searchResponse.ok && results.length > 0) {
+          pageContent = results
+            .map((item: any) => `- ${item.title || ''}\n${item.description || ''}\n${item.url || ''}`)
+            .join('\n\n')
+            .substring(0, 10000);
+
+          metadata = {
+            title: `Social profile context for ${platform}`,
+            description: `Fallback search results for ${formattedUrl}`,
+          };
+        } else {
+          pageContent = `Profile URL: ${formattedUrl}\nPlatform: ${platform}\nIndustry: ${industry || 'غير محدد'}\nCountry: ${country || 'غير محدد'}`;
+          metadata = {
+            title: `Limited context for ${platform}`,
+            description: 'No scrape/search data available, AI estimate mode',
+          };
+        }
+      } else {
+        pageContent = scrapeData.data?.markdown || scrapeData.markdown || '';
+        pageHtml = scrapeData.data?.html || scrapeData.html || '';
+        metadata = scrapeData.data?.metadata || scrapeData.metadata || {};
+      }
+    } catch (scrapeError) {
+      console.error('Scrape fallback error:', scrapeError);
+      dataCollectionNote = 'حدث خطأ أثناء جلب البيانات، وتم الاعتماد على تحليل تقديري مبني على المدخلات فقط.';
+      pageContent = `Profile URL: ${formattedUrl}\nPlatform: ${platform}\nIndustry: ${industry || 'غير محدد'}\nCountry: ${country || 'غير محدد'}`;
+      metadata = {
+        title: `Estimated analysis for ${platform}`,
+        description: 'Analysis based on input context only',
+      };
     }
-
-    const pageContent = scrapeData.data?.markdown || scrapeData.markdown || '';
-    const pageHtml = scrapeData.data?.html || scrapeData.html || '';
-    const metadata = scrapeData.data?.metadata || scrapeData.metadata || {};
 
     const truncatedContent = pageContent.substring(0, 10000);
     const truncatedHtml = pageHtml.substring(0, 6000);
