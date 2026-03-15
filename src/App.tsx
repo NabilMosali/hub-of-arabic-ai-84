@@ -50,6 +50,7 @@ import AutomationDashboard from "./pages/AutomationDashboard";
 import Announcements from "./pages/Announcements";
 import WebsiteAnalyzer from "./pages/WebsiteAnalyzer";
 import SocialMediaAnalyzer from "./pages/SocialMediaAnalyzer";
+import MediaBuyer from "./pages/MediaBuyer";
 import ChatAssistant from "./components/common/ChatAssistant";
 
 const queryClient = new QueryClient();
