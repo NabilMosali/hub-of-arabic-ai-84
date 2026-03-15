@@ -50,6 +50,7 @@ import AutomationDashboard from "./pages/AutomationDashboard";
 import Announcements from "./pages/Announcements";
 import WebsiteAnalyzer from "./pages/WebsiteAnalyzer";
 import SocialMediaAnalyzer from "./pages/SocialMediaAnalyzer";
+import MediaBuyer from "./pages/MediaBuyer";
 import ChatAssistant from "./components/common/ChatAssistant";
 
 const queryClient = new QueryClient();
@@ -99,6 +100,7 @@ const App = () => (
                   <Route path="/solutions" element={<BusinessSolutions />} />
                   <Route path="/website-analyzer" element={<WebsiteAnalyzer />} />
                   <Route path="/social-media-analyzer" element={<SocialMediaAnalyzer />} />
+                  <Route path="/media-buyer" element={<MediaBuyer />} />
                   <Route path="/chatbot-dashboard" element={<ChatbotDashboard />} />
                   <Route path="/automation-dashboard" element={<AutomationDashboard />} />
                   <Route path="/join" element={<Join />} />

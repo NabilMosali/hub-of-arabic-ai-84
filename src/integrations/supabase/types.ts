@@ -1202,6 +1202,36 @@ export type Database = {
         }
         Relationships: []
       }
+      media_buyer_leads: {
+        Row: {
+          company_name: string
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          industry: string | null
+          phone: string
+        }
+        Insert: {
+          company_name: string
+          created_at?: string
+          email: string
+          full_name: string
+          id?: string
+          industry?: string | null
+          phone: string
+        }
+        Update: {
+          company_name?: string
+          created_at?: string
+          email?: string
+          full_name?: string
+          id?: string
+          industry?: string | null
+          phone?: string
+        }
+        Relationships: []
+      }
       n8n_lessons: {
         Row: {
           category: string | null

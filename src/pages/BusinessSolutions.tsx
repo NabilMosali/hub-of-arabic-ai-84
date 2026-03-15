@@ -340,6 +340,17 @@ const BusinessSolutions = () => {
       badge: isRTL ? 'جديد 🔥' : 'New 🔥',
       color: 'from-pink-500 to-rose-500',
       features: isRTL ? ['تحليل التفاعل', 'تحليل الجمهور', 'تحليل المحتوى', 'تحليل المنافسين'] : ['Engagement Analysis', 'Audience Analysis', 'Content Analysis', 'Competitor Analysis']
+    },
+    {
+      icon: Target,
+      title: isRTL ? 'AI Media Buyer - مخطط الحملات' : 'AI Media Buyer',
+      description: isRTL 
+        ? 'تخطيط حملات إعلانية احترافية بالذكاء الاصطناعي - تحليل الجمهور، توزيع الميزانية، محاكاة الأداء'
+        : 'AI-powered ad campaign planning - audience analysis, budget allocation, performance simulation',
+      link: '/media-buyer',
+      badge: isRTL ? 'جديد 🔥' : 'New 🔥',
+      color: 'from-orange-500 to-yellow-500',
+      features: isRTL ? ['تحليل الجمهور', 'توزيع الميزانية', 'محاكاة الأداء', 'استراتيجيات إبداعية'] : ['Audience Analysis', 'Budget Allocation', 'Performance Simulation', 'Creative Strategy']
     }
   ];
 
@@ -746,7 +757,7 @@ const BusinessSolutions = () => {
           </div>
 
           {/* Analyzer Tools CTAs */}
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
             {analyzerTools.map((tool, index) => (
               <Card key={index} className="border-2 border-primary/20 overflow-hidden hover:border-primary/40 transition-colors">
                 <div className={`h-2 bg-gradient-to-r ${tool.color}`} />
