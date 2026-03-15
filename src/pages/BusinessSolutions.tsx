@@ -757,7 +757,7 @@ const BusinessSolutions = () => {
           </div>
 
           {/* Analyzer Tools CTAs */}
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
             {analyzerTools.map((tool, index) => (
               <Card key={index} className="border-2 border-primary/20 overflow-hidden hover:border-primary/40 transition-colors">
                 <div className={`h-2 bg-gradient-to-r ${tool.color}`} />
