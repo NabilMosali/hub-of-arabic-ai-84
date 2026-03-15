@@ -340,6 +340,17 @@ const BusinessSolutions = () => {
       badge: isRTL ? 'جديد 🔥' : 'New 🔥',
       color: 'from-pink-500 to-rose-500',
       features: isRTL ? ['تحليل التفاعل', 'تحليل الجمهور', 'تحليل المحتوى', 'تحليل المنافسين'] : ['Engagement Analysis', 'Audience Analysis', 'Content Analysis', 'Competitor Analysis']
+    },
+    {
+      icon: Target,
+      title: isRTL ? 'AI Media Buyer - مخطط الحملات' : 'AI Media Buyer',
+      description: isRTL 
+        ? 'تخطيط حملات إعلانية احترافية بالذكاء الاصطناعي - تحليل الجمهور، توزيع الميزانية، محاكاة الأداء'
+        : 'AI-powered ad campaign planning - audience analysis, budget allocation, performance simulation',
+      link: '/media-buyer',
+      badge: isRTL ? 'جديد 🔥' : 'New 🔥',
+      color: 'from-orange-500 to-yellow-500',
+      features: isRTL ? ['تحليل الجمهور', 'توزيع الميزانية', 'محاكاة الأداء', 'استراتيجيات إبداعية'] : ['Audience Analysis', 'Budget Allocation', 'Performance Simulation', 'Creative Strategy']
     }
   ];
 

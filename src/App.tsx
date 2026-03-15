@@ -100,6 +100,7 @@ const App = () => (
                   <Route path="/solutions" element={<BusinessSolutions />} />
                   <Route path="/website-analyzer" element={<WebsiteAnalyzer />} />
                   <Route path="/social-media-analyzer" element={<SocialMediaAnalyzer />} />
+                  <Route path="/media-buyer" element={<MediaBuyer />} />
                   <Route path="/chatbot-dashboard" element={<ChatbotDashboard />} />
                   <Route path="/automation-dashboard" element={<AutomationDashboard />} />
                   <Route path="/join" element={<Join />} />
