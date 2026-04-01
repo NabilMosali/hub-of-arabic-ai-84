@@ -974,6 +974,50 @@ const Index = () => {
         </div>
       </section>
 
+      {/* AI Agents Platform CTA */}
+      <section className="py-16 bg-gradient-to-br from-purple-500/5 via-primary/5 to-pink-500/5">
+        <div className="container mx-auto px-4">
+          <div className="max-w-5xl mx-auto">
+            <div className="text-center mb-10">
+              <Badge className="mb-4 bg-purple-500/10 text-purple-500 border-purple-500/20 text-sm px-4 py-1">
+                <Bot className="h-4 w-4 mr-2" />
+                {isRTL ? 'جديد - منصة وكلاء الذكاء الاصطناعي' : 'New - AI Agents Platform'}
+              </Badge>
+              <h2 className="heading-lg mb-4">
+                {isRTL ? 'ابنِ وكيل ذكاء اصطناعي لعملك' : 'Build an AI Agent for Your Business'}
+              </h2>
+              <p className="text-muted-foreground text-lg max-w-3xl mx-auto mb-8">
+                {isRTL 
+                  ? 'أنشئ وكلاء ذكاء اصطناعي للرد على العملاء، جمع البيانات، تشغيل الأتمتة، والنشر عبر الموقع وواتساب وتيليجرام'
+                  : 'Create AI agents to respond to customers, collect data, run automations, and deploy across website, WhatsApp, and Telegram'}
+              </p>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+              {[
+                { icon: '🤖', title: isRTL ? 'دعم العملاء' : 'Customer Support' },
+                { icon: '📈', title: isRTL ? 'توليد العملاء' : 'Lead Generation' },
+                { icon: '🛒', title: isRTL ? 'مساعد التسوق' : 'Shopping Assistant' },
+                { icon: '📅', title: isRTL ? 'حجز المواعيد' : 'Appointment Booking' },
+              ].map((item, i) => (
+                <div key={i} className="ai-card text-center p-4 hover:scale-105 transition-transform">
+                  <div className="text-3xl mb-2">{item.icon}</div>
+                  <p className="font-medium text-sm">{item.title}</p>
+                </div>
+              ))}
+            </div>
+            <div className="text-center">
+              <Link to="/ai-agents-platform">
+                <Button className="ai-button-primary text-lg px-8 py-4 group bg-gradient-to-r from-purple-600 to-primary">
+                  <Bot className="h-5 w-5 mr-2" />
+                  {isRTL ? 'ابدأ بناء وكيلك الذكي' : 'Start Building Your AI Agent'}
+                  <ArrowRight className="w-5 h-5 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Automation Overview Section */}
       <section className="py-16">
         <div className="container mx-auto px-4">
