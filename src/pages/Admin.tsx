@@ -879,6 +879,10 @@ const Admin = () => {
             <AllAnalyzerLeadsManager />
           </TabsContent>
 
+          <TabsContent value="agent-platform-leads">
+            <AgentPlatformLeadsManager />
+          </TabsContent>
+
           {/* Trial Requests Tab */}
           <TabsContent value="trial-requests">
             <TrialRequestsManager />
