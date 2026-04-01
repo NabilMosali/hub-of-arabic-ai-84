@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      agent_platform_leads: {
+        Row: {
+          agent_type: string | null
+          company_name: string
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          phone: string
+        }
+        Insert: {
+          agent_type?: string | null
+          company_name: string
+          created_at?: string
+          email: string
+          full_name: string
+          id?: string
+          phone: string
+        }
+        Update: {
+          agent_type?: string | null
+          company_name?: string
+          created_at?: string
+          email?: string
+          full_name?: string
+          id?: string
+          phone?: string
+        }
+        Relationships: []
+      }
       agent_resources: {
         Row: {
           category: string | null

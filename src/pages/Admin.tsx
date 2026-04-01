@@ -33,6 +33,7 @@ import AgentResourcesManager from '@/components/admin/AgentResourcesManager';
 import N8NLessonsManager from '@/components/admin/N8NLessonsManager';
 import AnalyzerLeadsManager from '@/components/admin/AnalyzerLeadsManager';
 import AllAnalyzerLeadsManager from '@/components/admin/AllAnalyzerLeadsManager';
+import AgentPlatformLeadsManager from '@/components/admin/AgentPlatformLeadsManager';
 import { useToast } from '@/hooks/use-toast';
 
 type UserProfile = {
@@ -395,6 +396,10 @@ const Admin = () => {
             <TabsTrigger value="analyzer-leads" className="flex items-center gap-1 text-xs lg:text-sm py-2">
               <Globe className="h-4 w-4" />
               <span className="hidden lg:inline">محلل المواقع</span>
+            </TabsTrigger>
+            <TabsTrigger value="agent-platform-leads" className="flex items-center gap-1 text-xs lg:text-sm py-2">
+              <Cpu className="h-4 w-4" />
+              <span className="hidden lg:inline">منصة الوكلاء</span>
             </TabsTrigger>
           </TabsList>
 
@@ -873,6 +878,10 @@ const Admin = () => {
 
           <TabsContent value="analyzer-leads">
             <AllAnalyzerLeadsManager />
+          </TabsContent>
+
+          <TabsContent value="agent-platform-leads">
+            <AgentPlatformLeadsManager />
           </TabsContent>
 
           {/* Trial Requests Tab */}
