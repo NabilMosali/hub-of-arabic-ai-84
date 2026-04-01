@@ -33,6 +33,7 @@ import AgentResourcesManager from '@/components/admin/AgentResourcesManager';
 import N8NLessonsManager from '@/components/admin/N8NLessonsManager';
 import AnalyzerLeadsManager from '@/components/admin/AnalyzerLeadsManager';
 import AllAnalyzerLeadsManager from '@/components/admin/AllAnalyzerLeadsManager';
+import AgentPlatformLeadsManager from '@/components/admin/AgentPlatformLeadsManager';
 import { useToast } from '@/hooks/use-toast';
 
 type UserProfile = {
