@@ -396,6 +396,10 @@ const Admin = () => {
               <Globe className="h-4 w-4" />
               <span className="hidden lg:inline">محلل المواقع</span>
             </TabsTrigger>
+            <TabsTrigger value="agent-platform-leads" className="flex items-center gap-1 text-xs lg:text-sm py-2">
+              <Cpu className="h-4 w-4" />
+              <span className="hidden lg:inline">منصة الوكلاء</span>
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview">
