@@ -198,7 +198,7 @@ const AIAgentsPlatform = () => {
     }
   };
 
-  const streamChat = useCallback(async (messages: ChatMessage[], category: string, templateTitle: string) => {
+  const streamChat = useCallback(async (messages: ChatMessage[], category: string, templateTitle: string, agentId?: string) => {
     setIsStreaming(true);
     const controller = new AbortController();
     abortControllerRef.current = controller;
@@ -211,7 +211,7 @@ const AIAgentsPlatform = () => {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
         },
-        body: JSON.stringify({ messages, category, templateTitle }),
+        body: JSON.stringify({ messages, category, templateTitle, agentId }),
         signal: controller.signal,
       });
 
@@ -265,7 +265,7 @@ const AIAgentsPlatform = () => {
     const newMessages = [...chatMessages, userMsg];
     setChatMessages(newMessages);
     setUserInput('');
-    streamChat(newMessages, tryAgent.category, tryAgent.title);
+    streamChat(newMessages, tryAgent.category, tryAgent.title, tryAgent.id);
   }, [userInput, isStreaming, tryAgent, chatMessages, streamChat]);
 
   const handleTryAgent = (agent: typeof agentTemplates[0]) => {
