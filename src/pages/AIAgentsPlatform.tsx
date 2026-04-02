@@ -265,7 +265,7 @@ const AIAgentsPlatform = () => {
     const newMessages = [...chatMessages, userMsg];
     setChatMessages(newMessages);
     setUserInput('');
-    streamChat(newMessages, tryAgent.category, tryAgent.title);
+    streamChat(newMessages, tryAgent.category, tryAgent.title, tryAgent.id);
   }, [userInput, isStreaming, tryAgent, chatMessages, streamChat]);
 
   const handleTryAgent = (agent: typeof agentTemplates[0]) => {
