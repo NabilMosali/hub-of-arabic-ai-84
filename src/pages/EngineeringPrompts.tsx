@@ -35,6 +35,11 @@ const EngineeringPrompts = () => {
     { id: 'محادثة', name: 'المحادثة', nameEn: 'Conversation', icon: MessageSquare, color: 'bg-pink-500' },
     { id: 'صور', name: 'توليد الصور', nameEn: 'Image Generation', icon: Image, color: 'bg-purple-500' },
     { id: 'فيديو', name: 'الفيديو', nameEn: 'Video', icon: Video, color: 'bg-red-500' },
+    { id: 'تصميم', name: 'التصميم', nameEn: 'Design', icon: PenTool, color: 'bg-rose-500' },
+    { id: 'ترجمة', name: 'الترجمة', nameEn: 'Translation', icon: MessageSquare, color: 'bg-teal-500' },
+    { id: 'بيانات', name: 'تحليل البيانات', nameEn: 'Data Analysis', icon: BarChart3, color: 'bg-emerald-500' },
+    { id: 'SEO', name: 'تحسين SEO', nameEn: 'SEO', icon: TrendingUp, color: 'bg-lime-500' },
+    { id: 'سوشيال', name: 'السوشيال ميديا', nameEn: 'Social Media', icon: MessageSquare, color: 'bg-sky-500' },
   ];
 
   const modelTypes = [
