@@ -218,7 +218,7 @@ const systemPrompts: Record<string, string> = {
 أجب بالعربية بأسلوب أكاديمي ومنظم.`,
 };
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
