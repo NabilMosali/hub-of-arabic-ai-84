@@ -21,8 +21,8 @@ Deno.serve(async (req) => {
       });
     }
 
-    const GEMINI_API_KEY = Deno.env.get('GEMINI_API_KEY');
-    if (!GEMINI_API_KEY) throw new Error('GEMINI_API_KEY not configured');
+    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
+    if (!LOVABLE_API_KEY) throw new Error('LOVABLE_API_KEY not configured');
 
     const prompt = `أنت خبير Media Buying واستراتيجي تسويق رقمي عالمي المستوى. حلل البيانات التالية وأنشئ خطة حملة إعلانية احترافية ومفصلة.
 
@@ -60,8 +60,7 @@ Deno.serve(async (req) => {
   ],
   "performanceNotes": "ملاحظات إضافية حول الأداء المتوقع",
   "budgetAllocation": [
-    {"channel": "اسم القناة أو المنصة", "percentage": رقم, "reason": "سبب التوزيع"},
-    ...
+    {"channel": "اسم القناة أو المنصة", "percentage": رقم, "reason": "سبب التوزيع"}
   ],
   "budgetNotes": "ملاحظات حول توزيع الميزانية",
   "strategy": {
@@ -76,45 +75,47 @@ Deno.serve(async (req) => {
     "visualConcepts": "وصف للمفاهيم البصرية المقترحة"
   },
   "optimizationTips": [
-    {"title": "عنوان التوصية", "description": "شرح مفصل", "priority": "high|medium|low"},
-    ...
+    {"title": "عنوان التوصية", "description": "شرح مفصل", "priority": "high|medium|low"}
   ]
 }
 
 مهم جداً: أرجع JSON صالح فقط بدون أي نص إضافي أو markdown.`;
 
-    const geminiResponse = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.7,
-            maxOutputTokens: 8192,
-            responseMimeType: 'application/json',
-          },
-        }),
-      }
-    );
+    const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'google/gemini-2.5-flash',
+        messages: [{ role: 'user', content: prompt }],
+        temperature: 0.7,
+        max_tokens: 8192,
+      }),
+    });
 
-    if (!geminiResponse.ok) {
-      const errText = await geminiResponse.text();
-      console.error('Gemini API error:', errText);
-      throw new Error('AI analysis failed');
+    if (!aiResponse.ok) {
+      const errText = await aiResponse.text();
+      console.error('AI Gateway error:', aiResponse.status, errText);
+      const errMsg = aiResponse.status === 429 ? 'Rate limit exceeded, try again later' :
+                     aiResponse.status === 402 ? 'AI credits exhausted' : 'AI analysis failed';
+      return new Response(JSON.stringify({ success: false, error: errMsg }), {
+        status: aiResponse.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
     }
 
-    const geminiData = await geminiResponse.json();
-    const responseText = geminiData.candidates?.[0]?.content?.parts?.[0]?.text;
+    const aiData = await aiResponse.json();
+    const responseText = aiData.choices?.[0]?.message?.content;
     
     if (!responseText) throw new Error('Empty AI response');
 
     let analysis;
     try {
-      analysis = JSON.parse(responseText);
+      let content = responseText.trim();
+      content = content.replace(/^```json\s*/, '').replace(/```\s*$/, '').trim();
+      analysis = JSON.parse(content);
     } catch {
-      // Try to extract JSON from response
       const jsonMatch = responseText.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
         analysis = JSON.parse(jsonMatch[0]);
