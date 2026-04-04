@@ -35,6 +35,11 @@ const EngineeringPrompts = () => {
     { id: 'محادثة', name: 'المحادثة', nameEn: 'Conversation', icon: MessageSquare, color: 'bg-pink-500' },
     { id: 'صور', name: 'توليد الصور', nameEn: 'Image Generation', icon: Image, color: 'bg-purple-500' },
     { id: 'فيديو', name: 'الفيديو', nameEn: 'Video', icon: Video, color: 'bg-red-500' },
+    { id: 'تصميم', name: 'التصميم', nameEn: 'Design', icon: PenTool, color: 'bg-rose-500' },
+    { id: 'ترجمة', name: 'الترجمة', nameEn: 'Translation', icon: MessageSquare, color: 'bg-teal-500' },
+    { id: 'بيانات', name: 'تحليل البيانات', nameEn: 'Data Analysis', icon: BarChart3, color: 'bg-emerald-500' },
+    { id: 'SEO', name: 'تحسين SEO', nameEn: 'SEO', icon: TrendingUp, color: 'bg-lime-500' },
+    { id: 'سوشيال', name: 'السوشيال ميديا', nameEn: 'Social Media', icon: MessageSquare, color: 'bg-sky-500' },
   ];
 
   const modelTypes = [
@@ -526,6 +531,82 @@ const EngineeringPrompts = () => {
               </Button>
             </div>
           )}
+        </div>
+      </section>
+
+      {/* Services & Tools Section */}
+      <section className="py-16 bg-gradient-to-b from-background to-muted/30">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">
+              {language === 'ar' ? '🛠️ خدمات هندسة الأوامر' : '🛠️ Prompt Engineering Services'}
+            </h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              {language === 'ar' 
+                ? 'مجموعة متكاملة من الأدوات الذكية لإنشاء وتحسين وتقييم أوامر الذكاء الاصطناعي'
+                : 'A complete suite of smart tools to create, improve, and evaluate AI prompts'}
+            </p>
+          </div>
+          
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            {[
+              { 
+                icon: Wand2, title: language === 'ar' ? 'مولّد الأوامر الذكي' : 'Smart Prompt Maker',
+                desc: language === 'ar' ? 'حوّل أفكارك إلى أوامر احترافية خلال ثوانٍ' : 'Transform ideas into professional prompts',
+                color: 'from-violet-500 to-purple-600', link: '/prompt-maker'
+              },
+              {
+                icon: Sparkles, title: language === 'ar' ? 'أدوات متقدمة' : 'Advanced Tools',
+                desc: language === 'ar' ? 'فحص، تحسين، تقييم، وتكييف الأوامر' : 'Check, improve, score & adapt prompts',
+                color: 'from-emerald-500 to-teal-600', link: '/prompt-services'
+              },
+              {
+                icon: FileText, title: language === 'ar' ? 'حزم البرومبتات' : 'Prompt Packs',
+                desc: language === 'ar' ? 'مجموعات جاهزة من أوامر احترافية مُصنّفة' : 'Curated professional prompt collections',
+                color: 'from-amber-500 to-orange-600', link: '/prompt-packs'
+              },
+              {
+                icon: Image, title: language === 'ar' ? 'استوديو الصور' : 'Image Studio',
+                desc: language === 'ar' ? 'إنشاء صور احترافية بالذكاء الاصطناعي' : 'Create professional AI images',
+                color: 'from-pink-500 to-rose-600', link: '/image-studio'
+              },
+            ].map((service, idx) => (
+              <Link key={idx} to={service.link}>
+                <Card className="h-full group hover:shadow-xl transition-all duration-300 hover:scale-[1.02] border-2 hover:border-primary/30 cursor-pointer">
+                  <CardContent className="p-6 text-center">
+                    <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${service.color} flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform`}>
+                      <service.icon className="h-8 w-8 text-white" />
+                    </div>
+                    <h3 className="font-bold text-lg mb-2">{service.title}</h3>
+                    <p className="text-sm text-muted-foreground">{service.desc}</p>
+                    <div className="mt-4 flex items-center justify-center gap-2 text-primary text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+                      {language === 'ar' ? 'جرّب الآن' : 'Try Now'}
+                      <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            ))}
+          </div>
+
+          {/* Additional Tools Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            {[
+              { icon: FileText, label: language === 'ar' ? 'أدوات النصوص' : 'Text Tools', link: '/text-tools', color: 'text-blue-500' },
+              { icon: Image, label: language === 'ar' ? 'أدوات الصور' : 'Image Tools', link: '/image-tools', color: 'text-purple-500' },
+              { icon: Video, label: language === 'ar' ? 'أدوات الفيديو' : 'Video Tools', link: '/video-tools', color: 'text-red-500' },
+              { icon: Briefcase, label: language === 'ar' ? 'أدوات المنتجات' : 'Product Tools', link: '/product-tools', color: 'text-emerald-500' },
+              { icon: BarChart3, label: language === 'ar' ? 'محلل المواقع' : 'Website Analyzer', link: '/website-analyzer', color: 'text-cyan-500' },
+              { icon: TrendingUp, label: language === 'ar' ? 'محلل السوشيال' : 'Social Analyzer', link: '/social-media-analyzer', color: 'text-pink-500' },
+            ].map((tool, idx) => (
+              <Link key={idx} to={tool.link}>
+                <Button variant="outline" className="w-full h-auto py-4 flex flex-col gap-2 hover:border-primary/50 hover:bg-primary/5">
+                  <tool.icon className={`h-5 w-5 ${tool.color}`} />
+                  <span className="text-xs font-medium">{tool.label}</span>
+                </Button>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
