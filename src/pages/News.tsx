@@ -55,12 +55,14 @@ const News = () => {
   };
 
   const categories = [
-    { id: 'all', ar: 'جميع الأخبار', en: 'All News' },
-    { id: 'products', ar: 'تحديثات المنتجات', en: 'Product Updates' },
-    { id: 'models', ar: 'نماذج جديدة', en: 'New Models' },
-    { id: 'policies', ar: 'سياسات وقوانين', en: 'Policies & Laws' },
-    { id: 'investments', ar: 'استثمارات', en: 'Investments' },
-    { id: 'opensource', ar: 'مفتوح المصدر', en: 'Open Source' }
+    { id: 'all', ar: 'جميع الأخبار', en: 'All News', icon: Newspaper },
+    { id: 'products', ar: 'تحديثات المنتجات', en: 'Product Updates', icon: Sparkles },
+    { id: 'models', ar: 'نماذج جديدة', en: 'New Models', icon: Cpu },
+    { id: 'policies', ar: 'سياسات وقوانين', en: 'Policies & Laws', icon: Building2 },
+    { id: 'investments', ar: 'استثمارات', en: 'Investments', icon: BarChart3 },
+    { id: 'opensource', ar: 'مفتوح المصدر', en: 'Open Source', icon: Globe },
+    { id: 'research', ar: 'أبحاث', en: 'Research', icon: BookOpen },
+    { id: 'startups', ar: 'شركات ناشئة', en: 'Startups', icon: TrendingUp },
   ];
 
   const filteredNews = newsItems.filter(news => {
