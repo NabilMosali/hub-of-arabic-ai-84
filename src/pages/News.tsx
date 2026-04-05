@@ -134,26 +134,50 @@ const News = () => {
         </div>
       </section>
 
+      {/* Stats Bar */}
+      <section className="py-4 border-b border-border bg-muted/30">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-center gap-8 text-sm text-muted-foreground">
+            <div className="flex items-center gap-2">
+              <Newspaper className="h-4 w-4 text-primary" />
+              <span>{newsItems.length} {isRTL ? 'خبر' : 'articles'}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <TrendingUp className="h-4 w-4 text-yellow-500" />
+              <span>{newsItems.filter(n => n.trending).length} {isRTL ? 'رائج' : 'trending'}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Globe className="h-4 w-4 text-green-500" />
+              <span>{new Set(newsItems.map(n => n.source)).size} {isRTL ? 'مصدر' : 'sources'}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Categories Filter - Horizontal Scrollable */}
       <section className="py-6 border-b border-border sticky top-0 bg-background/95 backdrop-blur-sm z-40">
         <div className="container mx-auto px-4">
           <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">
             <Filter className="h-5 w-5 text-muted-foreground flex-shrink-0" />
-            {categories.map((category) => (
-              <Button
-                key={category.id}
-                variant={selectedCategory === category.id ? "default" : "outline"}
-                size="sm"
-                onClick={() => setSelectedCategory(category.id)}
-                className={`flex-shrink-0 rounded-full transition-all ${
-                  selectedCategory === category.id 
-                    ? 'bg-primary text-primary-foreground shadow-lg' 
-                    : 'hover:bg-muted'
-                }`}
-              >
-                {isRTL ? category.ar : category.en}
-              </Button>
-            ))}
+            {categories.map((category) => {
+              const Icon = category.icon;
+              return (
+                <Button
+                  key={category.id}
+                  variant={selectedCategory === category.id ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setSelectedCategory(category.id)}
+                  className={`flex-shrink-0 rounded-full transition-all gap-1.5 ${
+                    selectedCategory === category.id 
+                      ? 'bg-primary text-primary-foreground shadow-lg' 
+                      : 'hover:bg-muted'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {isRTL ? category.ar : category.en}
+                </Button>
+              );
+            })}
           </div>
         </div>
       </section>
