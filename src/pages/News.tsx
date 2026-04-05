@@ -301,6 +301,36 @@ const News = () => {
           )}
         </div>
       </section>
+      {/* CTA Section - Blog & Articles */}
+      <section className="py-16 bg-gradient-to-br from-primary/5 via-muted/30 to-background border-t border-border/50">
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto text-center">
+            <h2 className="text-3xl md:text-4xl font-bold gradient-text mb-4">
+              {isRTL ? 'اقرأ مقالاتنا المتخصصة' : 'Read Our Specialized Articles'}
+            </h2>
+            <p className="text-lg text-muted-foreground mb-8">
+              {isRTL 
+                ? 'استكشف مدونتنا الشاملة للمقالات المتعمقة في الذكاء الاصطناعي والتعلم الآلي'
+                : 'Explore our comprehensive blog for in-depth AI and machine learning articles'
+              }
+            </p>
+            <div className="flex items-center justify-center gap-4 flex-wrap">
+              <Button asChild size="lg" className="ai-button-primary">
+                <Link to="/blog">
+                  <BookOpen className="h-5 w-5" />
+                  {isRTL ? 'تصفح المدونة' : 'Browse Blog'}
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="lg">
+                <Link to="/articles">
+                  <Newspaper className="h-5 w-5" />
+                  {isRTL ? 'جميع المقالات' : 'All Articles'}
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 };
