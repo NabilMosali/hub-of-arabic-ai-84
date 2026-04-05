@@ -355,6 +355,28 @@ const Blog = () => {
           )}
         </div>
       </section>
+      {/* CTA - News Section */}
+      <section className="py-16 bg-gradient-to-br from-primary/5 via-muted/30 to-background border-t border-border/50">
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto text-center">
+            <h2 className="text-3xl md:text-4xl font-bold gradient-text mb-4">
+              {isRTL ? 'تابع آخر أخبار الذكاء الاصطناعي' : 'Follow the Latest AI News'}
+            </h2>
+            <p className="text-lg text-muted-foreground mb-8">
+              {isRTL 
+                ? 'اطلع على أحدث الأخبار والتطورات من أهم المصادر العالمية في مجال الذكاء الاصطناعي'
+                : 'Stay updated with the latest developments from top global AI sources'
+              }
+            </p>
+            <Button asChild size="lg" className="ai-button-primary">
+              <Link to="/news">
+                <Newspaper className="h-5 w-5" />
+                {isRTL ? 'تصفح الأخبار' : 'Browse News'}
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </section>
     </div>
   );
 };
