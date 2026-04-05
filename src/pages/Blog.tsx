@@ -79,7 +79,11 @@ const Blog = () => {
     { ar: 'الألعاب والترفيه', en: 'Gaming & Entertainment', value: 'الألعاب والترفيه' },
     { ar: 'البيانات والخوارزميات', en: 'Data & Algorithms', value: 'البيانات والخوارزميات' },
     { ar: 'الشبكات العصبية', en: 'Neural Networks', value: 'الشبكات العصبية' },
-    { ar: 'الذكاء الاصطناعي الأخلاقي', en: 'Ethical AI', value: 'الذكاء الاصطناعي الأخلاقي' }
+    { ar: 'الذكاء الاصطناعي الأخلاقي', en: 'Ethical AI', value: 'الذكاء الاصطناعي الأخلاقي' },
+    { ar: 'الذكاء الاصطناعي التوليدي', en: 'Generative AI', value: 'الذكاء الاصطناعي التوليدي' },
+    { ar: 'الأمن السيبراني', en: 'Cybersecurity AI', value: 'الأمن السيبراني' },
+    { ar: 'الرعاية الصحية', en: 'Healthcare AI', value: 'الرعاية الصحية' },
+    { ar: 'التعليم الذكي', en: 'AI in Education', value: 'التعليم الذكي' },
   ];
 
   const totalPages = Math.ceil(totalArticles / ARTICLES_PER_PAGE);
