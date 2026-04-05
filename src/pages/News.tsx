@@ -3,11 +3,12 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { TrendingUp, Clock, Search, Filter } from 'lucide-react';
+import { TrendingUp, Clock, Search, Filter, Newspaper, Share2, BarChart3, Globe, Cpu, Building2, BookOpen, Sparkles } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
 import NewsCard from '@/components/common/NewsCard';
+import { Link } from 'react-router-dom';
 
 const News = () => {
   const { t, isRTL } = useLanguage();
@@ -54,12 +55,14 @@ const News = () => {
   };
 
   const categories = [
-    { id: 'all', ar: 'جميع الأخبار', en: 'All News' },
-    { id: 'products', ar: 'تحديثات المنتجات', en: 'Product Updates' },
-    { id: 'models', ar: 'نماذج جديدة', en: 'New Models' },
-    { id: 'policies', ar: 'سياسات وقوانين', en: 'Policies & Laws' },
-    { id: 'investments', ar: 'استثمارات', en: 'Investments' },
-    { id: 'opensource', ar: 'مفتوح المصدر', en: 'Open Source' }
+    { id: 'all', ar: 'جميع الأخبار', en: 'All News', icon: Newspaper },
+    { id: 'products', ar: 'تحديثات المنتجات', en: 'Product Updates', icon: Sparkles },
+    { id: 'models', ar: 'نماذج جديدة', en: 'New Models', icon: Cpu },
+    { id: 'policies', ar: 'سياسات وقوانين', en: 'Policies & Laws', icon: Building2 },
+    { id: 'investments', ar: 'استثمارات', en: 'Investments', icon: BarChart3 },
+    { id: 'opensource', ar: 'مفتوح المصدر', en: 'Open Source', icon: Globe },
+    { id: 'research', ar: 'أبحاث', en: 'Research', icon: BookOpen },
+    { id: 'startups', ar: 'شركات ناشئة', en: 'Startups', icon: TrendingUp },
   ];
 
   const filteredNews = newsItems.filter(news => {
@@ -131,26 +134,50 @@ const News = () => {
         </div>
       </section>
 
+      {/* Stats Bar */}
+      <section className="py-4 border-b border-border bg-muted/30">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-center gap-8 text-sm text-muted-foreground">
+            <div className="flex items-center gap-2">
+              <Newspaper className="h-4 w-4 text-primary" />
+              <span>{newsItems.length} {isRTL ? 'خبر' : 'articles'}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <TrendingUp className="h-4 w-4 text-yellow-500" />
+              <span>{newsItems.filter(n => n.trending).length} {isRTL ? 'رائج' : 'trending'}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Globe className="h-4 w-4 text-green-500" />
+              <span>{new Set(newsItems.map(n => n.source)).size} {isRTL ? 'مصدر' : 'sources'}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Categories Filter - Horizontal Scrollable */}
       <section className="py-6 border-b border-border sticky top-0 bg-background/95 backdrop-blur-sm z-40">
         <div className="container mx-auto px-4">
           <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">
             <Filter className="h-5 w-5 text-muted-foreground flex-shrink-0" />
-            {categories.map((category) => (
-              <Button
-                key={category.id}
-                variant={selectedCategory === category.id ? "default" : "outline"}
-                size="sm"
-                onClick={() => setSelectedCategory(category.id)}
-                className={`flex-shrink-0 rounded-full transition-all ${
-                  selectedCategory === category.id 
-                    ? 'bg-primary text-primary-foreground shadow-lg' 
-                    : 'hover:bg-muted'
-                }`}
-              >
-                {isRTL ? category.ar : category.en}
-              </Button>
-            ))}
+            {categories.map((category) => {
+              const Icon = category.icon;
+              return (
+                <Button
+                  key={category.id}
+                  variant={selectedCategory === category.id ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setSelectedCategory(category.id)}
+                  className={`flex-shrink-0 rounded-full transition-all gap-1.5 ${
+                    selectedCategory === category.id 
+                      ? 'bg-primary text-primary-foreground shadow-lg' 
+                      : 'hover:bg-muted'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {isRTL ? category.ar : category.en}
+                </Button>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -272,6 +299,36 @@ const News = () => {
               </div>
             </div>
           )}
+        </div>
+      </section>
+      {/* CTA Section - Blog & Articles */}
+      <section className="py-16 bg-gradient-to-br from-primary/5 via-muted/30 to-background border-t border-border/50">
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto text-center">
+            <h2 className="text-3xl md:text-4xl font-bold gradient-text mb-4">
+              {isRTL ? 'اقرأ مقالاتنا المتخصصة' : 'Read Our Specialized Articles'}
+            </h2>
+            <p className="text-lg text-muted-foreground mb-8">
+              {isRTL 
+                ? 'استكشف مدونتنا الشاملة للمقالات المتعمقة في الذكاء الاصطناعي والتعلم الآلي'
+                : 'Explore our comprehensive blog for in-depth AI and machine learning articles'
+              }
+            </p>
+            <div className="flex items-center justify-center gap-4 flex-wrap">
+              <Button asChild size="lg" className="ai-button-primary">
+                <Link to="/blog">
+                  <BookOpen className="h-5 w-5" />
+                  {isRTL ? 'تصفح المدونة' : 'Browse Blog'}
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="lg">
+                <Link to="/articles">
+                  <Newspaper className="h-5 w-5" />
+                  {isRTL ? 'جميع المقالات' : 'All Articles'}
+                </Link>
+              </Button>
+            </div>
+          </div>
         </div>
       </section>
     </div>
