@@ -64,7 +64,8 @@ const News = () => {
   ];
 
   const filteredNews = newsItems.filter(news => {
-    const matchesCategory = selectedCategory === 'all' || news.category === selectedCategory;
+    const matchesCategory = selectedCategory === 'all' || 
+      news.category?.toLowerCase() === selectedCategory.toLowerCase();
     const matchesSearch = searchQuery === '' || 
       (news.title_ar?.toLowerCase().includes(searchQuery.toLowerCase()) || 
        news.title?.toLowerCase().includes(searchQuery.toLowerCase()));
