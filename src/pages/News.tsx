@@ -44,7 +44,8 @@ const News = () => {
     try {
       const { data, error } = await supabase.functions.invoke('fetch-ai-news');
       if (error) throw error;
-      toast.success(isRTL ? `تم جلب ${data.newsCount} خبر جديد` : `Fetched ${data.newsCount} new articles`);
+      const count = data?.newNewsCount || data?.newsCount || 0;
+      toast.success(isRTL ? `تم جلب ${count} خبر جديد` : `Fetched ${count} new articles`);
       await fetchNews();
     } catch (error) {
       console.error('Error refreshing news:', error);
