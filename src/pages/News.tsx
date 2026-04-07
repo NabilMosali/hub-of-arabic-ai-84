@@ -42,10 +42,21 @@ const News = () => {
   const handleRefreshNews = async () => {
     setRefreshing(true);
     try {
-      const { data, error } = await supabase.functions.invoke('fetch-ai-news');
-      if (error) throw error;
-      const count = data?.newNewsCount || data?.newsCount || 0;
-      toast.success(isRTL ? `تم جلب ${count} خبر جديد` : `Fetched ${count} new articles`);
+      // Try both news functions in parallel
+      const [res1, res2] = await Promise.allSettled([
+        supabase.functions.invoke('fetch-ai-news'),
+        supabase.functions.invoke('fetch-ai-news-rss', { body: { action: 'fetch' } }),
+      ]);
+      
+      let totalNew = 0;
+      if (res1.status === 'fulfilled' && res1.value.data?.newNewsCount) {
+        totalNew += res1.value.data.newNewsCount;
+      }
+      if (res2.status === 'fulfilled' && res2.value.data?.scraped) {
+        totalNew += res2.value.data.scraped;
+      }
+      
+      toast.success(isRTL ? `تم جلب ${totalNew} خبر جديد` : `Fetched ${totalNew} new articles`);
       await fetchNews();
     } catch (error) {
       console.error('Error refreshing news:', error);
