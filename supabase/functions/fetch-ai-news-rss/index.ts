@@ -7,6 +7,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
 const GEMINI_API_KEY = Deno.env.get('GEMINI_API_KEY');
 
 // Helper function for delays
