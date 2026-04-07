@@ -3,7 +3,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { TrendingUp, Clock, Search, Filter, Newspaper, Share2, BarChart3, Globe, Cpu, Building2, BookOpen, Sparkles } from 'lucide-react';
+import { TrendingUp, Clock, Search, Filter, Newspaper, Share2, Globe, Cpu, BookOpen, Sparkles } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
