@@ -68,22 +68,17 @@ const Blog = () => {
 
   const categories = [
     { ar: 'الكل', en: 'All', value: '' },
-    { ar: 'تعلم الآلة', en: 'Machine Learning', value: 'تعلم الآلة' },
-    { ar: 'التعلم العميق', en: 'Deep Learning', value: 'التعلم العميق' },
-    { ar: 'معالجة اللغة الطبيعية', en: 'NLP', value: 'معالجة اللغة الطبيعية' },
-    { ar: 'الرؤية الحاسوبية', en: 'Computer Vision', value: 'الرؤية الحاسوبية' },
-    { ar: 'الروبوتات', en: 'Robotics', value: 'الروبوتات' },
-    { ar: 'أنظمة الخبراء', en: 'Expert Systems', value: 'أنظمة الخبراء' },
-    { ar: 'الذكاء الاصطناعي التنبؤي', en: 'Predictive AI', value: 'الذكاء الاصطناعي التنبؤي' },
-    { ar: 'المركبات الذاتية', en: 'Autonomous Vehicles', value: 'المركبات الذاتية' },
-    { ar: 'الألعاب والترفيه', en: 'Gaming & Entertainment', value: 'الألعاب والترفيه' },
-    { ar: 'البيانات والخوارزميات', en: 'Data & Algorithms', value: 'البيانات والخوارزميات' },
-    { ar: 'الشبكات العصبية', en: 'Neural Networks', value: 'الشبكات العصبية' },
-    { ar: 'الذكاء الاصطناعي الأخلاقي', en: 'Ethical AI', value: 'الذكاء الاصطناعي الأخلاقي' },
-    { ar: 'الذكاء الاصطناعي التوليدي', en: 'Generative AI', value: 'الذكاء الاصطناعي التوليدي' },
-    { ar: 'الأمن السيبراني', en: 'Cybersecurity AI', value: 'الأمن السيبراني' },
-    { ar: 'الرعاية الصحية', en: 'Healthcare AI', value: 'الرعاية الصحية' },
-    { ar: 'التعليم الذكي', en: 'AI in Education', value: 'التعليم الذكي' },
+    { ar: 'أتمتة', en: 'Automation', value: 'أتمتة' },
+    { ar: 'تعليم', en: 'Education', value: 'تعليم' },
+    { ar: 'تطبيقات عملية', en: 'Practical Apps', value: 'تطبيقات عملية' },
+    { ar: 'الذكاء الاصطناعي', en: 'AI', value: 'الذكاء الاصطناعي' },
+    { ar: 'تحليلات', en: 'Analytics', value: 'تحليلات' },
+    { ar: 'أدوات', en: 'Tools', value: 'أدوات' },
+    { ar: 'تطوير البرمجيات', en: 'Development', value: 'تطوير البرمجيات' },
+    { ar: 'أساسيات الذكاء الاصطناعي', en: 'AI Basics', value: 'أساسيات الذكاء الاصطناعي' },
+    { ar: 'أدوات وتطبيقات الذكاء الاصطناعي', en: 'AI Tools & Apps', value: 'أدوات وتطبيقات الذكاء الاصطناعي' },
+    { ar: 'نماذج الذكاء الاصطناعي', en: 'AI Models', value: 'نماذج الذكاء الاصطناعي' },
+    { ar: 'أخلاقيات', en: 'Ethics', value: 'أخلاقيات' },
   ];
 
   const totalPages = Math.ceil(totalArticles / ARTICLES_PER_PAGE);
