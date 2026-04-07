@@ -72,6 +72,7 @@ const News = () => {
     { id: 'AI News', ar: 'أخبار الذكاء الاصطناعي', en: 'AI News', icon: Sparkles },
     { id: 'Research', ar: 'أبحاث', en: 'Research', icon: BookOpen },
     { id: 'ChatGPT', ar: 'ChatGPT', en: 'ChatGPT', icon: Globe },
+    { id: 'Google AI', ar: 'Google AI', en: 'Google AI', icon: Sparkles },
   ];
 
   const filteredNews = newsItems.filter(news => {
