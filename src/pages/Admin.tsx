@@ -343,37 +343,20 @@ const Admin = () => {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          {/* Grouped Navigation */}
-          <div className="mb-8 space-y-3">
-            {filteredGroups.map((group) => (
-              <div key={group.label} className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs font-semibold text-muted-foreground min-w-[60px]">{group.label}</span>
-                <div className="flex flex-wrap gap-1">
-                  {group.tabs.map((tab) => {
-                    const Icon = tab.icon;
-                    return (
-                      <Button
-                        key={tab.value}
-                        variant={activeTab === tab.value ? 'default' : 'outline'}
-                        size="sm"
-                        onClick={() => setActiveTab(tab.value)}
-                        className={`gap-1.5 text-xs ${activeTab === tab.value ? '' : 'hover:bg-muted'}`}
-                      >
-                        <Icon className="h-3.5 w-3.5" />
-                        {tab.label}
-                      </Button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Hidden TabsList for Tabs component to work */}
-          <TabsList className="hidden">
-            {allTabs.map(tab => (
-              <TabsTrigger key={tab.value} value={tab.value}>{tab.label}</TabsTrigger>
-            ))}
+          <TabsList className="flex flex-wrap h-auto gap-1 bg-muted/50 p-2 rounded-xl mb-8">
+            {allTabs.map((tab) => {
+              const Icon = tab.icon;
+              return (
+                <TabsTrigger
+                  key={tab.value}
+                  value={tab.value}
+                  className="gap-1.5 text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {tab.label}
+                </TabsTrigger>
+              );
+            })}
           </TabsList>
 
           {/* Overview */}
