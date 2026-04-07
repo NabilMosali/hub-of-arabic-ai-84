@@ -34,55 +34,82 @@ const RSS_FEEDS = [
 
 // Translate to Arabic using Gemini API directly
 async function translateToArabic(title: string, content: string): Promise<{ title_ar: string; content_ar: string }> {
-  if (!GEMINI_API_KEY) {
-    console.log('No GEMINI_API_KEY, skipping translation');
+  // Try Lovable AI Gateway first, fallback to Gemini
+  const apiKey = LOVABLE_API_KEY || GEMINI_API_KEY;
+  if (!apiKey) {
+    console.log('No API key available for translation');
     return { title_ar: '', content_ar: '' };
   }
 
   try {
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        contents: [{
-          parts: [{
-            text: `You are a professional translator. Translate the following English AI news to Arabic.
-Return ONLY valid JSON with this exact format:
-{"title_ar": "العنوان بالعربية", "content_ar": "المحتوى بالعربية"}
-Keep technical terms and company names (like OpenAI, Google, ChatGPT) in their original English form.
+    let response;
+    let data;
 
-Title: ${title}
+    if (LOVABLE_API_KEY) {
+      response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: 'google/gemini-2.5-flash',
+          messages: [
+            {
+              role: 'system',
+              content: `أنت مترجم محترف متخصص في أخبار التكنولوجيا والذكاء الاصطناعي.
+ترجم العنوان والمحتوى إلى اللغة العربية الفصحى.
+احتفظ بأسماء الشركات والمنتجات بالإنجليزية.
+أعد كائن JSON فقط بحقلي "title_ar" و "content_ar".`
+            },
+            {
+              role: 'user',
+              content: JSON.stringify({ title, content: content.substring(0, 400) })
+            }
+          ],
+          max_tokens: 800,
+          temperature: 0.3
+        }),
+      });
 
-Content: ${content}`
-          }]
-        }],
-        generationConfig: {
-          temperature: 0.3,
-          maxOutputTokens: 2000,
-        }
-      }),
-    });
+      if (!response.ok) {
+        console.error('Lovable AI Gateway error:', response.status);
+        return { title_ar: '', content_ar: '' };
+      }
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('Gemini API error:', response.status, errorText);
-      return { title_ar: '', content_ar: '' };
-    }
-
-    const data = await response.json();
-    const content_response = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    
-    const jsonMatch = content_response.match(/\{[\s\S]*\}/);
-    if (jsonMatch) {
-      const parsed = JSON.parse(jsonMatch[0]);
+      data = await response.json();
+      const messageContent = data.choices?.[0]?.message?.content || '';
+      let cleanContent = messageContent.trim();
+      if (cleanContent.startsWith('```json')) cleanContent = cleanContent.slice(7);
+      if (cleanContent.startsWith('```')) cleanContent = cleanContent.slice(3);
+      if (cleanContent.endsWith('```')) cleanContent = cleanContent.slice(0, -3);
+      cleanContent = cleanContent.trim();
+      
+      const parsed = JSON.parse(cleanContent);
       return {
         title_ar: parsed.title_ar || '',
         content_ar: parsed.content_ar || ''
       };
+    } else {
+      response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `Translate to Arabic. Return JSON: {"title_ar":"...","content_ar":"..."}\nTitle: ${title}\nContent: ${content}` }] }],
+          generationConfig: { temperature: 0.3, maxOutputTokens: 2000 }
+        }),
+      });
+
+      if (!response.ok) return { title_ar: '', content_ar: '' };
+      data = await response.json();
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const jsonMatch = text.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        const parsed = JSON.parse(jsonMatch[0]);
+        return { title_ar: parsed.title_ar || '', content_ar: parsed.content_ar || '' };
+      }
+      return { title_ar: '', content_ar: '' };
     }
-    return { title_ar: '', content_ar: '' };
   } catch (error) {
     console.error('Translation error:', error);
     return { title_ar: '', content_ar: '' };
