@@ -3,7 +3,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { TrendingUp, Clock, Search, Filter, Newspaper, Share2, BarChart3, Globe, Cpu, Building2, BookOpen, Sparkles } from 'lucide-react';
+import { TrendingUp, Clock, Search, Filter, Newspaper, Share2, Globe, Cpu, BookOpen, Sparkles } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
@@ -44,7 +44,8 @@ const News = () => {
     try {
       const { data, error } = await supabase.functions.invoke('fetch-ai-news');
       if (error) throw error;
-      toast.success(isRTL ? `تم جلب ${data.newsCount} خبر جديد` : `Fetched ${data.newsCount} new articles`);
+      const count = data?.newNewsCount || data?.newsCount || 0;
+      toast.success(isRTL ? `تم جلب ${count} خبر جديد` : `Fetched ${count} new articles`);
       await fetchNews();
     } catch (error) {
       console.error('Error refreshing news:', error);
@@ -56,17 +57,15 @@ const News = () => {
 
   const categories = [
     { id: 'all', ar: 'جميع الأخبار', en: 'All News', icon: Newspaper },
-    { id: 'products', ar: 'تحديثات المنتجات', en: 'Product Updates', icon: Sparkles },
-    { id: 'models', ar: 'نماذج جديدة', en: 'New Models', icon: Cpu },
-    { id: 'policies', ar: 'سياسات وقوانين', en: 'Policies & Laws', icon: Building2 },
-    { id: 'investments', ar: 'استثمارات', en: 'Investments', icon: BarChart3 },
-    { id: 'opensource', ar: 'مفتوح المصدر', en: 'Open Source', icon: Globe },
-    { id: 'research', ar: 'أبحاث', en: 'Research', icon: BookOpen },
-    { id: 'startups', ar: 'شركات ناشئة', en: 'Startups', icon: TrendingUp },
+    { id: 'technology', ar: 'تكنولوجيا', en: 'Technology', icon: Cpu },
+    { id: 'AI News', ar: 'أخبار الذكاء الاصطناعي', en: 'AI News', icon: Sparkles },
+    { id: 'Research', ar: 'أبحاث', en: 'Research', icon: BookOpen },
+    { id: 'ChatGPT', ar: 'ChatGPT', en: 'ChatGPT', icon: Globe },
   ];
 
   const filteredNews = newsItems.filter(news => {
-    const matchesCategory = selectedCategory === 'all' || news.category === selectedCategory;
+    const matchesCategory = selectedCategory === 'all' || 
+      news.category?.toLowerCase() === selectedCategory.toLowerCase();
     const matchesSearch = searchQuery === '' || 
       (news.title_ar?.toLowerCase().includes(searchQuery.toLowerCase()) || 
        news.title?.toLowerCase().includes(searchQuery.toLowerCase()));
