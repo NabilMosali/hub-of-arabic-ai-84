@@ -28,34 +28,13 @@ Deno.serve(async (req) => {
 
     console.log(`Existing tools: ${existingNames.size} names, ${existingDomains.size} domains`);
 
-    // Use AI to generate comprehensive list of popular AI tools
-    const prompt = `Generate a JSON array of 100 popular AI tools that would be found on sijil.ai (Arabic AI tools directory). 
-    
-IMPORTANT: Do NOT include any of these tools (already in our database): ${Array.from(existingNames).slice(0, 200).join(', ')}
+    // Use AI to generate list of popular AI tools
+    const existingList = Array.from(existingNames).slice(0, 100).join(', ');
+    const prompt = `Generate a JSON array of 40 NEW AI tools from 2024-2025 that are popular but NOT in this list: ${existingList}
 
-For each tool provide:
-- name (English)
-- name_ar (Arabic)
-- description (English, 1-2 sentences)
-- description_ar (Arabic, 1-2 sentences)
-- category (one of: chatbot, image, video, audio, writing, coding, marketing, productivity, education, design, data, automation, translation, research, business, seo, social-media, finance, health, legal, ecommerce, customer-service, project-management, music, real-estate)
-- website (full URL)
-- pricing (free, freemium, paid)
-- arabic_support (boolean)
-- rating (4.0-5.0)
-- users (e.g. "1M+")
-- features (array of 3-5 features in English)
-- country (2-letter code)
+Each tool needs: name, name_ar, description, description_ar, category (chatbot/image/video/audio/writing/coding/marketing/productivity/education/design/data/automation), website, pricing (free/freemium/paid), arabic_support (bool), rating (4.0-5.0), users, features (3 items array), country.
 
-Focus on:
-1. Newest 2024-2025 AI tools not commonly known
-2. Arabic-specific AI tools
-3. Industry-specific AI tools (legal, medical, finance)
-4. AI agents and automation tools
-5. AI video/image generation tools
-6. AI coding assistants
-
-Return ONLY valid JSON array, no markdown.`;
+Focus on newest tools. Return ONLY valid JSON array.`;
 
     const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
       method: 'POST',
@@ -66,11 +45,11 @@ Return ONLY valid JSON array, no markdown.`;
       body: JSON.stringify({
         model: 'google/gemini-2.5-flash',
         messages: [
-          { role: 'system', content: 'You are a JSON generator. Output ONLY valid JSON arrays. No markdown, no code blocks.' },
+          { role: 'system', content: 'Output ONLY valid JSON array. No markdown.' },
           { role: 'user', content: prompt }
         ],
         temperature: 0.7,
-        max_tokens: 16000,
+        max_tokens: 8000,
       }),
     });
 
