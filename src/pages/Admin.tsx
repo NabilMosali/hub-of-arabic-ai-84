@@ -68,6 +68,7 @@ const TAB_GROUPS = [
     label: 'الأدوات',
     tabs: [
       { value: 'ai-tools', icon: Bot, label: 'الأدوات' },
+      { value: 'tool-suggestions', icon: Lightbulb, label: 'الاقتراحات' },
       { value: 'scraper', icon: Globe, label: 'السحب' },
       { value: 'prompts', icon: Sparkles, label: 'الأوامر' },
       { value: 'prompt-packs', icon: Package, label: 'الحزم' },
