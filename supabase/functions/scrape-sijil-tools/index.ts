@@ -32,9 +32,9 @@ Deno.serve(async (req) => {
     const existingList = Array.from(existingNames).slice(0, 100).join(', ');
     const prompt = `Generate a JSON array of 40 NEW AI tools from 2024-2025 that are popular but NOT in this list: ${existingList}
 
-Each tool needs: name, name_ar, description, description_ar, category (chatbot/image/video/audio/writing/coding/marketing/productivity/education/design/data/automation), website, pricing (free/freemium/paid), arabic_support (bool), rating (4.0-5.0), users, features (3 items array), country.
+Each tool needs: name, name_ar, description, description_ar, category (chatbot/image/video/audio/writing/coding/marketing/productivity), website, pricing (free/freemium/paid), arabic_support (bool), rating (4.0-5.0), users, features (3 items), country.
 
-Focus on newest tools. Return ONLY valid JSON array.`;
+Focus on newest 2024-2025 AI tools. Return ONLY a valid JSON array of exactly 20 tools. Keep descriptions short.`;
 
     const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
       method: 'POST',
@@ -45,11 +45,11 @@ Focus on newest tools. Return ONLY valid JSON array.`;
       body: JSON.stringify({
         model: 'google/gemini-2.5-flash',
         messages: [
-          { role: 'system', content: 'Output ONLY valid JSON array. No markdown.' },
+          { role: 'system', content: 'Output ONLY valid JSON array. No markdown. Keep it compact.' },
           { role: 'user', content: prompt }
         ],
         temperature: 0.7,
-        max_tokens: 8000,
+        max_tokens: 12000,
       }),
     });
 
