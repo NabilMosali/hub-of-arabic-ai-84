@@ -2089,6 +2089,51 @@ export type Database = {
           },
         ]
       }
+      tool_suggestions: {
+        Row: {
+          admin_notes: string | null
+          category: string | null
+          created_at: string
+          description: string | null
+          id: string
+          status: string
+          suggested_by_email: string
+          suggested_by_name: string
+          suggested_by_phone: string | null
+          tool_name: string
+          tool_url: string
+          updated_at: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          status?: string
+          suggested_by_email: string
+          suggested_by_name: string
+          suggested_by_phone?: string | null
+          tool_name: string
+          tool_url: string
+          updated_at?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          status?: string
+          suggested_by_email?: string
+          suggested_by_name?: string
+          suggested_by_phone?: string | null
+          tool_name?: string
+          tool_url?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_quotas: {
         Row: {
           created_at: string

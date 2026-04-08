@@ -17,6 +17,7 @@ import AIToolCard from '@/components/common/AIToolCard';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import { Skeleton } from '@/components/ui/skeleton';
+import SuggestToolForm from '@/components/tools/SuggestToolForm';
 
 // Category buttons similar to aitoolsbot.com
 const categoryButtons = [
@@ -220,7 +221,10 @@ const AITools = () => {
             </div>
           </div>
 
-          {/* Quick Section Buttons */}
+          {/* Suggest Tool + Quick Section Buttons */}
+          <div className="flex justify-center mb-4">
+            <SuggestToolForm />
+          </div>
           <div className="flex justify-center gap-2 flex-wrap mb-6">
             {categoryButtons.map((btn) => {
               const Icon = btn.icon;

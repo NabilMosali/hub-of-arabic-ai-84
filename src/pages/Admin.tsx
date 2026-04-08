@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { JoinApplication, NewsletterSubscription } from '@/hooks/useSupabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import { Eye, FileText, Video, Mail, Users, Trash2, Shield, UserCheck, Plus, Edit, Newspaper, Bot, Check, X, Send, Loader2, Sparkles, BookOpen, Package, Globe, Rocket, MessageSquare, GraduationCap, Megaphone, Cpu, BarChart3, Search } from 'lucide-react';
+import { Eye, FileText, Video, Mail, Users, Trash2, Shield, UserCheck, Plus, Edit, Newspaper, Bot, Check, X, Send, Loader2, Sparkles, BookOpen, Package, Globe, Rocket, MessageSquare, GraduationCap, Megaphone, Cpu, BarChart3, Search, Lightbulb } from 'lucide-react';
 import ImageUploader from '@/components/admin/ImageUploader';
 import ToolsScraper from '@/components/admin/ToolsScraper';
 import UpdateToolImages from '@/components/admin/UpdateToolImages';
@@ -33,6 +33,7 @@ import AgentResourcesManager from '@/components/admin/AgentResourcesManager';
 import N8NLessonsManager from '@/components/admin/N8NLessonsManager';
 import AllAnalyzerLeadsManager from '@/components/admin/AllAnalyzerLeadsManager';
 import AgentPlatformLeadsManager from '@/components/admin/AgentPlatformLeadsManager';
+import ToolSuggestionsManager from '@/components/admin/ToolSuggestionsManager';
 import { useToast } from '@/hooks/use-toast';
 
 type UserProfile = {
@@ -67,6 +68,7 @@ const TAB_GROUPS = [
     label: 'الأدوات',
     tabs: [
       { value: 'ai-tools', icon: Bot, label: 'الأدوات' },
+      { value: 'tool-suggestions', icon: Lightbulb, label: 'الاقتراحات' },
       { value: 'scraper', icon: Globe, label: 'السحب' },
       { value: 'prompts', icon: Sparkles, label: 'الأوامر' },
       { value: 'prompt-packs', icon: Package, label: 'الحزم' },
@@ -628,6 +630,10 @@ const Admin = () => {
               <UpdateToolImages />
               <GenerateToolDetails />
             </div>
+          </TabsContent>
+
+          <TabsContent value="tool-suggestions">
+            <ToolSuggestionsManager />
           </TabsContent>
 
           <TabsContent value="scraper">
