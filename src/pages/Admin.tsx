@@ -632,6 +632,10 @@ const Admin = () => {
             </div>
           </TabsContent>
 
+          <TabsContent value="tool-suggestions">
+            <ToolSuggestionsManager />
+          </TabsContent>
+
           <TabsContent value="scraper">
             <ToolsScraper />
           </TabsContent>
