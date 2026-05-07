@@ -24,6 +24,7 @@ import Admin from "./pages/Admin";
 import Articles from "./pages/Articles";
 import Auth from "./pages/Auth";
 import Services from "./pages/Services";
+import AIHubServices from "./pages/AIHubServices";
 import Gallery from "./pages/Gallery";
 import Portfolio from "./pages/Portfolio";
 import Impact2025 from "./pages/Impact2025";
@@ -81,6 +82,7 @@ const App = () => (
                   <Route path="/models" element={<Models />} />
                   <Route path="/agents" element={<Agents />} />
                   <Route path="/services" element={<Services />} />
+                  <Route path="/services/ai-hub-services" element={<AIHubServices />} />
                   <Route path="/gallery" element={<Gallery />} />
                   <Route path="/portfolio" element={<Portfolio />} />
                   <Route path="/impact-2025" element={<Impact2025 />} />

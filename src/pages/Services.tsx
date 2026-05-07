@@ -241,6 +241,33 @@ const Services = () => {
         </div>
       </section>
 
+      {/* AI HUB Services Highlight */}
+      <section className="py-6 md:py-10">
+        <div className="container mx-auto px-4 sm:px-5 md:px-6">
+          <Link to="/services/ai-hub-services" className="block group">
+            <div className="relative overflow-hidden rounded-2xl md:rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/10 via-card/60 to-accent/10 backdrop-blur-xl p-6 md:p-10 transition hover:shadow-glow">
+              <div className="flex flex-col md:flex-row items-start md:items-center gap-4 md:gap-6 justify-between">
+                <div>
+                  <div className="inline-flex items-center gap-2 text-xs px-3 py-1 rounded-full bg-primary/10 text-primary mb-3">
+                    {isRTL ? '✨ جديد' : '✨ New'}
+                  </div>
+                  <h2 className="heading-md mb-2">AI HUB Services</h2>
+                  <p className="text-muted-foreground text-sm md:text-base max-w-2xl">
+                    {isRTL
+                      ? 'منظومة متكاملة لخدمات الذكاء الاصطناعي للمؤسسات: SaaS، أتمتة، بنية تحتية، حوكمة، وكلاء أذكياء.'
+                      : 'A complete enterprise AI services ecosystem: SaaS, automation, infrastructure, governance, and intelligent agents.'}
+                  </p>
+                </div>
+                <Button className="ai-button-primary group-hover:translate-x-0">
+                  {isRTL ? 'استكشف المنصة' : 'Explore Platform'}
+                  <ArrowRight className="w-4 h-4 ml-2 rtl:mr-2 rtl:ml-0 rtl:rotate-180" />
+                </Button>
+              </div>
+            </div>
+          </Link>
+        </div>
+      </section>
+
       {/* Quick Links Section */}
       <section className="py-4 sm:py-6 md:py-8 bg-muted/30">
         <div className="container mx-auto px-4 sm:px-5 md:px-6">
