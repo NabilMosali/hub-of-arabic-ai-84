@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { ArrowRight, CheckCircle, Palette } from 'lucide-react';
 import QuickLinks from '@/components/common/QuickLinks';
+import AIModelsHubSection from '@/components/services/AIModelsHubSection';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import { UserPlus } from 'lucide-react';
@@ -281,6 +282,9 @@ const Services = () => {
           </Link>
         </div>
       </section>
+
+      {/* AI Models Hub */}
+      <AIModelsHubSection />
 
       {/* Quick Links Section */}
       <section className="py-4 sm:py-6 md:py-8 bg-muted/30">
