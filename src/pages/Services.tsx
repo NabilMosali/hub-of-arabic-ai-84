@@ -283,6 +283,9 @@ const Services = () => {
         </div>
       </section>
 
+      {/* AI Models Hub */}
+      <AIModelsHubSection />
+
       {/* Quick Links Section */}
       <section className="py-4 sm:py-6 md:py-8 bg-muted/30">
         <div className="container mx-auto px-4 sm:px-5 md:px-6">
