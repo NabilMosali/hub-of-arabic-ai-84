@@ -27,6 +27,12 @@ import Services from "./pages/Services";
 import AIHubServices from "./pages/AIHubServices";
 import FreeAIChat from "./pages/FreeAIChat";
 import BorihiHub from "./pages/BorihiHub";
+import BackgroundRemover from "./pages/services/BackgroundRemover";
+import VoiceStudio from "./pages/services/VoiceStudio";
+import YoutubeTranscript from "./pages/services/YoutubeTranscript";
+import DocumentTools from "./pages/services/DocumentTools";
+import BookTranslator from "./pages/services/BookTranslator";
+import UserSettings from "./pages/services/UserSettings";
 import Gallery from "./pages/Gallery";
 import Portfolio from "./pages/Portfolio";
 import Impact2025 from "./pages/Impact2025";
@@ -87,6 +93,12 @@ const App = () => (
                   <Route path="/services/ai-hub-services" element={<AIHubServices />} />
                   <Route path="/services/free-ai-chat" element={<FreeAIChat />} />
                   <Route path="/services/ai-services-hub" element={<BorihiHub />} />
+                  <Route path="/services/background-remover" element={<BackgroundRemover />} />
+                  <Route path="/services/voice-studio" element={<VoiceStudio />} />
+                  <Route path="/services/youtube-transcript" element={<YoutubeTranscript />} />
+                  <Route path="/services/document-tools" element={<DocumentTools />} />
+                  <Route path="/services/book-translator" element={<BookTranslator />} />
+                  <Route path="/services/user-settings" element={<UserSettings />} />
                   <Route path="/gallery" element={<Gallery />} />
                   <Route path="/portfolio" element={<Portfolio />} />
                   <Route path="/impact-2025" element={<Impact2025 />} />
