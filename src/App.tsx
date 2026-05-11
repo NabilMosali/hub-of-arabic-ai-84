@@ -26,6 +26,7 @@ import Auth from "./pages/Auth";
 import Services from "./pages/Services";
 import AIHubServices from "./pages/AIHubServices";
 import FreeAIChat from "./pages/FreeAIChat";
+import BorihiHub from "./pages/BorihiHub";
 import Gallery from "./pages/Gallery";
 import Portfolio from "./pages/Portfolio";
 import Impact2025 from "./pages/Impact2025";
