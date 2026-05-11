@@ -280,6 +280,24 @@ const Services = () => {
               </Button>
             </div>
           </Link>
+
+          <Link to="/services/ai-services-hub" className="block group">
+            <div className="relative overflow-hidden rounded-2xl md:rounded-3xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 via-card/60 to-primary/10 backdrop-blur-xl p-6 md:p-8 transition hover:shadow-glow h-full">
+              <div className="inline-flex items-center gap-2 text-xs px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-500 mb-3">
+                {isRTL ? '🚀 شامل' : '🚀 All-in-One'}
+              </div>
+              <h2 className="heading-md mb-2">{isRTL ? 'مركز خدمات الذكاء الاصطناعي' : 'AI Services Hub'}</h2>
+              <p className="text-muted-foreground text-sm md:text-base mb-4">
+                {isRTL
+                  ? 'كل أدوات الذكاء الاصطناعي في مكان واحد: محادثة، صور، صوت، فيديو، مستندات، ووكلاء.'
+                  : 'Every AI tool in one place: chat, image, voice, video, documents, and agents.'}
+              </p>
+              <Button className="ai-button-primary">
+                {isRTL ? 'استكشف المركز' : 'Explore Hub'}
+                <ArrowRight className="w-4 h-4 ml-2 rtl:mr-2 rtl:ml-0 rtl:rotate-180" />
+              </Button>
+            </div>
+          </Link>
         </div>
       </section>
 
