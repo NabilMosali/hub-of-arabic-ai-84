@@ -93,6 +93,12 @@ const App = () => (
                   <Route path="/services/ai-hub-services" element={<AIHubServices />} />
                   <Route path="/services/free-ai-chat" element={<FreeAIChat />} />
                   <Route path="/services/ai-services-hub" element={<BorihiHub />} />
+                  <Route path="/services/background-remover" element={<BackgroundRemover />} />
+                  <Route path="/services/voice-studio" element={<VoiceStudio />} />
+                  <Route path="/services/youtube-transcript" element={<YoutubeTranscript />} />
+                  <Route path="/services/document-tools" element={<DocumentTools />} />
+                  <Route path="/services/book-translator" element={<BookTranslator />} />
+                  <Route path="/services/user-settings" element={<UserSettings />} />
                   <Route path="/gallery" element={<Gallery />} />
                   <Route path="/portfolio" element={<Portfolio />} />
                   <Route path="/impact-2025" element={<Impact2025 />} />
