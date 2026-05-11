@@ -86,6 +86,7 @@ const App = () => (
                   <Route path="/services" element={<Services />} />
                   <Route path="/services/ai-hub-services" element={<AIHubServices />} />
                   <Route path="/services/free-ai-chat" element={<FreeAIChat />} />
+                  <Route path="/services/ai-services-hub" element={<BorihiHub />} />
                   <Route path="/gallery" element={<Gallery />} />
                   <Route path="/portfolio" element={<Portfolio />} />
                   <Route path="/impact-2025" element={<Impact2025 />} />
