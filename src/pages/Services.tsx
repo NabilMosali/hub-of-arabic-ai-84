@@ -244,7 +244,7 @@ const Services = () => {
 
       {/* AI HUB Services Highlight */}
       <section className="py-6 md:py-10">
-        <div className="container mx-auto px-4 sm:px-5 md:px-6 grid md:grid-cols-2 gap-4 md:gap-6">
+        <div className="container mx-auto px-4 sm:px-5 md:px-6 grid md:grid-cols-3 gap-4 md:gap-6">
           <Link to="/services/ai-hub-services" className="block group">
             <div className="relative overflow-hidden rounded-2xl md:rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/10 via-card/60 to-accent/10 backdrop-blur-xl p-6 md:p-8 transition hover:shadow-glow h-full">
               <div className="inline-flex items-center gap-2 text-xs px-3 py-1 rounded-full bg-primary/10 text-primary mb-3">
