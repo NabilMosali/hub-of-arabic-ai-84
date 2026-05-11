@@ -26,6 +26,7 @@ import Auth from "./pages/Auth";
 import Services from "./pages/Services";
 import AIHubServices from "./pages/AIHubServices";
 import FreeAIChat from "./pages/FreeAIChat";
+import BorihiHub from "./pages/BorihiHub";
 import Gallery from "./pages/Gallery";
 import Portfolio from "./pages/Portfolio";
 import Impact2025 from "./pages/Impact2025";
@@ -85,6 +86,7 @@ const App = () => (
                   <Route path="/services" element={<Services />} />
                   <Route path="/services/ai-hub-services" element={<AIHubServices />} />
                   <Route path="/services/free-ai-chat" element={<FreeAIChat />} />
+                  <Route path="/services/ai-services-hub" element={<BorihiHub />} />
                   <Route path="/gallery" element={<Gallery />} />
                   <Route path="/portfolio" element={<Portfolio />} />
                   <Route path="/impact-2025" element={<Impact2025 />} />
