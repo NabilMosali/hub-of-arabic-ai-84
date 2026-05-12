@@ -11,104 +11,119 @@ import {
 
 type Status = 'live' | 'soon';
 
-interface HubService {
+interface HubServiceDef {
   id: string;
   icon: any;
   titleAr: string; titleEn: string;
   descAr: string; descEn: string;
   category: 'chat' | 'image' | 'voice' | 'video' | 'docs' | 'agents' | 'dashboard';
-  status: Status;
   to?: string;
   external?: string;
+  /** Optional override; otherwise status is derived from presence of to/external. */
+  forceStatus?: Status;
 }
 
-const SERVICES: HubService[] = [
+interface HubService extends HubServiceDef {
+  status: Status;
+}
+
+/**
+ * Single source of truth: a service is "live" if it has a route (`to`) or
+ * external link, otherwise "soon". To flip a service live, just add `to`.
+ * Use `forceStatus` only for rare overrides (e.g. linked but still WIP).
+ */
+const deriveStatus = (s: HubServiceDef): Status =>
+  s.forceStatus ?? (s.to || s.external ? 'live' : 'soon');
+
+const SERVICE_DEFS: HubServiceDef[] = [
   // Chat
-  { id: 'chat', icon: MessageSquare, category: 'chat', status: 'live', to: '/services/free-ai-chat',
+  { id: 'chat', icon: MessageSquare, category: 'chat', to: '/services/free-ai-chat',
     titleAr: 'محادثة AI متعددة النماذج', titleEn: 'Multi-Model AI Chat',
     descAr: 'تحدث مع GPT و Gemini و Claude و DeepSeek و Grok وغيرها مجاناً.',
     descEn: 'Chat with GPT, Gemini, Claude, DeepSeek, Grok and more — free.' },
-  { id: 'models', icon: Brain, category: 'chat', status: 'live', to: '/models',
+  { id: 'models', icon: Brain, category: 'chat', to: '/models',
     titleAr: 'مكتبة النماذج', titleEn: 'AI Models Library',
     descAr: 'استكشف وجرّب أحدث نماذج الذكاء الاصطناعي العالمية.',
     descEn: 'Explore and try the latest world-class AI models.' },
 
   // Image
-  { id: 'image-studio', icon: ImageIcon, category: 'image', status: 'live', to: '/image-studio',
+  { id: 'image-studio', icon: ImageIcon, category: 'image', to: '/image-studio',
     titleAr: 'استوديو الصور بالذكاء الاصطناعي', titleEn: 'AI Image Studio',
     descAr: 'توليد وتحرير الصور باستخدام نماذج Flux و SDXL.',
     descEn: 'Generate and edit images with Flux and SDXL models.' },
-  { id: 'bg-remove', icon: Wand2, category: 'image', status: 'live', to: '/services/background-remover',
+  { id: 'bg-remove', icon: Wand2, category: 'image', to: '/services/background-remover',
     titleAr: 'إزالة الخلفية', titleEn: 'Background Remover',
     descAr: 'احذف خلفية أي صورة فوراً داخل المتصفح بدون رفع.',
     descEn: 'Remove any image background instantly in your browser.' },
-  { id: 'face-swap', icon: ScanSearch, category: 'image', status: 'soon',
+  { id: 'face-swap', icon: ScanSearch, category: 'image',
     titleAr: 'تبديل الوجوه', titleEn: 'Face Swap',
     descAr: 'تبديل الوجوه بين الصور باستخدام نماذج متقدمة.',
     descEn: 'Swap faces between images using advanced models.' },
 
   // Voice
-  { id: 'tts', icon: Mic, category: 'voice', status: 'live', to: '/services/voice-studio',
+  { id: 'tts', icon: Mic, category: 'voice', to: '/services/voice-studio',
     titleAr: 'استوديو الصوت (TTS)', titleEn: 'Voice Studio (TTS)',
     descAr: 'تحويل النص إلى كلام بأصوات متعددة مجاناً.',
     descEn: 'Free text-to-speech with multiple voices.' },
-  { id: 'dialog', icon: Music, category: 'voice', status: 'live', to: '/services/voice-studio',
+  { id: 'dialog', icon: Music, category: 'voice', to: '/services/voice-studio',
     titleAr: 'مولد الحوارات الصوتية', titleEn: 'Dialog Audio Generator',
     descAr: 'أنشئ حواراً بين شخصين بأصوات مختلفة.',
     descEn: 'Create a two-person dialog with different voices.' },
 
   // Video
-  { id: 'yt-transcript', icon: Youtube, category: 'video', status: 'live', to: '/services/youtube-transcript',
+  { id: 'yt-transcript', icon: Youtube, category: 'video', to: '/services/youtube-transcript',
     titleAr: 'تفريغ وتلخيص فيديوهات يوتيوب', titleEn: 'YouTube Transcript & Summary',
     descAr: 'استخرج النص من أي فيديو يوتيوب ولخّصه بالذكاء الاصطناعي.',
     descEn: 'Extract transcript from any YouTube video and summarize it with AI.' },
-  { id: 'video-analyze', icon: ScanSearch, category: 'video', status: 'soon',
+  { id: 'video-analyze', icon: ScanSearch, category: 'video',
     titleAr: 'تحليل الفيديو إطار بإطار', titleEn: 'Frame-by-Frame Video Analysis',
     descAr: 'حلّل محتوى الفيديو بصرياً عبر GPT-4 Vision.',
     descEn: 'Analyze video content visually using GPT-4 Vision.' },
 
   // Docs
-  { id: 'pdf-tools', icon: FileText, category: 'docs', status: 'live', to: '/services/document-tools',
+  { id: 'pdf-tools', icon: FileText, category: 'docs', to: '/services/document-tools',
     titleAr: 'أدوات PDF', titleEn: 'PDF Tools',
     descAr: 'عرض، تحويل، واستخراج النصوص من ملفات PDF و DOCX.',
     descEn: 'View, convert, and extract text from PDF & DOCX files.' },
-  { id: 'book-translate', icon: Languages, category: 'docs', status: 'live', to: '/services/book-translator',
+  { id: 'book-translate', icon: Languages, category: 'docs', to: '/services/book-translator',
     titleAr: 'مترجم الكتب', titleEn: 'Book Translator',
     descAr: 'ارفع TXT أو DOCX واحصل على نسخة مترجمة كاملة.',
     descEn: 'Upload TXT or DOCX and get a fully translated version.' },
-  { id: 'html-pdf', icon: FileCode2, category: 'docs', status: 'live', to: '/services/document-tools',
+  { id: 'html-pdf', icon: FileCode2, category: 'docs', to: '/services/document-tools',
     titleAr: 'HTML إلى PDF', titleEn: 'HTML to PDF',
     descAr: 'حوّل صفحات HTML إلى PDF أنيق داخل المتصفح.',
     descEn: 'Convert HTML pages to elegant PDFs in your browser.' },
 
   // Agents
-  { id: 'agents-platform', icon: Bot, category: 'agents', status: 'live', to: '/ai-agents-platform',
+  { id: 'agents-platform', icon: Bot, category: 'agents', to: '/ai-agents-platform',
     titleAr: 'منصة الوكلاء الأذكياء', titleEn: 'AI Agents Platform',
     descAr: 'وكلاء جاهزون للبرمجة والبحث وتحليل البيانات.',
     descEn: 'Ready-made agents for coding, research, and data analysis.' },
-  { id: 'rag', icon: Sparkles, category: 'agents', status: 'soon',
+  { id: 'rag', icon: Sparkles, category: 'agents',
     titleAr: 'وكيل RAG مع الذاكرة', titleEn: 'RAG Agent with Memory',
     descAr: 'ارفع ملفاتك واسأل عن محتواها بدقة عالية.',
     descEn: 'Upload your files and ask precise questions about them.' },
-  { id: 'prompt-maker', icon: Wand2, category: 'agents', status: 'live', to: '/prompt-maker',
+  { id: 'prompt-maker', icon: Wand2, category: 'agents', to: '/prompt-maker',
     titleAr: 'صانع البرومبتات', titleEn: 'Prompt Maker',
     descAr: 'هندسة برومبتات احترافية للنماذج المختلفة.',
     descEn: 'Engineer professional prompts for different models.' },
 
   // Dashboard
-  { id: 'analyzer', icon: LayoutDashboard, category: 'dashboard', status: 'live', to: '/website-analyzer',
+  { id: 'analyzer', icon: LayoutDashboard, category: 'dashboard', to: '/website-analyzer',
     titleAr: 'محلل المواقع', titleEn: 'Website Analyzer',
     descAr: 'تحليل SEO و AEO شامل لأي موقع.',
     descEn: 'Comprehensive SEO & AEO analysis for any website.' },
-  { id: 'social-analyzer', icon: LayoutDashboard, category: 'dashboard', status: 'live', to: '/social-media-analyzer',
+  { id: 'social-analyzer', icon: LayoutDashboard, category: 'dashboard', to: '/social-media-analyzer',
     titleAr: 'محلل وسائل التواصل', titleEn: 'Social Media Analyzer',
     descAr: 'حلل أداء حساباتك على المنصات المختلفة.',
     descEn: 'Analyze your account performance across platforms.' },
-  { id: 'settings', icon: Settings, category: 'dashboard', status: 'live', to: '/services/user-settings',
+  { id: 'settings', icon: Settings, category: 'dashboard', to: '/services/user-settings',
     titleAr: 'إعدادات المفاتيح والـ Webhooks', titleEn: 'API Keys & Webhooks',
     descAr: 'أدر مفاتيح API الخاصة بك وأرسل أحداثاً إلى Webhooks.',
     descEn: 'Manage your API keys and send events to webhooks.' },
 ];
+
+const SERVICES: HubService[] = SERVICE_DEFS.map(s => ({ ...s, status: deriveStatus(s) }));
 
 const CATEGORIES = [
   { id: 'all', ar: 'الكل', en: 'All' },
