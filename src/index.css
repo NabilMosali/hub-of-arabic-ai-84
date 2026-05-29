@@ -1,102 +1,101 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Cairo:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&family=Cairo:wght@300;400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* AI HUB Design System - Modern, bilingual, AI-focused platform */
+/* AI HUB Design System v2 — Premium SaaS, 8px grid, modern AI */
 
 @layer base {
   :root {
-    /* AI HUB color palette - Light mode */
-    --background: 220 20% 97%;
-    --foreground: 220 13% 15%;
+    /* Surfaces */
+    --background: 210 40% 98%;       /* #F8FAFC */
+    --foreground: 222 47% 11%;       /* #0F172A */
 
-    /* Light mode: Subtle cards */
-    --card: 220 25% 96%;
-    --card-foreground: 220 13% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 13% 9%;
+    --popover-foreground: 222 47% 11%;
 
-    /* Deep Blue/Purple primary - matching AI HUB logo */
-    --primary: 250 60% 45%;
+    /* Brand */
+    --primary: 221 83% 53%;          /* #2563EB */
     --primary-foreground: 0 0% 100%;
-    --primary-hover: 250 60% 40%;
+    --primary-hover: 221 83% 47%;
 
-    /* Purple secondary - logo gradient */
-    --secondary: 280 55% 50%;
+    --secondary: 262 83% 58%;        /* #7C3AED */
     --secondary-foreground: 0 0% 100%;
 
-    /* Neutral grays */
-    --muted: 220 14% 92%;
-    --muted-foreground: 220 8% 40%;
-
-    --accent: 250 60% 45%;
+    --accent: 173 80% 40%;           /* #14B8A6 */
     --accent-foreground: 0 0% 100%;
+
+    /* Neutrals */
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 20% 88%;
-    --input: 220 20% 92%;
-    --ring: 250 60% 45%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 221 83% 53%;
 
-    --radius: 0.75rem;
+    --radius: 0.875rem;
 
-    /* AI HUB gradients - deep blue to purple */
-    --gradient-primary: linear-gradient(135deg, hsl(235 65% 40%), hsl(280 55% 50%));
-    --gradient-secondary: linear-gradient(135deg, hsl(250 60% 45%), hsl(250 60% 55%));
-    --gradient-hero: linear-gradient(135deg, hsl(235 65% 40%) 0%, hsl(260 60% 48%) 50%, hsl(285 55% 52%) 100%);
-    
-    /* AI glow effects */
-    --shadow-ai: 0 10px 40px hsl(250 60% 45% / 0.12);
-    --shadow-glow: 0 0 30px hsl(250 60% 45% / 0.2);
-    
-    /* Smooth transitions */
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(221 83% 53%), hsl(262 83% 58%));
+    --gradient-accent: linear-gradient(135deg, hsl(221 83% 53%), hsl(173 80% 40%));
+    --gradient-hero: radial-gradient(ellipse at top, hsl(221 83% 53% / 0.15), transparent 60%), radial-gradient(ellipse at bottom right, hsl(262 83% 58% / 0.12), transparent 55%);
+    --gradient-mesh: conic-gradient(from 180deg at 50% 50%, hsl(221 83% 53% / 0.15), hsl(262 83% 58% / 0.15), hsl(173 80% 40% / 0.15), hsl(221 83% 53% / 0.15));
+
+    /* Shadows (soft, premium) */
+    --shadow-xs: 0 1px 2px hsl(222 47% 11% / 0.04);
+    --shadow-sm: 0 2px 4px hsl(222 47% 11% / 0.05), 0 1px 2px hsl(222 47% 11% / 0.04);
+    --shadow-md: 0 8px 24px -8px hsl(222 47% 11% / 0.08), 0 2px 6px hsl(222 47% 11% / 0.04);
+    --shadow-lg: 0 24px 48px -12px hsl(222 47% 11% / 0.12), 0 8px 16px -8px hsl(222 47% 11% / 0.08);
+    --shadow-glow: 0 20px 60px -20px hsl(221 83% 53% / 0.35);
+    --shadow-ai: 0 10px 40px hsl(221 83% 53% / 0.15);
+
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     --transition-bounce: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
   }
 
   .dark {
-    --background: 224 71% 4%;
-    --foreground: 213 31% 91%;
+    --background: 222 47% 6%;
+    --foreground: 210 40% 98%;
 
-    /* Dark mode cards */
-    --card: 222 47% 11%;
-    --card-foreground: 213 31% 91%;
+    --card: 222 47% 9%;
+    --card-foreground: 210 40% 98%;
 
-    --popover: 224 71% 6%;
-    --popover-foreground: 213 31% 91%;
+    --popover: 222 47% 9%;
+    --popover-foreground: 210 40% 98%;
 
-    /* Deep Blue/Purple primary - matching AI HUB logo */
-    --primary: 250 65% 60%;
+    --primary: 221 83% 60%;
     --primary-foreground: 0 0% 100%;
-    --primary-hover: 250 65% 65%;
+    --primary-hover: 221 83% 66%;
 
-    --secondary: 280 55% 55%;
+    --secondary: 262 83% 65%;
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 223 47% 11%;
-    --muted-foreground: 215 20% 65%;
-
-    --accent: 250 65% 60%;
+    --accent: 173 70% 48%;
     --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 63% 31%;
-    --destructive-foreground: 213 31% 91%;
+    --muted: 222 47% 14%;
+    --muted-foreground: 215 20% 65%;
 
-    --border: 223 47% 18%;
-    --input: 223 47% 14%;
-    --ring: 250 65% 60%;
+    --destructive: 0 63% 50%;
+    --destructive-foreground: 0 0% 100%;
 
-    /* Enhanced dark gradients - deep blue to purple */
-    --gradient-primary: linear-gradient(135deg, hsl(235 65% 50%), hsl(280 55% 55%));
-    --gradient-secondary: linear-gradient(135deg, hsl(250 60% 50%), hsl(250 60% 60%));
-    --gradient-hero: linear-gradient(135deg, hsl(235 65% 45%) 0%, hsl(260 60% 52%) 50%, hsl(285 55% 55%) 100%);
-    
-    --shadow-ai: 0 10px 40px hsl(250 65% 60% / 0.2);
-    --shadow-glow: 0 0 40px hsl(250 65% 60% / 0.4);
+    --border: 222 47% 18%;
+    --input: 222 47% 16%;
+    --ring: 221 83% 60%;
+
+    --gradient-primary: linear-gradient(135deg, hsl(221 83% 60%), hsl(262 83% 65%));
+    --gradient-accent: linear-gradient(135deg, hsl(221 83% 60%), hsl(173 70% 48%));
+    --gradient-hero: radial-gradient(ellipse at top, hsl(221 83% 60% / 0.25), transparent 60%), radial-gradient(ellipse at bottom right, hsl(262 83% 65% / 0.18), transparent 55%);
+
+    --shadow-ai: 0 10px 40px hsl(221 83% 60% / 0.25);
+    --shadow-glow: 0 20px 60px -20px hsl(221 83% 60% / 0.5);
   }
 }
 
