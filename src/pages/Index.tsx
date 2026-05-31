@@ -326,6 +326,275 @@ const Index = () => {
         </div>
       </section>
 
+      {/* Website Analyzer CTA Section */}
+      <section className="py-16 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-accent/5" />
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="max-w-5xl mx-auto">
+            <div className="grid md:grid-cols-2 gap-8 items-center">
+              {/* Text Content */}
+              <div className={`space-y-6 ${isRTL ? 'text-right' : 'text-left'}`}>
+                <Badge className="bg-primary/10 text-primary border-primary/20 text-sm px-3 py-1">
+                  <Sparkles className="h-3 w-3 ml-1" />
+                  {isRTL ? 'أداة مجانية' : 'Free Tool'}
+                </Badge>
+                <h2 className="text-3xl md:text-4xl font-bold leading-tight">
+                  {isRTL ? (
+                    <>
+                      حلّل ظهور موقعك في
+                      <span className="text-primary"> محركات الذكاء الاصطناعي</span>
+                    </>
+                  ) : (
+                    <>
+                      Analyze Your Website's
+                      <span className="text-primary"> AI Visibility</span>
+                    </>
+                  )}
+                </h2>
+                <p className="text-muted-foreground text-lg leading-relaxed">
+                  {isRTL
+                    ? 'اكتشف مدى جاهزية موقعك للظهور في ChatGPT وGemini وPerplexity. تقرير شامل يغطي SEO وAEO وGEO وE-E-A-T مع توصيات عملية فورية.'
+                    : 'Discover how ready your website is to appear in ChatGPT, Gemini & Perplexity. Comprehensive SEO, AEO, GEO & E-E-A-T report with actionable recommendations.'}
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  {[
+                    { icon: Search, text: isRTL ? 'تحليل SEO' : 'SEO Analysis' },
+                    { icon: Bot, text: isRTL ? 'ظهور AI' : 'AI Visibility' },
+                    { icon: Shield, text: isRTL ? 'تقييم E-E-A-T' : 'E-E-A-T Score' },
+                    { icon: Eye, text: isRTL ? 'توصيات فورية' : 'Instant Tips' },
+                  ].map((item, i) => (
+                    <div key={i} className="flex items-center gap-1.5 text-sm text-muted-foreground bg-muted/50 rounded-full px-3 py-1">
+                      <item.icon className="h-3.5 w-3.5 text-primary" />
+                      <span>{item.text}</span>
+                    </div>
+                  ))}
+                </div>
+                <Link to="/website-analyzer">
+                  <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg group mt-2">
+                    <Globe className={`h-5 w-5 ${isRTL ? 'ml-2' : 'mr-2'}`} />
+                    {isRTL ? 'جرّب الأداة مجاناً' : 'Try It Free'}
+                    <ArrowRight className={`h-4 w-4 ${isRTL ? 'mr-2 rotate-180' : 'ml-2'} group-hover:translate-x-1 transition-transform`} />
+                  </Button>
+                </Link>
+              </div>
+
+              {/* Visual Card */}
+              <div className="relative">
+                <div className="bg-card border border-border/50 rounded-2xl p-6 shadow-xl">
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                      <Globe className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold">{isRTL ? 'AI Visibility Analyzer' : 'AI Visibility Analyzer'}</h3>
+                      <p className="text-xs text-muted-foreground">SEO • AEO • GEO • E-E-A-T</p>
+                    </div>
+                  </div>
+                  {/* Mock scores */}
+                  <div className="space-y-4">
+                    {[
+                      { label: 'SEO Score', value: 85, color: 'bg-green-500' },
+                      { label: 'AI Visibility', value: 72, color: 'bg-yellow-500' },
+                      { label: 'E-E-A-T Score', value: 78, color: 'bg-blue-500' },
+                      { label: 'GEO Score', value: 65, color: 'bg-orange-500' },
+                    ].map((item, i) => (
+                      <div key={i} className="space-y-1.5">
+                        <div className="flex justify-between text-sm">
+                          <span className="text-muted-foreground">{item.label}</span>
+                          <span className="font-semibold">{item.value}/100</span>
+                        </div>
+                        <div className="h-2 bg-muted rounded-full overflow-hidden">
+                          <div
+                            className={`h-full ${item.color} rounded-full transition-all duration-1000`}
+                            style={{ width: `${item.value}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-4 pt-4 border-t border-border/50 flex items-center justify-between text-xs text-muted-foreground">
+                    <span>{isRTL ? 'نتائج فورية' : 'Instant Results'}</span>
+                    <span className="flex items-center gap-1">
+                      <Zap className="h-3 w-3 text-primary" />
+                      {isRTL ? 'مدعوم بالذكاء الاصطناعي' : 'AI-Powered'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {lessons.length > 0 && (
+        <section className="py-16 bg-muted/30">
+          <div className="container mx-auto px-4">
+            <div className="text-center mb-12">
+              <div className="inline-flex items-center justify-center p-2 bg-amber-500/10 rounded-full mb-4">
+                <GraduationCap className="w-6 h-6 text-amber-500" />
+              </div>
+              <h2 className="heading-lg mb-4">
+                {isRTL ? 'دروس وشروحات' : 'Tutorials & Guides'}
+              </h2>
+              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+                {isRTL 
+                  ? 'دروس تعليمية شاملة في الذكاء الاصطناعي والأتمتة لتطوير مهاراتك'
+                  : 'Comprehensive AI & automation tutorials to develop your skills'
+                }
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+              {lessons.map((lesson, index) => (
+                <Card key={lesson.id} className="overflow-hidden hover:shadow-lg transition-shadow duration-300 animate-fade-in" style={{ animationDelay: `${index * 0.1}s` }}>
+                  <div className="aspect-video relative overflow-hidden bg-muted">
+                    {lesson.image_url ? (
+                      <img 
+                        src={lesson.image_url} 
+                        alt={lesson.title}
+                        className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <BookOpen className="w-12 h-12 text-muted-foreground/30" />
+                      </div>
+                    )}
+                  </div>
+                  <CardContent className="p-4">
+                    <h3 className="font-bold text-sm mb-2 line-clamp-2">{lesson.title}</h3>
+                    <p className="text-muted-foreground text-xs mb-3 line-clamp-2">
+                      {lesson.description || (isRTL ? 'درس تعليمي' : 'Tutorial')}
+                    </p>
+                    {lesson.file_url && (
+                      <Button 
+                        size="sm"
+                        className="w-full gap-2 text-xs" 
+                        onClick={() => window.open(lesson.file_url, '_blank')}
+                      >
+                        <Download className="w-3 h-3" />
+                        {isRTL ? 'تحميل الدرس' : 'Download'}
+                      </Button>
+                    )}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
+            <div className="text-center">
+              <Link to="/blog#lessons">
+                <Button className="ai-button-primary group">
+                  {isRTL ? 'عرض جميع الدروس' : 'View All Tutorials'}
+                  <ArrowRight className="h-4 w-4 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* AI News Section */}
+      {newsItems.length > 0 && (
+        <section className="py-16 bg-muted/30">
+          <div className="container mx-auto px-4">
+            <div className="text-center mb-12">
+              <div className="flex items-center justify-center gap-3 mb-4">
+                <Newspaper className="w-8 h-8 text-primary" />
+                <h2 className="heading-lg">
+                  {isRTL ? 'أخبار الذكاء الاصطناعي' : 'AI News'}
+                </h2>
+              </div>
+              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+                {isRTL 
+                  ? 'آخر الأخبار والتطورات في عالم الذكاء الاصطناعي'
+                  : 'Latest news and developments in the world of AI'
+                }
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+              {newsItems.map((news, index) => (
+                <NewsCard
+                  key={news.id}
+                  id={news.id}
+                  title={isRTL ? news.title_ar : news.title}
+                  summary={isRTL ? news.summary_ar : news.summary}
+                  image={news.image}
+                  source={news.source}
+                  category="technology"
+                  createdAt={news.created_at}
+                  trending={news.trending}
+                  urgent={news.urgent}
+                  isRTL={isRTL}
+                  variant="default"
+                  className="animate-fade-in"
+                />
+              ))}
+            </div>
+
+            <div className="text-center">
+              <Link to="/news">
+                <Button className="ai-button-primary group">
+                  {isRTL ? 'عرض جميع الأخبار' : 'View All News'}
+                  <ArrowRight className="h-4 w-4 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Video Showcase Section */}
+      <VideoShowcase />
+
+      {/* Announcements Section - Courses & Workshops */}
+      <AnnouncementsSection />
+
+      {/* Goal Section with Contact Info */}
+      <section className="py-12 bg-gradient-to-br from-primary/5 to-secondary/5">
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto">
+            <div className="flex flex-col items-center gap-6 bg-card/80 backdrop-blur-sm border border-primary/10 rounded-2xl p-6 md:p-8">
+              {/* Goal Text */}
+              <div className="text-center">
+                <p className="text-lg md:text-xl font-semibold text-foreground">
+                  <span className="text-primary">{isRTL ? '💡 هدفنا:' : '💡 Our Goal:'}</span>{' '}
+                  {isRTL 
+                    ? 'نساعدك تختصر الوقت والجهد، وتحقق أقصى استفادة من أدوات الذكاء الاصطناعي.'
+                    : 'We help you save time and effort, and get the most out of AI tools.'
+                  }
+                </p>
+              </div>
+              
+              {/* Contact & Portfolio Links */}
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <Link 
+                  to="/portfolio"
+                  className="flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-white rounded-full transition-all shadow-lg"
+                >
+                  <Briefcase className="h-5 w-5" />
+                  <span className="text-sm font-medium">Portfolio</span>
+                </Link>
+                <a 
+                  href="tel:+967770336665"
+                  className="flex items-center gap-2 px-5 py-3 bg-green-500/10 hover:bg-green-500/20 border border-green-500/30 rounded-full transition-all"
+                >
+                  <Phone className="h-5 w-5 text-green-500" />
+                  <span className="text-sm font-medium text-foreground" dir="ltr">+967-770336665</span>
+                </a>
+                <a 
+                  href="mailto:info@aihubnm.com"
+                  className="flex items-center gap-2 px-5 py-3 bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 rounded-full transition-all"
+                >
+                  <Mail className="h-5 w-5 text-blue-500" />
+                  <span className="text-sm font-medium text-foreground">info@aihubnm.com</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Marketing Intelligence Tools CTA */}
       <section className="py-16 bg-gradient-to-br from-pink-500/5 via-purple-500/5 to-primary/5">
         <div className="container mx-auto px-4">
