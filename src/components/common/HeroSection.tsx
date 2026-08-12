@@ -16,17 +16,15 @@ const HeroSection = () => {
 
   return (
     <div className="relative h-screen flex items-center justify-center overflow-hidden">
-      {/* Background Video - Full visibility like wakeb.tech */}
-      <video
-        autoPlay
-        loop
-        muted
-        playsInline
+      {/* Background Image */}
+      <img
+        src={heroBackground}
+        alt={isRTL ? 'خلفية الذكاء الاصطناعي' : 'AI technology background'}
+        width={1920}
+        height={1088}
         className="absolute inset-0 w-full h-full object-cover scale-105"
-        poster="https://wakeb.tech/_nuxt/hero-section.DiDkcUKb.png"
-      >
-        <source src="https://wakeb.tech/backend/home/home.mp4" type="video/mp4" />
-      </video>
+      />
+      
       
       {/* Overlay for better text readability */}
       <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/30 to-black/60" />
