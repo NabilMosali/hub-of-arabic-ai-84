@@ -18,14 +18,18 @@ const HeroSection = () => {
 
   return (
     <div className="relative h-screen flex items-center justify-center overflow-hidden">
-      {/* Background Image */}
-      <img
-        src={heroBackground}
-        alt={isRTL ? 'خلفية الذكاء الاصطناعي' : 'AI technology background'}
-        width={1920}
-        height={1088}
-        className="absolute inset-0 w-full h-full object-cover scale-105"
-      />
+      {/* Background Video with image poster fallback */}
+      <video
+        autoPlay
+        loop
+        muted
+        playsInline
+        preload="auto"
+        poster={heroBackground}
+        className="absolute inset-0 w-full h-full object-cover scale-105 animate-fade-in"
+      >
+        <source src={heroVideo.url} type="video/mp4" />
+      </video>
       
       
       {/* Overlay for better text readability */}
