@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Link } from 'react-router-dom';
 import heroBackground from '@/assets/hero-ai-background.jpg';
-import heroVideo from '@/assets/hero-neural-network.mp4.asset.json';
+import heroVideo from '@/assets/hero-ai-agents.mp4.asset.json';
 
 const HeroSection = () => {
   const { t, isRTL } = useLanguage();
