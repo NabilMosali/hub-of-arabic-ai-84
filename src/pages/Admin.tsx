@@ -36,6 +36,7 @@ import AgentPlatformLeadsManager from '@/components/admin/AgentPlatformLeadsMana
 import ToolSuggestionsManager from '@/components/admin/ToolSuggestionsManager';
 import AIAgentsManager from '@/components/admin/AIAgentsManager';
 import AgentDashboard from '@/components/admin/AgentDashboard';
+import SkillsImportManager from '@/components/admin/SkillsImportManager';
 import { useToast } from '@/hooks/use-toast';
 
 type UserProfile = {
@@ -639,6 +640,7 @@ const Admin = () => {
             <div className="space-y-6">
               <AgentDashboard />
               <AIAgentsManager />
+              <SkillsImportManager />
             </div>
           </TabsContent>
 
