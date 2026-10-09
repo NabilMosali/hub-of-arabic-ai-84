@@ -64,6 +64,7 @@ import SocialMediaAnalyzer from "./pages/SocialMediaAnalyzer";
 import MediaBuyer from "./pages/MediaBuyer";
 import AIAgentsPlatform from "./pages/AIAgentsPlatform";
 import SkillsStore from "./pages/SkillsStore";
+import SkillCategories from "./pages/SkillCategories";
 import SkillDetails from "./pages/SkillDetails";
 import ChatAssistant from "./components/common/ChatAssistant";
 

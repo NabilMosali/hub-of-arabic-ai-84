@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Search, Star, GitFork, Store, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import occupationsData from '@/data/skillOccupations.json';
 
 export interface Skill {
   id: string; external_id: string; name: string; description: string | null; author: string | null;
@@ -48,9 +49,7 @@ const SkillsStore = () => {
   useEffect(() => { if ((params.get('q') ?? '') !== debounced) setParam('q', debounced); }, [debounced]);
 
   useEffect(() => {
-    db.from('skills').select('occupation').not('occupation', 'is', null).limit(1000).then(({ data }: any) => {
-      setCats([...new Set<string>((data ?? []).map((r: any) => r.occupation).filter(Boolean))].sort());
-    });
+    setCats((occupationsData as [string, number][]).map(([o]) => o).sort());
   }, []);
 
   useEffect(() => {
@@ -86,6 +85,9 @@ const SkillsStore = () => {
           {t('مهارات SKILL.md مفتوحة المصدر من GitHub — ابحث، صفِّ، وافتح الملف الأصلي مباشرة.',
              'Open-source SKILL.md skills from GitHub — search, filter, and open the original file.')}
         </p>
+        <Button asChild variant="outline" size="sm" className="mt-4">
+          <Link to="/skills-store/categories">{t('تصفّح كل التصنيفات', 'Browse all categories')}</Link>
+        </Button>
       </header>
 
       <div className="flex flex-col md:flex-row gap-3 mb-4">
@@ -98,7 +100,7 @@ const SkillsStore = () => {
           <SelectTrigger className="md:w-64"><SelectValue placeholder={t('التصنيف', 'Category')} /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{t('كل التصنيفات', 'All categories')}</SelectItem>
-            {cats.map((c) => <SelectItem key={c} value={c} className="capitalize">{humanize(c)}</SelectItem>)}
+            {cats.map((c) => <SelectItem key={c} value={c} className="capitalize">{humanize(c.replace(/-\d{6}$/, ''))}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={sort} onValueChange={(v) => setParam('sort', v)}>
