@@ -190,6 +190,26 @@ const Index = () => {
       {/* Announcement Section */}
       <Announcement />
 
+      {/* AI Agent shortcut */}
+      <div className="container mx-auto px-4 pt-8">
+        <Link
+          to="/services/ai-agent"
+          className="group flex items-center gap-4 rounded-2xl border border-primary/30 bg-primary/5 hover:bg-primary/10 p-4 md:p-5 transition"
+        >
+          <div className="w-12 h-12 rounded-xl bg-primary/15 flex items-center justify-center shrink-0">
+            <Bot className="w-6 h-6 text-primary" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="font-semibold">{isRTL ? 'جرّب وكيل الذكاء الاصطناعي' : 'Try the AI Agent'}</p>
+            <p className="text-sm text-muted-foreground truncate">
+              {isRTL ? 'صف مهمتك وسيحللها ويبحث وينفّذ لك فوراً' : 'Describe your task — it plans, searches and executes for you'}
+            </p>
+          </div>
+          <ArrowRight className="w-5 h-5 text-primary shrink-0 rtl:rotate-180 group-hover:translate-x-1 transition" />
+        </Link>
+      </div>
+
+
 
       <section className="py-20 relative overflow-hidden">
         {/* Background decoration */}
