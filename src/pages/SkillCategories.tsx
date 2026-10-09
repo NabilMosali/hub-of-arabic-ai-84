@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Search, LayoutGrid, Store } from 'lucide-react';
 import occupations from '@/data/skillOccupations.json';
 import { fmt } from './SkillsStore';
+import { SkillsNav } from './SkillsHubPages';
 
 export const occLabel = (s: string) => s.replace(/-\d{6}$/, '').replace(/-/g, ' ');
 
@@ -21,6 +22,7 @@ const SkillCategories = () => {
 
   return (
     <div className="container mx-auto px-4 py-10" dir={isRTL ? 'rtl' : 'ltr'}>
+      <SkillsNav />
       <header className="text-center mb-8">
         <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 text-primary px-4 py-1 text-sm mb-3">
           <LayoutGrid className="w-4 h-4" /> {t('تصنيفات المهارات', 'Skill Categories')}

@@ -66,6 +66,7 @@ import AIAgentsPlatform from "./pages/AIAgentsPlatform";
 import SkillsStore from "./pages/SkillsStore";
 import SkillCategories from "./pages/SkillCategories";
 import SkillDetails from "./pages/SkillDetails";
+import { SkillCreators, SkillAnalytics, SkillDocs, SkillMCP, SkillsNav } from "./pages/SkillsHubPages";
 import ChatAssistant from "./components/common/ChatAssistant";
 
 const queryClient = new QueryClient();
@@ -132,6 +133,11 @@ const App = () => (
                   <Route path="/automation-dashboard" element={<AutomationDashboard />} />
                   <Route path="/skills-store" element={<SkillsStore />} />
                   <Route path="/skills-store/categories" element={<SkillCategories />} />
+                  <Route path="/skills-store/occupations" element={<SkillCategories />} />
+                  <Route path="/skills-store/creators" element={<SkillCreators />} />
+                  <Route path="/skills-store/analytics" element={<SkillAnalytics />} />
+                  <Route path="/skills-store/docs" element={<SkillDocs />} />
+                  <Route path="/skills-store/mcp" element={<SkillMCP />} />
                   <Route path="/skills-store/:id" element={<SkillDetails />} />
                   <Route path="/join" element={<Join />} />
                   <Route path="/auth" element={<Auth />} />
