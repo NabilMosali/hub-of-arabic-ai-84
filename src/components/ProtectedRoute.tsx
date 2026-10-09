@@ -6,10 +6,12 @@ import { Loader2 } from 'lucide-react';
 interface ProtectedRouteProps {
   children: React.ReactNode;
   requireAdmin?: boolean;
+  allowModerator?: boolean;
 }
 
-const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requireAdmin = false }) => {
-  const { user, loading, isAdmin } = useAuth();
+const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requireAdmin = false, allowModerator = false }) => {
+  const { user, loading, isAdmin, isModerator } = useAuth();
+  const hasAccess = isAdmin || (allowModerator && isModerator);
 
   if (loading) {
     return (
@@ -26,7 +28,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requireAdmin 
     return <Navigate to="/auth" state={{ from: window.location.pathname }} replace />;
   }
 
-  if (requireAdmin && !isAdmin) {
+  if (requireAdmin && !hasAccess) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
