@@ -9,6 +9,14 @@ import { Clock, Users, BookOpen, Trophy, Loader2, CheckCircle } from 'lucide-rea
 import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { Link } from 'react-router-dom';
+import { z } from 'zod';
+
+const regSchema = z.object({
+  fullName: z.string().trim().min(2).max(100),
+  email: z.string().trim().email().max(255),
+  phone: z.string().trim().max(20).regex(/^[+0-9\s-]*$/).optional().or(z.literal('')),
+});
 
 interface Course {
   id: string;
@@ -43,6 +51,14 @@ const CourseCard: React.FC<CourseCardProps> = ({ course }) => {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    const v = regSchema.safeParse(formData);
+    if (!v.success) {
+      const f = v.error.issues[0]?.path[0];
+      toast.error(isRTL
+        ? (f === 'email' ? 'البريد الإلكتروني غير صحيح' : f === 'phone' ? 'رقم الهاتف غير صحيح (أرقام فقط)' : 'الرجاء إدخال الاسم الكامل (حرفان على الأقل)')
+        : (f === 'email' ? 'Invalid email address' : f === 'phone' ? 'Invalid phone number' : 'Please enter your full name'));
+      return;
+    }
     setLoading(true);
 
     try {
@@ -128,7 +144,7 @@ const CourseCard: React.FC<CourseCardProps> = ({ course }) => {
         </div>
 
         <div className="mb-4">
-          <p className="text-sm text-muted-foreground mb-2">المدرب: {course.instructor}</p>
+          <p className="text-sm text-muted-foreground mb-2">{isRTL ? 'المدرب' : 'Instructor'}: {course.instructor}</p>
           <div className="flex flex-wrap gap-1">
             {course.skills.slice(0, 3).map((skill, index) => (
               <Badge key={index} variant="secondary" className="text-xs">
@@ -138,6 +154,9 @@ const CourseCard: React.FC<CourseCardProps> = ({ course }) => {
           </div>
         </div>
 
+        <Button asChild variant="outline" className="w-full mb-2">
+          <Link to={`/courses/${course.id}`}>{isRTL ? 'تفاصيل التدريب' : 'Course details'}</Link>
+        </Button>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
             <Button className="ai-button-primary w-full">
