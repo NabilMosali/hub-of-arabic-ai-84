@@ -130,6 +130,7 @@ const App = () => (
                   <Route path="/chatbot-dashboard" element={<ChatbotDashboard />} />
                   <Route path="/automation-dashboard" element={<AutomationDashboard />} />
                   <Route path="/skills-store" element={<SkillsStore />} />
+                  <Route path="/skills-store/categories" element={<SkillCategories />} />
                   <Route path="/skills-store/:id" element={<SkillDetails />} />
                   <Route path="/join" element={<Join />} />
                   <Route path="/auth" element={<Auth />} />
