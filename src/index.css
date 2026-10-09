@@ -6,6 +6,42 @@
 
 /* AI HUB Design System - Modern, bilingual, AI-focused platform */
 
+/* Staff workspace: restrained tables and editors, using the existing theme. */
+.admin-workspace .ai-card {
+  transform: none;
+  box-shadow: none;
+  border-radius: 0.5rem;
+}
+.admin-workspace [role="tabpanel"] {
+  margin-top: 0;
+  min-width: 0;
+}
+.admin-workspace [role="tabpanel"] > .rounded-lg,
+.admin-workspace [role="tabpanel"] > .rounded-xl {
+  box-shadow: none;
+}
+.admin-workspace table {
+  text-align: start;
+}
+.admin-workspace th {
+  text-align: start;
+  white-space: nowrap;
+  background: hsl(var(--muted) / 0.5);
+}
+.admin-workspace td {
+  vertical-align: middle;
+}
+.admin-workspace [role="tabpanel"] .flex.items-center.justify-between {
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-workspace *, .admin-workspace *::before, .admin-workspace *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 @layer base {
   :root {
     /* AI HUB color palette - Light mode */
