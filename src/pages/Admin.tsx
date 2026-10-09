@@ -34,6 +34,7 @@ import N8NLessonsManager from '@/components/admin/N8NLessonsManager';
 import AllAnalyzerLeadsManager from '@/components/admin/AllAnalyzerLeadsManager';
 import AgentPlatformLeadsManager from '@/components/admin/AgentPlatformLeadsManager';
 import ToolSuggestionsManager from '@/components/admin/ToolSuggestionsManager';
+import AIAgentsManager from '@/components/admin/AIAgentsManager';
 import { useToast } from '@/hooks/use-toast';
 
 type UserProfile = {
@@ -69,6 +70,7 @@ const TAB_GROUPS = [
     tabs: [
       { value: 'ai-tools', icon: Bot, label: 'الأدوات' },
       { value: 'tool-suggestions', icon: Lightbulb, label: 'الاقتراحات' },
+      { value: 'ai-agents-registry', icon: Bot, label: 'وكلاء AI' },
       { value: 'scraper', icon: Globe, label: 'السحب' },
       { value: 'prompts', icon: Sparkles, label: 'الأوامر' },
       { value: 'prompt-packs', icon: Package, label: 'الحزم' },
@@ -630,6 +632,10 @@ const Admin = () => {
               <UpdateToolImages />
               <GenerateToolDetails />
             </div>
+          </TabsContent>
+
+          <TabsContent value="ai-agents-registry">
+            <AIAgentsManager />
           </TabsContent>
 
           <TabsContent value="tool-suggestions">
