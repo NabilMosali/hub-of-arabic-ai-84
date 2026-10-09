@@ -216,8 +216,8 @@ export const SkillMCP = () => {
         </CardContent></Card>
         {cats && <Card><CardContent className="p-6"><h2 className="font-bold text-xl mb-3">{t('التصنيفات (من الخادم)', 'Categories (from server)')}</h2>
           <pre dir="auto" className="bg-muted rounded-lg p-4 text-xs whitespace-pre-wrap max-h-80 overflow-auto">{cats}</pre></CardContent></Card>}
-        <Card><CardContent className="p-6"><h2 className="font-bold text-xl mb-2">{t('اربطه بعميلك', 'Connect your client')}</h2>
-          <Code>{`{\n  "mcpServers": {\n    "skills": { "url": "https://skillium.online/mcp" }\n  }\n}`}</Code></CardContent></Card>
+        <Card><CardContent className="p-6"><p className="text-muted-foreground mb-2">{t('وكيل AI HUB يستخدم نفس الخادم تلقائياً.', 'The AI HUB agent uses this same server automatically.')}</p>
+          <Link to="/services/ai-agent" className="text-primary underline">{t('افتح وكيل الذكاء الاصطناعي', 'Open AI Agent')}</Link></CardContent></Card>
       </div>
     </Shell>
   );
