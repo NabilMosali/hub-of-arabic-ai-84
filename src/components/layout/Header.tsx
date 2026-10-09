@@ -156,11 +156,6 @@ const Header = () => {
               </div>
             ) : (
               <div className="hidden sm:flex items-center space-x-2 rtl:space-x-reverse">
-                <Link to="/control-hub-2024">
-                  <Button variant="outline" size="sm" className="text-xs md:text-sm px-3 md:px-4">
-                    {isRTL ? 'لوحة التحكم' : 'Dashboard'}
-                  </Button>
-                </Link>
                 <Link to="/join">
                   <Button className="ai-button-primary text-xs md:text-sm px-3 md:px-4 py-1.5 md:py-2">
                     {t('nav.join')}
