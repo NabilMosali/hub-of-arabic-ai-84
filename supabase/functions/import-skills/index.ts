@@ -25,6 +25,22 @@ Deno.serve(async (req) => {
   }
 
   const body = await req.json().catch(() => ({}));
+  const mapRow = (s: any) => ({
+    external_id: String(s.id), source: "skillmds.dev", name: String(s.name).slice(0, 200),
+    description: s.description ? String(s.description).slice(0, 2000) : null,
+    author: s.author ?? null, author_avatar: s.authorAvatar ?? null, occupation: s.occupation ?? null,
+    github_url: s.githubUrl ?? null, branch: s.branch ?? null, path: s.path ?? null,
+    stars: Number(s.stars) || 0, forks: Number(s.forks) || 0, installs: Number(s.installs) || 0,
+    source_updated_at: s.updatedAt ? new Date(Number(s.updatedAt) * 1000).toISOString() : null,
+  });
+  // Bootstrap: accept a pre-fetched page of the public source payload
+  if (Array.isArray(body.skills)) {
+    const rows = body.skills.filter((s: any) => s?.id && s?.name && String(s.githubUrl ?? "").startsWith("https://github.com/")).slice(0, 100).map(mapRow);
+    const { error } = await admin.from("skills").upsert(rows, { onConflict: "external_id" });
+    if (error) return json({ error: error.message }, 500);
+    await admin.from("skill_import_logs").insert({ start_page: body.page ?? null, end_page: body.page ?? null, fetched: rows.length, upserted: rows.length, status: "success" });
+    return json({ upserted: rows.length });
+  }
   const pages = Math.min(Math.max(Number(body.pages) || 3, 1), 6);
   let start = Number(body.startPage) || 0;
   if (!start) {
@@ -39,7 +55,7 @@ Deno.serve(async (req) => {
     try {
       const r = await fetch(`${SOURCE}?limit=${LIMIT}&page=${p}`, {
         headers: { "User-Agent": "AIHUB-SkillsStore/1.0", Accept: "application/json" },
-        signal: AbortSignal.timeout(45000),
+        signal: AbortSignal.timeout(100000),
       });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const d = await r.json();
