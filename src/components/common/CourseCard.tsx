@@ -22,6 +22,8 @@ interface Course {
   instructor: string;
   image: string;
   skills: string[];
+  price?: string | null;
+  typeLabel?: string;
 }
 
 interface CourseCardProps {
@@ -80,6 +82,16 @@ const CourseCard: React.FC<CourseCardProps> = ({ course }) => {
           <Badge className="bg-primary/90 text-white">
             {course.category}
           </Badge>
+        </div>
+        {course.typeLabel && (
+          <div className="absolute top-4 left-4">
+            <Badge variant="secondary">{course.typeLabel}</Badge>
+          </div>
+        )}
+        <div className="absolute bottom-3 left-3 right-3 flex justify-end">
+          <span className="rounded-full bg-background/90 px-3 py-1 text-sm font-bold text-primary shadow">
+            {course.price || (isRTL ? 'مجاني / حسب الطلب' : 'Free / on request')}
+          </span>
         </div>
       </div>
       

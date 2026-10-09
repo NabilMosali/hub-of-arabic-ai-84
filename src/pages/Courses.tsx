@@ -10,6 +10,14 @@ const Courses = () => {
   const { isRTL, t, language } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedType, setSelectedType] = useState('all');
+  const courseTypes = [
+    { id: 'all', ar: 'كل الأنواع', en: 'All types' },
+    { id: 'online', ar: 'أونلاين', en: 'Online' },
+    { id: 'in_person', ar: 'حضوري', en: 'In-person' },
+    { id: 'workshop', ar: 'ورشة عمل', en: 'Workshop' },
+    { id: 'corporate', ar: 'تدريب مؤسسي', en: 'Corporate' },
+  ];
   const { courses, loading, error } = useCourses();
 
   const categories = [
@@ -38,9 +46,10 @@ const Courses = () => {
 
   // Get unique categories from database courses
   const uniqueCategories = [...new Set(courses.map(c => c.category))];
-  const displayCategories = categories.filter(cat => 
-    cat.id === 'all' || uniqueCategories.includes(cat.id)
-  );
+  const displayCategories = [
+    ...categories.filter(cat => cat.id === 'all' || uniqueCategories.includes(cat.id)),
+    ...uniqueCategories.filter(c => c && !categories.some(cat => cat.id === c)).map(c => ({ id: c, name: c, nameEn: c, icon: BookOpen })),
+  ];
 
   // Transform courses for CourseCard component
   const transformedCourses = courses.map(course => ({
@@ -54,14 +63,18 @@ const Courses = () => {
     category: course.category,
     instructor: course.instructor,
     image: course.image || 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=400',
-    skills: []
+    skills: [],
+    price: language === 'ar' ? (course.price_ar || course.price) : (course.price || course.price_ar),
+    courseType: course.course_type || 'online',
+    typeLabel: (() => { const ct = courseTypes.find(x => x.id === (course.course_type || 'online')); return ct ? (language === 'ar' ? ct.ar : ct.en) : undefined; })(),
   }));
 
   const filteredCourses = transformedCourses.filter(course => {
     const matchesSearch = course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          course.description.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = selectedCategory === 'all' || course.category === selectedCategory;
-    return matchesSearch && matchesCategory;
+    const matchesType = selectedType === 'all' || course.courseType === selectedType;
+    return matchesSearch && matchesCategory && matchesType;
   });
 
   if (loading) {
@@ -110,10 +123,14 @@ const Courses = () => {
                 className="pl-10 rtl:pr-10 rtl:pl-3"
               />
             </div>
-            <Button variant="outline" className="md:w-auto">
-              <Filter className="h-4 w-4 mr-2" />
-              {t('courses.filter')}
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Filter className="h-4 w-4 text-muted-foreground" />
+              {courseTypes.map((ct) => (
+                <Button key={ct.id} size="sm" variant={selectedType === ct.id ? 'default' : 'outline'} onClick={() => setSelectedType(ct.id)}>
+                  {language === 'ar' ? ct.ar : ct.en}
+                </Button>
+              ))}
+            </div>
           </div>
 
           {/* Category Filters */}
