@@ -11,7 +11,7 @@ const HeroSection = () => {
 
   const stats = [
     { number: '850+', label: isRTL ? 'أداة ذكية' : 'AI Tools' },
-    { number: '50+', label: 'Workflow Automation Templates' },
+    { number: '50+', label: isRTL ? 'قالب أتمتة جاهز' : 'Automation Templates' },
     { number: '1100+', label: isRTL ? 'مقال وخبر' : 'Articles & News' },
     { number: '24/7', label: isRTL ? 'دعم متواصل' : 'Support' },
   ];
@@ -23,7 +23,7 @@ const HeroSection = () => {
   ];
 
   return (
-    <div className="relative min-h-screen py-24 flex items-center justify-center overflow-hidden">
+    <div className="relative min-h-[88vh] pt-28 pb-16 flex items-center justify-center overflow-hidden">
       {/* Background Video with image poster fallback */}
       <video
         autoPlay

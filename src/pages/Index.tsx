@@ -190,348 +190,6 @@ const Index = () => {
       {/* Announcement Section */}
       <Announcement />
 
-      {/* AI Agent shortcut — highlighted */}
-      <div className="container mx-auto px-4 pt-10">
-        <Link
-          to="/services/ai-agent"
-          className="group relative block overflow-hidden rounded-3xl bg-gradient-ai p-6 md:p-8 shadow-glow hover:shadow-ai transition-all duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-        >
-          {/* animated shine */}
-          <div className="pointer-events-none absolute inset-0 opacity-40">
-            <div className="absolute -top-1/2 -start-1/3 h-[200%] w-1/3 rotate-12 bg-gradient-to-r from-transparent via-primary-foreground/25 to-transparent group-hover:animate-none" />
-          </div>
-          {/* decorative glows */}
-          <div className="pointer-events-none absolute -top-20 -end-16 h-56 w-56 rounded-full bg-secondary/40 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -start-10 h-56 w-56 rounded-full bg-primary-foreground/10 blur-3xl" />
-
-          <div className="relative flex flex-col gap-5 md:flex-row md:items-center">
-            <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-primary-foreground/15 border border-primary-foreground/25 flex items-center justify-center shrink-0 backdrop-blur-sm">
-                <Bot className="w-7 h-7 text-primary-foreground" />
-              </div>
-              <div className="min-w-0">
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-primary-foreground/15 border border-primary-foreground/25 px-3 py-1 mb-2">
-                  <Sparkles className="h-3.5 w-3.5 text-primary-foreground" />
-                  <span className="text-xs font-bold text-primary-foreground">
-                    {isRTL ? 'خدمة جديدة · تعمل الآن' : 'New service · Live now'}
-                  </span>
-                </div>
-                <p className="text-xl md:text-2xl font-bold text-primary-foreground leading-tight">
-                  {isRTL ? 'جرّب وكيل الذكاء الاصطناعي' : 'Try the AI Agent'}
-                </p>
-                <p className="text-sm text-primary-foreground/85 mt-1">
-                  {isRTL
-                    ? 'صف مهمتك — يحلّلها، يخطّط لها، يبحث، وينفّذ لك فوراً'
-                    : 'Describe your task — it plans, searches and executes for you'}
-                </p>
-              </div>
-            </div>
-
-            <div className="md:ms-auto shrink-0">
-              <span className="inline-flex items-center gap-2 rounded-full bg-primary-foreground px-6 py-3 text-primary font-bold text-sm shadow-ai group-hover:gap-3 transition-all">
-                {isRTL ? 'ابدأ الآن' : 'Start now'}
-                <ArrowRight className="w-4 h-4 rtl:rotate-180" />
-              </span>
-            </div>
-          </div>
-        </Link>
-
-        {/* Skills Store shortcut */}
-        <Link
-          to="/skills-store"
-          className="group mt-4 flex items-center gap-4 rounded-2xl border border-primary/30 bg-primary/5 hover:bg-primary/10 p-4 md:p-5 transition"
-        >
-          <div className="w-12 h-12 rounded-xl bg-primary/15 flex items-center justify-center shrink-0">
-            <Code className="w-6 h-6 text-primary" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="font-semibold">{isRTL ? 'متجر المهارات' : 'Skills Store'}</p>
-            <p className="text-sm text-muted-foreground truncate">
-              {isRTL ? 'آلاف مهارات وكلاء الذكاء الاصطناعي (SKILL.md) مفتوحة المصدر — ابحث وصفِّ' : 'Thousands of open-source AI agent skills (SKILL.md) — search and filter'}
-            </p>
-          </div>
-          <ArrowRight className="w-5 h-5 text-primary shrink-0 rtl:rotate-180 group-hover:translate-x-1 transition" />
-        </Link>
-      </div>
-
-
-
-      <section className="py-20 relative overflow-hidden">
-        {/* Background decoration */}
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-primary/5 to-transparent pointer-events-none" />
-        
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="text-center mb-14">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6">
-              <Sparkles className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium text-primary">
-                {isRTL ? 'أدوات مختارة' : 'Curated Selection'}
-              </span>
-            </div>
-            <h2 className="heading-lg mb-4">
-              {isRTL ? 'الأدوات المميزة' : 'Featured AI Tools'}
-            </h2>
-            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-              {isRTL 
-                ? 'اكتشف أفضل أدوات الذكاء الاصطناعي المختارة بعناية لتحسين إنتاجيتك وإبداعك'
-                : 'Discover the best AI tools carefully selected to enhance your productivity and creativity'
-              }
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 md:gap-4 mb-12">
-            {featuredTools.map((tool, index) => {
-              const CategoryIcon = getCategoryIcon(tool.category);
-              const toolLogo = getToolLogo(tool);
-              
-              return (
-                <Link 
-                  key={tool.id} 
-                  to={`/tools/${tool.id}`}
-                  className="group relative bg-card/80 backdrop-blur-sm border border-border/50 rounded-2xl p-4 hover:shadow-xl hover:shadow-primary/10 hover:border-primary/40 hover:-translate-y-1 transition-all duration-300 animate-fade-in"
-                  style={{ animationDelay: `${index * 0.08}s` }}
-                >
-                  {/* Glow effect on hover */}
-                  <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/0 to-secondary/0 group-hover:from-primary/5 group-hover:to-secondary/5 transition-all duration-300" />
-                  
-                  <div className="relative z-10">
-                    {/* Tool logo */}
-                    <div className="w-14 h-14 mx-auto mb-3 rounded-xl bg-gradient-to-br from-primary/10 via-accent/5 to-secondary/10 flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 shadow-sm overflow-hidden">
-                      <img 
-                        src={toolLogo} 
-                        alt={tool.name}
-                        className="w-10 h-10 object-contain"
-                        onError={(e) => {
-                          const target = e.target as HTMLImageElement;
-                          target.style.display = 'none';
-                          target.parentElement!.innerHTML = `<span class="text-primary"><svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></span>`;
-                        }}
-                      />
-                    </div>
-                    
-                    {/* Tool name */}
-                    <h3 className="font-bold text-sm mb-1.5 text-center group-hover:text-primary transition-colors line-clamp-1">
-                      {isRTL ? tool.name_ar : tool.name}
-                    </h3>
-                    
-                    {/* Short description */}
-                    <p className="text-xs text-muted-foreground text-center line-clamp-2 mb-3 min-h-[32px]">
-                      {tool.description_ar}
-                    </p>
-                    
-                    {/* Rating and pricing */}
-                    <div className="flex items-center justify-between text-xs">
-                      <div className="flex items-center gap-1 px-2 py-1 rounded-full bg-yellow-500/10">
-                        <Star className="h-3 w-3 fill-yellow-500 text-yellow-500" />
-                        <span className="font-medium text-yellow-600 dark:text-yellow-400">{tool.rating || 4.5}</span>
-                      </div>
-                      <span className={`px-2 py-1 rounded-full text-[10px] font-medium ${
-                        tool.pricing?.toLowerCase().includes('free')
-                          ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
-                          : 'bg-orange-500/10 text-orange-600 dark:text-orange-400'
-                      }`}>
-                        {isRTL 
-                          ? tool.pricing?.toLowerCase().includes('free') ? 'فريميوم' : 'مدفوع'
-                          : tool.pricing
-                        }
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-
-          <div className="text-center">
-            <Link to="/tools">
-              <Button className="ai-button-primary group px-8 py-6 text-base">
-                {isRTL ? 'عرض جميع الأدوات' : 'View All Tools'}
-                <ArrowRight className="h-5 w-5 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="heading-lg mb-4">
-              {isRTL ? 'استكشف المزيد' : 'Explore More'}
-            </h2>
-            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-              {isRTL 
-                ? 'تصفح أقسامنا المختلفة لتجد كل ما تحتاجه في عالم الذكاء الاصطناعي'
-                : 'Browse our different sections to find everything you need in the world of AI'
-              }
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6">
-            {quickLinks.map((link, index) => (
-              <Link
-                key={`${link.href}-${index}`}
-                to={link.href}
-                className="ai-card group hover:scale-105 transition-all duration-300 animate-fade-in"
-                style={{ animationDelay: `${index * 0.1}s` }}
-              >
-                <div className={`w-12 h-12 rounded-xl ${link.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-200 mx-auto`}>
-                  <link.icon className="h-6 w-6 text-white" />
-                </div>
-                <h3 className="font-semibold text-foreground mb-2 group-hover:text-primary transition-colors duration-200 text-center">
-                  {link.title}
-                </h3>
-                <p className="text-muted-foreground text-sm text-center">
-                  {link.description}
-                </p>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="py-16 bg-gradient-to-br from-pink-500/5 via-purple-500/5 to-primary/5">
-        <div className="container mx-auto px-4">
-          <div className="max-w-6xl mx-auto">
-            <div className="text-center mb-8">
-              <Badge className="mb-4 px-4 py-2 bg-primary/10 text-primary border-primary/20">
-                <Sparkles className="h-4 w-4 ml-1" />
-                {isRTL ? 'أدوات تسويق ذكية مجانية' : 'Free Marketing Intelligence Tools'}
-              </Badge>
-              <h2 className="heading-lg mb-2">{isRTL ? 'منصة التسويق الذكي' : 'Marketing Intelligence Platform'}</h2>
-              <p className="text-muted-foreground">{isRTL ? 'حلل، خطط، ونفّذ حملاتك التسويقية باحترافية' : 'Analyze, plan, and execute your marketing campaigns professionally'}</p>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <Link to="/website-analyzer" className="block">
-                <Card className="h-full p-6 border-2 hover:border-primary/40 transition-all group cursor-pointer">
-                  <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                    <Globe className="h-7 w-7 text-white" />
-                  </div>
-                  <Badge className="mb-2 bg-primary/10 text-primary">{isRTL ? 'أداة مجانية' : 'Free Tool'}</Badge>
-                  <h3 className="text-xl font-bold mb-2">{isRTL ? 'محلل ظهور الموقع في AI' : 'AI Visibility Analyzer'}</h3>
-                  <p className="text-muted-foreground text-sm mb-4">{isRTL ? 'تحليل SEO • AEO • GEO • E-E-A-T' : 'SEO • AEO • GEO • E-E-A-T Analysis'}</p>
-                  <Button className="ai-button-primary w-full">{isRTL ? 'جرّب الآن' : 'Try Now'} <ArrowRight className="h-4 w-4 mr-2" /></Button>
-                </Card>
-              </Link>
-              <Link to="/social-media-analyzer" className="block">
-                <Card className="h-full p-6 border-2 hover:border-pink-500/40 transition-all group cursor-pointer">
-                  <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                    <TrendingUp className="h-7 w-7 text-white" />
-                  </div>
-                  <Badge className="mb-2 bg-pink-500/10 text-pink-600">{isRTL ? 'جديد 🔥' : 'New 🔥'}</Badge>
-                  <h3 className="text-xl font-bold mb-2">{isRTL ? 'محلل السوشيال ميديا' : 'Social Media Intelligence'}</h3>
-                  <p className="text-muted-foreground text-sm mb-4">{isRTL ? 'تحليل التفاعل • الجمهور • المنافسة' : 'Engagement • Audience • Competition'}</p>
-                  <Button className="w-full bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white">{isRTL ? 'جرّب الآن' : 'Try Now'} <ArrowRight className="h-4 w-4 mr-2" /></Button>
-                </Card>
-              </Link>
-              <Link to="/media-buyer" className="block">
-                <Card className="h-full p-6 border-2 hover:border-orange-500/40 transition-all group cursor-pointer">
-                  <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-orange-500 to-yellow-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                    <Briefcase className="h-7 w-7 text-white" />
-                  </div>
-                  <Badge className="mb-2 bg-orange-500/10 text-orange-600">{isRTL ? 'جديد 🔥' : 'New 🔥'}</Badge>
-                  <h3 className="text-xl font-bold mb-2">{isRTL ? 'AI Media Buyer' : 'AI Media Buyer'}</h3>
-                  <p className="text-muted-foreground text-sm mb-4">{isRTL ? 'تخطيط الحملات • الميزانية • الأداء' : 'Campaign Planning • Budget • Performance'}</p>
-                  <Button className="w-full bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white">{isRTL ? 'خطط حملتك' : 'Plan Campaign'} <ArrowRight className="h-4 w-4 mr-2" /></Button>
-                </Card>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-16 bg-gradient-to-br from-purple-500/5 via-primary/5 to-pink-500/5">
-        <div className="container mx-auto px-4">
-          <div className="max-w-5xl mx-auto">
-            <div className="text-center mb-10">
-              <Badge className="mb-4 bg-purple-500/10 text-purple-500 border-purple-500/20 text-sm px-4 py-1">
-                <Bot className="h-4 w-4 mr-2" />
-                {isRTL ? 'جديد - منصة وكلاء الذكاء الاصطناعي' : 'New - AI Agents Platform'}
-              </Badge>
-              <h2 className="heading-lg mb-4">
-                {isRTL ? 'ابنِ وكيل ذكاء اصطناعي لعملك' : 'Build an AI Agent for Your Business'}
-              </h2>
-              <p className="text-muted-foreground text-lg max-w-3xl mx-auto mb-8">
-                {isRTL 
-                  ? 'أنشئ وكلاء ذكاء اصطناعي للرد على العملاء، جمع البيانات، تشغيل الأتمتة، والنشر عبر الموقع وواتساب وتيليجرام'
-                  : 'Create AI agents to respond to customers, collect data, run automations, and deploy across website, WhatsApp, and Telegram'}
-              </p>
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
-              {[
-                { icon: '🤖', title: isRTL ? 'دعم العملاء' : 'Customer Support' },
-                { icon: '📈', title: isRTL ? 'توليد العملاء' : 'Lead Generation' },
-                { icon: '🛒', title: isRTL ? 'مساعد التسوق' : 'Shopping Assistant' },
-                { icon: '📅', title: isRTL ? 'حجز المواعيد' : 'Appointment Booking' },
-              ].map((item, i) => (
-                <div key={i} className="ai-card text-center p-4 hover:scale-105 transition-transform">
-                  <div className="text-3xl mb-2">{item.icon}</div>
-                  <p className="font-medium text-sm">{item.title}</p>
-                </div>
-              ))}
-            </div>
-            <div className="text-center">
-              <Link to="/ai-agents-platform">
-                <Button className="ai-button-primary text-lg px-8 py-4 group bg-gradient-to-r from-purple-600 to-primary">
-                  <Bot className="h-5 w-5 mr-2" />
-                  {isRTL ? 'ابدأ بناء وكيلك الذكي' : 'Start Building Your AI Agent'}
-                  <ArrowRight className="w-5 h-5 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto text-center">
-            <h2 className="heading-lg mb-6">
-              {isRTL ? 'شركاء النجاح في الأتمتة ووكلاء الذكاء الاصطناعي' : 'Success Partners in Automation and AI Agents'}
-            </h2>
-            <p className="text-muted-foreground text-lg mb-8 leading-relaxed">
-              {isRTL 
-                ? 'في عصر الإنتاجية الجديدة، يتم دمج خوارزميات الذكاء الاصطناعي مع آليات الأتمتة الذكية لتنفيذ مهام متكررة وتحليل البيانات واتخاذ قرارات شبه ذاتية، مما يحرر الأفراد للتركيز على الإبداع والابتكار.'
-                : 'In the new productivity era, AI algorithms are integrated with smart automation mechanisms to execute repetitive tasks, analyze data, and make semi-autonomous decisions, freeing individuals to focus on creativity and innovation.'
-              }
-            </p>
-            
-            <div className="ai-card p-8 bg-gradient-to-br from-primary/5 to-secondary/5 border border-primary/10 mb-12">
-              <h3 className="text-2xl font-bold mb-4">
-                {isRTL ? 'ما هو AI Automation؟' : 'What is AI Automation?'}
-              </h3>
-              <p className="text-muted-foreground leading-relaxed mb-4">
-                {isRTL 
-                  ? 'يقوم AI Automation بالمزج بين الذكاء الاصطناعي والأتمتة لتحقيق عمليات ذكية ذاتية التكيف. لا يقتصر الأمر على تنفيذ تعليمات برمجية محددة مسبقاً، بل يتضمن قدرة النظام على التعلم والتحسين المستمر.'
-                  : 'AI Automation combines artificial intelligence with automation to achieve smart, self-adaptive operations. It goes beyond executing pre-defined programming instructions to include the system\'s ability to learn and continuously improve.'
-                }
-              </p>
-              <p className="text-muted-foreground leading-relaxed">
-                {isRTL 
-                  ? 'تختلف عن الأتمتة التقليدية في أنها لا تتبع منطقاً صلباً، بل تعتمد على المرونة والتعلم والتكيف مع السيناريوهات المختلفة.'
-                  : 'It differs from traditional automation by not following rigid logic, instead relying on flexibility, learning, and adaptation to different scenarios.'
-                }
-              </p>
-            </div>
-            
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link to="/automation">
-                <Button className="ai-button-primary text-lg px-8 py-4 group">
-                  {isRTL ? 'استكشف الأتمتة' : 'Explore Automation'}
-                  <ArrowRight className="w-5 h-5 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
-                </Button>
-              </Link>
-              <Link to="/ai-agents">
-                <Button variant="outline" className="text-lg px-8 py-4 group">
-                  {isRTL ? 'وكلاء الذكاء الاصطناعي' : 'AI Agents'}
-                  <ArrowRight className="w-5 h-5 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section className="py-16">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
@@ -670,137 +328,193 @@ const Index = () => {
         </div>
       </section>
 
-      {lessons.length > 0 && (
-        <section className="py-16 bg-muted/30">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-12">
-              <div className="inline-flex items-center justify-center p-2 bg-amber-500/10 rounded-full mb-4">
-                <GraduationCap className="w-6 h-6 text-amber-500" />
-              </div>
-              <h2 className="heading-lg mb-4">
-                {isRTL ? 'دروس وشروحات' : 'Tutorials & Guides'}
-              </h2>
-              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-                {isRTL 
-                  ? 'دروس تعليمية شاملة في الذكاء الاصطناعي والأتمتة لتطوير مهاراتك'
-                  : 'Comprehensive AI & automation tutorials to develop your skills'
-                }
-              </p>
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-              {lessons.map((lesson, index) => (
-                <Card key={lesson.id} className="overflow-hidden hover:shadow-lg transition-shadow duration-300 animate-fade-in" style={{ animationDelay: `${index * 0.1}s` }}>
-                  <div className="aspect-video relative overflow-hidden bg-muted">
-                    {lesson.image_url ? (
-                      <img 
-                        src={lesson.image_url} 
-                        alt={lesson.title}
-                        className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <BookOpen className="w-12 h-12 text-muted-foreground/30" />
-                      </div>
-                    )}
-                  </div>
-                  <CardContent className="p-4">
-                    <h3 className="font-bold text-sm mb-2 line-clamp-2">{lesson.title}</h3>
-                    <p className="text-muted-foreground text-xs mb-3 line-clamp-2">
-                      {lesson.description || (isRTL ? 'درس تعليمي' : 'Tutorial')}
-                    </p>
-                    {lesson.file_url && (
-                      <Button 
-                        size="sm"
-                        className="w-full gap-2 text-xs" 
-                        onClick={() => window.open(lesson.file_url, '_blank')}
-                      >
-                        <Download className="w-3 h-3" />
-                        {isRTL ? 'تحميل الدرس' : 'Download'}
-                      </Button>
-                    )}
-                  </CardContent>
-                </Card>
-              ))}
+      <section className="py-20 relative overflow-hidden">
+        {/* Background decoration */}
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-primary/5 to-transparent pointer-events-none" />
+        
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="text-center mb-14">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6">
+              <Sparkles className="h-4 w-4 text-primary" />
+              <span className="text-sm font-medium text-primary">
+                {isRTL ? 'أدوات مختارة' : 'Curated Selection'}
+              </span>
             </div>
-
-            <div className="text-center">
-              <Link to="/blog#lessons">
-                <Button className="ai-button-primary group">
-                  {isRTL ? 'عرض جميع الدروس' : 'View All Tutorials'}
-                  <ArrowRight className="h-4 w-4 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </section>
-      )}
-
-      <section className="py-16 bg-gradient-to-br from-primary/5 to-secondary/5">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
             <h2 className="heading-lg mb-4">
-              {isRTL ? 'معرض الدورات التدريبية' : 'Training Gallery'}
+              {isRTL ? 'الأدوات المميزة' : 'Featured AI Tools'}
             </h2>
             <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
               {isRTL 
-                ? 'لحظات من دوراتنا التدريبية وإنجازات متدربينا'
-                : 'Moments from our training courses and achievements of our trainees'
+                ? 'اكتشف أفضل أدوات الذكاء الاصطناعي المختارة بعناية لتحسين إنتاجيتك وإبداعك'
+                : 'Discover the best AI tools carefully selected to enhance your productivity and creativity'
               }
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            {[
-              {
-                url: '/training/training-class.jpg',
-                title: 'جلسة تدريبية تفاعلية',
-                description: 'متدربون يتعلمون تطبيقات الذكاء الاصطناعي'
-              },
-              {
-                url: '/training/training-certificates-1.jpg',
-                title: 'حفل تخرج',
-                description: 'توزيع الشهادات للمتدربين المتميزين'
-              },
-              {
-                url: '/training/training-lecture-1.jpg',
-                title: 'محاضرة تفاعلية',
-                description: 'جلسة تدريبية عملية في الذكاء الاصطناعي'
-              },
-              {
-                url: '/training/training-group-1.jpg',
-                title: 'فريق المتدربين',
-                description: 'مجموعة من المتدربين المتميزين'
-              }
-            ].map((image, index) => (
-              <div key={index} className="ai-card overflow-hidden group hover:scale-105 transition-all duration-300 animate-fade-in" style={{ animationDelay: `${index * 0.1}s` }}>
-                <div className="relative h-48 overflow-hidden">
-                  <img 
-                    src={image.url} 
-                    alt={image.title}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                  />
-                </div>
-                <div className="p-4">
-                  <h3 className="font-semibold text-foreground mb-2 group-hover:text-primary transition-colors">
-                    {image.title}
-                  </h3>
-                  <p className="text-muted-foreground text-sm">
-                    {image.description}
-                  </p>
-                </div>
-              </div>
-            ))}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 md:gap-4 mb-12">
+            {featuredTools.map((tool, index) => {
+              const CategoryIcon = getCategoryIcon(tool.category);
+              const toolLogo = getToolLogo(tool);
+              
+              return (
+                <Link 
+                  key={tool.id} 
+                  to={`/tools/${tool.id}`}
+                  className="group relative bg-card/80 backdrop-blur-sm border border-border/50 rounded-2xl p-4 hover:shadow-xl hover:shadow-primary/10 hover:border-primary/40 hover:-translate-y-1 transition-all duration-300 animate-fade-in"
+                  style={{ animationDelay: `${index * 0.08}s` }}
+                >
+                  {/* Glow effect on hover */}
+                  <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/0 to-secondary/0 group-hover:from-primary/5 group-hover:to-secondary/5 transition-all duration-300" />
+                  
+                  <div className="relative z-10">
+                    {/* Tool logo */}
+                    <div className="w-14 h-14 mx-auto mb-3 rounded-xl bg-gradient-to-br from-primary/10 via-accent/5 to-secondary/10 flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 shadow-sm overflow-hidden">
+                      <img 
+                        src={toolLogo} 
+                        alt={tool.name}
+                        className="w-10 h-10 object-contain"
+                        onError={(e) => {
+                          const target = e.target as HTMLImageElement;
+                          target.style.display = 'none';
+                          target.parentElement!.innerHTML = `<span class="text-primary"><svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></span>`;
+                        }}
+                      />
+                    </div>
+                    
+                    {/* Tool name */}
+                    <h3 className="font-bold text-sm mb-1.5 text-center group-hover:text-primary transition-colors line-clamp-1">
+                      {isRTL ? tool.name_ar : tool.name}
+                    </h3>
+                    
+                    {/* Short description */}
+                    <p className="text-xs text-muted-foreground text-center line-clamp-2 mb-3 min-h-[32px]">
+                      {tool.description_ar}
+                    </p>
+                    
+                    {/* Rating and pricing */}
+                    <div className="flex items-center justify-between text-xs">
+                      <div className="flex items-center gap-1 px-2 py-1 rounded-full bg-yellow-500/10">
+                        <Star className="h-3 w-3 fill-yellow-500 text-yellow-500" />
+                        <span className="font-medium text-yellow-600 dark:text-yellow-400">{tool.rating || 4.5}</span>
+                      </div>
+                      <span className={`px-2 py-1 rounded-full text-[10px] font-medium ${
+                        tool.pricing?.toLowerCase().includes('free')
+                          ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
+                          : 'bg-orange-500/10 text-orange-600 dark:text-orange-400'
+                      }`}>
+                        {isRTL 
+                          ? tool.pricing?.toLowerCase().includes('free') ? 'فريميوم' : 'مدفوع'
+                          : tool.pricing
+                        }
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
 
           <div className="text-center">
-            <Link to="/gallery">
-              <Button className="ai-button-primary group">
-                {isRTL ? 'عرض جميع الصور' : 'View All Photos'}
-                <ArrowRight className="h-4 w-4 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
+            <Link to="/tools">
+              <Button className="ai-button-primary group px-8 py-6 text-base">
+                {isRTL ? 'عرض جميع الأدوات' : 'View All Tools'}
+                <ArrowRight className="h-5 w-5 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
               </Button>
             </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-16 bg-gradient-to-br from-purple-500/5 via-primary/5 to-pink-500/5">
+        <div className="container mx-auto px-4">
+          <div className="max-w-5xl mx-auto">
+            <div className="text-center mb-10">
+              <Badge className="mb-4 bg-purple-500/10 text-purple-500 border-purple-500/20 text-sm px-4 py-1">
+                <Bot className="h-4 w-4 mr-2" />
+                {isRTL ? 'جديد - منصة وكلاء الذكاء الاصطناعي' : 'New - AI Agents Platform'}
+              </Badge>
+              <h2 className="heading-lg mb-4">
+                {isRTL ? 'ابنِ وكيل ذكاء اصطناعي لعملك' : 'Build an AI Agent for Your Business'}
+              </h2>
+              <p className="text-muted-foreground text-lg max-w-3xl mx-auto mb-8">
+                {isRTL 
+                  ? 'أنشئ وكلاء ذكاء اصطناعي للرد على العملاء، جمع البيانات، تشغيل الأتمتة، والنشر عبر الموقع وواتساب وتيليجرام'
+                  : 'Create AI agents to respond to customers, collect data, run automations, and deploy across website, WhatsApp, and Telegram'}
+              </p>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+              {[
+                { icon: '🤖', title: isRTL ? 'دعم العملاء' : 'Customer Support' },
+                { icon: '📈', title: isRTL ? 'توليد العملاء' : 'Lead Generation' },
+                { icon: '🛒', title: isRTL ? 'مساعد التسوق' : 'Shopping Assistant' },
+                { icon: '📅', title: isRTL ? 'حجز المواعيد' : 'Appointment Booking' },
+              ].map((item, i) => (
+                <div key={i} className="ai-card text-center p-4 hover:scale-105 transition-transform">
+                  <div className="text-3xl mb-2">{item.icon}</div>
+                  <p className="font-medium text-sm">{item.title}</p>
+                </div>
+              ))}
+            </div>
+            <div className="text-center">
+              <Link to="/ai-agents-platform">
+                <Button className="ai-button-primary text-lg px-8 py-4 group bg-gradient-to-r from-purple-600 to-primary">
+                  <Bot className="h-5 w-5 mr-2" />
+                  {isRTL ? 'ابدأ بناء وكيلك الذكي' : 'Start Building Your AI Agent'}
+                  <ArrowRight className="w-5 h-5 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-16 bg-gradient-to-br from-pink-500/5 via-purple-500/5 to-primary/5">
+        <div className="container mx-auto px-4">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-8">
+              <Badge className="mb-4 px-4 py-2 bg-primary/10 text-primary border-primary/20">
+                <Sparkles className="h-4 w-4 ml-1" />
+                {isRTL ? 'أدوات تسويق ذكية مجانية' : 'Free Marketing Intelligence Tools'}
+              </Badge>
+              <h2 className="heading-lg mb-2">{isRTL ? 'منصة التسويق الذكي' : 'Marketing Intelligence Platform'}</h2>
+              <p className="text-muted-foreground">{isRTL ? 'حلل، خطط، ونفّذ حملاتك التسويقية باحترافية' : 'Analyze, plan, and execute your marketing campaigns professionally'}</p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <Link to="/website-analyzer" className="block">
+                <Card className="h-full p-6 border-2 hover:border-primary/40 transition-all group cursor-pointer">
+                  <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <Globe className="h-7 w-7 text-white" />
+                  </div>
+                  <Badge className="mb-2 bg-primary/10 text-primary">{isRTL ? 'أداة مجانية' : 'Free Tool'}</Badge>
+                  <h3 className="text-xl font-bold mb-2">{isRTL ? 'محلل ظهور الموقع في AI' : 'AI Visibility Analyzer'}</h3>
+                  <p className="text-muted-foreground text-sm mb-4">{isRTL ? 'تحليل SEO • AEO • GEO • E-E-A-T' : 'SEO • AEO • GEO • E-E-A-T Analysis'}</p>
+                  <Button className="ai-button-primary w-full">{isRTL ? 'جرّب الآن' : 'Try Now'} <ArrowRight className="h-4 w-4 mr-2" /></Button>
+                </Card>
+              </Link>
+              <Link to="/social-media-analyzer" className="block">
+                <Card className="h-full p-6 border-2 hover:border-pink-500/40 transition-all group cursor-pointer">
+                  <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <TrendingUp className="h-7 w-7 text-white" />
+                  </div>
+                  <Badge className="mb-2 bg-pink-500/10 text-pink-600">{isRTL ? 'جديد 🔥' : 'New 🔥'}</Badge>
+                  <h3 className="text-xl font-bold mb-2">{isRTL ? 'محلل السوشيال ميديا' : 'Social Media Intelligence'}</h3>
+                  <p className="text-muted-foreground text-sm mb-4">{isRTL ? 'تحليل التفاعل • الجمهور • المنافسة' : 'Engagement • Audience • Competition'}</p>
+                  <Button className="w-full bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white">{isRTL ? 'جرّب الآن' : 'Try Now'} <ArrowRight className="h-4 w-4 mr-2" /></Button>
+                </Card>
+              </Link>
+              <Link to="/media-buyer" className="block">
+                <Card className="h-full p-6 border-2 hover:border-orange-500/40 transition-all group cursor-pointer">
+                  <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-orange-500 to-yellow-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <Briefcase className="h-7 w-7 text-white" />
+                  </div>
+                  <Badge className="mb-2 bg-orange-500/10 text-orange-600">{isRTL ? 'جديد 🔥' : 'New 🔥'}</Badge>
+                  <h3 className="text-xl font-bold mb-2">{isRTL ? 'AI Media Buyer' : 'AI Media Buyer'}</h3>
+                  <p className="text-muted-foreground text-sm mb-4">{isRTL ? 'تخطيط الحملات • الميزانية • الأداء' : 'Campaign Planning • Budget • Performance'}</p>
+                  <Button className="w-full bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white">{isRTL ? 'خطط حملتك' : 'Plan Campaign'} <ArrowRight className="h-4 w-4 mr-2" /></Button>
+                </Card>
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -858,9 +572,8 @@ const Index = () => {
         </section>
       )}
 
-      <VideoShowcase />
 
-      <AnnouncementsSection />
+      <TestimonialsSection />
 
       {newsItems.length > 0 && (
         <section className="py-16 bg-muted/30">
@@ -912,69 +625,8 @@ const Index = () => {
         </section>
       )}
 
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <div className="max-w-6xl mx-auto">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-              {/* Vision */}
-              <div className="ai-card p-8 bg-background/80 backdrop-blur-sm border border-primary/10">
-                <div className="text-center mb-6">
-                  <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <div className="text-2xl">🎯</div>
-                  </div>
-                  <h3 className="heading-md text-primary mb-4">
-                    {isRTL ? 'الرؤيـــة' : 'Vision'}
-                  </h3>
-                </div>
-                <p className="text-foreground leading-relaxed text-center">
-                  {isRTL 
-                    ? 'أن نكون قوة رائدة في تشكيل مستقبل الذكاء الاصطناعي في الوطن العربي من خلال تمكين الأفراد والمؤسسات على الاستفادة من إمكاناته في إحداث تغيير إيجابي.'
-                    : 'To be a leading force in shaping the future of AI in the Arab world by empowering individuals and institutions to harness its potential for positive change.'
-                  }
-                </p>
-              </div>
 
-              {/* Mission */}
-              <div className="ai-card p-8 bg-background/80 backdrop-blur-sm border border-primary/10">
-                <div className="text-center mb-6">
-                  <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <div className="text-2xl">🚀</div>
-                  </div>
-                  <h3 className="heading-md text-primary mb-4">
-                    {isRTL ? 'الرســـالة' : 'Mission'}
-                  </h3>
-                </div>
-                <div className="space-y-4">
-                  <p className="text-foreground leading-relaxed text-center mb-4">
-                    {isRTL 
-                      ? 'ملتزمون بتقديم حلول ذكاء اصطناعي مبتكرة ومخصصة تتناول التحديات الواقعية. تتمثل مهمتنا في:'
-                      : 'Committed to delivering innovative and customized AI solutions that address real challenges. Our mission includes:'
-                    }
-                  </p>
-                  <ul className="space-y-2 text-sm text-muted-foreground">
-                    <li className="flex items-start gap-2">
-                      <span className="text-primary mt-1">•</span>
-                      <span>{isRTL ? 'تصميم وتطوير تطبيقات ذكاء اصطناعي متطورة' : 'Design and develop advanced AI applications'}</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-primary mt-1">•</span>
-                      <span>{isRTL ? 'تقديم خدمات استشارية متخصصة في مجال الذكاء الاصطناعي' : 'Provide specialized AI consulting services'}</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-primary mt-1">•</span>
-                      <span>{isRTL ? 'تقديم برامج تدريبية في الذكاء الاصطناعي' : 'Deliver AI training programs'}</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-primary mt-1">•</span>
-                      <span>{isRTL ? 'تعزيز تطوير الذكاء الاصطناعي المسؤول' : 'Promote responsible AI development'}</span>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <AnnouncementsSection />
 
       <section className="py-12 bg-gradient-to-br from-primary/5 to-secondary/5">
         <div className="container mx-auto px-4">
@@ -1020,7 +672,6 @@ const Index = () => {
         </div>
       </section>
 
-      <TestimonialsSection />
     </div>
   );
 };
