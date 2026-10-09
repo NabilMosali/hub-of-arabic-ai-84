@@ -3,6 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { createOpenAI } from "npm:@ai-sdk/openai";
 import {
   convertToModelMessages,
+  createUIMessageStream,
   jsonSchema,
   stepCountIs,
   streamText,
@@ -485,15 +486,26 @@ Deno.serve(async (req) => {
           include: ["reasoning.encrypted_content"],
         },
       },
-      onFinish: async (finishResult: { messages?: UIMessage[] }) => {
-        const finished = finishResult?.messages ?? [];
+    });
+
+    const uiStream = createUIMessageStream<UIMessage>({
+      originalMessages: recent,
+      execute: async ({ writer }) => {
+        writer.merge(result.toUIMessageStream({ originalMessages: recent, sendReasoning: true }));
+      },
+      onError: (streamError) => {
+        console.error("Agent stream error:", streamError);
+      },
+      onFinish: async ({ messages: finished }) => {
         const lastAssistant = [...finished].reverse().find((m) => m.role === "assistant");
         if (lastAssistant) await persistAssistant(lastAssistant as UIMessage);
       },
     });
 
     return withLovableAiGatewayRunIdHeader(
-      result.toUIMessageStreamResponse({ originalMessages: recent, sendReasoning: true }),
+      new Response(uiStream, {
+        headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" },
+      }),
       runIdFetch,
     );
   } catch (error) {
