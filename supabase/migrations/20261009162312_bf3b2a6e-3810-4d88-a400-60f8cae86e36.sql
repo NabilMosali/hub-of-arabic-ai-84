@@ -1,0 +1,10 @@
+REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.initialize_user_quotas() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.update_updated_at_column() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.has_role(uuid, public.app_role) FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.get_current_user_role() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.has_role(uuid, public.app_role) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.get_current_user_role() TO authenticated, service_role;
+CREATE POLICY "Admins can view all agent messages" ON public.ai_agent_messages FOR SELECT TO authenticated USING (public.has_role(auth.uid(), 'admin'));
+CREATE POLICY "Admins can delete agent messages" ON public.ai_agent_messages FOR DELETE TO authenticated USING (public.has_role(auth.uid(), 'admin'));
+GRANT SELECT, DELETE ON public.ai_agent_messages TO authenticated;
