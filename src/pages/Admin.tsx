@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -40,6 +40,8 @@ import SkillsImportManager from '@/components/admin/SkillsImportManager';
 import SkillsAdminManager from '@/components/admin/SkillsAdminManager';
 import ContentHubManager from '@/components/admin/ContentHubManager';
 import { useToast } from '@/hooks/use-toast';
+import AdminWorkspace, { AdminOverview } from '@/components/admin/AdminWorkspace';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 type UserProfile = {
   id: string;
@@ -49,60 +51,9 @@ type UserProfile = {
   role?: string;
 };
 
-// Tab groups for organized navigation
-const TAB_GROUPS = [
-  {
-    label: 'عام',
-    tabs: [
-      { value: 'overview', icon: Eye, label: 'نظرة عامة' },
-      { value: 'users', icon: Users, label: 'المستخدمين' },
-      { value: 'announcements', icon: Megaphone, label: 'الإعلانات' },
-    ]
-  },
-  {
-    label: 'المحتوى',
-    tabs: [
-      { value: 'content-hub', icon: FileText, label: 'إدارة المحتوى' },
-      { value: 'articles', icon: FileText, label: 'المقالات' },
-      { value: 'news', icon: Newspaper, label: 'الأخبار' },
-      { value: 'videos', icon: Video, label: 'الفيديوهات' },
-      { value: 'courses', icon: BookOpen, label: 'الدورات' },
-      { value: 'n8n-lessons', icon: GraduationCap, label: 'الدروس' },
-    ]
-  },
-  {
-    label: 'الأدوات',
-    tabs: [
-      { value: 'ai-tools', icon: Bot, label: 'الأدوات' },
-      { value: 'tool-suggestions', icon: Lightbulb, label: 'الاقتراحات' },
-      { value: 'ai-agents-registry', icon: Bot, label: 'وكلاء AI' },
-      { value: 'scraper', icon: Globe, label: 'السحب' },
-      { value: 'prompts', icon: Sparkles, label: 'الأوامر' },
-      { value: 'prompt-packs', icon: Package, label: 'الحزم' },
-    ]
-  },
-  {
-    label: 'العملاء',
-    tabs: [
-      { value: 'contact-messages', icon: MessageSquare, label: 'الرسائل' },
-      { value: 'applications', icon: UserCheck, label: 'الطلبات' },
-      { value: 'course-registrations', icon: GraduationCap, label: 'المسجلين' },
-      { value: 'trial-requests', icon: Rocket, label: 'التجربة' },
-      { value: 'analyzer-leads', icon: BarChart3, label: 'محلل المواقع' },
-      { value: 'agent-platform-leads', icon: Cpu, label: 'منصة الوكلاء' },
-    ]
-  },
-  {
-    label: 'متقدم',
-    tabs: [
-      { value: 'agent-resources', icon: Cpu, label: 'الوكلاء' },
-      { value: 'newsletter', icon: Mail, label: 'النشرة' },
-    ]
-  },
-];
-
 const Admin = () => {
   const { user, isAdmin } = useAuth();
+  const { isRTL } = useLanguage();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('overview');
   const [users, setUsers] = useState<UserProfile[]>([]);
@@ -116,7 +67,7 @@ const Admin = () => {
   const [editingItem, setEditingItem] = useState<any>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [articleImage, setArticleImage] = useState('');
-  const [searchTab, setSearchTab] = useState('');
+
 
   const fetchJoinApplications = async () => {
     const { data } = await supabase.from('join_applications').select('*');
@@ -321,151 +272,29 @@ const Admin = () => {
     setArticleImage('');
   };
 
-  // Filter tabs by search
-  const allTabs = TAB_GROUPS.flatMap(g => g.tabs).filter(t => isAdmin || t.value !== 'users');
-  const filteredGroups = searchTab
-    ? TAB_GROUPS.map(g => ({
-        ...g,
-        tabs: g.tabs.filter(t => t.label.includes(searchTab) || t.value.includes(searchTab))
-      })).filter(g => g.tabs.length > 0)
-    : TAB_GROUPS;
+  const recentContent = [
+    ...articles.map(item => ({ id: item.id, title: (isRTL ? item.title_ar : item.title) || item.title, date: item.created_at, published: item.published, tab: 'articles' })),
+    ...news.map(item => ({ id: item.id, title: (isRTL ? item.title_ar : item.title) || item.title, date: item.created_at, published: item.published, tab: 'news' })),
+  ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 6);
+  const metrics = [
+    { ar: 'أدوات الذكاء الاصطناعي', en: 'AI tools', value: aiTools.length, tab: 'ai-tools', icon: Bot },
+    { ar: 'المقالات', en: 'Articles', value: articles.length, tab: 'articles', icon: FileText },
+    { ar: 'الأخبار', en: 'News', value: news.length, tab: 'news', icon: Newspaper },
+    { ar: 'الفيديوهات', en: 'Videos', value: videos.length, tab: 'videos', icon: Video },
+    { ar: 'طلبات الانضمام', en: 'Join applications', value: joinApplications.length, tab: 'applications', icon: UserCheck },
+    { ar: 'مشتركو النشرة', en: 'Newsletter subscribers', value: newsletterSubscriptions.length, tab: 'newsletter', icon: Mail },
+    ...(isAdmin ? [{ ar: 'المستخدمون', en: 'Users', value: users.length, tab: 'users', icon: Users }] : []),
+  ];
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-8">
-        <div className="mb-8 flex items-center justify-between flex-wrap gap-4">
-          <div>
-            <h1 className="text-3xl font-bold gradient-text mb-2">لوحة التحكم</h1>
-            <p className="text-muted-foreground">إدارة منصة مركز الذكاء الاصطناعي</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="relative">
-              <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="بحث في الأقسام..."
-                value={searchTab}
-                onChange={(e) => setSearchTab(e.target.value)}
-                className="pr-9 w-48"
-              />
-            </div>
-          </div>
-        </div>
-
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="flex flex-wrap h-auto gap-1 bg-muted/50 p-2 rounded-xl mb-8">
-            {allTabs.map((tab) => {
-              const Icon = tab.icon;
-              return (
-                <TabsTrigger
-                  key={tab.value}
-                  value={tab.value}
-                  className="gap-1.5 text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  {tab.label}
-                </TabsTrigger>
-              );
-            })}
-          </TabsList>
-
-          {/* Overview */}
-          <TabsContent value="overview">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-              <Card className="ai-card">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm text-muted-foreground mb-2">إجمالي المستخدمين</p>
-                      <p className="text-3xl font-bold">{users.length}</p>
-                    </div>
-                    <Users className="h-8 w-8 text-primary" />
-                  </div>
-                </CardContent>
-              </Card>
-              <Card className="ai-card">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm text-muted-foreground mb-2">طلبات الانضمام</p>
-                      <p className="text-3xl font-bold">{joinApplications.length}</p>
-                    </div>
-                    <UserCheck className="h-8 w-8 text-primary" />
-                  </div>
-                </CardContent>
-              </Card>
-              <Card className="ai-card">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm text-muted-foreground mb-2">المشتركين في النشرة</p>
-                      <p className="text-3xl font-bold">{newsletterSubscriptions.length}</p>
-                    </div>
-                    <Mail className="h-8 w-8 text-primary" />
-                  </div>
-                </CardContent>
-              </Card>
-              <Card className="ai-card">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm text-muted-foreground mb-2">المديرين</p>
-                      <p className="text-3xl font-bold">{users.filter(u => u.role === 'admin').length}</p>
-                    </div>
-                    <Shield className="h-8 w-8 text-primary" />
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Quick stats row */}
-            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-              <Card className="cursor-pointer hover:border-primary/50 transition-colors" onClick={() => setActiveTab('articles')}>
-                <CardContent className="p-4 text-center">
-                  <FileText className="h-6 w-6 mx-auto mb-2 text-primary" />
-                  <p className="text-2xl font-bold">{articles.length}</p>
-                  <p className="text-xs text-muted-foreground">مقالة</p>
-                </CardContent>
-              </Card>
-              <Card className="cursor-pointer hover:border-primary/50 transition-colors" onClick={() => setActiveTab('news')}>
-                <CardContent className="p-4 text-center">
-                  <Newspaper className="h-6 w-6 mx-auto mb-2 text-primary" />
-                  <p className="text-2xl font-bold">{news.length}</p>
-                  <p className="text-xs text-muted-foreground">خبر</p>
-                </CardContent>
-              </Card>
-              <Card className="cursor-pointer hover:border-primary/50 transition-colors" onClick={() => setActiveTab('ai-tools')}>
-                <CardContent className="p-4 text-center">
-                  <Bot className="h-6 w-6 mx-auto mb-2 text-primary" />
-                  <p className="text-2xl font-bold">{aiTools.length}</p>
-                  <p className="text-xs text-muted-foreground">أداة</p>
-                </CardContent>
-              </Card>
-              <Card className="cursor-pointer hover:border-primary/50 transition-colors" onClick={() => setActiveTab('videos')}>
-                <CardContent className="p-4 text-center">
-                  <Video className="h-6 w-6 mx-auto mb-2 text-primary" />
-                  <p className="text-2xl font-bold">{videos.length}</p>
-                  <p className="text-xs text-muted-foreground">فيديو</p>
-                </CardContent>
-              </Card>
-              <Card className="cursor-pointer hover:border-primary/50 transition-colors" onClick={() => setActiveTab('courses')}>
-                <CardContent className="p-4 text-center">
-                  <BookOpen className="h-6 w-6 mx-auto mb-2 text-primary" />
-                  <p className="text-2xl font-bold">-</p>
-                  <p className="text-xs text-muted-foreground">دورة</p>
-                </CardContent>
-              </Card>
-              <Card className="cursor-pointer hover:border-primary/50 transition-colors" onClick={() => setActiveTab('contact-messages')}>
-                <CardContent className="p-4 text-center">
-                  <MessageSquare className="h-6 w-6 mx-auto mb-2 text-primary" />
-                  <p className="text-2xl font-bold">-</p>
-                  <p className="text-xs text-muted-foreground">رسالة</p>
-                </CardContent>
-              </Card>
-            </div>
+    <AdminWorkspace activeTab={activeTab} onNavigate={setActiveTab} isAdmin={isAdmin}>
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full min-w-0">
+          <TabsContent value="overview" className="mt-0">
+            <AdminOverview metrics={metrics} recent={recentContent} onNavigate={setActiveTab} />
           </TabsContent>
 
           {/* Users */}
-          <TabsContent value="users">
+          {isAdmin && <TabsContent value="users">
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -551,7 +380,7 @@ const Admin = () => {
                 </div>
               </CardContent>
             </Card>
-          </TabsContent>
+          </TabsContent>}
 
           <TabsContent value="announcements">
             <AnnouncementsManager />
@@ -647,6 +476,12 @@ const Admin = () => {
             <div className="space-y-6">
               <AgentDashboard />
               <AIAgentsManager />
+
+            </div>
+          </TabsContent>
+
+          <TabsContent value="skills">
+            <div className="space-y-6">
               <SkillsAdminManager />
               <SkillsImportManager />
             </div>
@@ -956,8 +791,7 @@ const Admin = () => {
             )}
           </DialogContent>
         </Dialog>
-      </div>
-    </div>
+    </AdminWorkspace>
   );
 };
 
