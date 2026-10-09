@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Sparkles, Bot, Mail, Phone, Briefcase, Rocket } from 'lucide-react';
+import { ArrowRight, Sparkles, Phone, Briefcase, GraduationCap, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Link } from 'react-router-dom';
@@ -16,8 +16,14 @@ const HeroSection = () => {
     { number: '24/7', label: isRTL ? 'دعم متواصل' : 'Support' },
   ];
 
+  const paths = [
+    { icon: GraduationCap, href: '/courses', title: isRTL ? 'التدريب' : 'Training', desc: isRTL ? 'دورات عملية في الذكاء الاصطناعي للأفراد والفرق.' : 'Hands-on AI courses for individuals and teams.', cta: isRTL ? 'ابدأ التعلّم' : 'Start learning' },
+    { icon: Briefcase, href: '/services', title: isRTL ? 'الاستشارات' : 'Consulting', desc: isRTL ? 'حلول ووكلاء وأتمتة مصممة لأعمالك.' : 'AI solutions, agents and automation for your business.', cta: isRTL ? 'استكشف الخدمات' : 'Explore services' },
+    { icon: Wrench, href: '/tools', title: isRTL ? 'أدوات مجانية' : 'Free Tools', desc: isRTL ? 'أكثر من 850 أداة ذكاء اصطناعي مع شرح بالعربية.' : '850+ AI tools explained in Arabic.', cta: isRTL ? 'تصفّح الأدوات' : 'Browse tools' },
+  ];
+
   return (
-    <div className="relative h-screen flex items-center justify-center overflow-hidden">
+    <div className="relative min-h-screen py-24 flex items-center justify-center overflow-hidden">
       {/* Background Video with image poster fallback */}
       <video
         autoPlay
@@ -75,28 +81,39 @@ const HeroSection = () => {
           </p>
 
           {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8 animate-slide-up" style={{ animationDelay: '0.6s' }}>
-            <Link to="/tools">
-              <Button className="ai-button-primary text-lg px-8 py-6 group min-w-[200px] shadow-xl">
-                <Bot className="h-5 w-5 mr-2 rtl:ml-2 rtl:mr-0" />
-                {isRTL ? 'استكشف أدوات الذكاء الاصطناعي' : 'Explore AI Tools'}
-                <ArrowRight className="h-5 w-5 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-10 animate-slide-up" style={{ animationDelay: '0.6s' }}>
+            <Link to="/contact">
+              <Button className="ai-button-primary text-lg px-8 py-6 group min-w-[220px] shadow-xl">
+                <Phone className="h-5 w-5 mr-2 rtl:ml-2 rtl:mr-0" />
+                {isRTL ? 'احجز استشارة' : 'Book a Consultation'}
+                <ArrowRight className="h-5 w-5 ml-2 rtl:mr-2 rtl:ml-0 rtl:rotate-180 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
               </Button>
             </Link>
-            
-            <Link to="/impact-2025">
-              <Button variant="outline" className="text-lg px-8 py-6 group min-w-[200px] bg-white/10 border-white/40 text-white hover:bg-white/20 hover:text-white backdrop-blur-md shadow-xl">
-                <Rocket className="h-5 w-5 mr-2 rtl:ml-2 rtl:mr-0" />
-                {isRTL ? 'إنجازات 2025' : '2025 Impact'}
+            <Link to="/courses">
+              <Button variant="outline" className="text-lg px-8 py-6 min-w-[220px] bg-white/10 border-white/40 text-white hover:bg-white/20 hover:text-white backdrop-blur-md shadow-xl">
+                <GraduationCap className="h-5 w-5 mr-2 rtl:ml-2 rtl:mr-0" />
+                {isRTL ? 'تصفّح الدورات' : 'Browse Courses'}
               </Button>
             </Link>
-            
-            <Link to="/ai-agents">
-              <Button variant="outline" className="text-lg px-8 py-6 group min-w-[200px] bg-purple-500/20 border-purple-400/40 text-white hover:bg-purple-500/30 hover:text-white backdrop-blur-md shadow-xl">
-                <Bot className="h-5 w-5 mr-2 rtl:ml-2 rtl:mr-0" />
-                {isRTL ? 'وكلاء الذكاء الاصطناعي' : 'AI Agents'}
-              </Button>
-            </Link>
+          </div>
+
+          {/* Three paths */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 animate-slide-up" style={{ animationDelay: '0.65s' }}>
+            {paths.map((p) => (
+              <Link key={p.href} to={p.href} className="group text-start bg-black/35 backdrop-blur-md rounded-2xl p-5 border border-white/20 hover:border-primary/70 hover:-translate-y-1 transition-all duration-300 shadow-xl">
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="h-10 w-10 rounded-xl bg-primary/25 flex items-center justify-center">
+                    <p.icon className="h-5 w-5 text-white" />
+                  </div>
+                  <h3 className="text-lg font-bold text-white">{p.title}</h3>
+                </div>
+                <p className="text-sm text-white/80 mb-3">{p.desc}</p>
+                <span className="text-sm font-semibold text-primary inline-flex items-center gap-1">
+                  {p.cta}
+                  <ArrowRight className="h-4 w-4 rtl:rotate-180 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform" />
+                </span>
+              </Link>
+            ))}
           </div>
 
           {/* Stats */}
