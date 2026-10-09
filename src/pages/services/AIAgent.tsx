@@ -223,8 +223,8 @@ const AgentPage: React.FC = () => {
               <h1 className="heading-md mb-3">{isRTL ? 'وكيل الذكاء الاصطناعي' : 'AI Agent'}</h1>
               <p className="text-muted-foreground text-sm md:text-base leading-relaxed max-w-2xl">
                 {isRTL
-                  ? 'وكيل ذكي يحلل طلبك، يقسّمه إلى مهام، يبحث لك عن أفضل المهارات الجاهزة من كتالوج Skillium العام، يقرأ صفحات الويب للتحقق، وينفّذ ما يمكن تنفيذه فعلياً — مع صراحة كاملة حول ما يحتاج تدخلك.'
-                  : 'An intelligent agent that analyzes your request, breaks it into tasks, searches the public Skillium skills catalog, reads web pages for verification, and executes what can actually be executed — with full honesty about what needs you.'}
+                  ? 'وكيل ذكي يحلل طلبك، يقسّمه إلى مهام، يبحث لك عن أفضل المهارات الجاهزة من كتالوج المهارات العام، يقرأ صفحات الويب للتحقق، وينفّذ ما يمكن تنفيذه فعلياً — مع صراحة كاملة حول ما يحتاج تدخلك.'
+                  : 'An intelligent agent that analyzes your request, breaks it into tasks, searches the public skills catalog, reads web pages for verification, and executes what can actually be executed — with full honesty about what needs you.'}
               </p>
             </div>
             <div className="shrink-0 flex md:flex-col gap-2">
@@ -439,7 +439,7 @@ const AgentPage: React.FC = () => {
           {/* Feature strip */}
           <div className="mx-auto max-w-4xl mt-6 grid grid-cols-2 md:grid-cols-4 gap-3">
             {[
-              { icon: Search, ar: 'بحث في كتالوج سجل', en: 'Skillium catalog search' },
+              { icon: Search, ar: 'بحث في كتالوج سجل', en: 'Skills catalog search' },
               { icon: FileSearch, ar: 'تفاصيل المهارة وخطواتها', en: 'Skill details & steps' },
               { icon: Globe, ar: 'قراءة صفحات الويب', en: 'Web page reading' },
               { icon: ListTree, ar: 'تقسيم المهام والتخطيط', en: 'Task breakdown & planning' },
