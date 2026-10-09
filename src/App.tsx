@@ -32,6 +32,7 @@ import VoiceStudio from "./pages/services/VoiceStudio";
 import YoutubeTranscript from "./pages/services/YoutubeTranscript";
 import DocumentTools from "./pages/services/DocumentTools";
 import BookTranslator from "./pages/services/BookTranslator";
+import AgentPage from "./pages/services/AIAgent";
 import UserSettings from "./pages/services/UserSettings";
 import Gallery from "./pages/Gallery";
 import Portfolio from "./pages/Portfolio";
@@ -98,6 +99,7 @@ const App = () => (
                   <Route path="/services/youtube-transcript" element={<YoutubeTranscript />} />
                   <Route path="/services/document-tools" element={<DocumentTools />} />
                   <Route path="/services/book-translator" element={<BookTranslator />} />
+                  <Route path="/services/ai-agent" element={<AgentPage />} />
                   <Route path="/services/user-settings" element={<UserSettings />} />
                   <Route path="/gallery" element={<Gallery />} />
                   <Route path="/portfolio" element={<Portfolio />} />
