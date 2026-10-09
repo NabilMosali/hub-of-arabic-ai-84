@@ -1049,6 +1049,7 @@ export type Database = {
       courses: {
         Row: {
           category: string
+          course_type: string
           created_at: string
           description: string
           description_ar: string
@@ -1069,6 +1070,7 @@ export type Database = {
         }
         Insert: {
           category: string
+          course_type?: string
           created_at?: string
           description: string
           description_ar: string
@@ -1089,6 +1091,7 @@ export type Database = {
         }
         Update: {
           category?: string
+          course_type?: string
           created_at?: string
           description?: string
           description_ar?: string
