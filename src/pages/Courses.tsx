@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import PageHero from '@/components/common/PageHero';
+import heroCourses from '@/assets/hero-courses.jpg';
 import { useLanguage } from '@/contexts/LanguageContext';
 import CourseCard from '@/components/common/CourseCard';
 import { Button } from '@/components/ui/button';
@@ -99,18 +101,19 @@ const Courses = () => {
   }
 
   return (
-    <div className="min-h-screen py-12">
-      <div className="container mx-auto px-4">
-        {/* Header Section */}
-        <div className="text-center mb-12">
-          <h1 className="heading-xl mb-4">
-            {t('courses.title')}
-          </h1>
-          <p className="text-muted-foreground text-lg max-w-3xl mx-auto">
-            {t('courses.subtitle')}
-          </p>
-        </div>
-
+    <div className="min-h-screen pb-12">
+      <PageHero
+        image={heroCourses}
+        badge={{ ar: 'تدريب عملي معتمد', en: 'Hands-on training' }}
+        title={{ ar: 'طوّر مهاراتك في', en: 'Build your skills in' }}
+        highlight={{ ar: 'الذكاء الاصطناعي', en: 'AI' }}
+        description={{ ar: 'دورات وورش أونلاين وحضورية وتدريب مؤسسي، بمحتوى عربي وتطبيقات حقيقية على أدوات الذكاء الاصطناعي والأتمتة والوكلاء.', en: 'Online, in-person and corporate courses and workshops with real hands-on practice in AI tools, automation and agents.' }}
+        primary={{ ar: 'احجز استشارة تدريبية', en: 'Book a training consultation', href: '/contact' }}
+        secondary={{ ar: 'تصفّح الخدمات', en: 'Explore services', href: '/services' }}
+        stats={[{ value: `${courses.length}`, ar: 'دورة متاحة', en: 'Courses' }, { value: '4', ar: 'أنواع تدريب', en: 'Formats' }, { value: '1000+', ar: 'متدرب', en: 'Trainees' }, { value: 'AR/EN', ar: 'لغتان', en: 'Two languages' }]}
+      />
+      <div className="container mx-auto px-4 pt-10">
+        
         {/* Search and Filter Section */}
         <div className="mb-8 space-y-6">
           <div className="flex flex-col md:flex-row gap-4">

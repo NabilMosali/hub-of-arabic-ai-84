@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import PageHero from '@/components/common/PageHero';
+import heroNews from '@/assets/hero-news.jpg';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -104,31 +106,22 @@ const News = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Hero Section - Modern Blog Style */}
-      <section className="relative py-20 overflow-hidden">
+      <PageHero
+        image={heroNews}
+        badge={{ ar: 'تحديث يومي', en: 'Updated daily' }}
+        title={{ ar: 'أخبار', en: 'The latest' }}
+        highlight={{ ar: 'الذكاء الاصطناعي', en: 'AI news' }}
+        description={{ ar: 'أهم أخبار الذكاء الاصطناعي من المصادر العالمية، مترجمة ومختصرة بالعربية لتبقى في الصورة خلال دقائق.', en: 'Top AI news from global sources, summarised so you stay informed in minutes.' }}
+        primary={{ ar: 'احجز استشارة', en: 'Book a consultation', href: '/contact' }}
+        secondary={{ ar: 'اقرأ المدونة', en: 'Read the blog', href: '/blog' }}
+      />
+      <section className="relative py-6 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-secondary/5 to-background" />
         <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width=%2260%22 height=%2260%22 viewBox=%220 0 60 60%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cg fill=%22none%22 fill-rule=%22evenodd%22%3E%3Cg fill=%22%239C92AC%22 fill-opacity=%220.03%22%3E%3Cpath d=%22M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] opacity-50" />
         
         <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-4xl mx-auto text-center">
-            <Badge className="mb-6 bg-primary/10 text-primary border-primary/20 px-4 py-2">
-              <TrendingUp className="h-4 w-4 mr-2 rtl:ml-2 rtl:mr-0" />
-              {isRTL ? 'آخر التحديثات' : 'Latest Updates'}
-            </Badge>
             
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
-              <span className="gradient-text">
-                {isRTL ? 'أخبار الذكاء الاصطناعي' : 'AI News'}
-              </span>
-            </h1>
-            
-            <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-              {isRTL 
-                ? 'تابع آخر الأخبار والتطورات في عالم الذكاء الاصطناعي من أهم المصادر العالمية'
-                : 'Follow the latest news and developments in the world of AI from top global sources'
-              }
-            </p>
-
             {/* Search Bar */}
             <div className="relative max-w-xl mx-auto mb-8">
               <Search className="absolute right-4 rtl:left-4 rtl:right-auto top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />

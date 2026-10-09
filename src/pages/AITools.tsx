@@ -1,4 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import PageHero from '@/components/common/PageHero';
+import heroTools from '@/assets/hero-tools.jpg';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Search, Crown, Clock, Smartphone, Star, TrendingUp, Layers, Sparkles, ExternalLink } from 'lucide-react';
 import VoiceSearchButton from '@/components/common/VoiceSearchButton';
@@ -181,9 +183,19 @@ const AITools = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0a0f]">
+    <div className="min-h-screen bg-background">
+      <PageHero
+        image={heroTools}
+        badge={{ ar: 'دليل الأدوات بالعربية', en: 'AI tools directory' }}
+        title={{ ar: 'اكتشف أفضل', en: 'Discover the best' }}
+        highlight={{ ar: 'أدوات الذكاء الاصطناعي', en: 'AI tools' }}
+        description={{ ar: `أكثر من ${totalCount} أداة مصنّفة مع شرح مبسّط بالعربية، تقييمات، وطريقة الاستخدام — لتختار الأداة المناسبة لعملك بسرعة.`, en: `${totalCount}+ tools, categorised and explained simply, with ratings and how-to guides — find the right tool fast.` }}
+        primary={{ ar: 'احجز استشارة', en: 'Book a consultation', href: '/contact' }}
+        secondary={{ ar: 'تصفّح الدورات', en: 'Browse courses', href: '/courses' }}
+        stats={[{ value: `${totalCount}+`, ar: 'أداة', en: 'Tools' }, { value: '40+', ar: 'تصنيف', en: 'Categories' }, { value: '100%', ar: 'شرح بالعربية', en: 'Arabic guides' }, { value: '0$', ar: 'مجاناً', en: 'Free' }]}
+      />
       {/* Hero Section - Dark theme like aitoolsbot */}
-      <section className="relative py-16 md:py-24 overflow-hidden">
+      <section className="relative py-8 md:py-10 overflow-hidden">
         {/* Background decorations */}
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute top-0 left-0 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
@@ -191,19 +203,7 @@ const AITools = () => {
         </div>
 
         <div className="container mx-auto px-4 relative z-10">
-          {/* Title */}
-          <div className="text-center mb-10">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4">
-              {isRTL ? 'اكتشف أدوات الذكاء الاصطناعي' : 'Discover AI Tools'}
-            </h1>
-            <p className="text-lg md:text-xl text-gray-400 max-w-2xl mx-auto">
-              {isRTL 
-                ? `اكثر من ${totalCount} من أدوات الذكاء الاصطناعي، أبق على اطلاع دائم مع دليلنا الشامل.`
-                : `Over ${totalCount} AI tools. Stay updated with our comprehensive directory.`
-              }
-            </p>
-          </div>
-
+          
           {/* Search Box */}
           <div className="max-w-2xl mx-auto mb-8">
             <div className="relative flex items-center">
