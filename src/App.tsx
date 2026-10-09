@@ -63,6 +63,8 @@ import WebsiteAnalyzer from "./pages/WebsiteAnalyzer";
 import SocialMediaAnalyzer from "./pages/SocialMediaAnalyzer";
 import MediaBuyer from "./pages/MediaBuyer";
 import AIAgentsPlatform from "./pages/AIAgentsPlatform";
+import SkillsStore from "./pages/SkillsStore";
+import SkillDetails from "./pages/SkillDetails";
 import ChatAssistant from "./components/common/ChatAssistant";
 
 const queryClient = new QueryClient();
@@ -127,6 +129,8 @@ const App = () => (
                   <Route path="/ai-agents-platform" element={<AIAgentsPlatform />} />
                   <Route path="/chatbot-dashboard" element={<ChatbotDashboard />} />
                   <Route path="/automation-dashboard" element={<AutomationDashboard />} />
+                  <Route path="/skills-store" element={<SkillsStore />} />
+                  <Route path="/skills-store/:id" element={<SkillDetails />} />
                   <Route path="/join" element={<Join />} />
                   <Route path="/auth" element={<Auth />} />
                   <Route path="/control-hub-2024" element={

@@ -235,6 +235,23 @@ const Index = () => {
             </div>
           </div>
         </Link>
+
+        {/* Skills Store shortcut */}
+        <Link
+          to="/skills-store"
+          className="group mt-4 flex items-center gap-4 rounded-2xl border border-primary/30 bg-primary/5 hover:bg-primary/10 p-4 md:p-5 transition"
+        >
+          <div className="w-12 h-12 rounded-xl bg-primary/15 flex items-center justify-center shrink-0">
+            <Code className="w-6 h-6 text-primary" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="font-semibold">{isRTL ? 'متجر المهارات' : 'Skills Store'}</p>
+            <p className="text-sm text-muted-foreground truncate">
+              {isRTL ? 'آلاف مهارات وكلاء الذكاء الاصطناعي (SKILL.md) مفتوحة المصدر — ابحث وصفِّ' : 'Thousands of open-source AI agent skills (SKILL.md) — search and filter'}
+            </p>
+          </div>
+          <ArrowRight className="w-5 h-5 text-primary shrink-0 rtl:rotate-180 group-hover:translate-x-1 transition" />
+        </Link>
       </div>
 
 
