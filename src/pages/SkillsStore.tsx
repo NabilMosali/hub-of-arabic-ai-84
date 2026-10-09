@@ -61,6 +61,9 @@ const SkillsStore = () => {
     if (term) query = query.or(`name.ilike.%${term}%,description.ilike.%${term}%,author.ilike.%${term}%`);
     if (occupation !== 'all') query = query.eq('occupation', occupation);
     if (author) query = query.eq('author', author);
+    const src = params.get('src');
+    if (src === 'custom') query = query.eq('source', 'custom');
+    else if (src === 'github') query = query.neq('source', 'custom');
     const col = sort === 'recent' ? 'source_updated_at' : sort === 'name' ? 'name' : sort === 'forks' ? 'forks' : 'stars';
     query = query.order(col, { ascending: sort === 'name', nullsFirst: false }).order('name')
       .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
@@ -103,6 +106,14 @@ const SkillsStore = () => {
           <SelectContent>
             <SelectItem value="all">{t('كل التصنيفات', 'All categories')}</SelectItem>
             {cats.map((c) => <SelectItem key={c} value={c} className="capitalize">{humanize(c.replace(/-\d{6}$/, ''))}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Select value={params.get('src') ?? 'all'} onValueChange={(v) => setParam('src', v)}>
+          <SelectTrigger className="md:w-44"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{t('كل المصادر', 'All sources')}</SelectItem>
+            <SelectItem value="custom">{t('مهارات AI HUB', 'AI HUB skills')}</SelectItem>
+            <SelectItem value="github">GitHub</SelectItem>
           </SelectContent>
         </Select>
         <Select value={sort} onValueChange={(v) => setParam('sort', v)}>

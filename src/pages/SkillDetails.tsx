@@ -32,6 +32,7 @@ const SkillDetails = () => {
   useEffect(() => {
     (supabase as any).from('skills').select('*').eq('id', id).maybeSingle().then(({ data }: any) => {
       setSkill(data); setLoading(false);
+      if (data?.content) { setMd(data.content); return; }
       const url = data && rawUrl(data);
       if (url) {
         setMdState('loading');
@@ -67,6 +68,8 @@ const SkillDetails = () => {
         <Badge variant="secondary" className="gap-1"><Star className="w-3.5 h-3.5" />{fmt(skill.stars)}</Badge>
         <Badge variant="secondary" className="gap-1"><GitFork className="w-3.5 h-3.5" />{fmt(skill.forks)}</Badge>
         {skill.occupation && <Badge variant="outline" className="capitalize">{humanize(skill.occupation)}</Badge>}
+        {skill.source === 'custom' && <Badge>AI HUB</Badge>}
+        {((skill as any).tags ?? []).map((tg: string) => <Badge key={tg} variant="outline">#{tg}</Badge>)}
         {skill.source_updated_at && <Badge variant="outline" className="gap-1"><Calendar className="w-3.5 h-3.5" />{new Date(skill.source_updated_at).toLocaleDateString(isRTL ? 'ar' : 'en')}</Badge>}
       </div>
       <div className="flex flex-wrap gap-3 mb-8">
