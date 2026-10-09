@@ -3,6 +3,7 @@ import PageHero from '@/components/common/PageHero';
 import heroCourses from '@/assets/hero-courses.jpg';
 import { useLanguage } from '@/contexts/LanguageContext';
 import CourseCard from '@/components/common/CourseCard';
+import TestimonialsSection from '@/components/home/TestimonialsSection';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Search, Filter, BookOpen, Briefcase, Code, Palette, BarChart3, Users, Zap, Settings, TrendingUp, Brain, GraduationCap, Stethoscope, Loader2 } from 'lucide-react';
@@ -185,6 +186,7 @@ const Courses = () => {
           </div>
         )}
       </div>
+      <TestimonialsSection />
     </div>
   );
 };
