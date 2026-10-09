@@ -43,6 +43,7 @@ import NotFound from "./pages/NotFound";
 import ToolDetails from "./pages/ToolDetails";
 import ArticleDetails from "./pages/ArticleDetails";
 import NewsDetails from "./pages/NewsDetails";
+import CourseDetails from './pages/CourseDetails';
 import Courses from "./pages/Courses";
 import Categories from "./pages/Categories";
 import EngineeringPrompts from "./pages/EngineeringPrompts";
@@ -113,6 +114,7 @@ const App = () => (
                   <Route path="/about" element={<About />} />
                   <Route path="/contact" element={<Contact />} />
                   <Route path="/courses" element={<Courses />} />
+                  <Route path="/courses/:id" element={<CourseDetails />} />
                   <Route path="/announcements" element={<Announcements />} />
                   <Route path="/prompts" element={<EngineeringPrompts />} />
                   <Route path="/prompt-services" element={<PromptServices />} />
