@@ -1,13 +1,20 @@
-import React from 'react';
-import { ArrowRight, Sparkles, Phone, Briefcase, GraduationCap, Wrench } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { ArrowRight, Sparkles, Phone, Briefcase, GraduationCap, Wrench, Volume2, VolumeX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Link } from 'react-router-dom';
 import heroBackground from '@/assets/hero-ai-background.jpg';
-import heroVideo from '@/assets/hero-ai-cgi.mp4.asset.json';
+import heroVideo from '@/assets/hero-ai-cgi-web.mp4.asset.json';
 
 const HeroSection = () => {
   const { t, isRTL } = useLanguage();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [muted, setMuted] = useState(true);
+  const toggleSound = () => {
+    const v = videoRef.current; if (!v) return;
+    v.muted = !muted; v.volume = 1; if (v.paused) v.play().catch(() => {});
+    setMuted(!muted);
+  };
 
   const stats = [
     { number: '850+', label: isRTL ? 'أداة ذكية' : 'AI Tools' },
@@ -26,6 +33,7 @@ const HeroSection = () => {
     <div className="relative min-h-[88vh] pt-28 pb-16 flex items-center justify-center overflow-hidden">
       {/* Background Video with image poster fallback */}
       <video
+        ref={videoRef}
         autoPlay
         loop
         muted
@@ -36,6 +44,15 @@ const HeroSection = () => {
       >
         <source src={heroVideo.url} type="video/mp4" />
       </video>
+      <button
+        type="button"
+        onClick={toggleSound}
+        aria-label={muted ? (isRTL ? 'تشغيل الصوت' : 'Turn sound on') : (isRTL ? 'كتم الصوت' : 'Mute')}
+        className="absolute bottom-6 left-6 z-20 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-background/70 px-4 py-2 text-sm font-medium text-foreground backdrop-blur-md hover:bg-background/90 transition"
+      >
+        {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4 text-primary" />}
+        {muted ? (isRTL ? 'تشغيل الصوت' : 'Sound on') : (isRTL ? 'كتم الصوت' : 'Mute')}
+      </button>
       
       
       {/* Overlay for better text readability */}
