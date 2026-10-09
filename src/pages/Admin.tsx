@@ -151,7 +151,7 @@ const Admin = () => {
   React.useEffect(() => {
     fetchJoinApplications();
     fetchNewsletterSubscriptions();
-    fetchUsers();
+    if (isAdmin) fetchUsers();
     fetchArticles();
     fetchAiTools();
     fetchVideos();
@@ -322,7 +322,7 @@ const Admin = () => {
   };
 
   // Filter tabs by search
-  const allTabs = TAB_GROUPS.flatMap(g => g.tabs);
+  const allTabs = TAB_GROUPS.flatMap(g => g.tabs).filter(t => isAdmin || t.value !== 'users');
   const filteredGroups = searchTab
     ? TAB_GROUPS.map(g => ({
         ...g,
