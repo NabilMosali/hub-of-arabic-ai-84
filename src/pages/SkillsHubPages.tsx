@@ -174,18 +174,50 @@ export const SkillDocs = () => {
 
 export const SkillMCP = () => {
   const { t } = useT();
+  const [tools, setTools] = useState<any[] | null>(null);
+  const [cats, setCats] = useState<string>('');
+  const [q, setQ] = useState('');
+  const [res, setRes] = useState<string>('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const call = async (action: string, args?: object) => {
+    const { data, error } = await supabase.functions.invoke('skills-mcp', { body: { action, args } });
+    if (error || data?.error) throw new Error(data?.error || error?.message);
+    return data;
+  };
+  useEffect(() => {
+    call('tools/list').then((d) => setTools(d.result?.tools ?? [])).catch((e) => { setErr(e.message); setTools([]); });
+    call('list_categories').then((d) => setCats(d.text)).catch(() => {});
+  }, []);
+  const search = async () => {
+    if (!q.trim()) return;
+    setBusy(true); setRes(''); setErr('');
+    try { const d = await call('search_skills', { query: q.trim() }); setRes(d.text || t('لا نتائج', 'No results')); }
+    catch (e) { setErr((e as Error).message); }
+    setBusy(false);
+  };
   return (
-    <Shell title="MCP" sub={t('اربط وكيلك بكتالوج المهارات عبر بروتوكول Model Context Protocol.', 'Connect your agent to a skills catalog via the Model Context Protocol.')}>
-      <div className="max-w-3xl mx-auto space-y-6">
-        <Card><CardContent className="p-6"><h2 className="font-bold text-xl mb-2">{t('ما هو MCP؟', 'What is MCP?')}</h2>
-          <p className="text-muted-foreground">{t('بروتوكول مفتوح يسمح للوكلاء باستدعاء أدوات خارجية — مثل البحث في المهارات وجلب ملفاتها — مباشرة أثناء المحادثة.', 'An open protocol that lets agents call external tools — like searching skills and fetching their files — during a conversation.')}</p></CardContent></Card>
-        <Card><CardContent className="p-6"><h2 className="font-bold text-xl mb-2">{t('مثال إعداد', 'Example config')}</h2>
-          <p className="text-muted-foreground">{t('أضف خادم MCP لكتالوج المهارات في إعدادات عميلك (Claude Desktop / Cursor):', 'Add a skills-catalog MCP server to your client config (Claude Desktop / Cursor):')}</p>
-          <Code>{`{\n  "mcpServers": {\n    "skills": {\n      "url": "https://<mcp-server-url>/mcp"\n    }\n  }\n}`}</Code>
-          <p className="text-xs text-muted-foreground">{t('استبدل الرابط بعنوان خادم MCP الذي تستخدمه.', 'Replace the URL with the MCP server you use.')}</p></CardContent></Card>
-        <Card><CardContent className="p-6"><h2 className="font-bold text-xl mb-2">{t('جرّبه بدون إعداد', 'Try it with no setup')}</h2>
-          <p className="text-muted-foreground mb-3">{t('وكيل AI HUB متصل بكتالوج المهارات ويبحث فيه نيابة عنك.', 'The AI HUB agent is already connected to a skills catalog and searches it for you.')}</p>
-          <Link to="/services/ai-agent" className="text-primary underline">{t('افتح وكيل الذكاء الاصطناعي', 'Open AI Agent')}</Link></CardContent></Card>
+    <Shell title="MCP" sub={t('اتصال حيّ بخادم MCP لكتالوج المهارات — النتائج أدناه حقيقية من الخادم.', 'Live connection to the skills-catalog MCP server — results below come from the server.')}>
+      <div className="max-w-4xl mx-auto space-y-6">
+        <Card><CardContent className="p-6">
+          <h2 className="font-bold text-xl mb-3">{t('ابحث عبر MCP', 'Search via MCP')}</h2>
+          <div className="flex gap-2">
+            <Input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && search()} placeholder={t('مثال: كتابة محتوى تسويقي', 'e.g. write marketing copy')} />
+            <button onClick={search} disabled={busy} className="rounded-md bg-primary text-primary-foreground px-4 text-sm disabled:opacity-50">{busy ? '…' : t('بحث', 'Search')}</button>
+          </div>
+          {err && <p className="text-destructive text-sm mt-3">{t('تعذّر الاتصال بالخادم: ', 'Server error: ')}{err}</p>}
+          {res && <pre dir="auto" className="bg-muted rounded-lg p-4 text-xs whitespace-pre-wrap mt-4 max-h-[500px] overflow-auto">{res}</pre>}
+        </CardContent></Card>
+        <Card><CardContent className="p-6">
+          <h2 className="font-bold text-xl mb-3">{t('أدوات الخادم المتاحة', 'Server tools')}</h2>
+          {!tools ? <Skeleton className="h-24" /> : tools.map((tl) => (
+            <div key={tl.name} className="border-b last:border-0 py-2"><code className="text-primary text-sm">{tl.name}</code>
+              <p className="text-xs text-muted-foreground" dir="auto">{tl.description}</p></div>))}
+        </CardContent></Card>
+        {cats && <Card><CardContent className="p-6"><h2 className="font-bold text-xl mb-3">{t('التصنيفات (من الخادم)', 'Categories (from server)')}</h2>
+          <pre dir="auto" className="bg-muted rounded-lg p-4 text-xs whitespace-pre-wrap max-h-80 overflow-auto">{cats}</pre></CardContent></Card>}
+        <Card><CardContent className="p-6"><h2 className="font-bold text-xl mb-2">{t('اربطه بعميلك', 'Connect your client')}</h2>
+          <Code>{`{\n  "mcpServers": {\n    "skills": { "url": "https://skillium.online/mcp" }\n  }\n}`}</Code></CardContent></Card>
       </div>
     </Shell>
   );
