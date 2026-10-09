@@ -1901,6 +1901,102 @@ export type Database = {
           },
         ]
       }
+      skill_import_logs: {
+        Row: {
+          created_at: string
+          end_page: number | null
+          errors: string | null
+          fetched: number | null
+          id: string
+          source: string
+          start_page: number | null
+          status: string
+          upserted: number | null
+        }
+        Insert: {
+          created_at?: string
+          end_page?: number | null
+          errors?: string | null
+          fetched?: number | null
+          id?: string
+          source?: string
+          start_page?: number | null
+          status?: string
+          upserted?: number | null
+        }
+        Update: {
+          created_at?: string
+          end_page?: number | null
+          errors?: string | null
+          fetched?: number | null
+          id?: string
+          source?: string
+          start_page?: number | null
+          status?: string
+          upserted?: number | null
+        }
+        Relationships: []
+      }
+      skills: {
+        Row: {
+          author: string | null
+          author_avatar: string | null
+          branch: string | null
+          created_at: string
+          description: string | null
+          external_id: string
+          forks: number
+          github_url: string | null
+          id: string
+          installs: number
+          name: string
+          occupation: string | null
+          path: string | null
+          source: string
+          source_updated_at: string | null
+          stars: number
+          updated_at: string
+        }
+        Insert: {
+          author?: string | null
+          author_avatar?: string | null
+          branch?: string | null
+          created_at?: string
+          description?: string | null
+          external_id: string
+          forks?: number
+          github_url?: string | null
+          id?: string
+          installs?: number
+          name: string
+          occupation?: string | null
+          path?: string | null
+          source?: string
+          source_updated_at?: string | null
+          stars?: number
+          updated_at?: string
+        }
+        Update: {
+          author?: string | null
+          author_avatar?: string | null
+          branch?: string | null
+          created_at?: string
+          description?: string | null
+          external_id?: string
+          forks?: number
+          github_url?: string | null
+          id?: string
+          installs?: number
+          name?: string
+          occupation?: string | null
+          path?: string | null
+          source?: string
+          source_updated_at?: string | null
+          stars?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       social_accounts: {
         Row: {
           access_token: string | null
