@@ -1942,6 +1942,7 @@ export type Database = {
           author: string | null
           author_avatar: string | null
           branch: string | null
+          content: string | null
           created_at: string
           description: string | null
           external_id: string
@@ -1952,15 +1953,18 @@ export type Database = {
           name: string
           occupation: string | null
           path: string | null
+          published: boolean
           source: string
           source_updated_at: string | null
           stars: number
+          tags: string[]
           updated_at: string
         }
         Insert: {
           author?: string | null
           author_avatar?: string | null
           branch?: string | null
+          content?: string | null
           created_at?: string
           description?: string | null
           external_id: string
@@ -1971,15 +1975,18 @@ export type Database = {
           name: string
           occupation?: string | null
           path?: string | null
+          published?: boolean
           source?: string
           source_updated_at?: string | null
           stars?: number
+          tags?: string[]
           updated_at?: string
         }
         Update: {
           author?: string | null
           author_avatar?: string | null
           branch?: string | null
+          content?: string | null
           created_at?: string
           description?: string | null
           external_id?: string
@@ -1990,9 +1997,11 @@ export type Database = {
           name?: string
           occupation?: string | null
           path?: string | null
+          published?: boolean
           source?: string
           source_updated_at?: string | null
           stars?: number
+          tags?: string[]
           updated_at?: string
         }
         Relationships: []
