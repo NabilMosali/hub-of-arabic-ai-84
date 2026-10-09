@@ -482,9 +482,6 @@ Deno.serve(async (req) => {
       }
     };
 
-    const lastUser = [...recent].reverse().find((m) => m.role === "user");
-    if (lastUser) await persistUser(lastUser as UIMessage);
-
     const runIdFetch = createLovableAiGatewayRunIdFetch(getLovableAiGatewayRunId(req));
     const provider = createOpenAI({
       baseURL: `${GATEWAY_URL.replace(/\/+$/, "")}/v1`,
