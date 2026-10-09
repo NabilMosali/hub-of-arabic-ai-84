@@ -10,9 +10,9 @@ const HeroSection = () => {
   const { t, isRTL } = useLanguage();
 
   const stats = [
-    { number: '500+', label: isRTL ? 'أداة ذكية' : 'AI Tools' },
+    { number: '850+', label: isRTL ? 'أداة ذكية' : 'AI Tools' },
     { number: '50+', label: 'Workflow Automation Templates' },
-    { number: '1000+', label: isRTL ? 'مقال ودرس' : 'Articles & Tutorials' },
+    { number: '1100+', label: isRTL ? 'مقال وخبر' : 'Articles & News' },
     { number: '24/7', label: isRTL ? 'دعم متواصل' : 'Support' },
   ];
 

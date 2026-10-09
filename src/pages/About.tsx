@@ -181,7 +181,7 @@ const About = () => {
   ];
 
   const stats = [
-    { number: '500+', label: isRTL ? 'أداة ذكية' : 'AI Tools' },
+    { number: '850+', label: isRTL ? 'أداة ذكية' : 'AI Tools' },
     { number: '10K+', label: isRTL ? 'مستخدم' : 'Users' },
     { number: '100+', label: isRTL ? 'مقال ودرس' : 'Articles' },
     { number: '50+', label: isRTL ? 'نموذج ذكي' : 'AI Models' }
