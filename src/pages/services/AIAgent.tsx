@@ -140,26 +140,8 @@ const AgentPage: React.FC = () => {
     };
   }, [loaded, dbClient, setMessages]);
 
-  // Persist every new user message right after it is sent.
-  useEffect(() => {
-    const unsaved = messages.filter(
-      (m) => m.role === 'user' && !savedIds.current.has(m.id) && m.parts.length > 0,
-    );
-    if (unsaved.length === 0) return;
-    unsaved.forEach((m) => savedIds.current.add(m.id));
-    (async () => {
-      for (const m of unsaved) {
-        const { error: insertError } = await dbClient.from('ai_agent_messages').insert({
-          user_id: session?.user?.id ?? null,
-          session_key: session?.user ? null : sessionKey,
-          msg_id: m.id,
-          role: 'user',
-          parts: m.parts,
-        });
-        if (insertError) console.error('Failed to persist user message:', insertError.message);
-      }
-    })();
-  }, [messages, dbClient, session, sessionKey]);
+  // User messages are persisted server-side by the ai-agent function;
+  // the client only restores history and triggers a fresh chat.
 
   const handleSend = useCallback(
     (message: { text?: string }) => {
