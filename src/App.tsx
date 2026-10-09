@@ -144,7 +144,7 @@ const App = () => (
                   <Route path="/join" element={<Join />} />
                   <Route path="/auth" element={<Auth />} />
                   <Route path="/control-hub-2024" element={
-                    <ProtectedRoute requireAdmin={true}>
+                    <ProtectedRoute requireAdmin={true} allowModerator={true}>
                       <Admin />
                     </ProtectedRoute>
                   } />

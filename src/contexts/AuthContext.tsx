@@ -13,6 +13,8 @@ type AuthContextType = {
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<{ error: any }>;
   isAdmin: boolean;
+  isModerator: boolean;
+  isStaff: boolean;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -185,6 +187,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const isAdmin = userRole === 'admin';
+  const isModerator = userRole === 'moderator';
+  const isStaff = isAdmin || isModerator;
 
   const value = {
     user,
@@ -196,6 +200,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     signOut,
     resetPassword,
     isAdmin,
+    isModerator,
+    isStaff,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
