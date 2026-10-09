@@ -190,22 +190,50 @@ const Index = () => {
       {/* Announcement Section */}
       <Announcement />
 
-      {/* AI Agent shortcut */}
-      <div className="container mx-auto px-4 pt-8">
+      {/* AI Agent shortcut — highlighted */}
+      <div className="container mx-auto px-4 pt-10">
         <Link
           to="/services/ai-agent"
-          className="group flex items-center gap-4 rounded-2xl border border-primary/30 bg-primary/5 hover:bg-primary/10 p-4 md:p-5 transition"
+          className="group relative block overflow-hidden rounded-3xl bg-gradient-ai p-6 md:p-8 shadow-glow hover:shadow-ai transition-all duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
-          <div className="w-12 h-12 rounded-xl bg-primary/15 flex items-center justify-center shrink-0">
-            <Bot className="w-6 h-6 text-primary" />
+          {/* animated shine */}
+          <div className="pointer-events-none absolute inset-0 opacity-40">
+            <div className="absolute -top-1/2 -start-1/3 h-[200%] w-1/3 rotate-12 bg-gradient-to-r from-transparent via-primary-foreground/25 to-transparent group-hover:animate-none" />
           </div>
-          <div className="flex-1 min-w-0">
-            <p className="font-semibold">{isRTL ? 'جرّب وكيل الذكاء الاصطناعي' : 'Try the AI Agent'}</p>
-            <p className="text-sm text-muted-foreground truncate">
-              {isRTL ? 'صف مهمتك وسيحللها ويبحث وينفّذ لك فوراً' : 'Describe your task — it plans, searches and executes for you'}
-            </p>
+          {/* decorative glows */}
+          <div className="pointer-events-none absolute -top-20 -end-16 h-56 w-56 rounded-full bg-secondary/40 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -start-10 h-56 w-56 rounded-full bg-primary-foreground/10 blur-3xl" />
+
+          <div className="relative flex flex-col gap-5 md:flex-row md:items-center">
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 rounded-2xl bg-primary-foreground/15 border border-primary-foreground/25 flex items-center justify-center shrink-0 backdrop-blur-sm">
+                <Bot className="w-7 h-7 text-primary-foreground" />
+              </div>
+              <div className="min-w-0">
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-primary-foreground/15 border border-primary-foreground/25 px-3 py-1 mb-2">
+                  <Sparkles className="h-3.5 w-3.5 text-primary-foreground" />
+                  <span className="text-xs font-bold text-primary-foreground">
+                    {isRTL ? 'خدمة جديدة · تعمل الآن' : 'New service · Live now'}
+                  </span>
+                </div>
+                <p className="text-xl md:text-2xl font-bold text-primary-foreground leading-tight">
+                  {isRTL ? 'جرّب وكيل الذكاء الاصطناعي' : 'Try the AI Agent'}
+                </p>
+                <p className="text-sm text-primary-foreground/85 mt-1">
+                  {isRTL
+                    ? 'صف مهمتك — يحلّلها، يخطّط لها، يبحث، وينفّذ لك فوراً'
+                    : 'Describe your task — it plans, searches and executes for you'}
+                </p>
+              </div>
+            </div>
+
+            <div className="md:ms-auto shrink-0">
+              <span className="inline-flex items-center gap-2 rounded-full bg-primary-foreground px-6 py-3 text-primary font-bold text-sm shadow-ai group-hover:gap-3 transition-all">
+                {isRTL ? 'ابدأ الآن' : 'Start now'}
+                <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+              </span>
+            </div>
           </div>
-          <ArrowRight className="w-5 h-5 text-primary shrink-0 rtl:rotate-180 group-hover:translate-x-1 transition" />
         </Link>
       </div>
 
@@ -324,8 +352,8 @@ const Index = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6">
             {quickLinks.map((link, index) => (
-              <Link 
-                key={link.href} 
+              <Link
+                key={`${link.href}-${index}`}
                 to={link.href}
                 className="ai-card group hover:scale-105 transition-all duration-300 animate-fade-in"
                 style={{ animationDelay: `${index * 0.1}s` }}
