@@ -78,7 +78,7 @@ const SkillDetails = () => {
         <CardContent className="p-0">
           {mdState === 'loading' && <Skeleton className="h-48 m-4" />}
           {mdState === 'error' && <p className="p-6 text-muted-foreground">{t('تعذّر جلب ملف SKILL.md — افتحه من المستودع.', 'Could not fetch SKILL.md — open it from the repository.')}</p>}
-          {md && <pre dir="ltr" className="p-5 text-sm whitespace-pre-wrap break-words overflow-auto max-h-[600px]">{md}</pre>}
+          {md && <pre dir="ltr" className="p-5 text-sm text-left whitespace-pre-wrap break-words overflow-auto max-h-[600px]">{md}</pre>}
         </CardContent>
       </Card>
     </div>

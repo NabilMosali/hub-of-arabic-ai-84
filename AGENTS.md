@@ -4,3 +4,4 @@
 - Agent transcripts persist in `public.ai_agent_messages` written only server-side by the edge function (user message on request, assistant message on stream finish), keyed by `user_id` for signed-in users and `session_key` for anonymous visitors; do not persist user messages from the browser.
 - `writer.merge()` in this AI SDK version consumes `UIMessageChunk` objects, not SSE text.
 - External popups use `window.open` (no iframes); Edge Functions use `Deno.serve` (no `std/http`).
+- Skills Store data lives in `public.skills` (unique `external_id`), imported only via the `import-skills` Edge Function from the public skillmds.dev search API; anonymous calls are allowed only while the catalog has <2000 rows (bootstrap), admin-only after.
