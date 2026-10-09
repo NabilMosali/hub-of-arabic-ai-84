@@ -7,6 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { ExternalLink, Star, CheckCircle2, Globe, Users, Zap, Target, Award, Share2, Copy, Check, HelpCircle, ListOrdered } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import ToolTipsSection from '@/components/tools/ToolTipsSection';
 import { ReviewSection } from '@/components/tools/ReviewSection';
 import { ScreenshotGallery } from '@/components/tools/ScreenshotGallery';
 import { ToolVideo } from '@/components/tools/ToolVideo';
@@ -426,6 +427,8 @@ const ToolDetails: React.FC = () => {
               }}
               competitors={similarTools}
             />
+
+            <ToolTipsSection name={isRTL ? (tool.name_ar || tool.name) : tool.name} category={tool.category} pricing={tool.pricing} arabicSupport={tool.arabic_support} isRTL={isRTL} />
 
             {/* Advantages Section */}
             {advantages.length > 0 && (

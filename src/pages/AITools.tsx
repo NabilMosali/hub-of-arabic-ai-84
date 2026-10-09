@@ -47,6 +47,7 @@ const AITools = () => {
   const [latestTools, setLatestTools] = useState<any[]>([]);
   const [featuredTools, setFeaturedTools] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [typeFilter, setTypeFilter] = useState<string>('all');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const itemsPerPage = 12;
@@ -107,6 +108,12 @@ const AITools = () => {
           query = query.order('created_at', { ascending: false });
         }
 
+        // Tool type filter
+        if (typeFilter === 'free') query = query.ilike('pricing', 'free');
+        else if (typeFilter === 'freemium') query = query.ilike('pricing', '%freemium%');
+        else if (typeFilter === 'paid') query = query.ilike('pricing', '%paid%');
+        else if (typeFilter === 'arabic') query = query.eq('arabic_support', true);
+
         // Search
         if (searchQuery.trim()) {
           query = query.or(`name.ilike.%${searchQuery}%,name_ar.ilike.%${searchQuery}%,description.ilike.%${searchQuery}%,description_ar.ilike.%${searchQuery}%,category.ilike.%${searchQuery}%`);
@@ -129,7 +136,7 @@ const AITools = () => {
     };
 
     fetchTools();
-  }, [currentPage, activeSection, searchQuery]);
+  }, [currentPage, activeSection, searchQuery, typeFilter]);
 
   // Transform tool
   const transformTool = (tool: any) => {
@@ -246,6 +253,23 @@ const AITools = () => {
                 </Button>
               );
             })}
+          </div>
+
+          {/* Tool type filter */}
+          <div className="flex justify-center gap-2 flex-wrap mb-6">
+            {[
+              { id: 'all', ar: 'كل الأنواع', en: 'All types' },
+              { id: 'free', ar: 'مجانية', en: 'Free' },
+              { id: 'freemium', ar: 'مجانية جزئياً', en: 'Freemium' },
+              { id: 'paid', ar: 'مدفوعة', en: 'Paid' },
+              { id: 'arabic', ar: 'تدعم العربية', en: 'Arabic support' },
+            ].map((f) => (
+              <Button key={f.id} size="sm" variant={typeFilter === f.id ? 'default' : 'outline'}
+                onClick={() => { setTypeFilter(f.id); setCurrentPage(1); if (f.id !== 'all' && activeSection === 'all') setActiveSection('latest'); }}
+                className="rounded-full">
+                {isRTL ? f.ar : f.en}
+              </Button>
+            ))}
           </div>
 
           {/* Category Tags */}
