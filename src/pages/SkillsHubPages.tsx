@@ -177,7 +177,7 @@ export const SkillMCP = () => {
   const [tools, setTools] = useState<any[] | null>(null);
   const [cats, setCats] = useState<string>('');
   const [q, setQ] = useState('');
-  const [res, setRes] = useState<string>('');
+  const [res, setRes] = useState<any[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const call = async (action: string, args?: object) => {
@@ -191,8 +191,8 @@ export const SkillMCP = () => {
   }, []);
   const search = async () => {
     if (!q.trim()) return;
-    setBusy(true); setRes(''); setErr('');
-    try { const d = await call('search_skills', { query: q.trim() }); setRes(d.text || t('لا نتائج', 'No results')); }
+    setBusy(true); setRes(null); setErr('');
+    try { const d = await call('search_skills', { query: q.trim() }); setRes(d.result?.structuredContent?.skills ?? []); }
     catch (e) { setErr((e as Error).message); }
     setBusy(false);
   };
@@ -206,7 +206,12 @@ export const SkillMCP = () => {
             <button onClick={search} disabled={busy} className="rounded-md bg-primary text-primary-foreground px-4 text-sm disabled:opacity-50">{busy ? '…' : t('بحث', 'Search')}</button>
           </div>
           {err && <p className="text-destructive text-sm mt-3">{t('تعذّر الاتصال بالخادم: ', 'Server error: ')}{err}</p>}
-          {res && <pre dir="auto" className="bg-muted rounded-lg p-4 text-xs whitespace-pre-wrap mt-4 max-h-[500px] overflow-auto">{res}</pre>}
+          {res && (res.length ? <div className="grid sm:grid-cols-2 gap-3 mt-4">{res.map((s) => (
+            <a key={s.id} href={s.canonical_url} target="_blank" rel="noopener" className="border rounded-lg p-4 hover:border-primary">
+              <p className="font-medium" dir="auto">{s.name}</p>
+              <p className="text-xs text-muted-foreground mt-1" dir="auto">{s.short_description}</p>
+              <p className="text-xs mt-2 text-primary">{s.category} · {(s.supported_tools ?? []).join(', ')}</p>
+            </a>))}</div> : <p className="text-sm text-muted-foreground mt-3">{t('لا نتائج', 'No results')}</p>)}
         </CardContent></Card>
         <Card><CardContent className="p-6">
           <h2 className="font-bold text-xl mb-3">{t('أدوات الخادم المتاحة', 'Server tools')}</h2>
