@@ -4,7 +4,7 @@ import { DefaultChatTransport } from 'ai';
 import type { UIMessage } from 'ai';
 import { Link } from 'react-router-dom';
 import { createClient } from '@supabase/supabase-js';
-import { ArrowRight, BadgeCheck, Bot, Brain, ChevronLeft, FileSearch, Globe, ListTree, RefreshCw, Search, ShieldCheck, Sparkles, Trash2, Wrench } from 'lucide-react';
+import { BadgeCheck, Bot, ChevronLeft, FileSearch, Globe, ListTree, RefreshCw, Search, ShieldCheck, Sparkles, Trash2, Wrench } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -94,7 +94,6 @@ const AgentPage: React.FC = () => {
   }, [session, sessionKey]);
 
   const savedIds = useRef<Set<string>>(new Set());
-  const sessionIdRef = useRef<string | null>(null);
 
   const { messages, sendMessage, status, error, stop, setMessages, regenerate } = useChat({
     id: 'aihub-agent',
