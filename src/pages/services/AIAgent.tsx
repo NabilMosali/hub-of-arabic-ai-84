@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
 import type { UIMessage, ToolUIPart } from 'ai';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { createClient } from '@supabase/supabase-js';
 import { BadgeCheck, Bot, ChevronLeft, FileSearch, Globe, ListTree, RefreshCw, Search, ShieldCheck, Sparkles, Trash2, Wrench } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -56,6 +56,27 @@ const AgentPage: React.FC = () => {
   const { toast } = useToast();
 
   const [loaded, setLoaded] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const agentSlug = searchParams.get('agent') || '';
+  const [agents, setAgents] = useState<Array<{ slug: string; name: string; name_ar: string; description: string | null; description_ar: string | null; quick_prompts: { ar: string; en: string }[]; enabled_tools: string[] }>>([]);
+  useEffect(() => {
+    (supabase as any)
+      .from('ai_agents')
+      .select('slug, name, name_ar, description, description_ar, quick_prompts, enabled_tools')
+      .eq('published', true)
+      .order('display_order')
+      .then(({ data }: any) => setAgents(data ?? []));
+  }, []);
+  const activeAgent = agents.find((a) => a.slug === agentSlug) || null;
+  const quickPrompts = activeAgent?.quick_prompts?.length ? activeAgent.quick_prompts : QUICK_PROMPTS;
+  const [draft, setDraft] = useState('');
+  const missingInfoHint = useMemo(() => {
+    const t = draft.trim();
+    if (!t) return null;
+    const words = t.split(/\s+/).length;
+    if (words < 4) return isRTL ? 'طلبك قصير — أضف الهدف، الجمهور أو المنصة لنتيجة أدق.' : 'Short request — add goal, audience or platform for better results.';
+    return null;
+  }, [draft, isRTL]);
   const [clearing, setClearing] = useState(false);
 
   const sessionKey = useMemo(() => {
@@ -89,9 +110,9 @@ const AgentPage: React.FC = () => {
         apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       }),
-      body: () => ({ sessionKey: session ? undefined : sessionKey }),
+      body: () => ({ sessionKey: session ? undefined : sessionKey, agentSlug: agentSlug || undefined }),
     });
-  }, [session, sessionKey]);
+  }, [session, sessionKey, agentSlug]);
 
   const savedIds = useRef<Set<string>>(new Set());
 
@@ -148,6 +169,7 @@ const AgentPage: React.FC = () => {
       const text = message.text?.trim();
       if (!text || status === 'submitted' || status === 'streaming') return;
       sendMessage({ text });
+      setDraft('');
     },
     [status, sendMessage],
   );
@@ -271,12 +293,30 @@ const AgentPage: React.FC = () => {
       {/* Chat */}
       <section className="py-8 md:py-12">
         <div className="container mx-auto px-4 sm:px-5 md:px-6">
+          {agents.length > 0 && (
+            <div className="mx-auto max-w-4xl mb-4 flex flex-wrap gap-2">
+              {[{ slug: '', name: 'General agent', name_ar: 'الوكيل العام' }, ...agents].map((a) => (
+                <button
+                  key={a.slug || 'general'}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => setSearchParams(a.slug ? { agent: a.slug } : {})}
+                  className={`rounded-full border px-4 py-1.5 text-sm transition ${agentSlug === a.slug ? 'bg-primary text-primary-foreground border-primary' : 'bg-card/60 border-border/60 hover:border-primary/40'}`}
+                >
+                  {isRTL ? a.name_ar : a.name}
+                </button>
+              ))}
+            </div>
+          )}
+          {activeAgent && (activeAgent.description_ar || activeAgent.description) && (
+            <p className="mx-auto max-w-4xl mb-4 text-sm text-muted-foreground">{isRTL ? activeAgent.description_ar : activeAgent.description}</p>
+          )}
           <div className="mx-auto max-w-4xl rounded-3xl border border-border/60 bg-card/50 backdrop-blur-xl overflow-hidden shadow-soft">
             <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b border-border/60 bg-card/80">
               <div className="flex items-center gap-2 min-w-0">
                 <img src={agentLogo} alt="" width={28} height={28} className="w-7 h-7 rounded-lg bg-background" loading="lazy" />
                 <div className="min-w-0">
-                  <p className="font-semibold text-sm truncate">{isRTL ? 'وكيل AI HUB' : 'AI HUB Agent'}</p>
+                  <p className="font-semibold text-sm truncate">{activeAgent ? (isRTL ? activeAgent.name_ar : activeAgent.name) : isRTL ? 'وكيل AI HUB' : 'AI HUB Agent'}</p>
                   <p className="text-xs text-muted-foreground truncate">
                     {busy
                       ? isRTL ? 'يعمل الآن…' : 'Working…'
@@ -286,7 +326,7 @@ const AgentPage: React.FC = () => {
               </div>
               <div className="flex items-center gap-1 text-xs text-muted-foreground shrink-0">
                 <Wrench className="w-3.5 h-3.5" />
-                {isRTL ? '5 أدوات نشطة' : '5 active tools'}
+                {activeAgent ? activeAgent.enabled_tools.length : 5} {isRTL ? 'أدوات نشطة' : 'active tools'}
               </div>
             </div>
 
@@ -300,7 +340,7 @@ const AgentPage: React.FC = () => {
                       description={isRTL ? 'اكتب مهمتك، وسيحللها ويقسّمها وينفّذ ما يمكن تنفيذه.' : 'Describe your task and the agent will break it down and execute what it can.'}
                     >
                       <div className="mt-6 grid sm:grid-cols-2 gap-2 w-full max-w-2xl">
-                        {QUICK_PROMPTS.map((prompt) => (
+                        {quickPrompts.map((prompt) => (
                           <button
                             key={prompt.en}
                             type="button"
@@ -372,6 +412,9 @@ const AgentPage: React.FC = () => {
               </Conversation>
 
               <div className="border-t border-border/60 bg-card/80 p-3 sm:p-4">
+                {missingInfoHint && !busy ? (
+                  <p className="mb-2 text-xs text-amber-600 dark:text-amber-400">⚠️ {missingInfoHint}</p>
+                ) : null}
                 <PromptInput
                   onSubmit={(message) => handleSend(message)}
                   className="rounded-2xl border-border/60 bg-background/80"
@@ -380,6 +423,7 @@ const AgentPage: React.FC = () => {
                     placeholder={isRTL ? 'اكتب مهمتك… مثال: خطط لي إطلاق متجر إلكتروني وابحث لي عن المهارات الجاهزة' : 'Describe your task… e.g. plan my store launch and find ready-made skills'}
                     autoFocus
                     rows={2}
+                    onChange={(e) => setDraft(e.currentTarget.value)}
                   />
                   <PromptInputFooter className="justify-end items-center gap-2">
                     <span className="text-[11px] text-muted-foreground me-auto hidden sm:block">
