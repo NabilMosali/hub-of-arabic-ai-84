@@ -263,6 +263,23 @@ const Services = () => {
             </div>
           </Link>
 
+          <Link to="/services/skills-studio" className="block group">
+            <div className="relative overflow-hidden rounded-2xl md:rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/10 via-card/60 to-accent/10 backdrop-blur-xl p-6 md:p-8 transition hover:shadow-glow h-full">
+              <div className="inline-flex items-center gap-2 text-xs px-3 py-1 rounded-full bg-primary/10 text-primary mb-3">
+                {isRTL ? '🛠️ جديد' : '🛠️ New'}
+              </div>
+              <h2 className="heading-md mb-2">{isRTL ? 'استوديو المهارات' : 'Skills Studio'}</h2>
+              <p className="text-muted-foreground text-sm md:text-base mb-4">
+                {isRTL ? 'أنشئ ملف مهارة SKILL.md جاهزاً لوكلاء الذكاء الاصطناعي، وافحص أي مهارة قبل استخدامها.' : 'Create a ready SKILL.md for AI agents and inspect any skill before using it.'}
+              </p>
+              <Button className="ai-button-primary">
+                {isRTL ? 'افتح الاستوديو' : 'Open Studio'}
+                <ArrowRight className="w-4 h-4 ml-2 rtl:mr-2 rtl:ml-0 rtl:rotate-180" />
+              </Button>
+            </div>
+          </Link>
+
+
           <Link to="/services/ai-hub-services" className="block group">
             <div className="relative overflow-hidden rounded-2xl md:rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/10 via-card/60 to-accent/10 backdrop-blur-xl p-6 md:p-8 transition hover:shadow-glow h-full">
               <div className="inline-flex items-center gap-2 text-xs px-3 py-1 rounded-full bg-primary/10 text-primary mb-3">
