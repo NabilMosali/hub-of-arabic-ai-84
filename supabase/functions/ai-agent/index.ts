@@ -491,6 +491,8 @@ Deno.serve(async (req) => {
     });
 
     const recent = messages.slice(-MAX_MESSAGES);
+    const lastUser = [...recent].reverse().find((m) => m.role === "user");
+    if (lastUser) await persistUser(lastUser as UIMessage);
     const modelMessages = await convertToModelMessages(recent);
 
     const result = streamText({
