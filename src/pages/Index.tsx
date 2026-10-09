@@ -328,7 +328,6 @@ const Index = () => {
         </div>
       </section>
 
-      {lessons.length > 0 && (
 
       <section className="py-20 relative overflow-hidden">
         {/* Background decoration */}
