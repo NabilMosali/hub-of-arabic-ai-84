@@ -38,6 +38,7 @@ import AIAgentsManager from '@/components/admin/AIAgentsManager';
 import AgentDashboard from '@/components/admin/AgentDashboard';
 import SkillsImportManager from '@/components/admin/SkillsImportManager';
 import SkillsAdminManager from '@/components/admin/SkillsAdminManager';
+import ContentHubManager from '@/components/admin/ContentHubManager';
 import { useToast } from '@/hooks/use-toast';
 
 type UserProfile = {
@@ -61,6 +62,7 @@ const TAB_GROUPS = [
   {
     label: 'المحتوى',
     tabs: [
+      { value: 'content-hub', icon: FileText, label: 'إدارة المحتوى' },
       { value: 'articles', icon: FileText, label: 'المقالات' },
       { value: 'news', icon: Newspaper, label: 'الأخبار' },
       { value: 'videos', icon: Video, label: 'الفيديوهات' },
@@ -619,6 +621,10 @@ const Admin = () => {
 
           <TabsContent value="videos">
             <VideosManager />
+          </TabsContent>
+
+          <TabsContent value="content-hub">
+            <ContentHubManager onOpenEditor={setActiveTab} />
           </TabsContent>
 
           <TabsContent value="courses">
