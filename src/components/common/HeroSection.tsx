@@ -32,14 +32,14 @@ const HeroSection = () => {
         playsInline
         preload="auto"
         poster={heroBackground}
-        className="absolute inset-0 w-full h-full object-cover scale-105 animate-fade-in"
+        className="absolute inset-0 w-full h-full object-cover animate-fade-in"
       >
         <source src={heroVideo.url} type="video/mp4" />
       </video>
       
       
       {/* Overlay for better text readability */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/30 to-black/60" />
+      <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/25 to-background/90" />
 
       <div className="container mx-auto px-4 relative z-10">
         <div className="max-w-4xl mx-auto text-center">
