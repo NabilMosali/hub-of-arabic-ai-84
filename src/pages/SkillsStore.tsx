@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Search, Star, GitFork, Store, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import occupationsData from '@/data/skillOccupations.json';
+import { SkillsNav } from './SkillsHubPages';
 
 export interface Skill {
   id: string; external_id: string; name: string; description: string | null; author: string | null;
@@ -76,6 +77,7 @@ const SkillsStore = () => {
 
   return (
     <div className="container mx-auto px-4 py-10" dir={isRTL ? 'rtl' : 'ltr'}>
+      <SkillsNav />
       <header className="text-center mb-8">
         <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 text-primary px-4 py-1 text-sm mb-3">
           <Store className="w-4 h-4" /> {t('متجر المهارات', 'Skills Store')}
