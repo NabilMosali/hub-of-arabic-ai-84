@@ -1,5 +1,6 @@
 # Requested updates
-- [ ] Move trainee and partner testimonials from home to courses.
-- [ ] Emphasize automation and AI agents on the homepage.
-- [ ] Redesign admin navigation and overview while preserving manager/editor boundaries.
-- [ ] Verify public pages and available admin access checks.
+- [x] Move trainee and partner testimonials from home to courses.
+- [x] Emphasize automation and AI agents on the homepage.
+- [x] Redesign admin navigation and overview while preserving manager/editor boundaries.
+- [x] Verify public pages and signed-out admin redirect; no browser runtime errors and build OK.
+- [ ] Verify the redesigned dashboard as authenticated admin/editor — blocked by external unmanaged authentication; authenticated checks unavailable in this sandbox.
