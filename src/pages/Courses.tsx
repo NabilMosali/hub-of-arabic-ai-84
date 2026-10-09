@@ -72,10 +72,15 @@ const Courses = () => {
     );
   }
 
-  if (error) {
+  if (error || courses.length === 0) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-destructive">{error}</p>
+      <div className="min-h-[70vh] flex items-center justify-center px-4">
+        <div className="text-center max-w-lg">
+          <GraduationCap className="h-14 w-14 text-primary mx-auto mb-4" />
+          <h1 className="text-2xl font-bold mb-3">{language === 'ar' ? 'الدورات القادمة قيد الإعداد' : 'Upcoming courses are being prepared'}</h1>
+          <p className="text-muted-foreground mb-6">{language === 'ar' ? 'تواصل معنا لمعرفة مواعيد الدورات القادمة أو لطلب تدريب مخصص لفريقك.' : 'Contact us for upcoming course dates or a custom training for your team.'}</p>
+          <Button asChild><a href="/contact">{language === 'ar' ? 'استفسر عن الدورات' : 'Ask about courses'}</a></Button>
+        </div>
       </div>
     );
   }
