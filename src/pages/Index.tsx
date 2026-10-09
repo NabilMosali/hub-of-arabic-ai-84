@@ -12,7 +12,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import NewsCard from '@/components/common/NewsCard';
-import TestimonialsSection from '@/components/home/TestimonialsSection';
 import VideoShowcase from '@/components/home/VideoShowcase';
 import AnnouncementsSection from '@/components/home/AnnouncementsSection';
 
@@ -572,8 +571,6 @@ const Index = () => {
         </section>
       )}
 
-
-      <TestimonialsSection />
 
       {newsItems.length > 0 && (
         <section className="py-16 bg-muted/30">

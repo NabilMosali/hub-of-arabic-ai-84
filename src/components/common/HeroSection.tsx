@@ -84,16 +84,16 @@ const HeroSection = () => {
           {/* Subtitle */}
           <p className="text-xl md:text-2xl text-white mb-4 animate-slide-up font-semibold drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]" style={{ animationDelay: '0.2s' }}>
             {isRTL 
-              ? 'بوابتكم إلى عالم الذكاء الاصطناعي بالعربية والإنجليزية'
-              : 'Your gateway to the world of AI in Arabic and English'
+               ? 'الذكاء الاصطناعي، الأتمتة، ووكلاء الذكاء الاصطناعي'
+               : 'Artificial intelligence, automation & AI agents'
             }
           </p>
 
           {/* Description */}
           <p className="text-lg text-white/90 mb-10 max-w-2xl mx-auto animate-slide-up drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]" style={{ animationDelay: '0.4s' }}>
             {isRTL 
-              ? 'اكتشفوا أحدث أدوات ونماذج الذكاء الاصطناعي والموارد، من البرامج التعليمية إلى التطبيقات المتقدمة. نجعل الذكاء الاصطناعي في متناول المجتمع الناطق بالعربية.'
-              : 'Discover the latest AI tools, models, and resources. From educational programs to advanced applications. We make AI accessible to the Arabic-speaking community.'
+               ? 'تدريب واستشارات وحلول عملية لأتمتة أعمالكم وبناء وكلاء ذكاء اصطناعي، بالعربية والإنجليزية.'
+               : 'Training, consulting, and practical solutions to automate your business and build AI agents, in Arabic and English.'
             }
           </p>
 
