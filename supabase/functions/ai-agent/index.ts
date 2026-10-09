@@ -4,6 +4,7 @@ import { createOpenAI } from "npm:@ai-sdk/openai";
 import {
   convertToModelMessages,
   createUIMessageStream,
+  createUIMessageStreamResponse,
   jsonSchema,
   stepCountIs,
   streamText,
@@ -503,8 +504,9 @@ Deno.serve(async (req) => {
     });
 
     return withLovableAiGatewayRunIdHeader(
-      new Response(uiStream, {
-        headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" },
+      createUIMessageStreamResponse({
+        stream: uiStream,
+        headers: { ...corsHeaders, "Cache-Control": "no-cache" },
       }),
       runIdFetch,
     );
