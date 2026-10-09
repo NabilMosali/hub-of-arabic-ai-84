@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
-import type { UIMessage } from 'ai';
+import type { UIMessage, ToolUIPart } from 'ai';
 import { Link } from 'react-router-dom';
 import { createClient } from '@supabase/supabase-js';
 import { BadgeCheck, Bot, ChevronLeft, FileSearch, Globe, ListTree, RefreshCw, Search, ShieldCheck, Sparkles, Trash2, Wrench } from 'lucide-react';
@@ -227,7 +227,7 @@ const AgentPage: React.FC = () => {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={regenerate}
+                onClick={() => regenerate()}
                 disabled={busy || messages.length === 0}
                 className="gap-2"
               >
@@ -345,16 +345,17 @@ const AgentPage: React.FC = () => {
                           }
                           if (part.type.startsWith('tool-')) {
                             const toolName = part.type.replace('tool-', '');
+                            const toolPart = part as unknown as ToolUIPart;
                             return (
                               <Tool key={key} defaultOpen={false}>
                                 <ToolHeader
-                                  type={part.type as `tool-${string}`}
-                                  state={part.state}
+                                  type={toolPart.type}
+                                  state={toolPart.state}
                                   title={renderToolTitle(toolName)}
                                 />
                                 <ToolContent>
-                                  <ToolInput input={part.input} />
-                                  <ToolOutput output={part.output} errorText={part.errorText} />
+                                  <ToolInput input={toolPart.input} />
+                                  <ToolOutput output={toolPart.output} errorText={toolPart.errorText} />
                                 </ToolContent>
                               </Tool>
                             );
