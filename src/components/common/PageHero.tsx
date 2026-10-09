@@ -36,7 +36,7 @@ const PageHero: React.FC<PageHeroProps> = ({ image, badge, title, highlight, des
           </div>
 
           <h1 className={`mb-5 text-4xl font-bold leading-tight text-foreground sm:text-5xl md:text-6xl ${isRTL ? 'leading-[1.35]' : ''}`}>
-            {L(title)} {highlight && <span className="gradient-text">{L(highlight)}</span>}
+            {L(title)}{highlight && <><br className="hidden sm:block" /> <span className="gradient-text">{L(highlight)}</span></>}
           </h1>
 
           <p className={`mx-auto mb-8 max-w-2xl text-base text-muted-foreground md:text-lg ${isRTL ? 'leading-loose' : 'leading-relaxed'}`}>

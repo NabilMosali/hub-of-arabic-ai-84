@@ -232,7 +232,7 @@ const Services = () => {
       <PageHero
         image={heroServices}
         badge={{ ar: 'استشارات وحلول للأعمال', en: 'Consulting & business solutions' }}
-        title={{ ar: 'حوّل أعمالك بـ', en: 'Transform your business with' }}
+        title={{ ar: 'حوّل أعمالك مع', en: 'Transform your business with' }}
         highlight={{ ar: 'الذكاء الاصطناعي', en: 'AI' }}
         description={{ ar: 'استراتيجية، وكلاء أذكياء، أتمتة، وتحليل بيانات — نصمّمها وننفّذها لتناسب مؤسستك وتحقق نتائج قابلة للقياس.', en: 'Strategy, intelligent agents, automation and data analysis — designed and delivered for your organisation with measurable results.' }}
         primary={{ ar: 'احجز استشارة', en: 'Book a consultation', href: '/contact' }}
