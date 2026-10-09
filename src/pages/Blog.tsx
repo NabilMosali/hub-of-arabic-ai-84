@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import PageHero from '@/components/common/PageHero';
+import heroBlog from '@/assets/hero-blog.jpg';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -107,39 +109,16 @@ const Blog = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Hero Section with Background Image */}
-      <section className="relative py-32 overflow-hidden">
-        <div className="absolute inset-0">
-          <img 
-            src={blogHero} 
-            alt="AI Blog Hero" 
-            className="w-full h-full object-cover opacity-40"
-          />
-          <div className="absolute inset-0 bg-gradient-to-br from-background/95 via-background/80 to-primary/20"></div>
-        </div>
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="text-center max-w-4xl mx-auto">
-            <div className="flex items-center justify-center gap-3 mb-6">
-              <BookOpen className="h-12 w-12 text-primary animate-pulse-glow" />
-            </div>
-            <h1 className="text-5xl md:text-7xl font-bold gradient-text mb-6 animate-fade-in">
-              {isRTL ? 'مدونة الذكاء الاصطناعي' : 'AI Blog'}
-            </h1>
-            <p className="text-xl md:text-2xl text-muted-foreground mb-8 leading-relaxed">
-              {isRTL ? 'استكشف أحدث المقالات والأبحاث في عالم الذكاء الاصطناعي' : 'Explore the latest articles and research in AI'}
-            </p>
-            <div className="flex items-center justify-center gap-6 text-sm text-muted-foreground">
-              <div className="flex items-center gap-2">
-                <TrendingUp className="h-5 w-5 text-primary" />
-                <span>{isRTL ? 'محتوى تقني متخصص' : 'Specialized Content'}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <BookOpen className="h-5 w-5 text-primary" />
-                <span>{totalArticles} {isRTL ? 'مقالة متاحة' : 'articles'}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        image={heroBlog}
+        badge={{ ar: 'مدونة AI HUB', en: 'AI HUB Blog' }}
+        title={{ ar: 'مقالات تشرح', en: 'Articles that explain' }}
+        highlight={{ ar: 'الذكاء الاصطناعي ببساطة', en: 'AI simply' }}
+        description={{ ar: 'أدلة عملية، مقارنات أدوات، وتجارب حقيقية مكتوبة بالعربية لتطبّق الذكاء الاصطناعي في عملك من اليوم.', en: 'Practical guides, tool comparisons and real experiences to apply AI in your work today.' }}
+        primary={{ ar: 'تصفّح الدورات', en: 'Browse courses', href: '/courses' }}
+        secondary={{ ar: 'آخر الأخبار', en: 'Latest news', href: '/news' }}
+        stats={[{ value: `${totalArticles}`, ar: 'مقالة', en: 'Articles' }, { value: 'AR/EN', ar: 'لغتان', en: 'Two languages' }, { value: '5 min', ar: 'متوسط القراءة', en: 'Avg. read' }, { value: '0$', ar: 'مجاناً', en: 'Free' }]}
+      />
 
       {/* Quick Links Section */}
       <section className="py-6 md:py-8 bg-muted/30">

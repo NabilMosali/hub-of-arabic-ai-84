@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import PageHero from '@/components/common/PageHero';
+import heroServices from '@/assets/hero-services.jpg';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { ArrowRight, CheckCircle, Palette } from 'lucide-react';
 import QuickLinks from '@/components/common/QuickLinks';
@@ -226,26 +228,17 @@ const Services = () => {
   }, []);
 
   return (
-    <div className="min-h-screen pt-16 md:pt-20 overflow-x-hidden">
-      {/* Hero Section */}
-      <section className="py-10 sm:py-12 md:py-16 bg-gradient-to-br from-primary/5 to-secondary/5">
-        <div className="container mx-auto px-4 sm:px-5 md:px-6">
-          <div className="max-w-4xl mx-auto text-center">
-            <h1 className="heading-xl mb-4 sm:mb-6">
-              {t('services.title')}
-            </h1>
-            <p className="text-muted-foreground text-base sm:text-lg leading-relaxed mb-6 sm:mb-8 px-2">
-              {t('services.subtitle')}
-            </p>
-            <Link to="/contact">
-              <Button className="ai-button-primary text-sm sm:text-base md:text-lg px-5 sm:px-6 md:px-8 py-3 md:py-4 group">
-                {t('services.getConsultation')}
-                <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 ml-2 rtl:mr-2 rtl:ml-0 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200" />
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </section>
+    <div className="min-h-screen overflow-x-hidden">
+      <PageHero
+        image={heroServices}
+        badge={{ ar: 'استشارات وحلول للأعمال', en: 'Consulting & business solutions' }}
+        title={{ ar: 'حوّل أعمالك مع', en: 'Transform your business with' }}
+        highlight={{ ar: 'الذكاء الاصطناعي', en: 'AI' }}
+        description={{ ar: 'استراتيجية، وكلاء أذكياء، أتمتة، وتحليل بيانات — نصمّمها وننفّذها لتناسب مؤسستك وتحقق نتائج قابلة للقياس.', en: 'Strategy, intelligent agents, automation and data analysis — designed and delivered for your organisation with measurable results.' }}
+        primary={{ ar: 'احجز استشارة', en: 'Book a consultation', href: '/contact' }}
+        secondary={{ ar: 'تصفّح الدورات', en: 'Browse courses', href: '/courses' }}
+        stats={[{ value: '50+', ar: 'مشروع منفّذ', en: 'Projects' }, { value: '24/7', ar: 'دعم', en: 'Support' }, { value: '6', ar: 'مجالات خبرة', en: 'Expertise areas' }, { value: 'AR/EN', ar: 'لغتان', en: 'Two languages' }]}
+      />
 
       {dbServices.length > 0 && (
         <section className="py-6 md:py-10">
