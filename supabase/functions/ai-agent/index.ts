@@ -258,8 +258,8 @@ async function readWebpage(rawUrl: string) {
 const cleanOptional = (value: unknown) =>
   typeof value === "string" && value.trim().length > 0 ? value.trim() : undefined;
 
-function buildTools() {
-  return {
+function buildTools(enabled?: string[] | null) {
+  const all = {
     search_skills: tool({
       description:
         "Search the Skillium public catalog of published AI skills by task intent (Arabic or English), with optional filters by AI tool, category and language. Use this first whenever the user's task may have a ready-made skill.",
@@ -352,6 +352,8 @@ function buildTools() {
       execute: async (input) => readWebpage(input.url.trim()),
     }),
   };
+  if (!enabled || enabled.length === 0) return all;
+  return Object.fromEntries(Object.entries(all).filter(([k]) => enabled.includes(k))) as typeof all;
 }
 
 // ---------------------------------------------------------------------------
@@ -374,7 +376,12 @@ const SYSTEM_PROMPT = `أنت "وكيل AI HUB" — وكيل ذكاء اصطنا
 5. إذا تعذّر تنفيذ طلب يتطلب وصولاً أو صلاحيات، حدّد ما يلزم توفيره بدلاً من الادعاء بالجاهزية، واقترح التواصل مع فريق AI HUB (واتساب ‎+967-770336665 أو info@aihubnm.com) لبناء الأتمتة.
 6. راقب تقدم المهام: لخّص ما أُنجز وما تبقّى عند نهاية كل خطوة كبرى.
 7. أجب بلغة المستخدم (عربي أو إنجليزي) وبأسلوب مهني ودود ومنظم: عناوين، قوائم، خطوات. استخدم التنسيق في الماركداون عند الحاجة.
-8. كن دقيقاً: فرّق بين ما تحققت منه بالأدوات وما هو معرفة عامة، وقل "لم أتحقق من هذا" عند الشك بدل تخمين معلومات.`;
+8. كن دقيقاً: فرّق بين ما تحققت منه بالأدوات وما هو معرفة عامة، وقل "لم أتحقق من هذا" عند الشك بدل تخمين معلومات.
+
+تجربة المستخدم (إلزامي):
+9. السرعة: عند البحث اعرض النتائج فور وصولها في قائمة مختصرة (اسم المهارة + سطر وصف + الرابط) قبل أي شرح طويل، واستخدم limit صغيراً (5) ولا تكرر البحث بلا داعٍ.
+10. نقص المعلومات: إذا كان الطلب ينقصه معلومات أساسية (الهدف، الجمهور، المنصة، الميزانية، الرابط...) ابدأ الرد بسطر "⚠️ معلومات ناقصة:" يعدد ما ينقص كأسئلة قصيرة، ثم قدّم أفضل نسخة أولية ممكنة بافتراضات معلنة بدل التوقف.
+11. لا تُغلق المحادثة أبداً: إذا كانت المهمة غير قابلة للتنفيذ بأدواتك، لا ترفض فقط — حوّلها إلى قسم "💡 اقتراحات بديلة" يتضمن خطوات يطبقها المستخدم بنفسه، أو مهارة جاهزة، أو أداة مناسبة، أو خيار التواصل مع الفريق، واختم بسؤال يحدد الخطوة التالية.`;
 
 // ---------------------------------------------------------------------------
 // Handler
@@ -400,6 +407,28 @@ Deno.serve(async (req) => {
       typeof body?.sessionKey === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(body.sessionKey)
         ? body.sessionKey
         : null;
+    const agentSlug =
+      typeof body?.agentSlug === "string" && /^[a-z0-9-]{1,64}$/.test(body.agentSlug) ? body.agentSlug : null;
+
+    let agentPrompt = "";
+    let agentTools: string[] | null = null;
+    if (agentSlug) {
+      try {
+        const pub = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "");
+        const { data: agent } = await pub
+          .from("ai_agents")
+          .select("name, name_ar, system_prompt, enabled_tools")
+          .eq("slug", agentSlug)
+          .eq("published", true)
+          .maybeSingle();
+        if (agent) {
+          agentTools = Array.isArray(agent.enabled_tools) ? agent.enabled_tools : null;
+          agentPrompt = `\n\nأنت الآن تعمل بصفة الوكيل المتخصص "${agent.name_ar} / ${agent.name}".${agent.system_prompt ? `\nتعليمات التخصص:\n${agent.system_prompt}` : ""}\nالأدوات المتاحة لك فقط: ${(agentTools ?? []).join(", ") || "بدون أدوات"}.`;
+        }
+      } catch (e) {
+        console.error("Agent config load failed:", e);
+      }
+    }
 
     if (messages.length === 0) {
       return new Response(JSON.stringify({ error: "messages are required" }), {
@@ -497,9 +526,9 @@ Deno.serve(async (req) => {
 
     const result = streamText({
       model: provider.responses(MODEL_ID),
-      system: SYSTEM_PROMPT,
+      system: SYSTEM_PROMPT + agentPrompt,
       messages: modelMessages,
-      tools: buildTools(),
+      tools: buildTools(agentTools),
       stopWhen: stepCountIs(50),
       abortSignal: req.signal,
       providerOptions: {
