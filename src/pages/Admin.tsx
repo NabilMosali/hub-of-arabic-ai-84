@@ -102,7 +102,7 @@ const TAB_GROUPS = [
 ];
 
 const Admin = () => {
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('overview');
   const [users, setUsers] = useState<UserProfile[]>([]);
