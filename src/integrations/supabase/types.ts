@@ -158,6 +158,57 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_agents: {
+        Row: {
+          created_at: string
+          description: string | null
+          description_ar: string | null
+          display_order: number
+          enabled_tools: string[]
+          id: string
+          image: string | null
+          name: string
+          name_ar: string
+          published: boolean
+          quick_prompts: Json
+          slug: string
+          system_prompt: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          description_ar?: string | null
+          display_order?: number
+          enabled_tools?: string[]
+          id?: string
+          image?: string | null
+          name: string
+          name_ar: string
+          published?: boolean
+          quick_prompts?: Json
+          slug: string
+          system_prompt?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          description_ar?: string | null
+          display_order?: number
+          enabled_tools?: string[]
+          id?: string
+          image?: string | null
+          name?: string
+          name_ar?: string
+          published?: boolean
+          quick_prompts?: Json
+          slug?: string
+          system_prompt?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       ai_tools: {
         Row: {
           advantages: string[] | null
