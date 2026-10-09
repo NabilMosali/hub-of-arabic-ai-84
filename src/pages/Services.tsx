@@ -244,7 +244,25 @@ const Services = () => {
 
       {/* AI HUB Services Highlight */}
       <section className="py-6 md:py-10">
-        <div className="container mx-auto px-4 sm:px-5 md:px-6 grid md:grid-cols-3 gap-4 md:gap-6">
+        <div className="container mx-auto px-4 sm:px-5 md:px-6 grid md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+          <Link to="/services/ai-agent" className="block group">
+            <div className="relative overflow-hidden rounded-2xl md:rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/10 via-card/60 to-accent/10 backdrop-blur-xl p-6 md:p-8 transition hover:shadow-glow h-full">
+              <div className="inline-flex items-center gap-2 text-xs px-3 py-1 rounded-full bg-primary/10 text-primary mb-3">
+                {isRTL ? '🤖 وكيل تنفيذي' : '🤖 Executing agent'}
+              </div>
+              <h2 className="heading-md mb-2">{isRTL ? 'وكيل الذكاء الاصطناعي' : 'AI Agent'}</h2>
+              <p className="text-muted-foreground text-sm md:text-base mb-4">
+                {isRTL
+                  ? 'وكيل ذكي يقسّم مهمتك إلى خطوات، يبحث في كتالوج المهارات الجاهزة، يقرأ الويب، وينفّذ ما يمكن تنفيذه.'
+                  : 'An agent that breaks your task into steps, searches ready-made skills, reads the web, and executes what it can.'}
+              </p>
+              <Button className="ai-button-primary">
+                {isRTL ? 'شغّل الوكيل' : 'Run the Agent'}
+                <ArrowRight className="w-4 h-4 ml-2 rtl:mr-2 rtl:ml-0 rtl:rotate-180" />
+              </Button>
+            </div>
+          </Link>
+
           <Link to="/services/ai-hub-services" className="block group">
             <div className="relative overflow-hidden rounded-2xl md:rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/10 via-card/60 to-accent/10 backdrop-blur-xl p-6 md:p-8 transition hover:shadow-glow h-full">
               <div className="inline-flex items-center gap-2 text-xs px-3 py-1 rounded-full bg-primary/10 text-primary mb-3">

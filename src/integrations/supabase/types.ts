@@ -128,6 +128,36 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_agent_messages: {
+        Row: {
+          created_at: string
+          id: string
+          msg_id: string | null
+          parts: Json
+          role: string
+          session_key: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          msg_id?: string | null
+          parts: Json
+          role: string
+          session_key?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          msg_id?: string | null
+          parts?: Json
+          role?: string
+          session_key?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       ai_tools: {
         Row: {
           advantages: string[] | null
