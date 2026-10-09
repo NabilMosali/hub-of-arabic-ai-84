@@ -54,6 +54,7 @@ const CoursesManager = () => {
     image: '',
     featured: false,
     published: true,
+    course_type: 'online',
   });
 
   useEffect(() => {
@@ -149,6 +150,7 @@ const CoursesManager = () => {
       image: course.image || '',
       featured: course.featured,
       published: course.published,
+      course_type: (course as any).course_type || 'online',
     });
     setIsDialogOpen(true);
   };
@@ -170,6 +172,7 @@ const CoursesManager = () => {
       image: '',
       featured: false,
       published: true,
+      course_type: 'online',
     });
   };
 
@@ -265,6 +268,18 @@ const CoursesManager = () => {
                       <SelectItem value="مبتدئ">مبتدئ</SelectItem>
                       <SelectItem value="متوسط">متوسط</SelectItem>
                       <SelectItem value="متقدم">متقدم</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label>نوع التدريب</Label>
+                  <Select value={formData.course_type} onValueChange={(value) => setFormData({ ...formData, course_type: value })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="online">أونلاين</SelectItem>
+                      <SelectItem value="in_person">حضوري</SelectItem>
+                      <SelectItem value="workshop">ورشة عمل</SelectItem>
+                      <SelectItem value="corporate">تدريب مؤسسي</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

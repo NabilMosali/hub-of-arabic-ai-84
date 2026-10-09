@@ -1904,6 +1904,48 @@ export type Database = {
           },
         ]
       }
+      services: {
+        Row: {
+          created_at: string
+          description: string | null
+          description_ar: string | null
+          display_order: number
+          id: string
+          image: string | null
+          link: string | null
+          published: boolean
+          title: string
+          title_ar: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          description_ar?: string | null
+          display_order?: number
+          id?: string
+          image?: string | null
+          link?: string | null
+          published?: boolean
+          title: string
+          title_ar: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          description_ar?: string | null
+          display_order?: number
+          id?: string
+          image?: string | null
+          link?: string | null
+          published?: boolean
+          title?: string
+          title_ar?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       skill_import_logs: {
         Row: {
           created_at: string

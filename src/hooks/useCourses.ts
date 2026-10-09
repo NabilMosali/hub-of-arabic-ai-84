@@ -18,6 +18,7 @@ export interface Course {
   syllabus: any;
   featured: boolean;
   published: boolean;
+  course_type?: string;
   created_at: string;
   updated_at: string;
 }

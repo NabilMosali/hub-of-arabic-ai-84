@@ -220,6 +220,11 @@ const Services = () => {
     }
   ];
 
+  const [dbServices, setDbServices] = useState<any[]>([]);
+  useEffect(() => {
+    (supabase as any).from('services').select('*').eq('published', true).order('display_order').then(({ data }: any) => setDbServices(data || []));
+  }, []);
+
   return (
     <div className="min-h-screen pt-16 md:pt-20 overflow-x-hidden">
       {/* Hero Section */}
@@ -241,6 +246,22 @@ const Services = () => {
           </div>
         </div>
       </section>
+
+      {dbServices.length > 0 && (
+        <section className="py-6 md:py-10">
+          <div className="container mx-auto px-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {dbServices.map((sv) => (
+              <Link key={sv.id} to={sv.link || '/contact'} className="block rounded-2xl border bg-card overflow-hidden hover:shadow-lg transition">
+                {sv.image && <img src={sv.image} alt={isRTL ? sv.title_ar : sv.title} className="h-44 w-full object-cover" loading="lazy" />}
+                <div className="p-5">
+                  <h3 className="font-bold text-lg mb-2">{isRTL ? sv.title_ar : sv.title}</h3>
+                  <p className="text-sm text-muted-foreground">{isRTL ? sv.description_ar : sv.description}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* AI HUB Services Highlight */}
       <section className="py-6 md:py-10">
