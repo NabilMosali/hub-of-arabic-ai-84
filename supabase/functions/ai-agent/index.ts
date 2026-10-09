@@ -128,49 +128,124 @@ async function skilliumTool(name: string, args: Record<string, unknown>) {
 // Webpage reader tool
 // ---------------------------------------------------------------------------
 
+// SSRF guards: only public, resolvable hosts are readable.
+function isPrivateIpv4(ip: string): boolean {
+  const parts = ip.split('.').map(Number);
+  if (parts.length !== 4 || parts.some((p) => Number.isNaN(p) || p < 0 || p > 255)) return true;
+  const [a, b] = parts;
+  if (a === 0 || a === 10 || a === 127) return true;
+  if (a === 169 && b === 254) return true;
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  if (a === 192 && b === 168) return true;
+  if (a === 100 && b >= 64 && b <= 127) return true;
+  if (a === 198 && (b === 18 || b === 19)) return true;
+  if (a >= 224) return true;
+  return false;
+}
+
+function isPrivateIpv6(rawIp: string): boolean {
+  const ip = rawIp.toLowerCase();
+  if (ip.startsWith('::ffff:')) return isPrivateIpv4(ip.slice(7));
+  if (ip === '::' || ip === '::1') return true;
+  if (/^f[cd]/.test(ip)) return true; // ULA fc00::/7
+  if (/^fe[89ab]/.test(ip)) return true; // link-local fe80::/10
+  if (ip.startsWith('64:ff9b:')) return true; // NAT64-mapped
+  return false;
+}
+
+function isBlockedHostname(hostname: string): boolean {
+  const h = hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  if (h === 'localhost' || h.endsWith('.localhost')) return true;
+  if (h.endsWith('.internal') || h.endsWith('.local')) return true;
+  return false;
+}
+
+async function isPublicTarget(url: URL): Promise<boolean> {
+  const hostname = url.hostname.replace(/^\[|\]$/g, '');
+  if (isBlockedHostname(hostname)) return false;
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(hostname)) return !isPrivateIpv4(hostname);
+  if (hostname.includes(':')) return !isPrivateIpv6(hostname);
+  try {
+    const a = await Deno.resolveDns(hostname, 'A');
+    if (a.length === 0 || a.some((ip) => isPrivateIpv4(ip))) return false;
+    const aaaa = await Deno.resolveDns(hostname, 'AAAA').catch(() => [] as string[]);
+    if (aaaa.some((ip) => isPrivateIpv6(ip))) return false;
+    return true;
+  } catch {
+    return false; // fail closed: unresolvable hosts are refused
+  }
+}
+
+const WEBPAGE_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (compatible; AIHUBAgent/1.0)',
+  Accept: 'text/html,application/xhtml+xml,text/plain',
+};
+
+async function fetchPublicPage(rawUrl: string, signal: AbortSignal) {
+  let current = new URL(rawUrl);
+  if (!/^https?:$/.test(current.protocol)) {
+    return { error: 'only http(s) URLs are supported.' as const };
+  }
+  for (let hop = 0; hop <= 4; hop++) {
+    if (!(await isPublicTarget(current))) {
+      return { error: 'this address is private or unresolvable and cannot be read.' as const };
+    }
+    const res = await fetch(current.toString(), { headers: WEBPAGE_HEADERS, signal, redirect: 'manual' });
+    if (res.status >= 300 && res.status < 400) {
+      res.body?.cancel();
+      const location = res.headers.get('location');
+      if (!location) return { error: 'the page returned an invalid redirect.' as const };
+      try {
+        current = new URL(location, current);
+      } catch {
+        return { error: 'the page redirected to an invalid address.' as const };
+      }
+      if (!/^https?:$/.test(current.protocol)) {
+        return { error: 'redirects to non-web addresses are not supported.' as const };
+      }
+      continue;
+    }
+    return { res };
+  }
+  return { error: 'too many redirects.' as const };
+}
+
 const MAX_WEBPAGE_CHARS = 8000;
 
 function stripHtml(html: string): string {
   return html
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
-    .replace(/\s+/g, " ")
+    .replace(/\s+/g, ' ')
     .trim();
 }
 
 async function readWebpage(rawUrl: string) {
   try {
-    const url = new URL(rawUrl);
-    if (url.protocol !== "http:" && url.protocol !== "https:") {
-      return "Error: only http(s) URLs are supported.";
+    const outcome = await fetchPublicPage(rawUrl, AbortSignal.timeout(20000));
+    if ('error' in outcome) {
+      return `Error reading the page: ${outcome.error}`;
     }
-    const res = await fetch(url.toString(), {
-      headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; AIHUBAgent/1.0)",
-        Accept: "text/html,application/xhtml+xml,text/plain",
-      },
-      signal: AbortSignal.timeout(20000),
-      redirect: "follow",
-    });
+    const { res } = outcome;
     if (!res.ok) {
       return `Error: the page responded with HTTP ${res.status}. Tell the user the page could not be read.`;
     }
-    const contentType = res.headers.get("content-type") ?? "";
+    const contentType = res.headers.get('content-type') ?? '';
     if (!/text\/|json|xml|html/i.test(contentType)) {
       return `Error: unsupported content type (${contentType}). Only text-based pages can be read.`;
     }
     const text = await res.text();
     const content = stripHtml(text).slice(0, MAX_WEBPAGE_CHARS);
-    return `Content of ${url.toString()} (truncated):\n\n${content || "(empty page)"}`;
+    return `Content of ${res.url} (truncated):\n\n${content || '(empty page)'}`;
   } catch (error) {
-    return `Error reading the page: ${error instanceof Error ? error.message : "unknown error"}. Suggest the user check the URL.`;
+    return `Error reading the page: ${error instanceof Error ? error.message : 'unknown error'}. Suggest the user check the URL.`;
   }
 }
 
