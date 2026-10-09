@@ -460,6 +460,31 @@ Deno.serve(async (req) => {
       }
     };
 
+    const persistUser = async (message: UIMessage) => {
+      if (!message.parts?.length) return;
+      try {
+        const { data: existing } = await adminClient
+          .from("ai_agent_messages")
+          .select("id")
+          .eq("msg_id", message.id)
+          .limit(1);
+        if (existing && existing.length > 0) return; // already saved (retry/regenerate)
+        const { error } = await adminClient.from("ai_agent_messages").insert({
+          user_id: userId,
+          session_key: userId ? null : sessionKey,
+          msg_id: message.id,
+          role: "user",
+          parts: message.parts,
+        });
+        if (error) console.error("Failed to persist user message:", error.message);
+      } catch (persistError) {
+        console.error("User persistence error:", persistError);
+      }
+    };
+
+    const lastUser = [...recent].reverse().find((m) => m.role === "user");
+    if (lastUser) await persistUser(lastUser as UIMessage);
+
     const runIdFetch = createLovableAiGatewayRunIdFetch(getLovableAiGatewayRunId(req));
     const provider = createOpenAI({
       baseURL: `${GATEWAY_URL.replace(/\/+$/, "")}/v1`,
