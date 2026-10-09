@@ -49,7 +49,7 @@ const SkillsStore = () => {
 
   useEffect(() => {
     db.from('skills').select('occupation').not('occupation', 'is', null).limit(1000).then(({ data }: any) => {
-      setCats([...new Set<string>((data ?? []).map((r: any) => r.occupation))].sort());
+      setCats([...new Set<string>((data ?? []).map((r: any) => r.occupation).filter(Boolean))].sort());
     });
   }, []);
 
