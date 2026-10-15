@@ -3,4 +3,5 @@
 - [x] Emphasize automation and AI agents on the homepage.
 - [x] Redesign admin navigation and overview while preserving manager/editor boundaries.
 - [x] Verify public pages and signed-out admin redirect; no browser runtime errors and build OK.
-- [ ] Verify the redesigned dashboard as authenticated admin/editor — blocked by external unmanaged authentication; authenticated checks unavailable in this sandbox.
+- [ ] Verify the redesigned dashboard as authenticated admin/editor — blocked by external unmanaged authentication; authenticated checks unavailable in this sandbox.- [x] Wakil AI HUB phase 1: separate service page /wakil (catalog, 9 categories, 29 tools, search+filters) + homepage shortcut card. Verified in browser, build OK.
+- [ ] Wakil AI HUB next phases: working tools backend, accounts/credits, payments, admin panel — gradual, per uploaded spec.
