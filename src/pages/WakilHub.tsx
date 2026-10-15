@@ -7,8 +7,7 @@ import { Input } from '@/components/ui/input';
 import {
   MessageSquare, Image as ImageIcon, Video, Mic, FileText, Code2,
   Megaphone, FileSearch, Bot, Search, Sparkles, ArrowRight, Clock,
-  Wand2, Globe, Eraser, BookOpen, Presentation, BarChart3, Languages,
-  Scissors, PenTool, Users, ShieldCheck, Zap
+  Wand2, Globe, Users, ShieldCheck, Zap
 } from 'lucide-react';
 
 type WakilTool = {
