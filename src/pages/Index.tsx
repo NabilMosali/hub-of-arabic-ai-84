@@ -187,7 +187,40 @@ const Index = () => {
       <HeroSection />
 
       {/* Announcement Section */}
-      <Announcement />
+       <Announcement />
+
+      {/* Wakil AI HUB Shortcut */}
+      <section className="py-12">
+        <div className="container mx-auto px-4">
+          <Link to="/wakil" className="block group">
+            <div className="relative overflow-hidden rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/10 via-card to-accent/10 p-8 md:p-12 transition-all duration-300 hover:shadow-xl hover:shadow-primary/10 hover:border-primary/50">
+              <div className="flex flex-col md:flex-row items-center gap-8">
+                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg shrink-0">
+                  <Bot className="h-10 w-10 text-primary-foreground" />
+                </div>
+                <div className="flex-1 text-center md:text-start">
+                  <Badge className="mb-3 bg-primary/10 text-primary border-primary/20">
+                    <Sparkles className="h-3 w-3 mr-1 rtl:ml-1 rtl:mr-0" />
+                    {isRTL ? 'خدمة جديدة' : 'New Service'}
+                  </Badge>
+                  <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-2 group-hover:text-primary transition-colors">
+                    {isRTL ? 'وكيل AI HUB — كل أدوات الذكاء الاصطناعي في مكان واحد' : 'Wakil AI HUB — All AI tools in one place'}
+                  </h2>
+                  <p className="text-muted-foreground max-w-2xl">
+                    {isRTL
+                      ? 'منصة عربية موحدة: نصوص، صور، فيديو، صوت، مستندات، تسويق، ووكلاء ذكيون ينفذون مهامك عنك.'
+                      : 'A unified Arabic platform: text, image, video, voice, documents, marketing, and smart agents that work for you.'}
+                  </p>
+                </div>
+                <Button size="lg" className="ai-button-primary shrink-0 group-hover:scale-105 transition-transform">
+                  {isRTL ? 'اكتشف المنصة' : 'Discover the Platform'}
+                  <ArrowRight className="h-4 w-4 ml-2 rtl:mr-2 rtl:ml-0" />
+                </Button>
+              </div>
+            </div>
+          </Link>
+        </div>
+      </section>
 
       <section className="py-16">
         <div className="container mx-auto px-4">
