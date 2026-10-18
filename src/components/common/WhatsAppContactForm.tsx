@@ -85,6 +85,7 @@ const WhatsAppContactForm = ({ variant = 'page', onSent }: WhatsAppContactFormPr
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
+  const [errors, setErrors] = useState<string[]>([]);
   const [form, setForm] = useState<FormState>({
     fullName: '',
     phone: '',
@@ -165,13 +166,18 @@ const WhatsAppContactForm = ({ variant = 'page', onSent }: WhatsAppContactFormPr
 
     const parsed = formSchema.safeParse(data);
     if (!parsed.success) {
-      const field = parsed.error.issues[0]?.path[0];
-      const code =
-        field === 'fullName' ? 'name' : field === 'message' ? 'message' : (field as string) || 'name';
-      const error = FIELD_ERRORS[code] ?? FIELD_ERRORS.name;
-      window.alert(isRTL ? error.ar : error.en);
+      const codes = Array.from(
+        new Set(
+          parsed.error.issues.map((issue) => {
+            const field = issue.path[0];
+            return field === 'fullName' ? 'name' : typeof field === 'string' ? field : 'name';
+          }),
+        ),
+      );
+      setErrors(codes);
       return;
     }
+    setErrors([]);
 
     const text = buildMessage(data);
     setLoading(true);
@@ -297,6 +303,16 @@ const WhatsAppContactForm = ({ variant = 'page', onSent }: WhatsAppContactFormPr
         </p>
       </div>
 
+      {errors.length > 0 && (
+        <div
+          role="alert"
+          className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-sm text-destructive space-y-1"
+        >
+          {errors.map((code) => (
+            <p key={code}>{isRTL ? FIELD_ERRORS[code]?.ar : FIELD_ERRORS[code]?.en}</p>
+          ))}
+        </div>
+      )}
       <Button type="submit" className="w-full ai-button-primary" disabled={loading}>
         {loading ? (
           <>
