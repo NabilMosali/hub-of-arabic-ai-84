@@ -90,7 +90,7 @@ const categories: WakilCategory[] = [
     title: 'Websites & Coding',
     titleAr: 'المواقع والبرمجة',
     tools: [
-      { name: 'Website Builder', nameAr: 'صانع المواقع', description: 'Build a full website in minutes', descriptionAr: 'صمّم موقعاً كاملاً لمشروعك في دقائق', comingSoon: true },
+      { name: 'Website Builder', nameAr: 'صانع المواقع', description: 'Build a full website in minutes', descriptionAr: 'صمّم موقعاً كاملاً لمشروعك في دقائق', href: '/website-builder' },
       { name: 'Coding Assistant', nameAr: 'المساعد البرمجي', description: 'Code help and generation', descriptionAr: 'مساعدة برمجية وتوليد أكواد', comingSoon: true },
     ],
   },
