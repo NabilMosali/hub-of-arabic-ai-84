@@ -145,8 +145,8 @@ const AgentPage: React.FC = () => {
           .filter((row) => (row.role === 'user' || row.role === 'assistant') && Array.isArray(row.parts))
           .map((row) => ({
             id: row.msg_id || crypto.randomUUID(),
-            role: row.role,
-            parts: row.parts,
+            role: row.role as 'user' | 'assistant',
+            parts: row.parts as UIMessage['parts'],
           }));
         restored.forEach((m) => savedIds.current.add(m.id));
         if (restored.length > 0) setMessages(restored);

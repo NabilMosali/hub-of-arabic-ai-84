@@ -9,9 +9,10 @@ import { Mail, Phone, MapPin, MessageSquare, Send, Clock, Users, Loader2, CheckC
 import { useContactMessages } from '@/hooks/useContactMessages';
 import { useToast } from '@/components/ui/use-toast';
 import SocialFeedsSection from '@/components/home/SocialFeedsSection';
+import WhatsAppContactForm from '@/components/common/WhatsAppContactForm';
 
 const Contact = () => {
-  const { t } = useLanguage();
+  const { t, isRTL } = useLanguage();
   const { submitContactMessage, loading, error } = useContactMessages();
   const { toast } = useToast();
   const [submitted, setSubmitted] = useState(false);
@@ -122,6 +123,44 @@ const Contact = () => {
             <p className="text-lg md:text-xl text-muted-foreground mb-8">
               {t('contact.subtitle')}
             </p>
+          </div>
+        </div>
+      </section>
+
+      {/* WhatsApp request form — fills the chat with the visitor's details */}
+      <section className="py-16">
+        <div className="container mx-auto px-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+            <div className="space-y-6 lg:sticky lg:top-24">
+              <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-sm font-medium text-primary">
+                <MessageSquare className="h-4 w-4" />
+                {t('contact.whatsapp')}
+              </div>
+              <h2 className="text-3xl md:text-4xl font-bold gradient-text">
+                {isRTL
+                  ? 'أرسل استفسارك مباشرة إلى واتساب'
+                  : 'Send your question straight to WhatsApp'}
+              </h2>
+              <p className="text-muted-foreground text-lg">
+                {isRTL
+                  ? 'املأ البيانات وسيفتح واتساب برسالتك جاهزة مع اسمك ورقمك والصفحة التي تتصفحها — ثم اضغط إرسال.'
+                  : 'Fill in your details and WhatsApp opens with your message ready — name, number and the page you are on. Just press send.'}
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <Button
+                  variant="outline"
+                  onClick={() => window.open('https://wa.me/967770336665', '_blank', 'noopener,noreferrer')}
+                >
+                  <MessageSquare className="h-4 w-4 me-2" />
+                  {isRTL ? 'محادثة مباشرة' : 'Direct chat'}
+                </Button>
+                <Button variant="outline" onClick={() => { window.location.href = 'mailto:info@aihubnm.com'; }}>
+                  <Mail className="h-4 w-4 me-2" />
+                  info@aihubnm.com
+                </Button>
+              </div>
+            </div>
+            <WhatsAppContactForm variant="page" />
           </div>
         </div>
       </section>
