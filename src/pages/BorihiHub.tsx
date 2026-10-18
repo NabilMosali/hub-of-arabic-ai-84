@@ -6,8 +6,9 @@ import { Badge } from '@/components/ui/badge';
 import {
   MessageSquare, Image as ImageIcon, Mic, Youtube, FileText,
   Bot, LayoutDashboard, Settings, Sparkles, ArrowRight, Wand2, Languages,
-  ScanSearch, Music, FileCode2, Brain
+  ScanSearch, Music, FileCode2, Brain, MessageCircle
 } from 'lucide-react';
+import { whatsappLink } from '@/components/common/WhatsAppButton';
 
 type Status = 'live' | 'soon';
 
@@ -229,10 +230,25 @@ const BorihiHub = () => {
                 </div>
               </div>
             );
-            return s.status === 'live' && s.to ? (
-              <Link key={s.id} to={s.to} className="block h-full">{Card}</Link>
-            ) : (
-              <div key={s.id} className="h-full opacity-90">{Card}</div>
+            const waText = language === 'ar'
+              ? `مرحبًا AI HUB، أريد الاستفسار عن خدمة: ${s.titleAr}`
+              : `Hello AI HUB, I'd like to ask about: ${s.titleEn}`;
+            return (
+              <div key={s.id} className="relative h-full">
+                {s.status === 'live' && s.to ? (
+                  <Link to={s.to} className="block h-full">{Card}</Link>
+                ) : (
+                  <div className="h-full opacity-90">{Card}</div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => window.open(whatsappLink(waText), '_blank', 'noopener,noreferrer')}
+                  className="absolute bottom-4 end-4 inline-flex items-center gap-1 rounded-full border border-primary/40 bg-background/80 px-3 py-1 text-xs font-medium text-primary hover:bg-primary hover:text-primary-foreground transition-colors"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  {language === 'ar' ? 'واتساب' : 'WhatsApp'}
+                </button>
+              </div>
             );
           })}
         </div>

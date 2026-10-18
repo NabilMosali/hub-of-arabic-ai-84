@@ -70,6 +70,7 @@ import SkillCategories from "./pages/SkillCategories";
 import SkillDetails from "./pages/SkillDetails";
 import { SkillCreators, SkillAnalytics, SkillDocs, SkillMCP, SkillsNav } from "./pages/SkillsHubPages";
 import ChatAssistant from "./components/common/ChatAssistant";
+import WhatsAppButton from "./components/common/WhatsAppButton";
 
 const queryClient = new QueryClient();
 
@@ -160,6 +161,7 @@ const App = () => (
               <Footer />
             </div>
             <ChatAssistant />
+            <WhatsAppButton />
           </BrowserRouter>
           </TooltipProvider>
         </AuthProvider>
