@@ -66,6 +66,7 @@ import MediaBuyer from "./pages/MediaBuyer";
 import AIAgentsPlatform from "./pages/AIAgentsPlatform";
 import SkillsStore from "./pages/SkillsStore";
 import WakilHub from "./pages/WakilHub";
+import WebsiteBuilder from "./pages/WebsiteBuilder";
 import SkillCategories from "./pages/SkillCategories";
 import SkillDetails from "./pages/SkillDetails";
 import { SkillCreators, SkillAnalytics, SkillDocs, SkillMCP, SkillsNav } from "./pages/SkillsHubPages";
@@ -137,6 +138,7 @@ const App = () => (
                   <Route path="/automation-dashboard" element={<AutomationDashboard />} />
 <Route path="/skills-store" element={<SkillsStore />} />
                   <Route path="/wakil" element={<WakilHub />} />
+                  <Route path="/website-builder" element={<WebsiteBuilder />} />
                   <Route path="/skills-store/categories" element={<SkillCategories />} />
                   <Route path="/skills-store/occupations" element={<SkillCategories />} />
                   <Route path="/skills-store/creators" element={<SkillCreators />} />

@@ -12,7 +12,7 @@ import SocialFeedsSection from '@/components/home/SocialFeedsSection';
 import WhatsAppContactForm from '@/components/common/WhatsAppContactForm';
 
 const Contact = () => {
-  const { t } = useLanguage();
+  const { t, isRTL } = useLanguage();
   const { submitContactMessage, loading, error } = useContactMessages();
   const { toast } = useToast();
   const [submitted, setSubmitted] = useState(false);
