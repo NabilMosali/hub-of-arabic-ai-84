@@ -101,7 +101,7 @@ const WhatsAppContactForm = ({ variant = 'page', onSent }: WhatsAppContactFormPr
     const pageTitle = typeof document !== 'undefined' ? document.title : '';
     const pageUrl = typeof window !== 'undefined' ? window.location.href : '';
 
-    const lines = isRTL
+    const lines: (string | false)[] = isRTL
       ? [
           'مرحبًا AI HUB،',
           `أرغب في الاستفسار عن: ${topic.ar}`,
