@@ -136,15 +136,14 @@ const WhatsAppContactForm = ({ variant = 'page', onSent }: WhatsAppContactFormPr
     return lines.filter((line) => line !== false).join('\n');
   };
 
-  /** Keep a copy in the inbox when the visitor is signed in; never block the chat. */
+  /** Keep a copy of every request in the inbox; never blocks the delivery. */
   const saveCopy = async (data: FormState, text: string) => {
-    if (!user) return;
     try {
       const topic = TOPICS.find((item) => item.id === data.topic) ?? TOPICS[0];
       await supabase.from('contact_messages').insert({
         first_name: data.fullName.split(' ')[0] || data.fullName,
         last_name: data.fullName.split(' ').slice(1).join(' ') || data.fullName,
-        email: data.email || `${user.id}@whatsapp.aihubnm.com`,
+        email: data.email || (user ? `${user.id}@whatsapp.aihubnm.com` : 'whatsapp@aihubnm.com'),
         phone: data.phone || undefined,
         subject: `[WhatsApp] ${topic.en}`,
         message: text,
@@ -227,20 +226,30 @@ const WhatsAppContactForm = ({ variant = 'page', onSent }: WhatsAppContactFormPr
     return (
       <div className="text-center py-6 space-y-3">
         <CheckCircle2 className="h-12 w-12 text-green-500 mx-auto" />
-        <h3 className="text-lg font-semibold">{isRTL ? 'فُتحت محادثة واتساب' : 'WhatsApp chat opened'}</h3>
+        <h3 className="text-lg font-semibold">
+          {sentDirect
+            ? isRTL ? 'وصلت رسالتك إلى واتساب مباشرة' : 'Your message reached WhatsApp directly'
+            : isRTL ? 'فُتحت محادثة واتساب' : 'WhatsApp chat opened'}
+        </h3>
         <p className="text-sm text-muted-foreground">
-          {isRTL
-            ? 'أكمل رسالتك في واتساب وسنرد عليك بسرعة. إذا لم تُفتح المحادثة، اضغط الزر أدناه.'
-            : 'Finish your message in WhatsApp and we will reply quickly. If the chat did not open, use the button below.'}
+          {sentDirect
+            ? isRTL
+              ? 'استلمنا استفسارك في واتساب وسنرد عليك بسرعة، دون الحاجة لفتح أي صفحة.'
+              : 'We received your inquiry in WhatsApp and will reply shortly — no new tab needed.'
+            : isRTL
+              ? 'أكمل رسالتك في واتساب وسنرد عليك بسرعة. إذا لم تُفتح المحادثة، اضغط الزر أدناه.'
+              : 'Finish your message in WhatsApp and we will reply quickly. If the chat did not open, use the button below.'}
         </p>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => window.open(whatsappLink(buildMessage(form)), '_blank', 'noopener,noreferrer')}
-        >
-          <MessageCircle className="h-4 w-4 me-2" />
-          {isRTL ? 'فتح واتساب' : 'Open WhatsApp'}
-        </Button>
+        {!sentDirect && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => window.open(whatsappLink(buildMessage(form)), '_blank', 'noopener,noreferrer')}
+          >
+            <MessageCircle className="h-4 w-4 me-2" />
+            {isRTL ? 'فتح واتساب' : 'Open WhatsApp'}
+          </Button>
+        )}
       </div>
     );
   }
@@ -346,20 +355,20 @@ const WhatsAppContactForm = ({ variant = 'page', onSent }: WhatsAppContactFormPr
         {loading ? (
           <>
             <Loader2 className="h-4 w-4 me-2 animate-spin" />
-            {isRTL ? 'جاري الفتح...' : 'Opening...'}
+            {isRTL ? 'جاري الإرسال...' : 'Sending...'}
           </>
         ) : (
           <>
             <Send className="h-4 w-4 me-2" />
-            {isRTL ? 'إرسال عبر واتساب' : 'Send via WhatsApp'}
+            {isRTL ? 'إرسال مباشر إلى واتساب' : 'Send directly to WhatsApp'}
           </>
         )}
       </Button>
 
       <p className="text-xs text-muted-foreground text-center leading-relaxed">
         {isRTL
-          ? 'سيُفتح واتساب برسالتك جاهزة، ولن تُرسل حتى تضغط زر الإرسال في واتساب.'
-          : 'WhatsApp opens with your message ready — nothing is sent until you press send in WhatsApp.'}
+          ? 'تُرسل رسالتك مباشرة إلى واتساب AI HUB بمجرد الضغط، بدون فتح أي صفحة جديدة.'
+          : 'Your message is sent straight to the AI HUB WhatsApp the moment you press send — no new page.'}
       </p>
     </form>
   );
