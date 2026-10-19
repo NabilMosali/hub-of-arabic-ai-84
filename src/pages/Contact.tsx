@@ -143,8 +143,8 @@ const Contact = () => {
               </h2>
               <p className="text-muted-foreground text-lg">
                 {isRTL
-                  ? 'املأ البيانات وسيفتح واتساب برسالتك جاهزة مع اسمك ورقمك والصفحة التي تتصفحها — ثم اضغط إرسال.'
-                  : 'Fill in your details and WhatsApp opens with your message ready — name, number and the page you are on. Just press send.'}
+                  ? 'املأ البيانات وتصل رسالتك مباشرة إلى واتساب AI HUB مع اسمك ورقمك والصفحة التي تتصفحها — بدون فتح أي صفحة جديدة.'
+                  : 'Fill in your details and your message lands directly in the AI HUB WhatsApp — name, number and the page you are on, no new tab.'}
               </p>
               <div className="flex flex-wrap gap-3">
                 <Button
