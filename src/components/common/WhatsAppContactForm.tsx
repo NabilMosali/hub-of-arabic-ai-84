@@ -85,6 +85,7 @@ const WhatsAppContactForm = ({ variant = 'page', onSent }: WhatsAppContactFormPr
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
+  const [sentDirect, setSentDirect] = useState(true);
   const [errors, setErrors] = useState<string[]>([]);
   const [form, setForm] = useState<FormState>({
     fullName: '',
@@ -182,10 +183,38 @@ const WhatsAppContactForm = ({ variant = 'page', onSent }: WhatsAppContactFormPr
     const text = buildMessage(data);
     setLoading(true);
     try {
-      window.open(whatsappLink(text), '_blank', 'noopener,noreferrer');
+      const pageTitle = typeof document !== 'undefined' ? document.title : '';
+      const pageUrl = typeof window !== 'undefined' ? window.location.href : '';
+
+      // Deliver straight into the AI HUB WhatsApp Business inbox — no new tab.
+      const { error } = await supabase.functions.invoke('send-whatsapp', {
+        body: {
+          fullName: data.fullName,
+          phone: data.phone,
+          email: data.email,
+          topic: data.topic,
+          message: data.message,
+          pageUrl,
+          pageTitle,
+        },
+      });
+
+      if (error) {
+        // Direct delivery unavailable (e.g. template still in review):
+        // fall back to opening a ready-made WhatsApp chat so the visitor is never blocked.
+        window.open(whatsappLink(text), '_blank', 'noopener,noreferrer');
+        setSentDirect(false);
+      } else {
+        setSentDirect(true);
+      }
       setSent(true);
       await saveCopy(data, text);
       onSent?.();
+    } catch (err) {
+      console.error('WhatsApp direct send failed:', err);
+      window.open(whatsappLink(text), '_blank', 'noopener,noreferrer');
+      setSentDirect(false);
+      setSent(true);
     } finally {
       setLoading(false);
     }
