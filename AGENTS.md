@@ -6,4 +6,5 @@
 - Agent transcripts persist in `public.ai_agent_messages` written only server-side by the edge function (user message on request, assistant message on stream finish), keyed by `user_id` for signed-in users and `session_key` for anonymous visitors; do not persist user messages from the browser.
 - `writer.merge()` in this AI SDK version consumes `UIMessageChunk` objects, not SSE text.
 - External popups use `window.open` (no iframes); Edge Functions use `Deno.serve` (no `std/http`).
+- The in-site WhatsApp contact form sends through the `send-whatsapp` Edge Function to the WhatsApp Business gateway (template `contact_inquiry`, owner number 967770336665); on any failure it falls back to opening a prefilled wa.me chat so the visitor is never blocked. WhatsApp routing lives only in edge functions — never call the gateway from browser code.
 - Skills Store data lives in `public.skills` (unique `external_id`), imported only via the `import-skills` Edge Function from the public skillmds.dev search API; anonymous calls are allowed only while the catalog has <2000 rows (bootstrap), admin-only after.
