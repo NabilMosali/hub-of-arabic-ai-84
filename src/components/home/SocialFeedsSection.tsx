@@ -51,14 +51,15 @@ const SocialFeedsSection: React.FC = () => {
       s.onerror = () => setTwFailed(true);
       document.body.appendChild(s);
     }
-    const obs = new MutationObserver(() => {
-      if (container.querySelector('iframe')) setTwLoaded(true);
-    });
-    obs.observe(container, { childList: true, subtree: true });
-    const t = setTimeout(() => {
-      if (!container.querySelector('iframe')) setTwFailed(true);
-    }, 8000);
-    return () => { obs.disconnect(); clearTimeout(t); };
+    // X often returns an empty or rate-limited timeline; only count it as loaded when it has real height
+    const check = () => {
+      const f = container.querySelector('iframe');
+      if (f && f.offsetHeight > 150) { setTwLoaded(true); return true; }
+      return false;
+    };
+    const iv = setInterval(() => { if (check()) clearInterval(iv); }, 500);
+    const t = setTimeout(() => { clearInterval(iv); if (!check()) setTwFailed(true); }, 7000);
+    return () => { clearInterval(iv); clearTimeout(t); };
   }, []);
 
   const isDark = typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
