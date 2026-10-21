@@ -1,4 +1,6 @@
 # Requested updates
+- [ ] Add an Instagram account card to Contact while preserving Facebook; full feed requires authorized Instagram account access.
+- [ ] Test Contact forms, social links and layout on desktop and mobile.
 - [x] Move trainee and partner testimonials from home to courses.
 - [x] Emphasize automation and AI agents on the homepage.
 - [x] Redesign admin navigation and overview while preserving manager/editor boundaries.
