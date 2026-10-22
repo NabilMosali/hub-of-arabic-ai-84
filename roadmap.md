@@ -1,6 +1,6 @@
 # Requested updates
 - [x] Add Instagram @aihubnm profile card and post-view link to Contact while preserving Facebook.
-- [ ] Display Instagram posts inside Contact — official Meta professional-account integration approved; awaiting the owner's Instagram access token, with no Instagram App connector available.
+- [ ] Display Instagram posts inside Contact — blocked: the owner declined the secure Instagram access-token form; profile card and link remain available.
 - [x] Test Contact on desktop/mobile: WhatsApp required-field validation, email request saved successfully (201), social links present, no horizontal overflow or runtime errors. Facebook rendering cannot be confirmed in sandbox.
 - [x] Move trainee and partner testimonials from home to courses.
 - [x] Emphasize automation and AI agents on the homepage.
