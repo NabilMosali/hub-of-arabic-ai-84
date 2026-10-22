@@ -1,4 +1,7 @@
 # Requested updates
+- [ ] Add staff-managed team form and connect About team to saved members, preserving current people.
+- [ ] Audit all dashboard sections and test available flows; authenticated browser testing is unavailable for external Supabase.
+- [x] Provide the hidden dashboard link to the user.
 - [x] Add Instagram @aihubnm profile card and post-view link to Contact while preserving Facebook.
 - [ ] Display Instagram posts inside Contact — blocked: the owner declined the secure Instagram access-token form; profile card and link remain available.
 - [x] Test Contact on desktop/mobile: WhatsApp required-field validation, email request saved successfully (201), social links present, no horizontal overflow or runtime errors. Facebook rendering cannot be confirmed in sandbox.
