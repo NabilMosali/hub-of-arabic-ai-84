@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { emptyTeamMember, teamMemberSchema } from './teamMember';
+import { emptyTeamMember, teamMemberSchema } from '../src/lib/teamMember';
 
 const member = { ...emptyTeamMember, name: 'Team member', name_ar: 'عضو الفريق', title: 'Consultant', title_ar: 'مستشار' };
 describe('Team member persistence validation', () => {
