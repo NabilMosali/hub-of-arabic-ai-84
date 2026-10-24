@@ -7,6 +7,7 @@ import { Image, Video } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import aiAgentsHero from '@/assets/ai-agents-hero.jpg';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { useTeamMembers } from '@/hooks/useTeamMembers';
 
 const About = () => {
   const { t, isRTL } = useLanguage();
@@ -105,80 +106,8 @@ const About = () => {
     }
   ];
 
-  const team = [
-    {
-      name: 'Nabil Mosali',
-      title: isRTL ? 'المؤسس والرئيس التنفيذي' : 'Founder & CEO',
-      description: isRTL
-        ? 'خبير في الذكاء الاصطناعي وريادة الأعمال التقنية، يسعى لنشر المعرفة التقنية في المنطقة العربية.'
-        : 'AI expert and tech entrepreneur, passionate about spreading technical knowledge in the Arab region.',
-      image: '/nabil-mosali.jpg',
-      linkedin: 'https://www.linkedin.com/in/nabilmosali/',
-      twitter: 'https://x.com/nabilmosali',
-      facebook: 'https://www.facebook.com/nabilmosali',
-      email: 'nabil@aihub.com'
-    },
-    {
-      name: 'Mohammed Al-Makhlafi',
-      title: isRTL ? 'استشاري ذكاء الأعمال' : 'Business Intelligence Consultant',
-      description: isRTL
-        ? 'استشاري ذكاء الأعمال ومختص في بناء النماذج الربحية للمشاريع وبناء الأنظمة المبتكرة، وأتمتة العمليات وفق المنهجية التحليلية.'
-        : 'Business intelligence consultant specializing in building profitable project models, innovative systems, and process automation using analytical methodology.',
-      image: '/mohammed-almakhlafi.jpg',
-      linkedin: '',
-      twitter: '',
-      facebook: '',
-      email: 'mohammed@aihub.com'
-    },
-    {
-      name: 'Omar Al-Ayoubi',
-      title: isRTL ? 'استشاري تقني' : 'Technical Consultant',
-      description: isRTL
-        ? 'استشاري تقني متخصص في تقديم الحلول التقنية المبتكرة والاستشارات المتقدمة في مجال الذكاء الاصطناعي والتحول الرقمي.'
-        : 'Technical consultant specializing in providing innovative technical solutions and advanced consultations in AI and digital transformation.',
-      image: '/omar-alayoubi.jpg',
-      linkedin: '',
-      twitter: '',
-      facebook: '',
-      email: 'omar@aihub.com'
-    },
-    {
-      name: 'Karam qutran',
-      title: isRTL ? 'مطور برمجيات' : 'Software Engineer',
-      description: isRTL
-        ? 'مهندسة برمجيات متخصصة في تطوير الأنظمة والتطبيقات، تمتلك خبرة في بناء حلول تقنية مبتكرة تعزز الكفاءة والأداء.'
-        : 'Software engineer specializing in developing systems and applications, with experience in building innovative solutions that enhance efficiency and performance.',
-      image: '/karam-qatran.jpg',
-      linkedin: '',
-      twitter: '',
-      facebook: '',
-      email: 'karm02013.kq@gmail.com'
-    },
-    {
-      name: 'Sumaya Ahmed',
-      title: isRTL ? 'مصممة جرافيك' : 'Graphic Designer',
-      description: isRTL
-        ? 'مصممة مبدعة متخصصة في تصميم الهوية البصرية والتصميم الرقمي، تجمع بين الفن والتقنية لإنشاء تصاميم مبتكرة.'
-        : 'Creative designer specializing in visual identity and digital design, combining art and technology to create innovative designs.',
-      image: '/sumaya-ahmed.jpg',
-      linkedin: '',
-      twitter: '',
-      facebook: '',
-      email: 'sumaya@aihub.com'
-    },
-    {
-      name: 'Sahar Homeid',
-      title: isRTL ? 'مساعدة إدارية' : 'Administrative Assistant',
-      description: isRTL
-        ? 'مساعدة إدارية محترفة تتميز بمهارات تنظيمية عالية وقدرة على إدارة المهام المتعددة بكفاءة.'
-        : 'Professional administrative assistant with excellent organizational skills and the ability to efficiently manage multiple tasks.',
-      image: '/sahar-homeid.jpg',
-      linkedin: '',
-      twitter: '',
-      facebook: '',
-      email: 'sahar@aihub.com'
-    }
-  ];
+  const { data: savedTeam = [], isLoading: teamLoading, error: teamError, refetch: reloadTeam } = useTeamMembers();
+  const team = savedTeam.map(member => ({ ...member, name: isRTL ? member.name_ar : member.name, title: isRTL ? member.title_ar : member.title, description: isRTL ? member.description_ar : member.description }));
 
   const stats = [
     { number: '850+', label: isRTL ? 'أداة ذكية' : 'AI Tools' },
@@ -482,18 +411,20 @@ const About = () => {
             </p>
           </div>
 
+          {teamLoading && <p role="status" className="text-center text-muted-foreground">{isRTL ? 'جاري تحميل الفريق…' : 'Loading team…'}</p>}
+          {teamError && <div role="alert" className="text-center text-destructive">{isRTL ? 'تعذر تحميل فريق العمل' : 'Could not load team'}<Button variant="link" onClick={() => reloadTeam()}>{isRTL ? 'إعادة المحاولة' : 'Retry'}</Button></div>}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 justify-center">
             {team.map((member, index) => (
               <div 
-                key={index} 
+                key={member.id} 
                 className="ai-card text-center animate-fade-in"
                 style={{ animationDelay: `${index * 0.15}s` }}
               >
-                <img
+                {member.image ? <img
                   src={member.image}
                   alt={member.name}
                   className="w-24 h-24 rounded-full mx-auto mb-4 object-cover"
-                />
+                /> : <div className="w-24 h-24 rounded-full mx-auto mb-4 bg-muted flex items-center justify-center"><Users className="h-10 w-10 text-muted-foreground" /></div>}
                 <h3 className="heading-sm mb-2">{member.name}</h3>
                 <p className="text-primary font-medium mb-3">{member.title}</p>
                 <p className="text-muted-foreground text-sm mb-6">{member.description}</p>
@@ -529,12 +460,12 @@ const About = () => {
                       <Facebook className="h-4 w-4" />
                     </a>
                   )}
-                  <a
+                  {member.email && <a
                     href={`mailto:${member.email}`}
                     className="flex items-center justify-center w-10 h-10 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-600 hover:text-white transition-colors duration-200"
                   >
                     <Mail className="h-4 w-4" />
-                  </a>
+                  </a>}
                 </div>
               </div>
             ))}
