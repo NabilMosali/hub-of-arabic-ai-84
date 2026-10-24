@@ -31,7 +31,8 @@ export default function TeamMembersManager() {
     if (!parsed.success) { setError(local('راجع الأسماء والمسميات المطلوبة وصحة البريد والروابط والترتيب.', 'Check required names, job titles, email, links and order.')); return; }
     setSaving(true); setError('');
     try {
-      const result = editing.id ? await supabase.from('team_members').update(parsed.data).eq('id', editing.id).select('id').single() : await supabase.from('team_members').insert(parsed.data).select('id').single();
+      const payload = { ...parsed.data, name: parsed.data.name ?? '', name_ar: parsed.data.name_ar ?? '', title: parsed.data.title ?? '', title_ar: parsed.data.title_ar ?? '' };
+      const result = editing.id ? await supabase.from('team_members').update(payload).eq('id', editing.id).select('id').single() : await supabase.from('team_members').insert(payload).select('id').single();
       if (result.error) throw result.error;
       await cache.invalidateQueries({ queryKey: ['team-members'] }); setEditing(null);
     } catch (err) { setError(err instanceof Error ? err.message : local('تعذر الحفظ. تحقق من صلاحياتك.', 'Save failed. Check your permissions.')); }
