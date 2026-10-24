@@ -16,6 +16,7 @@ const groups: { ar: string; en: string; sections: Section[] }[] = [
     { value: 'announcements', ar: 'الإعلانات والفعاليات', en: 'Announcements', icon: Megaphone },
   ] },
   { ar: 'المحتوى والتدريب', en: 'Content & training', sections: [
+    { value: 'team-members', ar: 'فريق العمل', en: 'Team members', icon: Users },
     { value: 'articles', ar: 'المقالات', en: 'Articles', icon: FileText },
     { value: 'news', ar: 'الأخبار', en: 'News', icon: Newspaper },
     { value: 'courses', ar: 'الدورات التدريبية', en: 'Training courses', icon: GraduationCap },

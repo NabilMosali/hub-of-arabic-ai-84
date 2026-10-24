@@ -2159,6 +2159,63 @@ export type Database = {
         }
         Relationships: []
       }
+      team_members: {
+        Row: {
+          created_at: string
+          description: string
+          description_ar: string
+          display_order: number
+          email: string
+          facebook: string
+          id: string
+          image: string
+          linkedin: string
+          name: string
+          name_ar: string
+          published: boolean
+          title: string
+          title_ar: string
+          twitter: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string
+          description_ar?: string
+          display_order?: number
+          email?: string
+          facebook?: string
+          id?: string
+          image?: string
+          linkedin?: string
+          name: string
+          name_ar: string
+          published?: boolean
+          title: string
+          title_ar: string
+          twitter?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          description_ar?: string
+          display_order?: number
+          email?: string
+          facebook?: string
+          id?: string
+          image?: string
+          linkedin?: string
+          name?: string
+          name_ar?: string
+          published?: boolean
+          title?: string
+          title_ar?: string
+          twitter?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       tool_faqs: {
         Row: {
           answer: string

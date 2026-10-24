@@ -39,6 +39,7 @@ import AgentDashboard from '@/components/admin/AgentDashboard';
 import SkillsImportManager from '@/components/admin/SkillsImportManager';
 import SkillsAdminManager from '@/components/admin/SkillsAdminManager';
 import ContentHubManager from '@/components/admin/ContentHubManager';
+import TeamMembersManager from '@/components/admin/TeamMembersManager';
 import { useToast } from '@/hooks/use-toast';
 import AdminWorkspace, { AdminOverview } from '@/components/admin/AdminWorkspace';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -294,6 +295,7 @@ const Admin = () => {
           </TabsContent>
 
           {/* Users */}
+          <TabsContent value="team-members"><TeamMembersManager /></TabsContent>
           {isAdmin && <TabsContent value="users">
             <Card>
               <CardHeader>
