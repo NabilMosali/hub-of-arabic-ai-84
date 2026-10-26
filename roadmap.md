@@ -2,7 +2,9 @@
 - [x] Add staff-managed team form and connect About team to saved members; preserve six current members; five validation tests passed and build OK.
 - [x] Audit all 25 dashboard section mappings and current database permissions; verify public team readback and signed-out admin protection.
 - [ ] Verify authenticated dashboard CRUD end-to-end — blocked by external unmanaged Supabase; no authenticated browser session is available.
-- [ ] Address audit findings separately if requested: browser-side user deletion requires server handling; moderator access missing on some agents/inbox tables; pre-existing Supabase security warnings.
+- [x] Moderator access added to inbox/leads/agents/templates tables and dashboard uploads; open public form inserts now validated; news image uploads staff-only.
+- [ ] Browser-side user deletion needs server handling (admin-only, not requested yet).
+- [ ] Remaining warnings need dashboard action by owner: leaked-password protection, OTP expiry, Postgres upgrade.
 - [x] Provide the hidden dashboard link to the user.
 - [x] Add Instagram @aihubnm profile card and post-view link to Contact while preserving Facebook.
 - [ ] Display Instagram posts inside Contact — blocked: the owner declined the secure Instagram access-token form; profile card and link remain available.
