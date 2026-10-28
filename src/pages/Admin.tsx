@@ -567,7 +567,7 @@ const Admin = () => {
             <AlertDialogHeader>
               <AlertDialogTitle>{isRTL ? 'حذف المستخدم نهائيًا؟' : 'Permanently delete user?'}</AlertDialogTitle>
               <AlertDialogDescription>
-                {isRTL ? 'سيُحذف الحساب وبياناته المرتبطة، ولا يمكن التراجع عن هذه العملية.' : 'The account and its linked data will be deleted. This cannot be undone.'}
+                {isRTL ? 'سيُحذف حساب الدخول والملف الشخصي، ولا يمكن التراجع عن هذه العملية.' : 'The sign-in account and profile will be deleted. This cannot be undone.'}
                 <span className="mt-2 block font-medium">{deletingUser?.full_name}</span>
                 <span className="block" dir="ltr">{deletingUser?.email}</span>
               </AlertDialogDescription>

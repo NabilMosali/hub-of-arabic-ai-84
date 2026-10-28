@@ -3,8 +3,9 @@
 - [x] Audit all 25 dashboard section mappings and current database permissions; verify public team readback and signed-out admin protection.
 - [ ] Verify authenticated dashboard CRUD end-to-end — blocked by external unmanaged Supabase; no authenticated browser session is available.
 - [x] Moderator access added to inbox/leads/agents/templates tables and dashboard uploads; open public form inserts now validated; news image uploads staff-only.
-- [ ] Fix user deletion with confirmation and server-enforced admin-only authorization; test allow/deny rules.
-- [ ] Retest team add/edit/hide/delete and About saved-data readback; repair confirmed defects.
+- [x] Implement user deletion with confirmation and server-enforced admin-only authorization; nine allow/deny/failure tests pass; deployed endpoint rejects invalid credentials (401); role attribution no longer blocks account deletion.
+- [x] Verify About renders the six published database members; existing five team validation tests pass; add explicit empty state.
+- [ ] Verify team add/edit/hide/delete and actual account deletion through signed-in dashboard — blocked by external unmanaged authentication; no authenticated browser session is available.
 - [ ] Remaining warnings need dashboard action by owner: leaked-password protection, OTP expiry, Postgres upgrade.
 - [x] Provide the hidden dashboard link to the user.
 - [x] Add Instagram @aihubnm profile card and post-view link to Contact while preserving Facebook.
