@@ -9,6 +9,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter } from '@/components/ui/alert-dialog';
+import { FunctionsHttpError } from '@supabase/supabase-js';
 import { JoinApplication, NewsletterSubscription } from '@/hooks/useSupabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -68,6 +70,9 @@ const Admin = () => {
   const [editingItem, setEditingItem] = useState<any>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [articleImage, setArticleImage] = useState('');
+  const [deletingUser, setDeletingUser] = useState<UserProfile | null>(null);
+  const [deletingUserBusy, setDeletingUserBusy] = useState(false);
+  const [deleteUserError, setDeleteUserError] = useState('');
 
 
   const fetchJoinApplications = async () => {
@@ -157,6 +162,34 @@ const Admin = () => {
       fetchUsers();
     } catch (error) {
       console.error('Error updating user role:', error);
+    }
+  };
+
+  const confirmUserDeletion = async () => {
+    if (!isAdmin || !deletingUser || deletingUser.id === user?.id || deletingUserBusy) return;
+    setDeletingUserBusy(true);
+    setDeleteUserError('');
+    try {
+      const { data, error } = await supabase.functions.invoke('delete-user', {
+        body: { userId: deletingUser.id, confirmed: true },
+      });
+      if (error) {
+        let message = error.message;
+        if (error instanceof FunctionsHttpError) {
+          const details = await error.context.json().catch(() => null);
+          if (typeof details?.error === 'string') message = details.error;
+        }
+        throw new Error(message);
+      }
+      if (data?.success !== true) throw new Error(isRTL ? 'لم يكتمل حذف المستخدم.' : 'User deletion did not complete.');
+      setUsers(current => current.filter(profile => profile.id !== deletingUser.id));
+      setDeletingUser(null);
+      toast({ title: isRTL ? 'تم حذف المستخدم' : 'User deleted' });
+      await fetchUsers();
+    } catch (error) {
+      setDeleteUserError(error instanceof Error ? error.message : isRTL ? 'تعذر حذف المستخدم.' : 'Could not delete user.');
+    } finally {
+      setDeletingUserBusy(false);
     }
   };
 
@@ -357,18 +390,8 @@ const Admin = () => {
                               <Button
                                 size="sm"
                                 variant="destructive"
-                                onClick={async () => {
-                                  if (confirm('هل أنت متأكد من حذف هذا المستخدم؟')) {
-                                    try {
-                                      const { error } = await supabase.auth.admin.deleteUser(userProfile.id);
-                                      if (error) throw error;
-                                      fetchUsers();
-                                    } catch (error) {
-                                      console.error('Error deleting user:', error);
-                                    }
-                                  }
-                                }}
-                                disabled={userProfile.id === user?.id}
+                                onClick={() => { setDeleteUserError(''); setDeletingUser(userProfile); }}
+                                disabled={!isAdmin || deletingUserBusy || userProfile.id === user?.id}
                               >
                                 <Trash2 className="h-4 w-4 ml-1" />
                                 حذف
@@ -539,6 +562,26 @@ const Admin = () => {
         </Tabs>
 
         {/* Edit/Create Dialog */}
+        <AlertDialog open={isAdmin && Boolean(deletingUser)} onOpenChange={open => { if (!open && !deletingUserBusy) setDeletingUser(null); }}>
+          <AlertDialogContent dir={isRTL ? 'rtl' : 'ltr'}>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{isRTL ? 'حذف المستخدم نهائيًا؟' : 'Permanently delete user?'}</AlertDialogTitle>
+              <AlertDialogDescription>
+                {isRTL ? 'سيُحذف حساب الدخول والملف الشخصي، ولا يمكن التراجع عن هذه العملية.' : 'The sign-in account and profile will be deleted. This cannot be undone.'}
+                <span className="mt-2 block font-medium">{deletingUser?.full_name}</span>
+                <span className="block" dir="ltr">{deletingUser?.email}</span>
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            {deleteUserError && <p role="alert" className="text-sm text-destructive">{deleteUserError}</p>}
+            <AlertDialogFooter>
+              <Button variant="outline" disabled={deletingUserBusy} onClick={() => setDeletingUser(null)}>{isRTL ? 'إلغاء' : 'Cancel'}</Button>
+              <Button variant="destructive" disabled={deletingUserBusy} onClick={confirmUserDeletion}>
+                {deletingUserBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                {isRTL ? 'تأكيد الحذف' : 'Confirm deletion'}
+              </Button>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
             <DialogHeader>
