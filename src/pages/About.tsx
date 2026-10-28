@@ -413,6 +413,7 @@ const About = () => {
 
           {teamLoading && <p role="status" className="text-center text-muted-foreground">{isRTL ? 'جاري تحميل الفريق…' : 'Loading team…'}</p>}
           {teamError && <div role="alert" className="text-center text-destructive">{isRTL ? 'تعذر تحميل فريق العمل' : 'Could not load team'}<Button variant="link" onClick={() => reloadTeam()}>{isRTL ? 'إعادة المحاولة' : 'Retry'}</Button></div>}
+          {!teamLoading && !teamError && team.length === 0 && <p role="status" className="text-center text-muted-foreground">{isRTL ? 'لا يوجد أعضاء منشورون حاليًا.' : 'No team members are published yet.'}</p>}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 justify-center">
             {team.map((member, index) => (
               <div 
