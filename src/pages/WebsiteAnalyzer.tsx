@@ -139,10 +139,8 @@ const WebsiteAnalyzer = () => {
 
   useEffect(() => {
     const fetchUsageCount = async () => {
-      const { count } = await supabase
-        .from('website_analyzer_usage' as any)
-        .select('*', { count: 'exact', head: true });
-      if (count !== null) setUsageCount(count);
+      const { data: count } = await (supabase.rpc as any)('get_website_analyzer_usage_count');
+      if (typeof count === 'number') setUsageCount(count);
     };
     fetchUsageCount();
   }, [results]);

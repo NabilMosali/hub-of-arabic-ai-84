@@ -2584,6 +2584,8 @@ export type Database = {
         Args: never
         Returns: Database["public"]["Enums"]["app_role"]
       }
+      get_social_analyzer_usage_count: { Args: never; Returns: number }
+      get_website_analyzer_usage_count: { Args: never; Returns: number }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
