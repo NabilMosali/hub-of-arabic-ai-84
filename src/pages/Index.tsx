@@ -13,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import NewsCard from '@/components/common/NewsCard';
 import VideoShowcase from '@/components/home/VideoShowcase';
+import blackFridayAd from '@/assets/black-friday-claude.jpg.asset.json';
 import AnnouncementsSection from '@/components/home/AnnouncementsSection';
 
 interface PortfolioItem {
