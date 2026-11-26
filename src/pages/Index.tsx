@@ -15,6 +15,9 @@ import NewsCard from '@/components/common/NewsCard';
 import VideoShowcase from '@/components/home/VideoShowcase';
 import blackFridayAd from '@/assets/black-friday-claude.jpg.asset.json';
 import AnnouncementsSection from '@/components/home/AnnouncementsSection';
+import ClaudeStarIcon from '@/components/claude-guide/ClaudeStarIcon';
+import { shortcutStyles } from '@/components/claude-guide/styles';
+import { ExternalLink } from 'lucide-react';
 
 interface PortfolioItem {
   id: string;
@@ -220,6 +223,30 @@ const Index = () => {
               </div>
             </div>
           </Link>
+        </div>
+      </section>
+
+      {/* Claude Code learning shortcut */}
+      <section className="py-12 claude-shortcut">
+        <style>{shortcutStyles}</style>
+        <div className="container mx-auto px-4">
+          <a href="/claude" target="_blank" rel="noopener noreferrer" className="block group">
+            <div className="cg-short-card relative overflow-hidden rounded-3xl border p-8 md:p-12 transition-all duration-300">
+              <div className="flex flex-col md:flex-row items-center gap-8">
+                <div className="cg-short-tile w-20 h-20 rounded-2xl flex items-center justify-center shrink-0">
+                  <ClaudeStarIcon className="h-10 w-10" />
+                </div>
+                <div className="flex-1 text-center md:text-start">
+                  <Badge className="cg-short-badge mb-3">{isRTL ? 'دليل جديد' : 'New Guide'}</Badge>
+                  <h2 className="text-2xl md:text-3xl font-bold mb-2">{isRTL ? 'تعلّم Claude Code بالعربي' : 'Learn Claude Code in Arabic'}</h2>
+                  <p className="cg-short-muted max-w-2xl">{isRTL ? 'وحدات تفاعلية، محاكي طرفية، مولّد CLAUDE.md واختبار مستوى — مجاناً.' : 'Interactive modules, a terminal simulator, a CLAUDE.md builder, and a level quiz — free.'}</p>
+                </div>
+                <span className="cg-short-cta inline-flex items-center justify-center gap-2 rounded-md px-8 py-3 text-sm font-medium shrink-0">
+                  {isRTL ? 'افتح الدليل' : 'Open Guide'}<ExternalLink className="h-4 w-4" />
+                </span>
+              </div>
+            </div>
+          </a>
         </div>
       </section>
 

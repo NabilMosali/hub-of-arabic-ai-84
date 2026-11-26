@@ -66,6 +66,7 @@ import MediaBuyer from "./pages/MediaBuyer";
 import AIAgentsPlatform from "./pages/AIAgentsPlatform";
 import SkillsStore from "./pages/SkillsStore";
 import WakilHub from "./pages/WakilHub";
+import ClaudeGuide from "./pages/ClaudeGuide";
 import WebsiteBuilder from "./pages/WebsiteBuilder";
 import SkillCategories from "./pages/SkillCategories";
 import SkillDetails from "./pages/SkillDetails";
@@ -138,6 +139,7 @@ const App = () => (
                   <Route path="/automation-dashboard" element={<AutomationDashboard />} />
 <Route path="/skills-store" element={<SkillsStore />} />
                   <Route path="/wakil" element={<WakilHub />} />
+                  <Route path="/claude" element={<ClaudeGuide />} />
                   <Route path="/website-builder" element={<WebsiteBuilder />} />
                   <Route path="/skills-store/categories" element={<SkillCategories />} />
                   <Route path="/skills-store/occupations" element={<SkillCategories />} />

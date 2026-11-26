@@ -1,5 +1,7 @@
 # Technical Rules
 
+- Keep the Claude learning guide client-only with styles scoped to its wrapper and dialog portals; retain the existing shared layout so adding its route does not restructure other pages.
+
 - AdminWorkspace owns grouped staff navigation and the overview presentation; Admin retains existing editors and data operations so redesigns do not alter server permissions.
 
 - The AI Agent service (`/services/ai-agent`) must stream through the `ai-agent` Supabase Edge Function using `openai/gpt-6-astra` on `/v1/responses` with AI SDK v7 (`createUIMessageStream` + `createUIMessageStreamResponse`); never build the SSE response from a raw `new Response(uiStream, ...)` — chunk objects are not bytes and the body renders empty.
