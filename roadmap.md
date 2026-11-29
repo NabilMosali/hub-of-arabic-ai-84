@@ -1,4 +1,5 @@
 # Requested updates
+- [x] Complete Claude guide verification: all simulated commands, copy, builder, quiz answers/reset, recommended module expansion, search, mobile menu and new-tab shortcut passed; checked 360/768/876/1280 widths without overflow or runtime errors; build OK; corrected scoped LTR alignment and quiz-to-module navigation; not published.
 - [x] Add staff-managed team form and connect About team to saved members; preserve six current members; five validation tests passed and build OK.
 - [x] Audit all 25 dashboard section mappings and current database permissions; verify public team readback and signed-out admin protection.
 - [ ] Verify authenticated dashboard CRUD end-to-end — blocked by external unmanaged Supabase; no authenticated browser session is available.

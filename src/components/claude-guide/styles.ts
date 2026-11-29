@@ -15,6 +15,7 @@ export const guideStyles = `
  color:hsl(var(--foreground)); background:hsl(var(--background)); font-family:'Noto Sans Arabic','DM Sans',sans-serif; letter-spacing:0;
 }
 .cg-page { min-height:100vh; overflow-x:clip; line-height:1.85; }
+.cg-page [dir="ltr"] { text-align:left; }
 .cg-page *, .cg-overlay * { letter-spacing:0; }
 .cg-page h1,.cg-page h2,.cg-page h3 { font-family:'Noto Naskh Arabic','Source Serif 4',serif; color:hsl(var(--foreground)); font-weight:600; }
 .cg-page h1 { font-size:56px; line-height:1.35; margin:18px 0 22px; }
