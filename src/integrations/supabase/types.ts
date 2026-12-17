@@ -2569,6 +2569,7 @@ export type Database = {
           thumbnail: string | null
           title: string
           title_ar: string
+          video_url: string | null
           views: string | null
           youtube_url: string | null
         }
@@ -2587,6 +2588,7 @@ export type Database = {
           thumbnail?: string | null
           title: string
           title_ar: string
+          video_url?: string | null
           views?: string | null
           youtube_url?: string | null
         }
@@ -2604,6 +2606,7 @@ export type Database = {
           thumbnail?: string | null
           title?: string
           title_ar?: string
+          video_url?: string | null
           views?: string | null
           youtube_url?: string | null
         }
