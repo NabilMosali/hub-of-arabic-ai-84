@@ -3,8 +3,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Play, Clock, Eye, ThumbsUp, User, Loader2, X, Video, Filter } from 'lucide-react';
+import { Play, Clock, Eye, ThumbsUp, User, Loader2, ExternalLink, RefreshCw, Video, Filter } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 
 interface VideoItem {
@@ -24,29 +23,30 @@ interface VideoItem {
   featured: boolean;
 }
 
+const CHANNEL_URL = 'https://www.youtube.com/@NabilMosali4AI';
+
 const Videos = () => {
   const { isRTL } = useLanguage();
   const [videos, setVideos] = useState<VideoItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('all');
-  const [selectedVideo, setSelectedVideo] = useState<VideoItem | null>(null);
+  const [fetchError, setFetchError] = useState(false);
 
   useEffect(() => {
     fetchVideos();
   }, []);
 
   const fetchVideos = async () => {
+    setLoading(true);
+    setFetchError(false);
     try {
-      const { data, error } = await supabase
-        .from('videos')
-        .select('*')
-        .eq('published', true)
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-      setVideos(data || []);
+      const { data, error } = await supabase.functions.invoke('youtube-channel');
+      if (error || !Array.isArray(data?.videos)) throw error || new Error('Invalid channel response');
+      setVideos(data.videos);
     } catch (error) {
-      console.error('Error fetching videos:', error);
+      console.error('Error fetching channel videos:', error);
+      setFetchError(true);
+      setVideos([]);
     } finally {
       setLoading(false);
     }
@@ -59,118 +59,14 @@ const Videos = () => {
     return match ? match[1] : null;
   };
 
-  // Mock videos for demo
-  const mockVideos: VideoItem[] = [
-    {
-      id: '1',
-      title: 'Complete ChatGPT Guide for Beginners',
-      title_ar: 'شرح شامل لـ ChatGPT للمبتدئين',
-      description: 'Learn how to use ChatGPT from scratch to professional level.',
-      description_ar: 'تعلم كيفية استخدام ChatGPT من الصفر حتى الاحتراف مع أمثلة عملية.',
-      duration: '25:30',
-      views: '15.2K',
-      likes: '1.2K',
-      author: 'نبيل موصلي',
-      created_at: '2024-01-20',
-      category: 'تعليمي',
-      thumbnail: null,
-      youtube_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-      featured: true
-    },
-    {
-      id: '2',
-      title: 'AI Models Comparison',
-      title_ar: 'مقارنة بين نماذج الذكاء الاصطناعي',
-      description: 'Detailed comparison between GPT-4, Claude, and Gemini.',
-      description_ar: 'مقارنة تفصيلية بين GPT-4، Claude، Gemini وأهم نماذج الذكاء الاصطناعي.',
-      duration: '18:45',
-      views: '8.7K',
-      likes: '654',
-      author: 'نبيل موصلي',
-      created_at: '2024-01-18',
-      category: 'مقارنات',
-      thumbnail: null,
-      youtube_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-      featured: false
-    },
-    {
-      id: '3',
-      title: 'Building Smart Apps with AI',
-      title_ar: 'كيفية إنشاء تطبيق ذكي باستخدام الذكاء الاصطناعي',
-      description: 'Practical steps to build a smart application from scratch.',
-      description_ar: 'خطوات عملية لبناء تطبيق ذكي من الصفر باستخدام أدوات الذكاء الاصطناعي الحديثة.',
-      duration: '42:15',
-      views: '12.3K',
-      likes: '985',
-      author: 'نبيل موصلي',
-      created_at: '2024-01-15',
-      category: 'تطوير',
-      thumbnail: null,
-      youtube_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-      featured: true
-    },
-    {
-      id: '4',
-      title: 'Best AI Tools 2024',
-      title_ar: 'أفضل أدوات الذكاء الاصطناعي لعام 2024',
-      description: 'Comprehensive review of the best AI tools in 2024.',
-      description_ar: 'استعراض شامل لأفضل أدوات الذكاء الاصطناعي المتاحة في 2024.',
-      duration: '32:20',
-      views: '20.1K',
-      likes: '1.8K',
-      author: 'نبيل موصلي',
-      created_at: '2024-01-12',
-      category: 'مراجعات',
-      thumbnail: null,
-      youtube_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-      featured: false
-    },
-    {
-      id: '5',
-      title: 'Future of AI',
-      title_ar: 'مستقبل الذكاء الاصطناعي والتحديات المقبلة',
-      description: 'Deep look at the future of AI technologies.',
-      description_ar: 'نظرة عميقة على مستقبل تقنيات الذكاء الاصطناعي والتحديات التي نواجهها.',
-      duration: '28:55',
-      views: '9.4K',
-      likes: '723',
-      author: 'نبيل موصلي',
-      created_at: '2024-01-10',
-      category: 'تحليلات',
-      thumbnail: null,
-      youtube_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-      featured: false
-    },
-    {
-      id: '6',
-      title: 'AI in Business',
-      title_ar: 'استخدام الذكاء الاصطناعي في الأعمال التجارية',
-      description: 'How to apply AI technologies in business.',
-      description_ar: 'كيفية تطبيق تقنيات الذكاء الاصطناعي في الأعمال التجارية لزيادة الكفاءة.',
-      duration: '35:10',
-      views: '11.8K',
-      likes: '891',
-      author: 'نبيل موصلي',
-      created_at: '2024-01-08',
-      category: 'أعمال',
-      thumbnail: null,
-      youtube_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-      featured: false
-    }
-  ];
-
-  const displayVideos = videos.length > 0 ? videos : mockVideos;
-  const featuredVideos = displayVideos.filter(video => video.featured);
-  
+  const displayVideos = videos;
+  const featuredVideos: VideoItem[] = [];
   const categories = [
     { id: 'all', ar: 'جميع الفيديوهات', en: 'All Videos' },
-    { id: 'تعليمي', ar: 'تعليمي', en: 'Educational' },
-    { id: 'مقارنات', ar: 'مقارنات', en: 'Comparisons' },
-    { id: 'تطوير', ar: 'تطوير', en: 'Development' },
-    { id: 'مراجعات', ar: 'مراجعات', en: 'Reviews' },
-    { id: 'تحليلات', ar: 'تحليلات', en: 'Analysis' },
-    { id: 'أعمال', ar: 'أعمال', en: 'Business' }
+    { id: 'video', ar: 'فيديوهات', en: 'Videos' },
+    { id: 'shorts', ar: 'فيديوهات قصيرة', en: 'Shorts' },
   ];
+  const categoryLabel = (category: string) => categories.find(c => c.id === category)?.[isRTL ? 'ar' : 'en'] || category;
 
   const filteredVideos = selectedCategory === 'all' 
     ? displayVideos 
@@ -183,7 +79,16 @@ const Videos = () => {
     return (
       <Card 
         className={`ai-card group cursor-pointer overflow-hidden transition-all duration-300 hover:shadow-xl hover:scale-[1.02] ${isFeatured ? 'border-primary/30' : ''}`}
-        onClick={() => setSelectedVideo(video)}
+        role="link"
+        tabIndex={0}
+        aria-label={`${isRTL ? 'شاهد على يوتيوب:' : 'Watch on YouTube:'} ${video.title}`}
+        onClick={() => window.open(video.youtube_url || CHANNEL_URL, '_blank', 'noopener,noreferrer')}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            window.open(video.youtube_url || CHANNEL_URL, '_blank', 'noopener,noreferrer');
+          }
+        }}
       >
         <div className="relative">
           <div className={`${isFeatured ? 'aspect-video' : 'aspect-video'} bg-gradient-to-br from-primary/20 via-primary/10 to-secondary/20 overflow-hidden`}>
@@ -191,6 +96,7 @@ const Videos = () => {
               <img 
                 src={thumbnailUrl} 
                 alt={isRTL ? video.title_ar : video.title}
+                loading="lazy"
                 className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
               />
             ) : (
@@ -211,15 +117,15 @@ const Videos = () => {
               </Badge>
             </div>
           )}
-          <div className="absolute bottom-3 left-3 bg-black/80 backdrop-blur-sm text-white px-2 py-1 rounded-md text-sm font-medium flex items-center gap-1">
+          {video.duration && <div className="absolute bottom-3 left-3 bg-black/80 backdrop-blur-sm text-white px-2 py-1 rounded-md text-sm font-medium flex items-center gap-1">
             <Clock className="h-3 w-3" />
             {video.duration}
-          </div>
+          </div>}
         </div>
         <CardHeader className="p-4 pb-2">
           <div className="flex items-center gap-2 mb-2">
             <Badge variant="secondary" className="text-xs">
-              {video.category}
+              {categoryLabel(video.category)}
             </Badge>
           </div>
           <CardTitle className={`${isFeatured ? 'text-lg' : 'text-base'} group-hover:text-primary transition-colors line-clamp-2`}>
@@ -238,10 +144,10 @@ const Videos = () => {
                 <User className="h-3 w-3" />
                 <span>{video.author}</span>
               </div>
-              <div className="flex items-center gap-1">
+              {video.views && <div className="flex items-center gap-1">
                 <Eye className="h-3 w-3" />
-                <span>{video.views || '0'}</span>
-              </div>
+                <span>{Number(video.views).toLocaleString(isRTL ? 'ar' : 'en')}</span>
+              </div>}
               {video.likes && (
                 <div className="flex items-center gap-1">
                   <ThumbsUp className="h-3 w-3" />
@@ -291,6 +197,13 @@ const Videos = () => {
                 : 'Learn AI through professional educational videos in Arabic'
               }
             </p>
+            <p className="text-muted-foreground mt-4" dir="ltr">Nabil Mosali · @NabilMosali4AI</p>
+            <Button asChild className="mt-6">
+              <a href={CHANNEL_URL} target="_blank" rel="noopener noreferrer">
+                <ExternalLink className="h-4 w-4" />
+                {isRTL ? 'زيارة قناتي على يوتيوب' : 'Visit my YouTube channel'}
+              </a>
+            </Button>
           </div>
         </div>
       </section>
@@ -347,7 +260,7 @@ const Videos = () => {
               <div className="h-8 w-1 bg-gradient-to-b from-secondary to-secondary/50 rounded-full" />
               <h2 className="text-2xl md:text-3xl font-bold">
                 {selectedCategory === 'all' 
-                  ? (isRTL ? 'جميع الفيديوهات' : 'All Videos')
+                  ? (isRTL ? 'أحدث فيديوهات القناة' : 'Latest channel videos')
                   : categories.find(c => c.id === selectedCategory)?.[isRTL ? 'ar' : 'en']
                 }
               </h2>
@@ -357,7 +270,16 @@ const Videos = () => {
             </Badge>
           </div>
           
-          {filteredVideos.length === 0 ? (
+          <p className="text-sm text-muted-foreground mb-6">
+            {isRTL ? 'أحدث المنشورات من القناة؛ شاهد الأرشيف الكامل على يوتيوب.' : 'Latest uploads from the channel; visit YouTube for the full archive.'}
+          </p>
+          {fetchError ? (
+            <div className="text-center py-16" role="alert">
+              <p className="text-lg text-muted-foreground mb-4">{isRTL ? 'تعذر تحميل فيديوهات القناة حالياً.' : 'Unable to load channel videos right now.'}</p>
+              <Button variant="outline" onClick={fetchVideos}><RefreshCw className="h-4 w-4" />{isRTL ? 'إعادة المحاولة' : 'Retry'}</Button>
+              <Button asChild variant="link"><a href={CHANNEL_URL} target="_blank" rel="noopener noreferrer">{isRTL ? 'فتح القناة' : 'Open channel'}</a></Button>
+            </div>
+          ) : filteredVideos.length === 0 ? (
             <div className="text-center py-16">
               <Video className="h-16 w-16 text-muted-foreground/50 mx-auto mb-4" />
               <p className="text-lg text-muted-foreground">
@@ -374,58 +296,7 @@ const Videos = () => {
         </div>
       </section>
 
-      {/* Video Player Modal */}
-      <Dialog open={!!selectedVideo} onOpenChange={() => setSelectedVideo(null)}>
-        <DialogContent className="max-w-4xl p-0 overflow-hidden">
-          <DialogHeader className="p-4 pb-0">
-            <DialogTitle className="text-lg pr-8">
-              {selectedVideo && (isRTL ? selectedVideo.title_ar : selectedVideo.title)}
-            </DialogTitle>
-          </DialogHeader>
-          <div className="aspect-video w-full bg-black">
-            {selectedVideo && getYouTubeId(selectedVideo.youtube_url) ? (
-              <iframe
-                src={`https://www.youtube.com/embed/${getYouTubeId(selectedVideo.youtube_url)}?autoplay=1`}
-                title={isRTL ? selectedVideo.title_ar : selectedVideo.title}
-                className="w-full h-full"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center">
-                <div className="text-center text-white">
-                  <Video className="h-16 w-16 mx-auto mb-4 opacity-50" />
-                  <p>{isRTL ? 'الفيديو غير متوفر' : 'Video not available'}</p>
-                </div>
-              </div>
-            )}
-          </div>
-          {selectedVideo && (
-            <div className="p-4">
-              <div className="flex items-center gap-4 text-sm text-muted-foreground mb-3">
-                <div className="flex items-center gap-1">
-                  <User className="h-4 w-4" />
-                  <span>{selectedVideo.author}</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Eye className="h-4 w-4" />
-                  <span>{selectedVideo.views || '0'}</span>
-                </div>
-                {selectedVideo.likes && (
-                  <div className="flex items-center gap-1">
-                    <ThumbsUp className="h-4 w-4" />
-                    <span>{selectedVideo.likes}</span>
-                  </div>
-                )}
-                <Badge variant="secondary">{selectedVideo.category}</Badge>
-              </div>
-              <p className="text-muted-foreground">
-                {isRTL ? selectedVideo.description_ar : selectedVideo.description}
-              </p>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+
     </div>
   );
 };

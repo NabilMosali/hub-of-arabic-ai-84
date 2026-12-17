@@ -1,5 +1,7 @@
 # Technical Rules
 
+- The videos page reads the fixed official channel's public RSS through the read-only youtube-channel Edge Function; do not fall back to database/demo videos or invent unavailable metadata. Open playback on YouTube with window.open, not embedded iframes.
+
 - Keep the Claude learning guide client-only with styles scoped to its wrapper and dialog portals; retain the existing shared layout so adding its route does not restructure other pages.
 
 - AdminWorkspace owns grouped staff navigation and the overview presentation; Admin retains existing editors and data operations so redesigns do not alter server permissions.
