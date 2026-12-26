@@ -1,4 +1,8 @@
 # Requested updates
+- [ ] Add manual video upload, thumbnail and descriptions in the existing dashboard editor with private media storage.
+- [ ] Play uploaded and YouTube videos inside the site, with safe fallback links.
+- [ ] Add the homepage videos section and automatic refresh from the official channel alongside manual videos.
+- [ ] Verify public playback and automatic refresh; check staff editor with mocks if authenticated access remains unavailable.
 - [x] Replace the videos page with the owner's live YouTube channel feed: 10 real uploads read back through the deployed endpoint; desktop/mobile display, Shorts filter, YouTube playback links and failure/retry verified; six tests pass and build OK. Full archive remains linked on YouTube.
 - [x] Complete Claude guide verification: all simulated commands, copy, builder, quiz answers/reset, recommended module expansion, search, mobile menu and new-tab shortcut passed; checked 360/768/876/1280 widths without overflow or runtime errors; build OK; corrected scoped LTR alignment and quiz-to-module navigation; not published.
 - [x] Add staff-managed team form and connect About team to saved members; preserve six current members; five validation tests passed and build OK.

@@ -1,6 +1,6 @@
 # Technical Rules
 
-- The videos page reads the fixed official channel's public RSS through the read-only youtube-channel Edge Function; do not fall back to database/demo videos or invent unavailable metadata. Open playback on YouTube with window.open, not embedded iframes.
+- Videos combine staff-managed public.videos with the fixed official channel RSS via youtube-channel; refresh both through shared useVideos queries and never invent metadata. User-requested in-site playback uses native video for uploads and official YouTube embeds (the only external-iframe exception), with window.open fallback. Private video-uploads paths are signed only after caller-scoped RLS lookup by video-playback; drafts remain staff-only.
 
 - Keep the Claude learning guide client-only with styles scoped to its wrapper and dialog portals; retain the existing shared layout so adding its route does not restructure other pages.
 
